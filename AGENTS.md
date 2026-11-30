@@ -103,7 +103,7 @@ tsconfig.json         paths @ttt/shared/* · include de packages/*
 - [x] **Passo 4 — SPEC-008 partida online jogável** (lobby FIFO, Ghost Bot identificado, convite por link, tela com relógios, retomada no F5; ADR-010)
 - [ ] Deploy Cloudflare (conta Free do dono) · contas + Glicko-2 (Supabase)
 - [x] **Passo 5 — SPEC-009 notação UTTT-FEN/PGN e replay compartilhável** (ADR-011)
-- [ ] **Passo 6 — SPEC-010 puzzles táticos e Desafio do dia** (ADR-012)
+- [x] **Passo 6 — SPEC-010 puzzles táticos e Desafio do dia** (ADR-012)
 - [ ] Zobrist + transposição
 - [ ] Pie Rule, relógio Fischer e variantes (bases 01/03/05)
 - [ ] Economia F2P e pagamentos (bases 04, 06) — após multiplayer

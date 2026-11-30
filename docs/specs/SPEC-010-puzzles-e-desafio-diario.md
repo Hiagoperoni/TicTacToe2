@@ -8,8 +8,12 @@ Fonte:
 - **[ADR-012](../adr/ADR-012-puzzles-por-prova-exata-e-desafio-diario-offline.md)**: decisões
   desta SPEC.
 
-Status (30/11/2026): **Aprovada para dev**. A decisão é autônoma do Tech Lead, com o
-dono ausente e autorização dele para pesquisar e decidir.
+Status (30/11/2026): **Implementada.**
+
+- Trilha B (B0–B4): 240 puzzles (60 por nível) provados pelo CI.
+- Trilha A (A1–A3): validada no navegador (desktop e 375 px, Claro e Escuro). O
+  Desafio do dia foi resolvido de ponta a ponta. No treino, o erro, "Ver solução"
+  e "Tentar de novo" funcionaram.
 
 Papel no roadmap: fecha "mineração de puzzles". Dá ao jogo um motivo para voltar todo
 dia, que é o núcleo do modelo Duolingo da base 04. Funciona offline e sem servidor.
@@ -207,7 +211,24 @@ export function dailyStreak(progress, today: string): number; // dias UTC seguid
 
 ## 7.1 Achados da auditoria visual
 
-_A preencher na entrega da Trilha A._
+| # | Achado | Correção |
+| :- | :--- | :--- |
+| V1 | Com o 4º modo (Puzzles), "2 Jogadores" quebrava em duas linhas a 375 px e desalinhava o seletor. | O rótulo virou "A dois". |
+| V2 | Treino mostrava "Treino · Difícil" no título e também a pílula "Difícil": informação repetida. | O título ficou "Treino"; o nível aparece só na pílula. |
+| V3 | Depois de resolver, as pastilhas vazias "○○" pareciam erro ou falta de tentativas. | As pastilhas só aparecem durante o jogo. |
+| V4 | Mineração: 9 dos 240 puzzles terminam com o oponente obrigado a travar o tabuleiro (desempate a favor do atacante). A linha tinha 2k−2 jogadas e o teste esperava 2k−1. | Caso legítimo: o contrato e o teste aceitam 2k−1 ou 2k−2 terminando em vitória do atacante. |
+
+Medição:
+
+- O pacote provado no CI roda em menos de 0,1 s.
+- O bundle cresceu 57 kB (cerca de 14 kB com gzip) por causa do pacote e do solver.
+- A mineração completa (240 partidas) leva cerca de 80 s em `npx tsx packages/shared/scripts/mine-puzzles.ts`.
+
+Não verificado:
+
+- o desempenho da validação do lance em celular fraco real (§8);
+- o Desafio do dia na virada de data UTC com o app aberto. O card usa a data do
+  momento da renderização; ao voltar para a Home o dia é recalculado.
 
 ## 8. Débitos e riscos
 
