@@ -6,6 +6,7 @@
 import type { OnlineResult } from '@ttt/shared/contracts';
 import { bitCount, type GameState, type Player } from '@ttt/shared/domain';
 import { COPY } from '../copy/pt-br';
+import { Icon } from '../ui/icons';
 
 export interface OnlineResultModalProps {
   readonly result: OnlineResult;
@@ -14,6 +15,9 @@ export interface OnlineResultModalProps {
   readonly onAgain: () => void;
   readonly onMenu: () => void;
   readonly onInspect: () => void;
+  /** SPEC-009: abre o replay; ausente/indisponível desabilita o botão com o motivo. */
+  readonly onReplay?: () => void;
+  readonly replayUnavailable?: string;
 }
 
 export type OnlineOutcome = 'win' | 'loss' | 'draw';
@@ -23,7 +27,7 @@ export function outcomeOf(result: OnlineResult, me: Player): OnlineOutcome {
   return result.winner === me ? 'win' : 'loss';
 }
 
-export function OnlineResultModal({ result, myPlayer, state, onAgain, onMenu, onInspect }: OnlineResultModalProps) {
+export function OnlineResultModal({ result, myPlayer, state, onAgain, onMenu, onInspect, onReplay, replayUnavailable }: OnlineResultModalProps) {
   const outcome = outcomeOf(result, myPlayer);
   const reason = outcome === 'draw' ? COPY.online.reason.draw : COPY.online.reason[result.reason](outcome === 'win');
   const mine = bitCount(myPlayer === 1 ? state.macroX : state.macroO);
@@ -48,6 +52,20 @@ export function OnlineResultModal({ result, myPlayer, state, onAgain, onMenu, on
             <span className="result-stat__lbl">{COPY.online.result.moves}</span>
           </div>
         </div>
+        <button
+          type="button"
+          className="secondary-btn result-replay"
+          data-testid="online-result-replay"
+          disabled={onReplay === undefined}
+          title={replayUnavailable}
+          onClick={onReplay}
+        >
+          <Icon id="replay" />
+          {COPY.replay.open}
+        </button>
+        {onReplay === undefined && replayUnavailable !== undefined ? (
+          <p className="result-replay__why" data-testid="online-result-replay-why">{replayUnavailable}</p>
+        ) : null}
         <div className="modal-card__actions">
           <button type="button" className="secondary-btn" data-testid="online-result-menu" onClick={onMenu}>
             {COPY.online.result.menu}

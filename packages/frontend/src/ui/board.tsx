@@ -17,7 +17,7 @@ import {
 } from '@ttt/shared/domain';
 import type { MobileInputMode } from '@ttt/shared/contracts';
 import { confirmSelection, initialSelection, type SelectionState } from './interaction/two-step';
-import { COPY } from '../copy/pt-br';
+import { COPY, quadrantName } from '../copy/pt-br';
 import { GridLines } from './grid-lines';
 import { ghostBoardOf } from './highlights';
 import { handleGridKeyDown } from './keyboard-nav';
@@ -34,6 +34,17 @@ export interface BoardProps {
   readonly onSelect?: (move: Move) => void;
   readonly onZoom?: (board: number) => void;
   readonly onInvalidMove?: (move: Move) => void;
+  /** SPEC-009: no replay a dica narra o próximo destino em vez de mandar jogar. */
+  readonly hintMode?: 'play' | 'replay' | 'none';
+}
+
+/** Dica sob o tabuleiro: prévia do destino, ordem de jogo ou, no replay, a narração do próximo destino. */
+function hintText(state: GameState, preview: Move | null, sendsFree: boolean, isFree: boolean, mode: 'play' | 'replay' | 'none'): string | null {
+  if (mode === 'none') return null;
+  if (preview !== null) return sendsFree ? COPY.hint.sendsFree : COPY.hint.sendsTo(preview.cell);
+  if (isFree) return mode === 'replay' ? COPY.replay.nextFree : COPY.hint.free;
+  if (state.activeBoard === null || state.status !== 'in_progress') return null;
+  return mode === 'replay' ? COPY.replay.nextIn(quadrantName(state.activeBoard)) : COPY.hint.playIn(state.activeBoard);
 }
 
 export function Board({
@@ -45,6 +56,7 @@ export function Board({
   onSelect,
   onZoom,
   onInvalidMove,
+  hintMode = 'play',
 }: BoardProps) {
   const [selection, setSelection] = useState<SelectionState>(() => initialSelection());
   const [zoomedBoard, setZoomedBoard] = useState<number | null>(null);
@@ -100,16 +112,7 @@ export function Board({
   const sendsToFreeMove = destinationBoard !== null && isBoardResolved(state, destinationBoard);
   const isFreeMove = state.activeBoard === null && state.status === 'in_progress';
 
-  const hint =
-    previewMove !== null
-      ? sendsToFreeMove
-        ? COPY.hint.sendsFree
-        : COPY.hint.sendsTo(previewMove.cell)
-      : isFreeMove
-        ? COPY.hint.free
-        : state.activeBoard !== null && state.status === 'in_progress'
-          ? COPY.hint.playIn(state.activeBoard)
-          : null;
+  const hint = hintText(state, previewMove, sendsToFreeMove, isFreeMove, hintMode);
 
   if (inputMode === 'zoom-two-step' && zoomedBoard !== null) {
     const status: MicroStatus = microStatus(state, zoomedBoard);

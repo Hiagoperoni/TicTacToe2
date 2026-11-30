@@ -115,6 +115,51 @@ export const COPY = {
     playAi: 'Jogar contra a IA',
     back: 'Voltar',
   },
+  /** SPEC-009: replay, notação e compartilhamento. */
+  replay: {
+    open: 'Rever partida',
+    title: 'Replay',
+    back: 'Voltar',
+    start: 'Início',
+    /** Conta jogadas (meio-lance); a lista numera rodadas X+O, como o PGN. */
+    step: (k: number, n: number) => `Jogada ${k} de ${n}`,
+    played: (mark: string, dan: string) => `${mark} jogou ${dan}`,
+    captured: (name: string) => `e fechou o quadrante ${name}`,
+    capturedMark: 'fechou um quadrante',
+    nextIn: (name: string) => `Próximo lance no quadrante ${name}`,
+    nextFree: 'Próximo lance: jogada livre',
+    controls: { first: 'Primeiro lance', prev: 'Lance anterior', play: 'Reproduzir', pause: 'Pausar', next: 'Próximo lance', last: 'Último lance', slider: 'Posição no replay' },
+    moves: 'Lances',
+    shareLink: 'Compartilhar',
+    copyLink: 'Copiar link',
+    copyPgn: 'Copiar PGN',
+    shared: 'Replay compartilhado',
+    copied: 'Copiado para a área de transferência',
+    failed: 'Não deu para copiar aqui — o texto abaixo já está selecionado',
+    manual: 'Texto para copiar',
+    invalidLink: 'Link de replay inválido',
+    broken: 'Este replay não pôde ser montado',
+    incomplete: 'Histórico incompleto: esta partida começou antes da versão com replay',
+    unfinished: 'Partida sem resultado',
+    ending: {
+      line: 'três quadrantes em linha',
+      deadlock: 'desempate por quadrantes',
+      draw: 'empate',
+      time: 'tempo esgotado',
+      resignation: 'desistência',
+      abandon: 'W.O.',
+    },
+    result: (winner: string | null, how: string) => (winner === null ? `Empate — ${how}` : `${winner} venceu — ${how}`),
+    labels: {
+      you: 'Você',
+      opponent: 'Oponente',
+      bot: 'Bot',
+      ai: (level: string) => `IA (${level})`,
+      levels: { iniciante: 'Iniciante', casual: 'Casual', competitivo: 'Difícil', mestre: 'Mestre' },
+      /** Partida local a dois: a marca já diz quem é. */
+      player: (mark: string) => mark,
+    },
+  },
 } as const;
 
 /** "Blitz 2+2" — rótulo de uma linha do modo de tempo. */

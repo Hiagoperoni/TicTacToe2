@@ -143,3 +143,48 @@ describe('OnlineSession sobre RoomClient + MockRoom (SPEC-004 A3)', () => {
     expect(ctx.notified()).toBe(n);
   });
 });
+
+describe('histórico online (SPEC-009 I12, cliente)', () => {
+  it('moves acompanha as jogadas confirmadas; a otimista não entra antes do servidor', async () => {
+    const ctx = setup();
+    await startGame(ctx);
+    expect(ctx.snap().moves).toEqual([]);
+    const move = firstLegal(ctx);
+    ctx.session.submit(move);
+    expect(ctx.snap().moves).toEqual([]);
+    await flush();
+    expect(ctx.snap().moves[0]).toEqual(move);
+    expect(ctx.snap().moves).toHaveLength(ctx.snap().state.moveCount);
+  });
+
+  it('reconexão: o ROOM_STATE_SNAPSHOT com history reconstrói os lances e o último lance', async () => {
+    const ctx = setup();
+    await startGame(ctx);
+    for (let i = 0; i < 3; i += 1) {
+      ctx.session.submit(firstLegal(ctx));
+      await flush();
+    }
+    const before = ctx.snap().moves;
+    ctx.room.drop(1006);
+    await flush();
+    await flush();
+    expect(ctx.snap().connection).toBe('open');
+    expect(ctx.snap().moves).toEqual(before);
+    expect(ctx.snap().lastMove).toEqual(before.at(-1));
+  });
+
+  it('servidor antigo sem history: mantém o que já tinha; jogada fora de ordem não corrompe', async () => {
+    const ctx = setup();
+    await startGame(ctx);
+    ctx.session.submit(firstLegal(ctx));
+    await flush();
+    const before = ctx.snap().moves;
+    const s = ctx.snap();
+    ctx.room.emit({ type: 'ROOM_STATE_SNAPSHOT', roomId: ROOM, state: { x: [...s.state.x], o: [...s.state.o], activeBoard: s.state.activeBoard, player: s.state.player, moveCount: s.state.moveCount }, turn: s.turn, clocks: s.clocks, sequence: s.sequence, status: 'IN_PROGRESS' });
+    await flush();
+    expect(ctx.snap().moves).toEqual(before);
+    ctx.room.emit({ type: 'MOVE_ACCEPTED', move: { cellIndex: 0, macroIndex: 0, microIndex: 0, dan: 'A.a', pieSwap: false }, state: { x: [...s.state.x], o: [...s.state.o], activeBoard: null, player: s.state.player, moveCount: s.state.moveCount }, turn: s.turn, clocks: s.clocks, sequence: s.sequence + 5 });
+    await flush();
+    expect(ctx.snap().moves).toEqual(before);
+  });
+});

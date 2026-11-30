@@ -24,6 +24,7 @@ const snap = (over: Partial<OnlineSnapshot> = {}): OnlineSnapshot => ({
   result: null,
   lastError: null,
   lastMove: null,
+  moves: [],
   ...over,
 });
 
