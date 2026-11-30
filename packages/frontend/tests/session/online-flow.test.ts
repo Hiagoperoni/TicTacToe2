@@ -120,6 +120,16 @@ describe('fluxo online (SPEC-008 A3)', () => {
     expect(ctx.phases).toEqual(['searching', 'failed']);
   });
 
+  it('retomada (F5) reabre a sala com o tipo de oponente guardado; jogar de novo vira fila', async () => {
+    const ctx = setup();
+    ctx.flow.start({ kind: 'resume', roomId: ROOMS[1] as string, timeControl: 'rapid', opponent: 'bot' });
+    expect(ctx.state()).toEqual({ phase: 'playing', roomId: ROOMS[1], timeControl: 'rapid', opponent: 'bot' });
+    await flush();
+    expect(ctx.roomOf(ROOMS[1] as string).received.some((e) => e.type === 'JOIN_ROOM')).toBe(true);
+    ctx.flow.again();
+    expect(ctx.state()).toMatchObject({ phase: 'searching', timeControl: 'rapid' });
+  });
+
   it('sala cheia antes do jogo ⇒ ROOM_FULL', async () => {
     const ctx = setup(undefined, { waitForOpponent: true });
     ctx.flow.start({ kind: 'invite-guest', roomId: ROOMS[1] as string, timeControl: 'blitz' });

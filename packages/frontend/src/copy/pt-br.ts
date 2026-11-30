@@ -94,7 +94,7 @@ export const COPY = {
     resignConfirm: 'Desistir desta partida? Conta como derrota.',
     resignYes: 'Sim, desistir',
     resignNo: 'Continuar jogando',
-    turn: { yours: 'Sua vez', theirs: 'Vez do oponente', bot: 'Bot pensando…', starting: 'Preparando a partida…', sending: 'Enviando jogada…', over: 'Partida encerrada' },
+    turn: { yours: 'Sua vez', theirs: 'Vez do oponente', bot: 'Bot pensando…', starting: 'Preparando a partida…', sending: 'Enviando jogada…', over: 'Partida encerrada', paused: 'Partida pausada' },
     result: { win: 'Você venceu!', loss: 'Você perdeu', draw: 'Empate', again: 'Jogar de novo', menu: 'Menu', inspect: 'Ver tabuleiro', quadrants: 'Quadrantes', moves: 'Jogadas' },
     reason: {
       WIN: (won: boolean) => (won ? 'Você fechou três quadrantes em linha.' : 'O oponente fechou três quadrantes em linha.'),

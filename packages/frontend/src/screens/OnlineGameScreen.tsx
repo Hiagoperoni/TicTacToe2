@@ -32,6 +32,7 @@ const other = (p: Player): Player => (p === 1 ? 2 : 1);
 
 function turnText(s: OnlineSnapshot, opponent: OpponentKind): string {
   if (s.result !== null || s.status === 'FINISHED') return COPY.online.turn.over;
+  if (s.status === 'DISCONNECTED_GRACE_PERIOD') return COPY.online.turn.paused;
   if (s.myPlayer === null || s.status === 'WAITING_PLAYERS' || s.status === 'READY_CHECK') return COPY.online.turn.starting;
   if (s.pending === 'awaiting-server') return COPY.online.turn.sending;
   if (s.turn === s.myPlayer) return COPY.online.turn.yours;

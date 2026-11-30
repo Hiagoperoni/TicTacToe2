@@ -68,6 +68,7 @@ describe('OnlineGameScreen (SPEC-008 R8.5–R8.7)', () => {
     const grace = { status: 'DISCONNECTED_GRACE_PERIOD', opponentConnected: false } as const;
     const h = game(grace, 'human', 1_000);
     expect(screen.getByTestId('banner-opponent-left').textContent).toContain('30s');
+    expect(screen.getByTestId('online-turn').textContent).toContain('Partida pausada');
     h.view.rerender(
       <OnlineGameScreen
         snapshot={snap(grace)}

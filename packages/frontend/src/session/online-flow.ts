@@ -14,7 +14,9 @@ import { createOnlineSession } from './online-session';
 export type OnlineEntry =
   | { readonly kind: 'quick'; readonly timeControl: TimeControlId }
   | { readonly kind: 'invite-host'; readonly timeControl: TimeControlId }
-  | { readonly kind: 'invite-guest'; readonly roomId: string; readonly timeControl: TimeControlId };
+  | { readonly kind: 'invite-guest'; readonly roomId: string; readonly timeControl: TimeControlId }
+  /** Retomada após recarregar a página (token ainda vivo na aba). */
+  | { readonly kind: 'resume'; readonly roomId: string; readonly timeControl: TimeControlId; readonly opponent: OpponentKind };
 
 /** `EXPIRED`: a sala expirou antes do jogo (ninguém confirmou a tempo). */
 export type OnlineFailure = LobbyFailure | 'ROOM_FULL' | 'BAD_INVITE' | 'EXPIRED';
@@ -148,6 +150,7 @@ export function createOnlineFlow(env: OnlineEnv): OnlineFlow {
       lastEntry = entry;
       if (entry.kind === 'quick') return startQuick(entry);
       if (entry.kind === 'invite-guest') return openRoom(entry.roomId, entry.timeControl, entry, 'human');
+      if (entry.kind === 'resume') return openRoom(entry.roomId, entry.timeControl, entry, entry.opponent);
       const roomId = env.newRoomId();
       const link = buildInviteLink(env.pageHref(), { roomId, timeControl: entry.timeControl });
       set({ phase: 'inviting', roomId, timeControl: entry.timeControl, link });
@@ -157,7 +160,8 @@ export function createOnlineFlow(env: OnlineEnv): OnlineFlow {
 
     again() {
       if (lastEntry === null) return;
-      const entry: OnlineEntry = lastEntry.kind === 'invite-guest' ? { kind: 'quick', timeControl: lastEntry.timeControl } : lastEntry;
+      const guestLike = lastEntry.kind === 'invite-guest' || lastEntry.kind === 'resume';
+      const entry: OnlineEntry = guestLike ? { kind: 'quick', timeControl: lastEntry.timeControl } : lastEntry;
       this.start(entry);
     },
 
