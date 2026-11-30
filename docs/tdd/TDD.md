@@ -158,7 +158,9 @@ export class MCTSArena {
 
 ---
 
-## 4. Arquitetura Multiplayer Autoritativa com PartyKit / Durable Objects
+## 4. Arquitetura Multiplayer Autoritativa com Durable Objects
+
+> Runtime e portas definidos no [ADR-009](../adr/ADR-009-runtime-multiplayer-durable-objects.md): Durable Objects direto (sem PartyKit), núcleo de sala puro + adaptadores.
 
 ### 4.1 Ciclo de Vida da Sala e Máquina de Estados (FSM)
 
