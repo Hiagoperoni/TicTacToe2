@@ -17,8 +17,8 @@ export interface MatchEnding {
   readonly termination: MatchTermination;
 }
 
-/** `shared`: veio de um link de replay (origem desconhecida). */
-export type MatchKind = 'vs-ai' | 'local-2p' | 'online' | 'shared';
+/** `shared`: veio de um link de replay (origem desconhecida); `puzzle`: solução de puzzle (SPEC-010). */
+export type MatchKind = 'vs-ai' | 'local-2p' | 'online' | 'shared' | 'puzzle';
 
 export interface MatchMeta {
   readonly kind: MatchKind;

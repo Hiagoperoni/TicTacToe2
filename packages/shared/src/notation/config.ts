@@ -52,6 +52,7 @@ export const PGN_EVENT: Record<MatchKind, string> = {
   'local-2p': 'Partida local',
   online: 'Partida online',
   shared: 'Replay compartilhado',
+  puzzle: 'Puzzle tático',
 };
 
 export const REPLAY_LINK = {
