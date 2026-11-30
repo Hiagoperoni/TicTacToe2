@@ -4,11 +4,13 @@
  */
 
 import { useEffect, useRef, useState } from 'react';
-import type { MobileInputMode } from '@ttt/shared/contracts';
+import type { MatchRecord, MobileInputMode } from '@ttt/shared/contracts';
 import type { Move } from '@ttt/shared/domain';
 import { OnlineGameScreen } from '../screens/OnlineGameScreen';
 import { OnlineLobbyScreen } from '../screens/OnlineLobbyScreen';
 import { OnlineResultModal, outcomeOf, type OnlineOutcome } from '../screens/OnlineResultModal';
+import { dayOf, recordFromOnline } from '../replay/match-record';
+import { COPY } from '../copy/pt-br';
 import type { OnlineFlow as Flow } from '../session/online-flow';
 import { useNow, useOnlineFlow, useOnlineSnapshot } from '../session/use-online-session';
 
@@ -21,6 +23,8 @@ export interface OnlineFlowProps {
   readonly onExit: () => void;
   readonly onPlayAi: () => void;
   readonly onFeedback: (event: OnlineFeedback) => void;
+  /** SPEC-009: abre o replay da partida encerrada. */
+  readonly onReplay: (record: MatchRecord) => void;
 }
 
 async function shareLink(link: string): Promise<boolean> {
@@ -37,7 +41,7 @@ async function copyLink(link: string): Promise<void> {
   await navigator.clipboard?.writeText(link).catch(() => undefined);
 }
 
-export function OnlineFlow({ flow, inputMode, shaking, onExit, onPlayAi, onFeedback }: OnlineFlowProps) {
+export function OnlineFlow({ flow, inputMode, shaking, onExit, onPlayAi, onFeedback, onReplay }: OnlineFlowProps) {
   const state = useOnlineFlow(flow);
   const session = flow.session();
   const snap = useOnlineSnapshot(state.phase === 'playing' ? session : null);
@@ -82,6 +86,8 @@ export function OnlineFlow({ flow, inputMode, shaking, onExit, onPlayAi, onFeedb
     );
   }
 
+  const record = snap.result !== null ? recordFromOnline(snap, state.timeControl, state.opponent, dayOf(new Date())) : null;
+
   return (
     <>
       <OnlineGameScreen
@@ -104,6 +110,8 @@ export function OnlineFlow({ flow, inputMode, shaking, onExit, onPlayAi, onFeedb
           onAgain={() => flow.again()}
           onMenu={exit}
           onInspect={() => setInspecting(true)}
+          onReplay={record !== null ? () => onReplay(record) : undefined}
+          replayUnavailable={record === null ? COPY.replay.incomplete : undefined}
         />
       ) : null}
     </>

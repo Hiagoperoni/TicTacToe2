@@ -22,6 +22,9 @@ import { OnlineFlow } from './online/OnlineFlow';
 import { useOnlineApp } from './online/use-online-app';
 import { useLocalStats } from './session/use-local-stats';
 import { ResultModal } from './screens/ResultModal';
+import { ReplayScreen } from './screens/ReplayScreen';
+import { dayOf, recordFromLocal } from './replay/match-record';
+import { useReplayRoute } from './replay/use-replay-route';
 import { SettingsModal } from './screens/SettingsModal';
 import { TutorialModal } from './screens/TutorialModal';
 import { useGameSession } from './session/use-game-session';
@@ -85,6 +88,7 @@ export function App(props: AppProps = {}) {
   const invalidRef = useRef<() => void>(() => undefined);
   const showOnline = useCallback(() => setScreen('online'), []);
   const online = useOnlineApp({ synth, haptics, onInvalid: () => invalidRef.current(), showOnline });
+  const replay = useReplayRoute();
 
   const isCompact = useIsCompactViewport();
   const effectiveInputMode = isCompact ? prefs.mobileInputMode : 'direct';
@@ -92,6 +96,7 @@ export function App(props: AppProps = {}) {
 
   useEffect(() => {
     return platform.onHardwareBack(() => {
+      if (replay.record !== null) return (replay.close(), true);
       if (showTutorial) {
         setShowTutorial(false);
         return true;
@@ -107,7 +112,7 @@ export function App(props: AppProps = {}) {
       }
       return false;
     });
-  }, [platform, showTutorial, showSettings, screen, online.flow]);
+  }, [platform, showTutorial, showSettings, screen, online.flow, replay.record, replay.close]);
 
   const updatePrefs = useCallback(
     (patch: Partial<UserPreferences>) => {
@@ -246,6 +251,7 @@ export function App(props: AppProps = {}) {
           onExit={() => setScreen('home')}
           onPlayAi={() => (setOnlineSelected(false), setSetupMode('vs-ai'), setScreen('home'))}
           onFeedback={online.onFeedback}
+          onReplay={replay.open}
         />
       ) : (
         <GameScreen
@@ -274,8 +280,15 @@ export function App(props: AppProps = {}) {
           onRematch={startNewMatch}
           onMenu={() => setScreen('home')}
           onInspect={() => setResultDismissed(true)}
+          onReplay={() => replay.open(recordFromLocal(snapshot, dayOf(new Date())))}
         />
       ) : null}
+      {replay.record !== null ? (
+        <div className="replay-layer">
+          <ReplayScreen key={replay.openCount} record={replay.record} shareEnv={replay.shareEnv} onShare={replay.share} onCopyPgn={replay.copyPgn} onBack={replay.close} />
+        </div>
+      ) : null}
+      {replay.notice !== null ? <p className="app-toast" role="status" data-testid="app-toast">{replay.notice}</p> : null}
     </div>
   );
 }

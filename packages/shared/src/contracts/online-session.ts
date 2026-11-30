@@ -29,6 +29,11 @@ export interface OnlineSnapshot {
   readonly lastError: string | null;
   /** SPEC-008 §2.3: última jogada (confirmada ou a otimista pendente); `null` no início. */
   readonly lastMove: Move | null;
+  /**
+   * SPEC-009 §2.3: lances confirmados pelo servidor, em ordem (fonte do replay).
+   * Completo quando `moves.length === state.moveCount` (fora a jogada otimista).
+   */
+  readonly moves: readonly Move[];
 }
 
 export interface OnlineSession {

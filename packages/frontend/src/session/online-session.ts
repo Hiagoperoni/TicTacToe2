@@ -5,7 +5,7 @@
  */
 
 import { decodeGameState, type OnlineSession, type OnlineSnapshot, type ServerEvent } from '@ttt/shared/contracts';
-import { applyMove, createInitialState, isLegalMove, type GameState, type Move } from '@ttt/shared/domain';
+import { applyMove, createInitialState, decodeMove, isLegalMove, type GameState, type Move } from '@ttt/shared/domain';
 import { toMovePayload } from '../net/move-payload';
 import type { RoomClient } from '../net/room-client';
 
@@ -40,6 +40,7 @@ export function createOnlineSession(deps: OnlineSessionDeps): OnlineSession {
     result: null,
     lastError: null,
     lastMove: null,
+    moves: [],
   };
 
   const update = (patch: Partial<OnlineSnapshot>) => {
@@ -58,9 +59,13 @@ export function createOnlineSession(deps: OnlineSessionDeps): OnlineSession {
 
   const onEvent = (event: ServerEvent) => {
     switch (event.type) {
-      case 'ROOM_STATE_SNAPSHOT':
+      case 'ROOM_STATE_SNAPSHOT': {
+        // SPEC-009 I12: o histórico autoritativo reconstrói os lances (e o último) após o F5.
+        const moves = event.history !== undefined ? event.history.map(decodeMove) : event.sequence === 0 ? [] : snap.moves;
+        const last = moves.length > 0 && moves.length === event.sequence ? (moves.at(-1) ?? null) : event.sequence === 0 ? null : confirmedLastMove;
         return update({
-          ...confirm(decodeGameState(event.state), event.sequence === 0 ? null : confirmedLastMove),
+          ...confirm(decodeGameState(event.state), last),
+          moves,
           status: event.status,
           turn: event.turn,
           clocks: event.clocks,
@@ -68,16 +73,20 @@ export function createOnlineSession(deps: OnlineSessionDeps): OnlineSession {
           sequence: event.sequence,
           opponentConnected: event.status !== 'WAITING_PLAYERS' && event.status !== 'DISCONNECTED_GRACE_PERIOD',
         });
+      }
       case 'SESSION_ISSUED':
         return update({ myPlayer: event.player });
-      case 'MOVE_ACCEPTED':
+      case 'MOVE_ACCEPTED': {
+        const move = { board: event.move.macroIndex, cell: event.move.microIndex };
         return update({
-          ...confirm(decodeGameState(event.state), { board: event.move.macroIndex, cell: event.move.microIndex }),
+          ...confirm(decodeGameState(event.state), move),
+          moves: event.sequence === snap.moves.length + 1 ? [...snap.moves, move] : snap.moves,
           turn: event.turn,
           clocks: event.clocks,
           clocksAt: deps.now(),
           sequence: event.sequence,
         });
+      }
       case 'MOVE_REJECTED':
         return update({ ...confirm(decodeGameState(event.state)), lastError: event.reason });
       case 'CLOCK_UPDATE':
