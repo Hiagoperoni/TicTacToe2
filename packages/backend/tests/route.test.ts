@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { FALLBACK_TIME_CONTROL, parseRoute, resolveTimeControl } from '../src/http/route';
+import { FALLBACK_TIME_CONTROL, GHOST_PATH, lobbyName, parseRoute, resolveTimeControl } from '../src/http/route';
 
 const ROOM = 'c0b00000-0000-4000-8000-0000000000aa';
 const at = (path: string) => parseRoute(new URL(`https://edge.test${path}`));
@@ -27,5 +27,14 @@ describe('rota do Worker (SPEC-004 §4.1 item 8)', () => {
     expect(resolveTimeControl(null, 'bullet')).toBe('bullet');
     expect(resolveTimeControl(null, 'inexistente')).toBe(FALLBACK_TIME_CONTROL);
     expect(resolveTimeControl(null, undefined)).toBe(FALLBACK_TIME_CONTROL);
+  });
+
+  it('SPEC-008: /lobby com tc opcional; caminho interno do bot nunca é rota pública', () => {
+    expect(at('/lobby')).toEqual({ kind: 'lobby', timeControl: null });
+    expect(at('/lobby?tc=rapid')).toEqual({ kind: 'lobby', timeControl: 'rapid' });
+    expect(at('/lobby?tc=x')).toMatchObject({ kind: 'error', status: 400 });
+    expect(at('/lobby/x')).toMatchObject({ kind: 'error', status: 404 });
+    expect(at(GHOST_PATH)).toMatchObject({ kind: 'error', status: 404 });
+    expect(lobbyName('blitz')).toBe('lobby:blitz');
   });
 });

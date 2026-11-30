@@ -6,7 +6,8 @@
 
 import type { ServerEvent } from '@ttt/shared/contracts';
 import type { TimeControlId } from '../clock/fischer';
-import { parseRoute, resolveTimeControl } from '../http/route';
+import { GHOST_PATH, parseRoute, resolveTimeControl } from '../http/route';
+import { parseGhostRequest } from './ghost-request';
 import type { CloseCode, ConnectionId, Now, RoomScheduler, RoomStore, RoomTransport } from '../ports';
 import { createRoomEngine, type RoomEngine } from '../room/engine';
 import type { RoomSnapshot } from '../room/snapshot';
@@ -52,7 +53,7 @@ export function connectionOf(ws: HibernatableSocket): ConnectionId | null {
   return typeof conn === 'string' ? conn : null;
 }
 
-function trySend(ws: HibernatableSocket, raw: string): void {
+export function trySend(ws: HibernatableSocket, raw: string): void {
   try {
     ws.send(raw);
   } catch {
@@ -109,7 +110,8 @@ export class StorageStore implements RoomStore<RoomSnapshot> {
 }
 
 const decoder = new TextDecoder();
-const asText = (message: string | ArrayBuffer): string => (typeof message === 'string' ? message : decoder.decode(message));
+export const textOf = (message: string | ArrayBuffer): string => (typeof message === 'string' ? message : decoder.decode(message));
+const asText = textOf;
 const plain = (status: number, code: string): Response => new Response(code, { status });
 
 export class RoomDO {
@@ -123,7 +125,9 @@ export class RoomDO {
   ) {}
 
   async fetch(request: Request): Promise<Response> {
-    const route = parseRoute(new URL(request.url));
+    const url = new URL(request.url);
+    if (url.pathname === GHOST_PATH) return this.seedGhost(request);
+    const route = parseRoute(url);
     if (route.kind !== 'room') return plain(400, 'BAD_ROUTE');
     if (!this.env.RESUME_SECRET) return plain(500, 'MISCONFIGURED');
     const stored = await this.ctx.storage.get<RoomMeta>(STORAGE_KEYS.meta);
@@ -136,6 +140,25 @@ export class RoomDO {
     this.ctx.acceptWebSocket(server);
     server.serializeAttachment({ conn: this.runtime.newId() });
     return this.runtime.upgrade(client);
+  }
+
+  /**
+   * SPEC-008 §4.2: o lobby cria a sala já com o Ghost Bot. Só via stub interno
+   * (o Worker público responde 404/405 a este caminho). Sala existente ⇒ 409.
+   */
+  private async seedGhost(request: Request): Promise<Response> {
+    if (request.method !== 'POST') return plain(405, 'METHOD_NOT_ALLOWED');
+    if (!this.env.RESUME_SECRET) return plain(500, 'MISCONFIGURED');
+    const body = parseGhostRequest(await request.text());
+    if (body === null) return plain(400, 'BAD_GHOST_REQUEST');
+    return this.serialValue(async () => {
+      if ((await this.ctx.storage.get<RoomMeta>(STORAGE_KEYS.meta)) !== undefined) return plain(409, 'ROOM_EXISTS');
+      await this.ctx.storage.put<RoomMeta>(STORAGE_KEYS.meta, { roomId: body.roomId, timeControl: body.timeControl });
+      this.engine = null;
+      const engine = await this.ensureEngine();
+      if (engine === null || !(await engine.seedGhost(body.seed))) return plain(409, 'ROOM_EXISTS');
+      return plain(201, 'CREATED');
+    });
   }
 
   webSocketMessage(ws: HibernatableSocket, message: string | ArrayBuffer): Promise<void> {
@@ -163,6 +186,16 @@ export class RoomDO {
       if (engine !== null) await fn(engine, conn);
     });
     this.queue = run.catch(() => undefined);
+    return run;
+  }
+
+  /** Mesma fila serial, devolvendo um valor (criação da sala do bot). */
+  private serialValue<T>(fn: () => Promise<T>): Promise<T> {
+    const run = this.queue.then(fn);
+    this.queue = run.then(
+      () => undefined,
+      () => undefined,
+    );
     return run;
   }
 

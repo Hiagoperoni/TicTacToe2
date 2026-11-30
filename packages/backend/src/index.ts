@@ -6,6 +6,7 @@
 import { createWorker } from './worker';
 
 export { RoomDO } from './adapters/durable-object';
+export { LobbyDO } from './adapters/lobby-durable-object';
 
 const worker = createWorker({ now: () => Date.now() });
 

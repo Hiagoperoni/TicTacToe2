@@ -1,11 +1,11 @@
 /**
  * Lógica do Worker de borda (SPEC-004 B7 · §4.1 item 8 · ADR-009). Valida rota, upgrade,
- * origem e 5 conexões/s por chave opaca; encaminha ao `RoomDO` por `idFromName`.
+ * origem e 5 conexões/s por chave opaca; encaminha ao `RoomDO` por `idFromName` (ou ao `LobbyDO` do modo — SPEC-008).
  * Nunca loga nem persiste IP (R4.8).
  */
 
 import { LIMITS, createRateWindow, hit, type RateWindow } from './net/limits';
-import { parseRoute } from './http/route';
+import { lobbyName, parseRoute, resolveTimeControl } from './http/route';
 import type { Now } from './ports';
 import type { RoomEnv } from './runtime/cf';
 
@@ -68,6 +68,11 @@ export function createWorker(deps: WorkerDeps) {
       windows.set(key, rate.window);
       if (!rate.allowed) return reply(429, 'TOO_MANY_CONNECTIONS', { 'retry-after': '1' });
 
+      if (route.kind === 'lobby') {
+        if (env.LOBBY === undefined) return reply(500, 'MISCONFIGURED');
+        const tc = resolveTimeControl(route.timeControl, env.DEFAULT_TIME_CONTROL);
+        return env.LOBBY.get(env.LOBBY.idFromName(lobbyName(tc))).fetch(request);
+      }
       return env.ROOM.get(env.ROOM.idFromName(route.roomId)).fetch(request);
     },
   };

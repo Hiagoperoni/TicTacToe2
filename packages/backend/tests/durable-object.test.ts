@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { decodeGameState } from '@ttt/shared/contracts';
 import { legalMoves } from '@ttt/shared/domain';
 import { RoomDO, STORAGE_KEYS, type RoomMeta } from '../src/adapters/durable-object';
+import { GHOST_PATH } from '../src/http/route';
 import type { RoomSnapshot } from '../src/room/snapshot';
 import type { RoomEnv } from '../src/runtime/cf';
 import { FakeSocket, FakeState, UPGRADED, fakeRuntime } from './support/fake-durable-object';
@@ -173,5 +174,23 @@ describe('RoomDO — adaptador Durable Object (SPEC-004 B7 · teste 9)', () => {
     await expect(ctx.holder.room.webSocketMessage(stray, '{"type":"READY"}')).resolves.toBeUndefined();
     expect(stray.sent).toEqual([]);
     expect(ctx.snapshot()?.status).toBe('READY_CHECK');
+  });
+
+  it('SPEC-008: caminho interno cria a sala do bot uma vez (201, depois 409); corpo ruim ⇒ 400; GET ⇒ 405', async () => {
+    const ctx = setup();
+    const ghost = (body: unknown, method = 'POST') =>
+      ctx.holder.room.fetch(new Request(`https://room.internal${GHOST_PATH}`, method === 'POST' ? { method, body: JSON.stringify(body) } : { method }));
+    expect((await ghost(null, 'GET')).status).toBe(405);
+    expect((await ghost({ roomId: ROOM, timeControl: 'bullet' })).status).toBe(400);
+    expect((await ghost({ roomId: ROOM, timeControl: 'bullet', seed: 7, extra: 1 })).status).toBe(400);
+    expect((await ghost({ roomId: ROOM, timeControl: 'bullet', seed: 7 })).status).toBe(201);
+    expect((await ghost({ roomId: ROOM, timeControl: 'bullet', seed: 8 })).status).toBe(409);
+    expect(ctx.snapshot()).toMatchObject({ botSeed: 7, timeControl: 'bullet', status: 'WAITING_PLAYERS' });
+    expect(ctx.state.storage.alarm).not.toBeNull();
+
+    const human = await ctx.connect();
+    await ctx.send(human, { type: 'JOIN_ROOM', roomId: ROOM, token: '' });
+    await ctx.send(human, { type: 'READY' });
+    expect(ctx.snapshot()?.status).toBe('IN_PROGRESS');
   });
 });
