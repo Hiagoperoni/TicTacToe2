@@ -1,5 +1,7 @@
 # SPEC-003 — Interface jogável (UX mobile, game feel e cliente da IA)
 
+> **Status (28/11/2026):** Protótipo inicial entregue e auditado. Os débitos de produção, direção visual e ergonomia PC/Mobile identificados na revisão passam a ser **evoluídos e substituídos pela [`SPEC-005`](SPEC-005-experiencia-polida-e-core-loop.md)** conforme o [`ADR-008`](../adr/ADR-008-direcao-visual-multiplataforma-e-assets.md).
+
 Fonte: [`base/05-ux-mobile-gamefeel-ai-harness.md`](base/05-ux-mobile-gamefeel-ai-harness.md),
 [`docs/prd/PRD.md`](../prd/PRD.md) §4.1–4.2, §7.1, §7.3,
 [`docs/tdd/TDD.md`](../tdd/TDD.md) §1.2 e §6.3,

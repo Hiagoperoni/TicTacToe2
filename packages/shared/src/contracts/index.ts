@@ -1,7 +1,6 @@
 /**
- * Contratos client ↔ rede (SPEC-004 §1). Frontend e backend conversam
- * EXCLUSIVAMENTE por aqui: `@ttt/shared/contracts`.
- * Schemas Zod: validação na fronteira; tipos derivados, nunca duplicados.
+ * Contratos client ↔ engine/rede (SPEC-004 / SPEC-005).
+ * Frontend e backend conversam EXCLUSIVAMENTE por `@ttt/shared/contracts`.
  */
 
 export {
@@ -23,3 +22,20 @@ export type {
   RoomStatus,
 } from './server-protocol';
 export type { OnlineSnapshot, OnlineSession } from './online-session';
+export type { AiRequest, AiResponse, AiPort } from './ai-worker';
+export type {
+  MatchMode,
+  GameSnapshot,
+  GameSession,
+  ResetOptions,
+} from './game-session';
+export { DEFAULT_PREFERENCES, DEFAULT_STATS } from './preferences';
+export type {
+  ThemeId,
+  MobileInputMode,
+  UserPreferences,
+  LocalStats,
+  PreferencesPort,
+} from './preferences';
+export type { HapticEvent, HapticsPort } from './feedback';
+export { createLocalSession } from '../session/local-session';
