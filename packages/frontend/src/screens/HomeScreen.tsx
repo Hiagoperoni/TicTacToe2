@@ -2,14 +2,15 @@
  * Tela inicial minimalista (SPEC-005 R5.5): escolha de modo, dificuldade e lado.
  */
 
+import type { ReactNode } from 'react';
 import { COPY, timeControlLabel } from '../copy/pt-br';
 import type { Difficulty } from '@ttt/shared/ai/difficulty';
 import { TIME_CONTROL_IDS, type LocalStats, type MatchMode, type ThemeId, type TimeControlId } from '@ttt/shared/contracts';
 import type { Player } from '@ttt/shared/domain';
 import { Mark } from '../ui/marks';
 
-/** Modo escolhido na Home: partidas locais ou o online (SPEC-008). */
-export type HomeMode = MatchMode | 'online';
+/** Modo escolhido na Home: partidas locais, o online (SPEC-008) ou os puzzles (SPEC-010). */
+export type HomeMode = MatchMode | 'online' | 'puzzles';
 
 export interface HomeScreenProps {
   readonly mode: HomeMode;
@@ -30,6 +31,9 @@ export interface HomeScreenProps {
   readonly onOpenSettings: () => void;
   readonly onToggleTheme: () => void;
   readonly onToggleSound: () => void;
+  /** SPEC-010: card do Desafio do dia (sempre visível) e painel de treino. */
+  readonly daily?: ReactNode;
+  readonly puzzles?: ReactNode;
 }
 
 const DIFFICULTIES: readonly { readonly id: Difficulty; readonly label: string }[] = [
@@ -58,6 +62,8 @@ export function HomeScreen({
   onOpenSettings,
   onToggleTheme,
   onToggleSound,
+  daily,
+  puzzles,
 }: HomeScreenProps) {
   return (
     <section className="home" data-testid="home-screen">
@@ -101,6 +107,8 @@ export function HomeScreen({
         <p className="home__subtitle">Cada jogada envia seu oponente para o próximo quadrante.</p>
       </div>
 
+      {daily}
+
       <div className="home__card">
         <div>
           <div className="home__field-label">Modo de jogo</div>
@@ -121,7 +129,7 @@ export function HomeScreen({
               aria-pressed={mode === 'local-2p'}
               onClick={() => onModeChange('local-2p')}
             >
-              2 Jogadores
+              A dois
             </button>
             <button
               type="button"
@@ -131,6 +139,15 @@ export function HomeScreen({
               onClick={() => onModeChange('online')}
             >
               {COPY.online.mode}
+            </button>
+            <button
+              type="button"
+              className="segmented__item"
+              data-testid="mode-puzzles"
+              aria-pressed={mode === 'puzzles'}
+              onClick={() => onModeChange('puzzles')}
+            >
+              {COPY.puzzles.mode}
             </button>
           </div>
         </div>
@@ -208,6 +225,8 @@ export function HomeScreen({
               {COPY.online.invite}
             </button>
           </>
+        ) : mode === 'puzzles' ? (
+          puzzles
         ) : (
           <button type="button" className="primary-btn" data-testid="start-game" onClick={onStart}>
             Jogar partida
