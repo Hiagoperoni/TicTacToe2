@@ -263,8 +263,6 @@ export function App(props: AppProps = {}) {
         <GameScreen
           snapshot={snapshot}
           inputMode={effectiveInputMode}
-          theme={prefs.theme}
-          soundEnabled={prefs.soundEnabled}
           shaking={shaking}
           fxBurst={fxBurst}
           onPlay={handlePlay}
@@ -273,8 +271,6 @@ export function App(props: AppProps = {}) {
           onUndo={undo}
           onReset={startNewMatch}
           onBackHome={() => setScreen('home')}
-          onToggleTheme={() => updatePrefs({ theme: prefs.theme === 'light' ? 'dark' : 'light' })}
-          onToggleSound={() => updatePrefs({ soundEnabled: !prefs.soundEnabled })}
           onOpenSettings={() => setShowSettings(true)}
         />
       )}

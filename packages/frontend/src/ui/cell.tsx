@@ -12,6 +12,8 @@ export interface CellProps {
   readonly selected: boolean;
   readonly isLastMove: boolean;
   readonly finalized: boolean;
+  /** Jogada legal nesta célula agora (SPEC-007 R7.9). */
+  readonly playable?: boolean;
   readonly disabled: boolean;
   readonly onPress: (move: { readonly board: number; readonly cell: number }) => void;
   readonly onHover?: (move: { readonly board: number; readonly cell: number } | null) => void;
@@ -31,6 +33,7 @@ export function Cell({
   selected,
   isLastMove,
   finalized,
+  playable = true,
   disabled,
   onPress,
   onHover,
@@ -61,6 +64,8 @@ export function Cell({
       data-status={status}
       data-selected={selected ? 'true' : 'false'}
       data-last-move={isLastMove ? 'true' : 'false'}
+      data-playable={playable ? 'true' : 'false'}
+      aria-disabled={!playable && !(disabled || finalized) ? 'true' : undefined}
       disabled={disabled || finalized}
       aria-label={label}
       onClick={() => onPress({ board, cell })}

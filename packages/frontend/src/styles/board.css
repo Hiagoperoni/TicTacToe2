@@ -23,7 +23,7 @@
   align-items: center;
   justify-content: center;
   gap: 10px;
-  width: min(calc(96cqh - 38px), 98cqw, 560px);
+  width: min(calc(100cqh - 40px), 100cqw, 640px);
   max-width: 100%;
   user-select: none;
 }
@@ -32,72 +32,114 @@
   position: relative;
   display: grid;
   grid-template-columns: repeat(3, 1fr);
-  gap: 4px;
   width: 100%;
   aspect-ratio: 1;
-  padding: 5px;
-  background: var(--line-macro);
-  border-radius: var(--radius-lg);
-  box-shadow: var(--shadow-board);
   animation: board-enter 200ms var(--ease-out) both;
+}
+
+/* ——— "#" grande e "#" pequeno (SPEC-007 R7.1) ——— */
+
+.ttt-gridlines {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+  pointer-events: none;
+  fill: none;
+  stroke-linecap: round;
+}
+
+.ttt-gridlines--macro {
+  z-index: 1;
+  stroke: var(--line-macro);
+  stroke-width: var(--line-macro-width);
+}
+
+.ttt-gridlines--micro {
+  stroke: var(--line-micro);
+  stroke-width: var(--line-micro-width);
+  transition: stroke var(--dur-mid) var(--ease-out);
 }
 
 .ttt-quadrant {
   position: relative;
   display: grid;
-  padding: clamp(3px, 0.9vmin, 6px);
-  background: var(--bg-surface);
-  border-radius: 6px;
-  transition: opacity var(--dur-mid) var(--ease-out), background-color var(--dur-mid) var(--ease-out),
-    box-shadow var(--dur-mid) var(--ease-out);
+  padding: var(--quadrant-pad);
+  transition: opacity var(--dur-mid) var(--ease-out);
 }
 
 .ttt-quadrant__grid {
+  position: relative;
   display: grid;
   grid-template-columns: repeat(3, 1fr);
   width: 100%;
   height: 100%;
+  isolation: isolate;
+  --q-tint: transparent;
 }
 
-.ttt-quadrant--active {
-  box-shadow: inset 0 0 0 2.5px var(--accent-active);
+/* Fundo de estado do quadrante, um pouco maior que o "#" pequeno, para que os
+   traços terminem dentro da área tingida (lê como "#", não como tabela). */
+.ttt-quadrant__grid::before {
+  content: '';
+  position: absolute;
+  inset: calc(var(--quadrant-pad) * -0.6);
+  z-index: -1;
+  border-radius: var(--radius-md);
+  background: var(--q-tint);
+  outline: 2px solid transparent;
+  transition: background-color var(--dur-mid) var(--ease-out), outline-color var(--dur-mid) var(--ease-out);
+}
+
+/* Onde se pode jogar: fundo de destaque + "#" na cor de ação (R7.2) */
+.ttt-quadrant--playable .ttt-quadrant__grid {
+  --q-tint: var(--accent-active-soft);
+}
+
+.ttt-quadrant--playable .ttt-gridlines--micro {
+  stroke: var(--line-micro-active);
+}
+
+.ttt-quadrant--active .ttt-quadrant__grid::before {
   animation: active-pulse var(--pulse-hz) ease-in-out infinite alternate;
 }
 
+/* Onde NÃO se pode jogar: esmaece em direção ao canvas, nunca clareia */
 .ttt-board:not([data-free-move='true']) .ttt-quadrant--overview:not(.ttt-quadrant--active):not(.ttt-quadrant--finalized) {
-  opacity: 0.42;
-  pointer-events: none;
+  opacity: var(--dim-inactive);
 }
 
-.ttt-board[data-free-move='true'] .ttt-quadrant--overview:not(.ttt-quadrant--finalized) {
-  box-shadow: inset 0 0 0 1.5px rgb(14 165 233 / 0.4);
+/* Preview de destino: contorno tracejado, sem preenchimento (R7.7) */
+.ttt-quadrant--destination .ttt-quadrant__grid::before {
+  outline: 2px dashed var(--accent-preview);
 }
 
-.ttt-quadrant--destination {
-  box-shadow: inset 0 0 0 2.5px var(--accent-preview) !important;
-  background: var(--accent-preview-soft);
-}
-
-.ttt-quadrant--wave::after {
+.ttt-quadrant--wave .ttt-quadrant__grid::after {
   content: '';
   position: absolute;
-  inset: 0;
-  border-radius: 6px;
+  inset: calc(var(--quadrant-pad) * -0.6);
+  border-radius: var(--radius-md);
   border: 2px solid var(--accent-active);
   pointer-events: none;
   animation: wave-out 460ms var(--ease-out) both;
 }
 
-.ttt-quadrant--won-x {
-  background: color-mix(in srgb, var(--bg-surface) 88%, var(--mark-x) 12%);
+.ttt-quadrant--won-x .ttt-quadrant__grid {
+  --q-tint: var(--mark-x-soft);
 }
 
-.ttt-quadrant--won-o {
-  background: color-mix(in srgb, var(--bg-surface) 88%, var(--mark-o) 12%);
+.ttt-quadrant--won-o .ttt-quadrant__grid {
+  --q-tint: var(--mark-o-soft);
 }
 
-.ttt-quadrant--finalized .ttt-cell {
-  opacity: 0.28;
+.ttt-quadrant--finalized .ttt-cell,
+.ttt-quadrant--finalized .ttt-gridlines--micro {
+  opacity: var(--dim-finalized-cells);
+}
+
+.ttt-quadrant--finalized .ttt-quadrant__grid .ttt-winline {
+  opacity: var(--dim-finalized-line);
 }
 
 /* ——— Sub-visão focada Mobile com Mini-Mapa ——— */
@@ -124,9 +166,8 @@
   animation: zoom-in 200ms var(--ease-spring) both;
 }
 
-.ttt-quadrant--focused .ttt-cell {
-  border-right-width: 1.5px;
-  border-bottom-width: 1.5px;
+.ttt-quadrant--focused .ttt-gridlines--micro {
+  stroke-width: calc(var(--line-micro-width) * 2);
 }
 
 /* ——— Mini-mapa macro 3×3 ——— */
@@ -180,29 +221,20 @@
   min-width: 0;
   min-height: 0;
   padding: 0;
-  border-right: 1px solid var(--line-micro);
-  border-bottom: 1px solid var(--line-micro);
+  border-radius: 6px;
   touch-action: manipulation;
   transition: background-color var(--dur-fast) var(--ease-out), transform var(--dur-fast) var(--ease-out);
-}
-
-.ttt-cell:nth-child(3n) {
-  border-right: 0;
-}
-
-.ttt-cell:nth-child(n + 7) {
-  border-bottom: 0;
 }
 
 .ttt-cell--last {
   background: var(--last-move-bg);
 }
 
-.ttt-cell:not(:disabled):hover {
+.ttt-cell[data-playable='true']:hover {
   background: var(--accent-active-soft);
 }
 
-.ttt-cell:not(:disabled):active {
+.ttt-cell[data-playable='true']:active {
   transform: scale(0.92);
 }
 

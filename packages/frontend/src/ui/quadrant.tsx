@@ -4,6 +4,7 @@
 
 import { microStatus, type GameState, type MicroStatus, type Move } from '@ttt/shared/domain';
 import { Cell } from './cell';
+import { GridLines } from './grid-lines';
 import { FinalOverlay } from './highlights';
 import { WinLine } from './win-line';
 
@@ -14,6 +15,8 @@ export interface QuadrantProps {
   readonly variant: QuadrantVariant;
   readonly state: GameState;
   readonly isActive: boolean;
+  /** Quadrante recebe jogada agora (ativo ou jogada livre) — SPEC-007 R7.9. */
+  readonly isPlayable?: boolean;
   readonly isDestination?: boolean;
   readonly isWave?: boolean;
   readonly disabled?: boolean;
@@ -28,6 +31,7 @@ export function Quadrant({
   variant,
   state,
   isActive,
+  isPlayable = isActive,
   isDestination = false,
   isWave = false,
   disabled = false,
@@ -43,6 +47,7 @@ export function Quadrant({
     'ttt-quadrant',
     `ttt-quadrant--${variant}`,
     isActive ? 'ttt-quadrant--active' : '',
+    isPlayable && !finalized ? 'ttt-quadrant--playable' : '',
     isDestination ? 'ttt-quadrant--destination' : '',
     isWave ? 'ttt-quadrant--wave' : '',
     finalized ? 'ttt-quadrant--finalized' : '',
@@ -54,6 +59,7 @@ export function Quadrant({
 
   const cells = [];
   for (let cell = 0; cell < 9; cell += 1) {
+    const occupied = ((state.x[board] | state.o[board]) & (1 << cell)) !== 0;
     const isLast = lastMove !== undefined && lastMove !== null && lastMove.board === board && lastMove.cell === cell;
     cells.push(
       <Cell
@@ -64,6 +70,7 @@ export function Quadrant({
         selected={!finalized && selectedCell === cell}
         isLastMove={isLast}
         finalized={finalized}
+        playable={isPlayable && !finalized && !occupied && state.status === 'in_progress'}
         disabled={disabled || finalized}
         onPress={onCellPress}
         onHover={onCellHover}
@@ -72,11 +79,20 @@ export function Quadrant({
   }
 
   return (
-    <section className={className} data-board={board} data-status={status} data-active={isActive ? 'true' : 'false'}>
-      {status === 'wonX' ? <WinLine mask={state.x[board]} winner={1} strokeWidth={4} /> : null}
-      {status === 'wonO' ? <WinLine mask={state.o[board]} winner={2} strokeWidth={4} /> : null}
+    <section
+      className={className}
+      data-board={board}
+      data-status={status}
+      data-active={isActive ? 'true' : 'false'}
+      data-playable={isPlayable && !finalized ? 'true' : 'false'}
+    >
+      <div className="ttt-quadrant__grid">
+        <GridLines variant="micro" />
+        {cells}
+        {status === 'wonX' ? <WinLine mask={state.x[board]} winner={1} strokeWidth={4} /> : null}
+        {status === 'wonO' ? <WinLine mask={state.o[board]} winner={2} strokeWidth={4} /> : null}
+      </div>
       {finalized ? <FinalOverlay board={board} status={status} /> : null}
-      <div className="ttt-quadrant__grid">{cells}</div>
     </section>
   );
 }

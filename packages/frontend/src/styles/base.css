@@ -143,3 +143,20 @@ button:disabled {
 .secondary-btn:active {
   transform: scale(0.98);
 }
+
+.icon-btn--square {
+  width: 40px;
+  height: 40px;
+  padding: 0;
+}
+
+.ttt-icon {
+  width: 20px;
+  height: 20px;
+  flex: none;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}

@@ -96,6 +96,7 @@ tsconfig.json         paths @ttt/shared/* · include de packages/*
 - [x] SPEC-003 protótipo inicial de interface (evoluída pela SPEC-005 após auditoria)
 - [x] **Passo 1 — SPEC-005 experiência polida, minimalismo Claro/Escuro e core loop** (ADR-008)
 - [x] **Passo 2 — SPEC-006 publicação multiplataforma (PWA + Android + iOS via Capacitor)**
+- [x] SPEC-007 legibilidade do tabuleiro ("#" macro + "#" micro) e HUD enxuto, a partir de auditoria visual
 - [ ] **Passo 3 — SPEC-004 multiplayer serverless** (Trilha B, base 03) — spec escrita, após validação visual do jogo base
 - [ ] Zobrist + transposição · UTTT-FEN/replay DAN · mineração de puzzles
 - [ ] Pie Rule, relógio Fischer e variantes (bases 01/03/05)

@@ -4,10 +4,10 @@
 
 @keyframes active-pulse {
   from {
-    box-shadow: inset 0 0 0 2px color-mix(in srgb, var(--accent-active) 55%, transparent);
+    background-color: var(--accent-active-soft);
   }
   to {
-    box-shadow: inset 0 0 0 3px var(--accent-active);
+    background-color: color-mix(in srgb, var(--accent-active-soft), var(--accent-active) 12%);
   }
 }
 

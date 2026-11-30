@@ -124,17 +124,25 @@
 /* ——— HUD da Partida ——— */
 
 .game-hud {
-  display: flex;
+  display: grid;
+  grid-template-columns: auto 1fr auto;
   align-items: center;
-  justify-content: space-between;
+  justify-items: center;
   gap: 8px;
   padding-bottom: 6px;
 }
 
-.game-hud__group {
+.game-actions {
   display: flex;
-  align-items: center;
-  gap: 6px;
+  justify-content: center;
+  gap: 10px;
+  padding-top: 8px;
+}
+
+.game-actions .icon-btn {
+  height: 44px;
+  padding: 0 16px;
+  font-weight: 600;
 }
 
 .score-pill {
@@ -164,6 +172,22 @@
   opacity: 1;
 }
 
+.score-pill__mark {
+  display: inline-grid;
+  width: 14px;
+  height: 14px;
+}
+
+.score-pill__name {
+  color: var(--text-secondary);
+  font-weight: 600;
+}
+
+.score-pill__side strong {
+  min-width: 1ch;
+  text-align: center;
+}
+
 .score-pill__x {
   color: var(--mark-x);
 }
@@ -177,20 +201,27 @@
   align-items: center;
   justify-content: center;
   gap: 8px;
-  min-height: 24px;
-  font-size: 13px;
-  font-weight: 600;
-  color: var(--text-secondary);
+  min-height: 28px;
+  font-size: 15px;
+  font-weight: 700;
+  color: var(--text-primary);
 }
 
-.turn-banner__dot {
-  width: 8px;
-  height: 8px;
-  border-radius: 50%;
-  background: var(--accent-active);
+.turn-banner__mark {
+  display: inline-grid;
+  width: 18px;
+  height: 18px;
 }
 
-.turn-banner__dot--thinking {
+.turn-banner__mark--x {
+  color: var(--mark-x);
+}
+
+.turn-banner__mark--o {
+  color: var(--mark-o);
+}
+
+.turn-banner__mark--thinking {
   animation: think-blink var(--pulse-hz) ease-in-out infinite alternate;
 }
 

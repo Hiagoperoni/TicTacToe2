@@ -2,6 +2,7 @@
  * Tela inicial minimalista (SPEC-005 R5.5): escolha de modo, dificuldade e lado.
  */
 
+import { COPY } from '../copy/pt-br';
 import type { Difficulty } from '@ttt/shared/ai/difficulty';
 import type { LocalStats, MatchMode, ThemeId } from '@ttt/shared/contracts';
 import type { Player } from '@ttt/shared/domain';
@@ -51,7 +52,7 @@ export function HomeScreen({
     <section className="home" data-testid="home-screen">
       <div className="home__topbar">
         <span className="home__badge" data-testid="home-stats">
-          {stats.wins}V · {stats.currentStreak} sequência
+          {COPY.home.stats(stats.wins, stats.currentStreak)}
         </span>
         <div className="home__actions-top">
           <button

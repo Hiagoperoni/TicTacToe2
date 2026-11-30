@@ -17,6 +17,8 @@ import {
 } from '@ttt/shared/domain';
 import type { MobileInputMode } from '@ttt/shared/contracts';
 import { confirmSelection, initialSelection, type SelectionState } from './interaction/two-step';
+import { COPY } from '../copy/pt-br';
+import { GridLines } from './grid-lines';
 import { ghostBoardOf } from './highlights';
 import { handleGridKeyDown } from './keyboard-nav';
 import { MiniMap } from './mini-map';
@@ -101,12 +103,12 @@ export function Board({
   const hint =
     previewMove !== null
       ? sendsToFreeMove
-        ? 'envia para jogada livre'
-        : `envia oponente ao quadrante ${previewMove.cell + 1}`
+        ? COPY.hint.sendsFree
+        : COPY.hint.sendsTo(previewMove.cell)
       : isFreeMove
-        ? 'Jogada livre — escolha qualquer quadrante aberto'
+        ? COPY.hint.free
         : state.activeBoard !== null && state.status === 'in_progress'
-          ? `Jogue no quadrante ${state.activeBoard + 1}`
+          ? COPY.hint.playIn(state.activeBoard)
           : null;
 
   if (inputMode === 'zoom-two-step' && zoomedBoard !== null) {
@@ -138,8 +140,8 @@ export function Board({
         <div className="ttt-board__bar">
           <span className="ttt-board__hint" data-visible="true" data-free={sendsToFreeMove ? 'true' : 'false'} data-testid="board-hint" role="status">
             {selectedMove !== null
-              ? `2º toque confirma (${sendsToFreeMove ? 'envia jogada livre' : `envia ao Q${selectedMove.cell + 1}`})`
-              : 'Toque para selecionar'}
+              ? COPY.hint.confirm(sendsToFreeMove ? COPY.hint.sendsFree : COPY.hint.sendsTo(selectedMove.cell))
+              : COPY.hint.tapToSelect}
           </span>
         </div>
       </div>
@@ -153,6 +155,7 @@ export function Board({
           const status: MicroStatus = microStatus(state, board);
           const finalized = status !== 'active';
           const isActive = !finalized && state.status === 'in_progress' && state.activeBoard === board;
+          const isPlayable = isActive || (isFreeMove && !finalized);
           return (
             <Quadrant
               key={board}
@@ -160,6 +163,7 @@ export function Board({
               variant="overview"
               state={state}
               isActive={isActive}
+              isPlayable={isPlayable}
               isDestination={!finalized && destinationBoard === board && !sendsToFreeMove}
               isWave={lastMove !== undefined && lastMove !== null && lastMove.board === board}
               disabled={disabled}
@@ -170,6 +174,7 @@ export function Board({
             />
           );
         })}
+        <GridLines variant="macro" />
         {state.status === 'wonX' ? <WinLine mask={state.macroX} winner={1} strokeWidth={3.2} /> : null}
         {state.status === 'wonO' ? <WinLine mask={state.macroO} winner={2} strokeWidth={3.2} /> : null}
       </div>

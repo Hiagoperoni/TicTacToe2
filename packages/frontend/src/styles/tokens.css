@@ -14,8 +14,17 @@
   --text-primary: #111827;
   --text-secondary: #5b6475;
 
-  --line-micro: #dce2ec;
-  --line-macro: #242c3a;
+  --line-micro: #c4ccd8;
+  --line-micro-active: #0284c7;
+  --line-macro: #1f2937;
+
+  /* "#" do tabuleiro (SPEC-007 R7.1): espessuras em px de tela (stroke não escala) */
+  --line-macro-width: clamp(3.5px, 1.1cqmin, 6px);
+  --line-micro-width: clamp(1.25px, 0.38cqmin, 2px);
+  --quadrant-pad: clamp(6px, 2.4cqmin, 16px);
+  --dim-inactive: 0.38;
+  --dim-finalized-cells: 0.18;
+  --dim-finalized-line: 0.35;
 
   --mark-x: #2563eb;
   --mark-x-soft: rgb(37 99 235 / 0.11);
@@ -61,8 +70,9 @@
   --text-primary: #f3f4f6;
   --text-secondary: #9ca3af;
 
-  --line-micro: #273042;
-  --line-macro: #475569;
+  --line-micro: #3b475c;
+  --line-micro-active: #7dd3fc;
+  --line-macro: #94a3b8;
 
   --mark-x: #60a5fa;
   --mark-x-soft: rgb(96 165 250 / 0.16);
