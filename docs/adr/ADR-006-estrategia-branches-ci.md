@@ -1,6 +1,6 @@
 # ADR-006 — Estratégia de Branches, Merges e CI
 
-- **Status:** Accepted
+- **Status:** Aceita
 - **Data:** 2026-10-28
 - **Issue:** [TIC-15](https://linear.app/tictactoe2/issue/TIC-15)
 - **Decisores:** O Mais (Tech Lead), Hiago
@@ -29,9 +29,11 @@ Dois níveis de branch protegida e feature branches por task:
 
 `fix/<TIC-XX>-<slug>` a partir de `main`; PR para `main` (review Tech Lead); **backport obrigatório** para `quality` imediatamente.
 
-### Proteções aplicadas (GitHub, já ativas)
+### Proteções a aplicar (GitHub)
 
-Aplicadas em `main` e `quality`:
+> Auditoria de 30/11/2026: a API de branch protection retorna 404 para `main` e `quality` — as proteções abaixo **ainda não estão ativas** e dependem de CI existir (status checks). Aplicar junto com a SPEC de CI.
+
+Alvo em `main` e `quality`:
 - Pull request obrigatório + 1 approving review; dismiss de reviews obsoletas.
 - Status checks obrigatórios (`strict: true` — branch precisa estar atualizada com a base).
 - Linear history (sem merge commits nativos nas protegidas; feature branches podem ter).
@@ -47,7 +49,7 @@ Aplicadas em `main` e `quality`:
 
 - ✅ Ambiente de QA agregado (`quality`) antes de produção; #PR gate em tudo.
 - ✅ Histórico linear e auditável em `main`/`quality`.
-- ⚠️ CI precisa existir de fato em PRs (status checks hoje vazios;SPEC do CI é próximo passo — ver SPEC de CI).
+- ⚠️ CI precisa existir de fato em PRs (status checks hoje vazios; a SPEC de CI é o próximo passo).
 - ⚠️ Skills de workflow do time devem apontar a base de features para `quality`.
 
 ## Alternativas consideradas
