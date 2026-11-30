@@ -27,6 +27,8 @@ export interface OnlineSnapshot {
   readonly connection: ConnectionState;
   readonly result: OnlineResult | null;
   readonly lastError: string | null;
+  /** SPEC-008 §2.3: última jogada (confirmada ou a otimista pendente); `null` no início. */
+  readonly lastMove: Move | null;
 }
 
 export interface OnlineSession {

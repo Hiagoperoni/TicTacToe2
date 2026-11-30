@@ -51,6 +51,23 @@ describe('OnlineSession sobre RoomClient + MockRoom (SPEC-004 A3)', () => {
     expect(stateKey(ctx.snap().state)).toBe(stateKey(ctx.room.state));
   });
 
+  it('lastMove: otimista na hora, confirmada e depois a do oponente; rollback restaura (SPEC-008 §2.3)', async () => {
+    const ctx = setup();
+    await startGame(ctx);
+    expect(ctx.snap().lastMove).toBeNull();
+    const move = firstLegal(ctx);
+    ctx.session.submit(move);
+    expect(ctx.snap().lastMove).toEqual(move);
+    await flush();
+    const reply = ctx.snap().lastMove;
+    expect(reply).not.toEqual(move); // oponente automático respondeu
+    expect(reply).not.toBeNull();
+    ctx.room.rejectNext('ILLEGAL_MOVE');
+    ctx.session.submit(firstLegal(ctx));
+    await flush();
+    expect(ctx.snap().lastMove).toEqual(reply);
+  });
+
   it('MOVE_REJECTED desfaz a jogada otimista e expõe o motivo', async () => {
     const ctx = setup();
     await startGame(ctx);

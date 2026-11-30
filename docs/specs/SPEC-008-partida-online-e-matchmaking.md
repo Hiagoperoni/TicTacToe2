@@ -7,9 +7,10 @@ Fonte: [`docs/prd/PRD.md`](../prd/PRD.md) §3 (personas Alex e Leo), §5.2 ·
 [ADR-009](../adr/ADR-009-runtime-multiplayer-durable-objects.md) ·
 **[ADR-010](../adr/ADR-010-matchmaking-lobby-e-ghost-bot-transparente.md)** (decisões desta SPEC).
 
-Status (30/11/2026): **Aprovada pelo dono** (bot identificado aceito). **Trilha B
-completa (B0–B4)**, validada em `wrangler dev` (pareamento, fallback do bot em 15,1 s,
-reflexões de 1,3–3,0 s, desistência). Trilha A pendente. Issue Linear: a criar.
+Status (30/11/2026): **Implementada.** Trilha B (B0–B4) e Trilha A (A1–A5)
+validadas em `wrangler dev` + navegador real: pareamento entre duas abas, bot após a
+espera da fila, convite por link, queda com W.O., retomada após recarregar a página e
+desistência. Issue Linear: a criar.
 
 Papel no roadmap: fecha o item "Tela de partida online + matchmaking/Ghost
 Bot". Depois desta SPEC, o jogo online fica utilizável de ponta a ponta. Só
@@ -294,6 +295,21 @@ Contas, Glicko-2, janela ΔMMR e leaderboards (SPEC de rating + Supabase);
 anti-abuso de pareamento (base03 §7.1); lobbies por região (`locationHint`);
 bot mais forte que o teto do Free (busca fatiada em alarmes ou Workers Paid);
 revanche na mesma sala; espectadores; Discord Activity; Pie Rule.
+
+## 7.1 Achados da auditoria visual e do e2e (A4/A5) e correções
+
+| # | Crítica (jogador que odeia o gênero) | Correção |
+| :- | :--- | :--- |
+| V1 | Ritmos quebram linha de forma desigual em 375 px ("Rápido 3+3" em duas linhas) | nome e ritmo empilhados em todos (`segmented__item--stacked`) |
+| V2 | "Sua vez" sem a marca; depois do fim ainda diz "Sua vez" | marca da vez no banner; "Partida encerrada" no fim |
+| V3 | No mock, o relógio "voltava no tempo" e o Bot respondia na hora | `MockRoom` com Fischer real (`now`, `clockFromUrl`) e reflexão (`opponentDelayMs`) |
+| V4 | Barras de relógio mais largas que o tabuleiro no desktop | largura máxima de 520 px |
+| E1 | Na pausa da graça, o banner dizia "Sua vez" com o tabuleiro travado | "Partida pausada" |
+| E2 | Recarregar a página no meio da partida perdia o jogo (o token ficava guardado sem uso) | `online/active-room.ts`: a aba guarda a partida e a retoma no carregamento se o token ainda existir |
+| E3 | Abrir o link de convite com o app já aberto não fazia nada (só o hash muda) | escuta `hashchange` |
+
+Modo mock para auditoria sem servidor: `npm run dev:mock -w @ttt/frontend`
+(`.env.mock` liga `VITE_ONLINE_TRANSPORT=mock`).
 
 ## 8. Débitos e riscos
 

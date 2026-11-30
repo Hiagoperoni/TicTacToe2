@@ -1,0 +1,241 @@
+/**
+ * Modo online (SPEC-008 §4.3): espera/convite, barras de jogador com relógio,
+ * avisos de conexão e confirmação de desistência. Só tokens (Claro/Escuro).
+ */
+
+/* ——— Espera (fila, convite, falha) ——— */
+
+.online-wait {
+  flex: 1 1 auto;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.online-wait__mode {
+  font-size: 14px;
+  font-weight: 700;
+  color: var(--text-secondary);
+}
+
+.online-wait__card {
+  flex: 1 1 auto;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 14px;
+  padding: 24px 18px;
+  text-align: center;
+}
+
+.online-wait__card .primary-btn,
+.online-wait__card .secondary-btn {
+  width: min(100%, 320px);
+}
+
+.online-wait__title {
+  margin: 0;
+  font-size: clamp(20px, 4.6vw, 26px);
+  font-weight: 800;
+  letter-spacing: -0.02em;
+}
+
+.online-wait__meta {
+  margin: 0;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--text-secondary);
+  font-variant-numeric: tabular-nums;
+}
+
+.online-wait__hint {
+  margin: 0;
+  max-width: 34ch;
+  font-size: 14px;
+  color: var(--text-secondary);
+}
+
+.online-wait__pulse {
+  width: 64px;
+  height: 64px;
+  border-radius: 50%;
+  border: 3px solid var(--accent-active-soft);
+  border-top-color: var(--accent-active);
+  animation: online-spin 900ms linear infinite;
+}
+
+.online-wait__dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--accent-active);
+  animation: think-blink var(--pulse-hz) ease-in-out infinite alternate;
+}
+
+@keyframes online-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+.invite-link {
+  width: min(100%, 420px);
+  padding: 12px 14px;
+  border-radius: var(--radius-md);
+  background: var(--bg-elevated);
+  border: 1px dashed var(--line-micro);
+  font-family: ui-monospace, 'SFMono-Regular', Menlo, Consolas, monospace;
+  font-size: 12px;
+  color: var(--text-secondary);
+  overflow-wrap: anywhere;
+  user-select: all;
+}
+
+/* ——— Seletor de ritmo na Home: nome e ritmo empilhados (cabe em 375 px) ——— */
+
+.segmented__item--stacked {
+  display: inline-flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 1px;
+  line-height: 1.1;
+}
+
+.segmented__item--stacked small {
+  font-size: 11px;
+  font-weight: 600;
+  opacity: 0.7;
+  font-variant-numeric: tabular-nums;
+}
+
+/* ——— Barras de jogador com relógio ——— */
+
+.player-clock {
+  width: min(100%, 520px);
+  margin-inline: auto;
+  display: grid;
+  grid-template-columns: auto 1fr auto;
+  align-items: center;
+  gap: 10px;
+  padding: 6px 10px;
+  border-radius: var(--radius-md);
+  background: var(--bg-surface);
+  border: 1px solid var(--line-micro);
+  transition: border-color var(--dur-fast) var(--ease-out), box-shadow var(--dur-fast) var(--ease-out);
+}
+
+.player-clock--active {
+  border-color: var(--accent-active);
+  box-shadow: 0 0 0 2px var(--accent-active-soft);
+}
+
+.player-clock__mark {
+  display: inline-grid;
+  width: 18px;
+  height: 18px;
+}
+
+.player-clock--x .player-clock__mark {
+  color: var(--mark-x);
+}
+
+.player-clock--o .player-clock__mark {
+  color: var(--mark-o);
+}
+
+.player-clock__name {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 14px;
+  font-weight: 700;
+}
+
+.player-clock__badge {
+  padding: 2px 8px;
+  border-radius: var(--radius-pill);
+  background: var(--bg-elevated);
+  color: var(--text-secondary);
+  font-size: 11px;
+  font-weight: 700;
+}
+
+.player-clock__time {
+  min-width: 5ch;
+  padding: 4px 10px;
+  border-radius: var(--radius-sm);
+  background: var(--bg-elevated);
+  font-size: 18px;
+  font-weight: 800;
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+  opacity: 0.7;
+}
+
+.player-clock--active .player-clock__time {
+  background: var(--text-primary);
+  color: var(--bg-surface);
+  opacity: 1;
+}
+
+.player-clock--low.player-clock--active .player-clock__time {
+  background: var(--danger);
+  color: #fff;
+  animation: think-blink var(--pulse-hz) ease-in-out infinite alternate;
+}
+
+/* ——— Avisos, desistência e resultado ——— */
+
+.online-banner {
+  padding: 6px 12px;
+  border-radius: var(--radius-sm);
+  background: var(--mark-o-soft);
+  color: var(--danger);
+  font-size: 13px;
+  font-weight: 700;
+  text-align: center;
+}
+
+.online-banner--warn {
+  background: var(--accent-preview-soft);
+  color: var(--accent-preview);
+}
+
+.resign-confirm {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.resign-confirm span {
+  flex-basis: 100%;
+  text-align: center;
+}
+
+.primary-btn--danger {
+  background: var(--danger);
+  color: #fff;
+}
+
+.online-result__reason {
+  margin: 0;
+  font-size: 15px;
+  color: var(--text-secondary);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .online-wait__pulse,
+  .online-wait__dot,
+  .player-clock--low.player-clock--active .player-clock__time {
+    animation: none;
+  }
+}

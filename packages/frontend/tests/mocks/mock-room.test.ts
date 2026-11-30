@@ -51,6 +51,26 @@ describe('MockRoom (SPEC-004 A2)', () => {
     expect(stranger.closes).toEqual([1008]);
   });
 
+  it('modo mock visual: relógio Fischer desconta quem pensa, soma o incremento e lê o modo da URL (SPEC-008)', async () => {
+    const clock = { t: 0 };
+    const room = new MockRoom({ roomId: ROOM, now: () => clock.t, clockFromUrl: true });
+    const events: ServerEvent[] = [];
+    const handle = room.factory(`ws://mock/room/${ROOM}?tc=bullet`, {
+      onOpen: () => undefined,
+      onMessage: (raw) => events.push(ServerEventSchema.parse(JSON.parse(raw))),
+      onClose: () => undefined,
+    });
+    const send = (e: unknown) => handle.send(JSON.stringify(e));
+    send({ type: 'JOIN_ROOM', roomId: ROOM, token: '' });
+    send({ type: 'READY' });
+    await flush();
+    clock.t = 5_000;
+    send({ type: 'SUBMIT_MOVE', sequence: 1, clientTime: 0, payload: toMovePayload({ board: 4, cell: 4 }) });
+    await flush();
+    const mine = events.find((e) => e.type === 'MOVE_ACCEPTED' && e.sequence === 1);
+    expect(mine).toMatchObject({ clocks: { p1: 60_000 - 5_000 + 1_000, p2: 60_000 } });
+  });
+
   it('emit valida o contrato (mock errado quebra o teste); humano O recebe a abertura do oponente', async () => {
     const room = new MockRoom({ roomId: ROOM, humanSide: 2 });
     expect(() => room.emit({ type: 'ERROR' } as never)).toThrow();

@@ -30,3 +30,25 @@ export function roomUrl(serverUrl: string, roomId: string, timeControl?: string)
   if (timeControl) url.searchParams.set('tc', timeControl);
   return url.toString();
 }
+
+/** SPEC-008: espera do fallback do bot quando o servidor não informar (`QUEUE_STATUS`). */
+export const LOBBY_CLIENT_CONFIG = {
+  /** Valor exibido antes do `QUEUE_STATUS` chegar (igual ao padrão do servidor). */
+  defaultFallbackMs: 15_000,
+} as const;
+
+/** Transporte do modo online: servidor real (`ws`) ou mocks em memória (`mock`). */
+export type OnlineTransport = 'ws' | 'mock';
+
+/** `VITE_ONLINE_TRANSPORT`: só `mock` liga os mocks; qualquer outro valor = `ws`. */
+export function resolveOnlineTransport(configured: string | undefined): OnlineTransport {
+  return configured?.trim().toLowerCase() === 'mock' ? 'mock' : 'ws';
+}
+
+/** `ws(s)://host/lobby?tc=<controle>` (SPEC-008 §4.1). */
+export function lobbyUrl(serverUrl: string, timeControl: string): string {
+  const base = serverUrl.endsWith('/') ? serverUrl : `${serverUrl}/`;
+  const url = new URL('lobby', base);
+  url.searchParams.set('tc', timeControl);
+  return url.toString();
+}

@@ -5,7 +5,7 @@
  */
 
 import { decodeGameState, type OnlineSession, type OnlineSnapshot, type ServerEvent } from '@ttt/shared/contracts';
-import { applyMove, createInitialState, isLegalMove, type GameState } from '@ttt/shared/domain';
+import { applyMove, createInitialState, isLegalMove, type GameState, type Move } from '@ttt/shared/domain';
 import { toMovePayload } from '../net/move-payload';
 import type { RoomClient } from '../net/room-client';
 
@@ -25,6 +25,7 @@ export function createOnlineSession(deps: OnlineSessionDeps): OnlineSession {
   const listeners = new Set<() => void>();
   /** Último estado confirmado pelo servidor (base do rollback). */
   let confirmed: GameState = createInitialState();
+  let confirmedLastMove: Move | null = null;
   let snap: OnlineSnapshot = {
     state: confirmed,
     status: 'WAITING_PLAYERS',
@@ -38,6 +39,7 @@ export function createOnlineSession(deps: OnlineSessionDeps): OnlineSession {
     connection: client.connection(),
     result: null,
     lastError: null,
+    lastMove: null,
   };
 
   const update = (patch: Partial<OnlineSnapshot>) => {
@@ -46,18 +48,19 @@ export function createOnlineSession(deps: OnlineSessionDeps): OnlineSession {
   };
 
   const rollback = (): Partial<OnlineSnapshot> =>
-    snap.pending === 'awaiting-server' ? { state: confirmed, turn: confirmed.player, pending: 'idle' } : {};
+    snap.pending === 'awaiting-server' ? { state: confirmed, turn: confirmed.player, pending: 'idle', lastMove: confirmedLastMove } : {};
 
-  const confirm = (state: GameState): Partial<OnlineSnapshot> => {
+  const confirm = (state: GameState, lastMove: Move | null = confirmedLastMove): Partial<OnlineSnapshot> => {
     confirmed = state;
-    return { state, turn: state.player, pending: 'idle' };
+    confirmedLastMove = lastMove;
+    return { state, turn: state.player, pending: 'idle', lastMove };
   };
 
   const onEvent = (event: ServerEvent) => {
     switch (event.type) {
       case 'ROOM_STATE_SNAPSHOT':
         return update({
-          ...confirm(decodeGameState(event.state)),
+          ...confirm(decodeGameState(event.state), event.sequence === 0 ? null : confirmedLastMove),
           status: event.status,
           turn: event.turn,
           clocks: event.clocks,
@@ -69,7 +72,7 @@ export function createOnlineSession(deps: OnlineSessionDeps): OnlineSession {
         return update({ myPlayer: event.player });
       case 'MOVE_ACCEPTED':
         return update({
-          ...confirm(decodeGameState(event.state)),
+          ...confirm(decodeGameState(event.state), { board: event.move.macroIndex, cell: event.move.microIndex }),
           turn: event.turn,
           clocks: event.clocks,
           clocksAt: deps.now(),
@@ -124,7 +127,7 @@ export function createOnlineSession(deps: OnlineSessionDeps): OnlineSession {
       const sent = client.send({ type: 'SUBMIT_MOVE', sequence: s.sequence + 1, clientTime: deps.now(), payload: toMovePayload(move) });
       if (!sent) return update({ lastError: LOCAL_ERRORS.notConnected });
       const optimistic = applyMove(confirmed, move);
-      update({ state: optimistic, turn: optimistic.player, pending: 'awaiting-server', lastError: null });
+      update({ state: optimistic, turn: optimistic.player, pending: 'awaiting-server', lastError: null, lastMove: move });
     },
 
     surrender() {
