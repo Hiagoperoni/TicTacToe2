@@ -1,0 +1,23 @@
+# Worker + Durable Object da sala multiplayer (SPEC-004 B7 · ADR-009).
+# Plano Free: só classes SQLite. Segredo NUNCA aqui: `wrangler secret put RESUME_SECRET`
+# (produção) ou `.dev.vars` (local, ignorado pelo git; ver .dev.vars.example).
+name = "ttt-room"
+main = "src/index.ts"
+compatibility_date = "2026-11-01"
+workers_dev = true
+send_metrics = false
+
+[alias]
+"@ttt/shared" = "../shared/src"
+
+[vars]
+DEFAULT_TIME_CONTROL = "blitz"
+# ALLOWED_ORIGINS = "https://seu-dominio.example,capacitor://localhost"
+
+[[durable_objects.bindings]]
+name = "ROOM"
+class_name = "RoomDO"
+
+[[migrations]]
+tag = "v1"
+new_sqlite_classes = ["RoomDO"]

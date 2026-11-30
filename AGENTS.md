@@ -97,7 +97,7 @@ tsconfig.json         paths @ttt/shared/* · include de packages/*
 - [x] **Passo 1 — SPEC-005 experiência polida, minimalismo Claro/Escuro e core loop** (ADR-008)
 - [x] **Passo 2 — SPEC-006 publicação multiplataforma (PWA + Android + iOS via Capacitor)**
 - [x] SPEC-007 legibilidade do tabuleiro ("#" macro + "#" micro) e HUD enxuto, a partir de auditoria visual
-- [ ] **Passo 3 — SPEC-004 multiplayer serverless** (ADR-009) — B1–B6 prontas (núcleo da sala puro); faltam B7 (Durable Object) e Trilha A (cliente)
+- [ ] **Passo 3 — SPEC-004 multiplayer serverless** (ADR-009) — Trilha B pronta (B1–B7: núcleo puro + Durable Object + Worker); falta a Trilha A (cliente)
 - [ ] Zobrist + transposição · UTTT-FEN/replay DAN · mineração de puzzles
 - [ ] Pie Rule, relógio Fischer e variantes (bases 01/03/05)
 - [ ] Economia F2P e pagamentos (bases 04, 06) — após multiplayer

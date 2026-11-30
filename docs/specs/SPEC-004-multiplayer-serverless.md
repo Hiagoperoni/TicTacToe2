@@ -6,7 +6,7 @@ Fonte: [`base/03-multiplayer-serverless-matchmaking.md`](base/03-multiplayer-ser
 [ADR-005](../adr/ADR-005-estrutura-monorepo-packages.md),
 [ADR-009](../adr/ADR-009-runtime-multiplayer-durable-objects.md) (runtime: Durable Objects + núcleo puro).
 
-Status (30/11/2026): **B1–B6 implementadas** (núcleo puro + adaptador em memória, 132 testes no total); pendentes **B7** (adaptador Durable Object + Worker) e a **Trilha A** (cliente WebSocket).
+Status (30/11/2026): **Trilha B completa (B1–B7)**: núcleo puro, adaptador em memória, adaptador Durable Object e Worker, validados em `wrangler dev` local (partida, queda/retomada, rejeição, desistência). Pendente: **Trilha A** (cliente WebSocket).
 
 Papel no roadmap: **Passo 2** — Trilha B (Engine/Infra) dominante; a Trilha A
 entrega o cliente WebSocket e a integração com a UI existente. Issue Linear:
@@ -238,7 +238,49 @@ status da FSM, relógios, `seq`, ids opacos dos jogadores e prazos (`deadlines`)
 | B4 | `packages/backend/src/clock/fischer.ts` (Fischer + `L_oneway` + drift 200 ms) · `packages/backend/src/net/limits.ts` (16 KB, 10/s, 5 conn/s) | B1 | `packages/backend/tests/clock.test.ts` e `packages/backend/tests/limits.test.ts` verde |
 | B5 | `packages/backend/src/room/resume-token.ts` (issue/verify HMAC-SHA256) | B1 | `packages/backend/tests/resume-token.test.ts` verde (assinatura, expiração, troca de `player_id`) |
 | B6 | `packages/backend/src/room/{snapshot,reducer,engine}.ts` (núcleo puro: `RoomSnapshot` + reducer síncrono ⇒ efeitos; `engine` orquestra token async e portas) · `packages/backend/src/adapters/memory.ts` · `packages/backend/tests/room.test.ts` | B2–B5 | integração via adaptador em memória: 2 sockets simulados completam uma partida; nenhum import de runtime no núcleo |
-| B7 | `packages/backend/package.json` (devDeps `wrangler`, `@cloudflare/workers-types`) · `packages/backend/wrangler.toml` (binding `ROOM`, migração `new_sqlite_classes`) · `packages/backend/tsconfig.json` · `packages/backend/src/adapters/durable-object.ts` (`RoomDO`: Hibernation API, `alarm()`, `ctx.storage`) · `packages/backend/src/index.ts` (Worker: `GET /room/:id` upgrade ⇒ `idFromName`) · `packages/backend/tests/durable-object.test.ts` (`DurableObjectState` fake) | B6 | adaptador executa os efeitos corretamente com state fake; `npx wrangler deploy --dry-run` empacota sem conta |
+| B7 | `packages/backend/package.json` (devDep `wrangler`; scripts `dev`/`build`) · `packages/backend/wrangler.toml` (binding `ROOM`, migração `new_sqlite_classes`, sem segredo) · `packages/backend/.dev.vars.example` · `packages/backend/src/runtime/cf.ts` (tipos estruturais mínimos do runtime) · `packages/backend/src/http/route.ts` (rota + validação pura) · `packages/backend/src/adapters/durable-object.ts` (`RoomDO`: Hibernation API, `alarm()`, `ctx.storage`, fila serial) · `packages/backend/src/worker.ts` (lógica do Worker: `GET /room/:id` upgrade ⇒ `idFromName`, 429 por IP, `/health`) · `packages/backend/src/index.ts` (entrypoint: só `default { fetch }` + `RoomDO`) · `packages/backend/tests/{route,durable-object,worker}.test.ts` (state fake) | B6 | adaptador executa os efeitos corretamente com state fake (teste 9); Worker responde 400/404/426/429/500 nos casos da §4.1; `npm run build -w @ttt/backend` (`wrangler deploy --dry-run`) empacota sem conta e sem custo |
+
+### 4.1 Desenho do B7 (revisão de 30/11/2026, antes do código)
+
+Reavaliação da linha B7 contra o runtime real; decisões:
+
+1. **Sem `@cloudflare/workers-types`.** O `tsconfig.json` raiz usa `lib: DOM`
+   para o frontend; os tipos globais do Workers conflitam com ele (`Response`,
+   `WebSocket`). O adaptador declara só o subconjunto que usa
+   (`src/runtime/cf.ts`: `DurableObjectStateLike`, `HibernatableSocket`,
+   `DurableObjectNamespaceLike`) — tipagem estrutural, testável com fake e sem
+   `tsconfig` separado. `wrangler` empacota via esbuild sem typecheck.
+2. **Sem `import 'cloudflare:workers'`.** `RoomDO` é classe simples
+   `(ctx, env)` (suportada pelo runtime), assim o vitest em Node carrega o
+   módulo; globais do runtime (`WebSocketPair`, `Response` 101) chegam por um
+   `RoomRuntime` injetável com padrão de produção.
+3. **Identidade da sala persistida.** O DO não conhece o nome usado em
+   `idFromName`; o primeiro `fetch` grava `meta = { roomId, timeControl }` no
+   storage, relido após hibernação (o `alarm()` não recebe request).
+4. **Socket ⇒ `ConnectionId`.** Cada socket aceito recebe
+   `serializeAttachment({ conn })` com id opaco; o transporte resolve
+   `conn ⇒ socket` por `ctx.getWebSockets()` (sobrevive à hibernação).
+5. **Fila serial.** Handlers (`webSocketMessage`/`Close`/`Error`, `alarm`)
+   passam por uma fila de promessas: o input gate do DO não cobre o `await`
+   do WebCrypto (HMAC), então dois eventos poderiam intercalar no engine.
+6. **Frames binários** são decodificados como UTF-8 e seguem o mesmo caminho
+   (limite de 16 KB ⇒ `1009`; não-JSON ⇒ `ERROR BAD_MESSAGE`).
+7. **`purge`** = `storage.deleteAll()` + `deleteAlarm()` (R4.8: nada fica).
+8. **Worker** (`src/index.ts`), em ordem: `GET /health` ⇒ 200; rota fora de
+   `/room/:uuid-v4` ⇒ 404; método ≠ GET ⇒ 405; sem `Upgrade: websocket` ⇒
+   426; `RESUME_SECRET` ausente ⇒ 500 (nunca segredo no código); `Origin`
+   fora de `ALLOWED_ORIGINS` (se configurado, lista separada por vírgula) ⇒
+   403; > 5 conexões/s pela mesma chave ⇒ 429; senão encaminha ao DO por
+   `idFromName(roomId)`. `?tc=` opcional ∈ `TIME_CONTROLS`, inválido ⇒ 400;
+   padrão via `DEFAULT_TIME_CONTROL` (var do `wrangler.toml`), senão `blitz`.
+9. **Chave do 429 é opaca:** `SHA-256(secret ‖ ip)` truncado, só em memória
+   do isolate (volátil, ver §9); o IP nunca é logado nem persistido.
+10. **Entrypoint enxuto** (achado no `wrangler dev`, que o `--dry-run` não
+    pega): o módulo principal só pode exportar handlers e classes; o workerd
+    recusa constantes/funções soltas. Por isso a lógica fica em `worker.ts`.
+11. **Custo zero:** só `wrangler deploy --dry-run` e `wrangler dev` local;
+    deploy real exige conta gratuita do dono do projeto e `wrangler secret put
+    RESUME_SECRET` — fora desta task.
 
 ### Trilha A — cliente WebSocket (UI intocada)
 
@@ -305,5 +347,8 @@ cliente via Trilha A da mesma SPEC.
   servidor. Por enquanto o servidor usa `latencyMs = 0` por assento, e a regra de
   drift de 200 ms ainda protege contra `clientTime` forjado. Próximo passo: um
   campo opcional `rttMs` em `PING_SYNC` (SPEC futura).
+- **Limitador por IP (429) é por isolate:** cada isolate do Worker conta à parte; um
+  atacante distribuído entre PoPs passa do limite. Evolução gratuita: binding de
+  Rate Limiting do Workers (SPEC de AppSec, base 07).
 - **Limitador por conexão é volátil:** os contadores de 10 msgs/s não sobrevivem à
   hibernação (a janela é de 1 s, então o impacto é desprezível).
