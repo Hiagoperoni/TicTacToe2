@@ -3,7 +3,7 @@
 Monorepo TypeScript do Ultimate Tic-Tac-Toe: motor de domínio e IA offline
 (`packages/shared`), cliente jogável (`packages/frontend`) e multiplayer
 serverless (`packages/backend`), com TDD (`vitest`). Evoluindo em direção a
-interface jogável, multiplayer (PartyKit) e economia F2P.
+interface jogável, multiplayer (Cloudflare Durable Objects, ADR-009) e economia F2P.
 
 Estrutura de pastas e nomenclatura de pacotes conforme
 [`docs/adr/ADR-005-estrutura-monorepo-packages.md`](docs/adr/ADR-005-estrutura-monorepo-packages.md).
@@ -26,7 +26,7 @@ Regra: nenhuma task é entregue com `typecheck` ou testes vermelhos.
 AGENTS.md             regras gerais do projeto (este arquivo)
 docs/prd/PRD.md       requisitos de produto (v1.0.0, aprovado)
 docs/tdd/TDD.md       desenho técnico (v1.1.0, aprovado)
-docs/adr/             decisões estruturais (ADR-001..008; 006/007 em PR)
+docs/adr/             decisões estruturais (ADR-001..009; ADR-007 não adotado, revogado pelo 009)
 docs/specs/           SPEC-XXX contratos ativos (fonte da verdade p/ dev)
 docs/specs/base/      referências de produto de onde nascem as SPECs
 
@@ -39,7 +39,7 @@ packages/shared/      Domínio + Application — ZERO dependências externas
 packages/frontend/    Presentation — roda no navegador
   src/worker/         Web Worker: estado → jogada (já existe)
   src/                UI React/Canvas (nascem na SPEC-003)
-packages/backend/     Infrastructure — PartyKit/Durable Objects + Supabase
+packages/backend/     Infrastructure — Durable Objects (ADR-009) + Supabase
   src/                servidor autoritativo (nasce na SPEC-004)
 vitest.config.ts      alias @ttt/shared/* → packages/shared/src/*
 tsconfig.json         paths @ttt/shared/* · include de packages/*
