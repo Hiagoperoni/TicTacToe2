@@ -22,7 +22,9 @@ import { OnlineFlow } from './online/OnlineFlow';
 import { useOnlineApp } from './online/use-online-app';
 import { useLocalStats } from './session/use-local-stats';
 import { ResultModal } from './screens/ResultModal';
-import { ReplayScreen } from './screens/ReplayScreen';
+import { Layers } from './app/Layers';
+import { DailyCard, TrainingPanel } from './puzzles/PuzzleHome';
+import { usePuzzleRoute } from './puzzles/use-puzzle-route';
 import { dayOf, recordFromLocal } from './replay/match-record';
 import { useReplayRoute } from './replay/use-replay-route';
 import { SettingsModal } from './screens/SettingsModal';
@@ -61,7 +63,7 @@ export function App(props: AppProps = {}) {
 
   const [screen, setScreen] = useState<'home' | 'game' | 'online'>('home');
   const [setupMode, setSetupMode] = useState<MatchMode>('vs-ai');
-  const [onlineSelected, setOnlineSelected] = useState(false);
+  const [special, setSpecial] = useState<'online' | 'puzzles' | null>(null);
   const [timeControl, setTimeControl] = useState<TimeControlId>(DEFAULT_TIME_CONTROL);
   const [setupDifficulty, setSetupDifficulty] = useState<Difficulty>(prefs.defaultDifficulty);
   const [setupSide, setSetupSide] = useState<Player>(1);
@@ -89,6 +91,7 @@ export function App(props: AppProps = {}) {
   const showOnline = useCallback(() => setScreen('online'), []);
   const online = useOnlineApp({ synth, haptics, onInvalid: () => invalidRef.current(), showOnline });
   const replay = useReplayRoute();
+  const puzzles = usePuzzleRoute(window.localStorage);
 
   const isCompact = useIsCompactViewport();
   const effectiveInputMode = isCompact ? prefs.mobileInputMode : 'direct';
@@ -97,6 +100,7 @@ export function App(props: AppProps = {}) {
   useEffect(() => {
     return platform.onHardwareBack(() => {
       if (replay.record !== null) return (replay.close(), true);
+      if (puzzles.session !== null) return (puzzles.close(), true);
       if (showTutorial) {
         setShowTutorial(false);
         return true;
@@ -112,7 +116,7 @@ export function App(props: AppProps = {}) {
       }
       return false;
     });
-  }, [platform, showTutorial, showSettings, screen, online.flow, replay.record, replay.close]);
+  }, [platform, showTutorial, showSettings, screen, online.flow, replay.record, replay.close, puzzles.session, puzzles.close]);
 
   const updatePrefs = useCallback(
     (patch: Partial<UserPreferences>) => {
@@ -213,15 +217,17 @@ export function App(props: AppProps = {}) {
   invalidRef.current = handleInvalidMove;
 
   const changeHomeMode = (m: HomeMode) => {
-    setOnlineSelected(m === 'online');
-    if (m !== 'online') setSetupMode(m);
+    setSpecial(m === 'online' || m === 'puzzles' ? m : null);
+    if (m !== 'online' && m !== 'puzzles') setSetupMode(m);
   };
 
   return (
     <div className="app-shell" data-testid="app">
       {screen === 'home' ? (
         <HomeScreen
-          mode={onlineSelected ? 'online' : setupMode}
+          mode={special ?? setupMode}
+          daily={<DailyCard puzzle={puzzles.daily} status={puzzles.dailyStatus} streak={puzzles.streak} onPlay={puzzles.openDaily} />}
+          puzzles={<TrainingPanel level={puzzles.level} progress={puzzles.progress} onLevel={puzzles.setLevel} onTrain={puzzles.openTraining} />}
           timeControl={timeControl}
           onTimeControlChange={setTimeControl}
           onQuickMatch={() => online.startOnline({ kind: 'quick', timeControl })}
@@ -249,7 +255,7 @@ export function App(props: AppProps = {}) {
           inputMode={effectiveInputMode}
           shaking={shaking}
           onExit={() => setScreen('home')}
-          onPlayAi={() => (setOnlineSelected(false), setSetupMode('vs-ai'), setScreen('home'))}
+          onPlayAi={() => (setSpecial(null), setSetupMode('vs-ai'), setScreen('home'))}
           onFeedback={online.onFeedback}
           onReplay={replay.open}
         />
@@ -283,12 +289,7 @@ export function App(props: AppProps = {}) {
           onReplay={() => replay.open(recordFromLocal(snapshot, dayOf(new Date())))}
         />
       ) : null}
-      {replay.record !== null ? (
-        <div className="replay-layer">
-          <ReplayScreen key={replay.openCount} record={replay.record} shareEnv={replay.shareEnv} onShare={replay.share} onCopyPgn={replay.copyPgn} onBack={replay.close} />
-        </div>
-      ) : null}
-      {replay.notice !== null ? <p className="app-toast" role="status" data-testid="app-toast">{replay.notice}</p> : null}
+      <Layers replay={replay} puzzles={puzzles} inputMode={effectiveInputMode} synth={synth} haptics={haptics} />
     </div>
   );
 }
