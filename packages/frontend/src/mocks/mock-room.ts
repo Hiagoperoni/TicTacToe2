@@ -13,7 +13,7 @@ import {
   type GameStatePayload,
   type ServerEvent,
 } from '@ttt/shared/contracts';
-import { applyMove, createInitialState, isLegalMove, legalMoves, type GameState, type Move, type Player } from '@ttt/shared/domain';
+import { applyMove, createInitialState, isLegalMove, legalMoves, moveCode, type GameState, type Move, type Player } from '@ttt/shared/domain';
 import { TIME_CONTROLS, isTimeControl } from '@ttt/shared/contracts';
 import type { SocketFactory, SocketHandlers, Timers } from '../net/room-client';
 import { toMovePayload } from '../net/move-payload';
@@ -48,6 +48,8 @@ export class MockRoom {
   private handlers: SocketHandlers | null = null;
   private game: GameState = createInitialState();
   private seq = 0;
+  /** SPEC-009: lances aceitos, como o servidor real devolve em `history`. */
+  private history: Move[] = [];
   private status: Status = 'WAITING_PLAYERS';
   private tokens = 0;
   private token: string | null = null;
@@ -148,6 +150,7 @@ export class MockRoom {
       clocks: this.clocks(),
       sequence: this.seq,
       status: this.status,
+      history: this.history.map(moveCode),
     });
   }
 
@@ -213,6 +216,7 @@ export class MockRoom {
     this.remaining = { ...this.remaining, [mover]: this.clocks()[mover === 1 ? 'p1' : 'p2'] + this.incrementMs };
     this.turnStartedAt = this.now();
     this.game = applyMove(this.game, move);
+    this.history.push(move);
     this.seq += 1;
     this.push({
       type: 'MOVE_ACCEPTED',

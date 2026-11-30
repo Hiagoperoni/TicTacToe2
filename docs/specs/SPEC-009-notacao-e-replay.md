@@ -6,9 +6,13 @@ replays") e §4 (DAN) · [`base/01`](base/01-regras-uttt-matematica.md) §1.2 e 
 [TDD](../tdd/TDD.md) (`pgn_replay`) · **[ADR-011](../adr/ADR-011-notacao-uttt-fen-pgn-e-link-de-replay.md)**
 (decisões de formato).
 
-Status (30/11/2026): **Em desenvolvimento.** A Trilha B (B0–B3) está pronta: notação
-pura com ida e volta testada em 200 partidas aleatórias e histórico autoritativo na
-sala. A Trilha A está em andamento.
+Status (30/11/2026): **Implementada.** A Trilha B (B0–B3) e a Trilha A (A1–A4) foram
+validadas no mock e em `wrangler dev` + navegador real:
+
+- replay local e online;
+- link de replay aberto em outra aba;
+- link inválido com aviso;
+- recarga da página no meio da partida online preservando todo o histórico.
 
 Papel no roadmap: abre o item "UTTT-FEN/replay DAN". É a base de três frentes:
 
@@ -285,7 +289,38 @@ isso fica na Trilha A, que é quem implementa `OnlineSnapshot`; foi o mesmo arra
 
 ## 7.1 Achados da auditoria visual e do e2e
 
-_A preencher na entrega da Trilha A._
+Crítica de "quem odeia o gênero", feita em 375 px, desktop, Claro e Escuro, e
+corrigida antes da entrega:
+
+| # | Achado | Correção |
+| :- | :--- | :--- |
+| V1 | O tabuleiro do replay dizia "Jogue no quadrante…", uma ordem que não faz sentido em quem só assiste. | Novo `hintMode` no `Board`: no replay, a dica narra "Próximo lance no quadrante…" ou "Próximo lance: jogada livre". |
+| V2 | No último quadro de uma partida encerrada por tempo, desistência ou W.O., a dica anunciava um próximo lance que não existe. | `hintMode='none'` no último quadro quando há fim. |
+| V3 | O topo dizia "Lance 7" enquanto a lista destacava o lance 4: dois jeitos de contar. | Topo em **jogadas** ("Jogada 7 de 59"). A lista numera rodadas X+O, como o PGN. |
+| V4 | Abrir outro link com o replay já aberto mantinha o cursor antigo. | A rota conta as aberturas e a tela remonta (`key`), voltando ao fim da partida nova. |
+| V5 | Sem permissão de área de transferência, "Copiar" terminava num aviso sem saída. | O texto (link ou PGN) aparece selecionado num campo para copiar à mão. |
+| V6 | A lista de lances não acompanhava o lance atual no desktop, e `scrollIntoView` podia rolar a página. | A lista rola só a si mesma e centraliza o lance atual. |
+| V7 | O marcador ■ de quadrante fechado não tinha explicação. | Ganhou `title` e `aria-label` "fechou um quadrante". |
+| V8 | Em partida local a dois, "Jogador X × Jogador O · Jogador O venceu…" quebrava linha à toa. | O rótulo virou só a marca (`X`/`O`). |
+| E1 | Bônus do histórico autoritativo: depois da recarga, o último lance perdia o destaque, porque o snapshot não o trazia. | `lastMove` agora vem de `history`. |
+
+Teste e2e em `wrangler dev`:
+
+1. Partida rápida Rápido 3+3 contra o Bot.
+2. Oito lances do humano.
+3. Recarga da página: a partida voltou com o último lance destacado.
+4. Desistência.
+5. "Rever partida" mostrou "Jogada 17 de 17", com 17 jogadas no total e "Bot venceu —
+   desistência".
+
+Os testes de rota e de compartilhamento ficaram juntos em
+`tests/replay/share-replay.test.ts`.
+
+Não verificado:
+
+- a Web Share API real (o navegador de teste não oferece);
+- a área de transferência real, que o navegador de teste bloqueia; foi coberta pelo
+  fallback e por portas fake.
 
 ## 8. Débitos e riscos
 

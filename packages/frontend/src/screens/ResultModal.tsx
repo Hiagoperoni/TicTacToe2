@@ -4,6 +4,8 @@
 
 import { bitCount } from '@ttt/shared/domain';
 import type { GameSnapshot, LocalStats } from '@ttt/shared/contracts';
+import { COPY } from '../copy/pt-br';
+import { Icon } from '../ui/icons';
 
 export interface ResultModalProps {
   readonly snapshot: GameSnapshot;
@@ -11,9 +13,11 @@ export interface ResultModalProps {
   readonly onRematch: () => void;
   readonly onMenu: () => void;
   readonly onInspect: () => void;
+  /** SPEC-009: abre o replay da partida. */
+  readonly onReplay: () => void;
 }
 
-export function ResultModal({ snapshot, stats, onRematch, onMenu, onInspect }: ResultModalProps) {
+export function ResultModal({ snapshot, stats, onRematch, onMenu, onInspect, onReplay }: ResultModalProps) {
   const { state, mode, humanPlayer } = snapshot;
   const xBoards = bitCount(state.macroX);
   const oBoards = bitCount(state.macroO);
@@ -53,6 +57,11 @@ export function ResultModal({ snapshot, stats, onRematch, onMenu, onInspect }: R
             <span className="result-stat__lbl">Sequência</span>
           </div>
         </div>
+
+        <button type="button" className="secondary-btn result-replay" data-testid="result-replay" onClick={onReplay}>
+          <Icon id="replay" />
+          {COPY.replay.open}
+        </button>
 
         <div className="modal-card__actions">
           <button type="button" className="secondary-btn" data-testid="result-menu" onClick={onMenu}>
