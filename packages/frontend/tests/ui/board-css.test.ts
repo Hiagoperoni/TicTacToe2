@@ -22,3 +22,11 @@ describe('grade do tabuleiro em terços rígidos (o "#" desenhado em terços pre
     expect(rule('.ttt-quadrant')).toMatch(/min-height:\s*0/);
   });
 });
+
+describe('zoom no quadrante cabe na altura (não invade o relógio abaixo)', () => {
+  it('a largura do tabuleiro focado desconta a moldura do topo e da dica', () => {
+    const body = rule('.ttt-board--focused');
+    expect(body).toMatch(/--focus-chrome:\s*\d+px/);
+    expect(body).toMatch(/width:\s*min\(calc\(100cqh - var\(--focus-chrome\)\)/);
+  });
+});

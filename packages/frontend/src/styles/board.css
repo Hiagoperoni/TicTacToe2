@@ -151,6 +151,11 @@
 /* ——— Sub-visão focada Mobile com Mini-Mapa ——— */
 
 .ttt-board--focused {
+  /* Zoom (mobile): além do quadrante quadrado, cabem a barra do topo (voltar +
+     mini-mapa, ~66px) e a dica de confirmação, que pode quebrar em 2 linhas.
+     Sem descontar essa moldura, o quadrante invade o relógio abaixo do tabuleiro. */
+  --focus-chrome: 130px;
+  width: min(calc(100cqh - var(--focus-chrome)), 100cqw, 640px);
   gap: 8px;
 }
 
