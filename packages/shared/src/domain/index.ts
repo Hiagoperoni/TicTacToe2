@@ -14,11 +14,13 @@ export {
 export type { GameState, GameStatus, MicroStatus, Move, Player, BoardIndex, CellIndex } from './types';
 export {
   WIN_TABLE,
+  WIN_LINES,
   bitCount,
   cellMask,
   hasLine,
   isFull,
   winningCell,
+  winningLineCells,
   hasImmediateWin,
   blockingCell,
 } from './bitboard';

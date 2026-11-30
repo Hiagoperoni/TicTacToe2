@@ -26,7 +26,7 @@ Regra: nenhuma task é entregue com `typecheck` ou testes vermelhos.
 AGENTS.md             regras gerais do projeto (este arquivo)
 docs/prd/PRD.md       requisitos de produto (v1.0.0, aprovado)
 docs/tdd/TDD.md       desenho técnico (v1.1.0, aprovado)
-docs/adr/             decisões estruturais (ADR-001..005)
+docs/adr/             decisões estruturais (ADR-001..009; ADR-007 não adotado, revogado pelo 009)
 docs/specs/           SPEC-XXX contratos ativos (fonte da verdade p/ dev)
 docs/specs/base/      referências de produto de onde nascem as SPECs
 
@@ -93,8 +93,11 @@ tsconfig.json         paths @ttt/shared/* · include de packages/*
 
 - [x] SPEC-001 regras/bitboards · [x] SPEC-002 MCTS · [x] Web Worker
 - [x] Estrutura monorepo `packages/{shared,frontend,backend}` (ADR-005)
-- [ ] **Passo 1 — SPEC-003 interface jogável** (Trilha A, com mocks) — spec escrita, aguarda validação do Tech Lead
-- [ ] **Passo 2 — SPEC-004 multiplayer serverless** (Trilha B, base 03) — spec escrita, aguarda validação do Tech Lead
+- [x] SPEC-003 protótipo inicial de interface (evoluída pela SPEC-005 após auditoria)
+- [x] **Passo 1 — SPEC-005 experiência polida, minimalismo Claro/Escuro e core loop** (ADR-008)
+- [x] **Passo 2 — SPEC-006 publicação multiplataforma (PWA + Android + iOS via Capacitor)**
+- [x] SPEC-007 legibilidade do tabuleiro ("#" macro + "#" micro) e HUD enxuto, a partir de auditoria visual
+- [ ] **Passo 3 — SPEC-004 multiplayer serverless** (Trilha B, base 03) — spec escrita, após validação visual do jogo base
 - [ ] Zobrist + transposição · UTTT-FEN/replay DAN · mineração de puzzles
 - [ ] Pie Rule, relógio Fischer e variantes (bases 01/03/05)
 - [ ] Economia F2P e pagamentos (bases 04, 06) — após multiplayer

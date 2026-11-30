@@ -1,11 +1,13 @@
 import { describe, expect, it } from 'vitest';
 import {
   FULL_BOARD,
+  WIN_LINES,
   WIN_MASKS,
   bitCount,
   hasLine,
   isFull,
   winningCell,
+  winningLineCells,
 } from '../../src/domain';
 
 describe('bitboard: máscaras e tabelas', () => {
@@ -50,5 +52,13 @@ describe('bitboard: máscaras e tabelas', () => {
   it('winningCell devolve -1 quando a célula restante está ocupada', () => {
     expect(winningCell(0b000000011, 0b000000111)).toBe(-1);
     expect(winningCell(0, 0)).toBe(-1);
+  });
+
+  it('winningLineCells identifica todas as 8 trincas ou devolve null', () => {
+    for (let i = 0; i < WIN_MASKS.length; i++) {
+      expect(winningLineCells(WIN_MASKS[i])).toEqual(WIN_LINES[i]);
+    }
+    expect(winningLineCells(0b000000011)).toBeNull();
+    expect(winningLineCells(0)).toBeNull();
   });
 });
