@@ -6,7 +6,7 @@ Fonte: [`base/03-multiplayer-serverless-matchmaking.md`](base/03-multiplayer-ser
 [ADR-005](../adr/ADR-005-estrutura-monorepo-packages.md),
 [ADR-009](../adr/ADR-009-runtime-multiplayer-durable-objects.md) (runtime: Durable Objects + núcleo puro).
 
-Status (30/11/2026): **Trilha B completa (B1–B7)**: núcleo puro, adaptador em memória, adaptador Durable Object e Worker, validados em `wrangler dev` local (partida, queda/retomada, rejeição, desistência). **Trilha A completa (A1–A3)**: `RoomClient`, `MockRoom` e `OnlineSession`, validados também contra o `wrangler dev` (2 sessões reais jogam com otimismo confirmado). Pendente: tela de partida online (SPEC de interface) e matchmaking.
+Status (30/11/2026): **Trilha B completa (B1–B7)**: núcleo puro, adaptador em memória, adaptador Durable Object e Worker, validados em `wrangler dev` local (partida, queda/retomada, rejeição, desistência). **Trilha A completa (A1–A3)**: `RoomClient`, `MockRoom` e `OnlineSession`, validados também contra o `wrangler dev` (2 sessões reais jogam com otimismo confirmado). Tela de partida online e matchmaking: [SPEC-008](SPEC-008-partida-online-e-matchmaking.md).
 
 Papel no roadmap: **Passo 2** — Trilha B (Engine/Infra) dominante; a Trilha A
 entrega o cliente WebSocket e a integração com a UI existente. Issue Linear:
@@ -385,8 +385,8 @@ export interface OnlineSession {
 
 ## 7. Fora de escopo desta spec
 
-Fila de matchmaking, janela ΔMMR, Glicko-2 e Ghost Bot (base03 §6 → SPEC
-futura); persistência Supabase/`finalize_match`/leaderboards (base03 §8 ·
+Fila de matchmaking e Ghost Bot (→ [SPEC-008](SPEC-008-partida-online-e-matchmaking.md)); janela ΔMMR e Glicko-2 (base03 §6 → SPEC
+de rating); persistência Supabase/`finalize_match`/leaderboards (base03 §8 ·
 TDD §5 → SPEC futura); anti-cheat comportamental (entropia/CPL, base03 §7); fila por região com
 `locationHint` (ADR-009 §Consequências → SPEC de matchmaking); variantes
 de tabuleiro, Pie Rule no servidor, replay DAN/PGN; espectadores.
