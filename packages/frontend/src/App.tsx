@@ -8,21 +8,24 @@ import type { Difficulty } from '@ttt/shared/ai/difficulty';
 import type {
   AiPort,
   HapticsPort,
-  LocalStats,
   MatchMode,
   PreferencesPort,
   UserPreferences,
 } from '@ttt/shared/contracts';
+import { DEFAULT_TIME_CONTROL, type TimeControlId } from '@ttt/shared/contracts';
 import type { Move, Player } from '@ttt/shared/domain';
 import { createSynth } from './audio/synth';
 import { createPlatform } from './platform/create-platform';
 import { GameScreen } from './screens/GameScreen';
-import { HomeScreen } from './screens/HomeScreen';
+import { HomeScreen, type HomeMode } from './screens/HomeScreen';
+import { OnlineFlow } from './online/OnlineFlow';
+import { useOnlineApp } from './online/use-online-app';
+import { useLocalStats } from './session/use-local-stats';
 import { ResultModal } from './screens/ResultModal';
 import { SettingsModal } from './screens/SettingsModal';
 import { TutorialModal } from './screens/TutorialModal';
 import { useGameSession } from './session/use-game-session';
-import { WorkerAi } from './session/worker-ai';
+import { randomSeed, useAiPort } from './session/use-ai-port';
 import { useIsCompactViewport } from './ui/interaction/viewport';
 
 export interface AppProps {
@@ -31,21 +34,12 @@ export interface AppProps {
   readonly haptics?: HapticsPort;
 }
 
-function randomSeed(): number {
-  if (typeof crypto !== 'undefined' && typeof crypto.getRandomValues === 'function') {
-    const buf = new Uint32Array(1);
-    crypto.getRandomValues(buf);
-    return buf[0] || 1;
-  }
-  return (Date.now() & 0x7fffffff) || 1;
-}
-
 export function App(props: AppProps = {}) {
   const hapticsEnabledRef = useRef(true);
   const platform = useMemo(() => createPlatform(() => hapticsEnabledRef.current), []);
   const prefsPort = useMemo(() => props.preferences ?? platform.preferences, [props.preferences, platform]);
   const [prefs, setPrefs] = useState<UserPreferences>(() => prefsPort.loadPreferences());
-  const [stats, setStats] = useState<LocalStats>(() => prefsPort.loadStats());
+  const { stats, record: recordStats } = useLocalStats(prefsPort);
 
   hapticsEnabledRef.current = prefs.hapticsEnabled;
   const haptics = useMemo(() => props.haptics ?? platform.haptics, [props.haptics, platform]);
@@ -60,30 +54,12 @@ export function App(props: AppProps = {}) {
     platform.syncSystemTheme(prefs.theme);
   }, [prefs.theme, platform]);
 
-  const workerRef = useRef<WorkerAi | null>(null);
-  useEffect(() => {
-    if (props.ai !== undefined) return;
-    const worker = new WorkerAi();
-    workerRef.current = worker;
-    return () => {
-      worker.dispose();
-      if (workerRef.current === worker) workerRef.current = null;
-    };
-  }, [props.ai]);
+  const aiPort = useAiPort(props.ai);
 
-  const aiPort = useMemo<AiPort>(
-    () =>
-      props.ai ?? {
-        request: (req) => {
-          if (workerRef.current === null) workerRef.current = new WorkerAi();
-          return workerRef.current.request(req);
-        },
-      },
-    [props.ai],
-  );
-
-  const [screen, setScreen] = useState<'home' | 'game'>('home');
+  const [screen, setScreen] = useState<'home' | 'game' | 'online'>('home');
   const [setupMode, setSetupMode] = useState<MatchMode>('vs-ai');
+  const [onlineSelected, setOnlineSelected] = useState(false);
+  const [timeControl, setTimeControl] = useState<TimeControlId>(DEFAULT_TIME_CONTROL);
   const [setupDifficulty, setSetupDifficulty] = useState<Difficulty>(prefs.defaultDifficulty);
   const [setupSide, setSetupSide] = useState<Player>(1);
   const [showTutorial, setShowTutorial] = useState(false);
@@ -106,6 +82,10 @@ export function App(props: AppProps = {}) {
     seed: randomSeed(),
   });
 
+  const invalidRef = useRef<() => void>(() => undefined);
+  const showOnline = useCallback(() => setScreen('online'), []);
+  const online = useOnlineApp({ synth, haptics, onInvalid: () => invalidRef.current(), showOnline });
+
   const isCompact = useIsCompactViewport();
   const effectiveInputMode = isCompact ? prefs.mobileInputMode : 'direct';
   const recordedGameRef = useRef<boolean>(false);
@@ -120,13 +100,14 @@ export function App(props: AppProps = {}) {
         setShowSettings(false);
         return true;
       }
-      if (screen === 'game') {
+      if (screen === 'online') online.flow.cancel();
+      if (screen !== 'home') {
         setScreen('home');
         return true;
       }
       return false;
     });
-  }, [platform, showTutorial, showSettings, screen]);
+  }, [platform, showTutorial, showSettings, screen, online.flow]);
 
   const updatePrefs = useCallback(
     (patch: Partial<UserPreferences>) => {
@@ -186,25 +167,13 @@ export function App(props: AppProps = {}) {
 
     if (snapshot.mode === 'vs-ai' && !recordedGameRef.current) {
       recordedGameRef.current = true;
-      setStats((prev) => {
-        const isWin = snapshot.state.winner === snapshot.humanPlayer;
-        const isDraw = snapshot.state.status === 'draw';
-        const nextStreak = isWin ? prev.currentStreak + 1 : isDraw ? prev.currentStreak : 0;
-        const next: LocalStats = {
-          wins: prev.wins + (isWin ? 1 : 0),
-          losses: prev.losses + (!isWin && !isDraw ? 1 : 0),
-          draws: prev.draws + (isDraw ? 1 : 0),
-          currentStreak: nextStreak,
-          bestStreak: Math.max(prev.bestStreak, nextStreak),
-        };
-        prefsPort.saveStats(next);
-        return next;
-      });
+      const isDraw = snapshot.state.status === 'draw';
+      recordStats(isDraw ? 'draw' : snapshot.state.winner === snapshot.humanPlayer ? 'win' : 'loss');
     }
 
     const timer = setTimeout(() => setShowResult(true), 340);
     return () => clearTimeout(timer);
-  }, [snapshot.state.status, snapshot.state.winner, snapshot.mode, snapshot.humanPlayer, screen, synth, haptics, prefsPort]);
+  }, [snapshot.state.status, snapshot.state.winner, snapshot.mode, snapshot.humanPlayer, screen, synth, haptics, recordStats]);
 
   const startNewMatch = useCallback(() => {
     void synth.resume();
@@ -236,18 +205,28 @@ export function App(props: AppProps = {}) {
     synth.play('error');
     haptics.trigger('error');
   }, [triggerShake, synth, haptics]);
+  invalidRef.current = handleInvalidMove;
+
+  const changeHomeMode = (m: HomeMode) => {
+    setOnlineSelected(m === 'online');
+    if (m !== 'online') setSetupMode(m);
+  };
 
   return (
     <div className="app-shell" data-testid="app">
       {screen === 'home' ? (
         <HomeScreen
-          mode={setupMode}
+          mode={onlineSelected ? 'online' : setupMode}
+          timeControl={timeControl}
+          onTimeControlChange={setTimeControl}
+          onQuickMatch={() => online.startOnline({ kind: 'quick', timeControl })}
+          onInvite={() => online.startOnline({ kind: 'invite-host', timeControl })}
           difficulty={setupDifficulty}
           humanPlayer={setupSide}
           theme={prefs.theme}
           soundEnabled={prefs.soundEnabled}
           stats={stats}
-          onModeChange={setSetupMode}
+          onModeChange={changeHomeMode}
           onDifficultyChange={(d) => {
             setSetupDifficulty(d);
             updatePrefs({ defaultDifficulty: d });
@@ -258,6 +237,15 @@ export function App(props: AppProps = {}) {
           onOpenSettings={() => setShowSettings(true)}
           onToggleTheme={() => updatePrefs({ theme: prefs.theme === 'light' ? 'dark' : 'light' })}
           onToggleSound={() => updatePrefs({ soundEnabled: !prefs.soundEnabled })}
+        />
+      ) : screen === 'online' ? (
+        <OnlineFlow
+          flow={online.flow}
+          inputMode={effectiveInputMode}
+          shaking={shaking}
+          onExit={() => setScreen('home')}
+          onPlayAi={() => (setOnlineSelected(false), setSetupMode('vs-ai'), setScreen('home'))}
+          onFeedback={online.onFeedback}
         />
       ) : (
         <GameScreen
