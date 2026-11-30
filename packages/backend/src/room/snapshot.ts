@@ -14,9 +14,13 @@ export const ROOM_TIMINGS = {
   readyCheckMs: 10_000,
   graceMs: 30_000,
   resumeTokenTtlMs: 2 * 60 * 60 * 1_000,
+  /** SPEC-008: prazo para o humano chegar à sala que o lobby criou com o bot. */
+  botRoomJoinMs: 30_000,
 } as const;
 
 export interface Seat {
+  /** SPEC-008: `bot` = Ghost Bot da sala. Ausente (snapshot antigo) ⇒ humano. */
+  readonly kind?: 'human' | 'bot';
   readonly playerId: string;
   readonly connectionId: ConnectionId | null;
   readonly ready: boolean;
@@ -37,12 +41,18 @@ export interface RoomSnapshot {
   readonly clock: ClockState | null;
   readonly readyDeadline: number | null;
   readonly graceDeadline: number | null;
+  /** SPEC-008: semente do Ghost Bot (`null`/ausente = sala só de humanos). */
+  readonly botSeed?: number | null;
+  /** SPEC-008: instante em que o bot joga (entregue pelo alarme único). */
+  readonly botMoveAt?: number | null;
 }
 
 /** Efeito interno: o engine assina o token (async) e envia `SESSION_ISSUED`. */
 export type InternalEffect =
   | RoomEffect
-  | { readonly kind: 'issue-token'; readonly to: ConnectionId; readonly player: Player; readonly playerId: string };
+  | { readonly kind: 'issue-token'; readonly to: ConnectionId; readonly player: Player; readonly playerId: string }
+  /** SPEC-008: o engine consulta o cérebro do bot e reinjeta `bot-move`. */
+  | { readonly kind: 'bot-think' };
 
 export function createRoom(roomId: string, timeControl: TimeControlId): RoomSnapshot {
   return {
@@ -55,6 +65,23 @@ export function createRoom(roomId: string, timeControl: TimeControlId): RoomSnap
     clock: null,
     readyDeadline: null,
     graceDeadline: null,
+  };
+}
+
+/** Playerid fixo do assento do bot (opaco; nunca vira token). */
+export const BOT_PLAYER_ID = 'ghost-bot';
+
+export const isBotSeat = (seat: Seat | null | undefined): boolean => seat?.kind === 'bot';
+
+/** Sala criada pelo lobby já com o Ghost Bot sentado e pronto (SPEC-008 §4.2). */
+export function createBotRoom(roomId: string, timeControl: TimeControlId, seed: number, now: number): RoomSnapshot {
+  const bot: Seat = { kind: 'bot', playerId: BOT_PLAYER_ID, connectionId: null, ready: true, latencyMs: 0 };
+  return {
+    ...createRoom(roomId, timeControl),
+    seats: [null, bot],
+    botSeed: seed,
+    botMoveAt: null,
+    readyDeadline: now + ROOM_TIMINGS.botRoomJoinMs, // humano não veio ⇒ sala expira (purge)
   };
 }
 

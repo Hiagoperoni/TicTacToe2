@@ -39,6 +39,8 @@ export interface DurableObjectNamespaceLike {
 /** Bindings e variáveis do Worker (`wrangler.toml` + `wrangler secret`). */
 export interface RoomEnv {
   readonly ROOM: DurableObjectNamespaceLike;
+  /** SPEC-008: lobby de matchmaking (um DO por modo de tempo). */
+  readonly LOBBY?: DurableObjectNamespaceLike;
   /** Segredo do HMAC do `resume_token`: só via `wrangler secret put` / `.dev.vars`. */
   readonly RESUME_SECRET?: string;
   readonly DEFAULT_TIME_CONTROL?: string;

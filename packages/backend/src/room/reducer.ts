@@ -7,24 +7,33 @@
 import type { ClientEvent } from '@ttt/shared/contracts';
 import { flagDeadline, pauseClock, resumeClock } from '../clock/fischer';
 import type { ConnectionId, RoomEffect } from '../ports';
+import type { Move } from '@ttt/shared/domain';
+import { botDue, onBotMove, scheduleBot } from './bot-turn';
 import { transition } from './fsm';
 import { finish, keep, onClientEvent, type StepContext, type StepResult } from './play';
 import {
   ROOM_TIMINGS,
   otherIndex,
   playerOfSeat,
+  isBotSeat,
   seatIndexBy,
   snapshotEvent,
   withSeat,
   type InternalEffect,
   type RoomSnapshot,
+  type Seat,
 } from './snapshot';
 
 export type RoomInput =
   | { readonly kind: 'join'; readonly conn: ConnectionId; readonly playerId: string; readonly resumed: boolean }
   | { readonly kind: 'client'; readonly conn: ConnectionId; readonly event: Exclude<ClientEvent, { type: 'JOIN_ROOM' }> }
   | { readonly kind: 'close'; readonly conn: ConnectionId }
-  | { readonly kind: 'alarm' };
+  | { readonly kind: 'alarm' }
+  /** SPEC-008: jogada escolhida pelo cérebro do bot (efeito `bot-think`). */
+  | { readonly kind: 'bot-move'; readonly move: Move };
+
+/** Assento ocupado por alguém presente: humano conectado ou o Ghost Bot (SPEC-008). */
+const present = (seat: Seat | null | undefined): boolean => Boolean(seat?.connectionId) || isBotSeat(seat);
 
 const refuse = (s: RoomSnapshot, conn: ConnectionId, code: string): StepResult =>
   keep(s, { kind: 'send', to: conn, event: { type: 'ERROR', code } }, { kind: 'close', to: conn, code: 1008 });
@@ -38,11 +47,13 @@ function onJoin(s: RoomSnapshot, conn: ConnectionId, playerId: string, resumed: 
     if (seat.connectionId !== null && seat.connectionId !== conn) effects.push({ kind: 'close', to: seat.connectionId, code: 1000 });
     let next: RoomSnapshot = { ...s, seats: withSeat(s.seats, idx, { ...seat, connectionId: conn }) };
     const other = next.seats[otherIndex(idx)];
-    if (s.status === 'DISCONNECTED_GRACE_PERIOD' && other?.connectionId) {
+    if (s.status === 'DISCONNECTED_GRACE_PERIOD' && present(other)) {
       const status = transition(s.status, 'RESUME');
       if (status !== null && next.clock !== null) {
         next = { ...next, status, graceDeadline: null, clock: resumeClock(next.clock, ctx.now) };
-        effects.push({ kind: 'send', to: other.connectionId, event: { type: 'OPPONENT_STATUS', status: 'RECONNECTED', graceMs: 0 } });
+        if (other?.connectionId) {
+          effects.push({ kind: 'send', to: other.connectionId, event: { type: 'OPPONENT_STATUS', status: 'RECONNECTED', graceMs: 0 } });
+        }
       }
     }
     if (next.status === 'IN_PROGRESS' || next.status === 'DISCONNECTED_GRACE_PERIOD') {
@@ -74,8 +85,9 @@ function onClose(s: RoomSnapshot, conn: ConnectionId, ctx: StepContext): StepRes
     const left: RoomSnapshot = {
       ...s,
       status,
-      readyDeadline: null,
-      seats: withSeat(withSeat(s.seats, idx, null), otherIndex(idx), remaining === null ? null : { ...remaining, ready: false }),
+      // sala do bot sem o humano: volta a expirar se ele não retornar (SPEC-008)
+      readyDeadline: isBotSeat(remaining) ? ctx.now + ROOM_TIMINGS.botRoomJoinMs : null,
+      seats: withSeat(withSeat(s.seats, idx, null), otherIndex(idx), remaining === null ? null : { ...remaining, ready: isBotSeat(remaining) }),
     };
     return keep(left, { kind: 'broadcast', event: snapshotEvent(left, ctx.now) });
   }
@@ -98,20 +110,21 @@ function onClose(s: RoomSnapshot, conn: ConnectionId, ctx: StepContext): StepRes
 }
 
 function onAlarm(s: RoomSnapshot, ctx: StepContext): StepResult {
-  if (s.status === 'READY_CHECK' && s.readyDeadline !== null && s.readyDeadline <= ctx.now) {
+  if ((s.status === 'READY_CHECK' || s.status === 'WAITING_PLAYERS') && s.readyDeadline !== null && s.readyDeadline <= ctx.now) {
     const closes: InternalEffect[] = s.seats.flatMap((seat) =>
       seat?.connectionId ? [{ kind: 'close', to: seat.connectionId, code: 1000 } as const] : [],
     );
     return { snapshot: null, effects: [{ kind: 'broadcast', event: { type: 'ERROR', code: 'READY_TIMEOUT' } }, ...closes, { kind: 'purge' }] };
   }
   if (s.status === 'DISCONNECTED_GRACE_PERIOD' && s.graceDeadline !== null && s.graceDeadline <= ctx.now) {
-    const online = [0, 1].filter((i) => s.seats[i]?.connectionId);
+    const online = [0, 1].filter((i) => present(s.seats[i]));
     return finish(online.length === 1 ? playerOfSeat(online[0] as number) : null, 'WO');
   }
   const flag = s.status === 'IN_PROGRESS' && s.clock !== null ? flagDeadline(s.clock) : null;
   if (s.clock !== null && flag !== null && flag <= ctx.now) {
     return finish(s.clock.active === 1 ? 2 : 1, 'TIMEOUT');
   }
+  if (botDue(s, ctx.now)) return keep(s, { kind: 'bot-think' });
   return keep(s);
 }
 
@@ -119,7 +132,7 @@ function onAlarm(s: RoomSnapshot, ctx: StepContext): StepResult {
 export function nextAlarm(s: RoomSnapshot | null): number | null {
   if (s === null) return null;
   const flag = s.status === 'IN_PROGRESS' && s.clock !== null ? flagDeadline(s.clock) : null;
-  const candidates = [s.readyDeadline, s.graceDeadline, flag].filter((t): t is number => t !== null);
+  const candidates = [s.readyDeadline, s.graceDeadline, flag, s.botMoveAt ?? null].filter((t): t is number => t !== null);
   return candidates.length === 0 ? null : Math.min(...candidates);
 }
 
@@ -135,6 +148,9 @@ export function reduce(s: RoomSnapshot, input: RoomInput, ctx: StepContext): Ste
     case 'alarm':
       result = onAlarm(s, ctx);
       break;
+    case 'bot-move':
+      result = onBotMove(s, input.move, ctx);
+      break;
     case 'client': {
       const idx = seatIndexBy(s, (seat) => seat.connectionId === input.conn);
       result =
@@ -145,6 +161,7 @@ export function reduce(s: RoomSnapshot, input: RoomInput, ctx: StepContext): Ste
           : onClientEvent(s, idx, input.conn, input.event, ctx);
     }
   }
-  const schedule: RoomEffect = { kind: 'schedule', at: nextAlarm(result.snapshot) };
-  return { snapshot: result.snapshot, effects: [...result.effects, schedule] };
+  const snapshot = scheduleBot(result.snapshot, ctx);
+  const schedule: RoomEffect = { kind: 'schedule', at: nextAlarm(snapshot) };
+  return { snapshot, effects: [...result.effects, schedule] };
 }

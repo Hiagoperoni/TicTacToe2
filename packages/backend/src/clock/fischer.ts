@@ -4,22 +4,12 @@
  * dentro da tolerância de drift.
  */
 
+import type { TimeControl } from '@ttt/shared/contracts';
 import type { Player } from '@ttt/shared/domain';
 
-export interface TimeControl {
-  readonly baseMs: number;
-  readonly incrementMs: number;
-}
-
-/** Modos do PRD §4.1 como dados (Bullet 60+1, Blitz 120+2, Rápido 180+3, Competitivo 300+5). */
-export const TIME_CONTROLS = {
-  bullet: { baseMs: 60_000, incrementMs: 1_000 },
-  blitz: { baseMs: 120_000, incrementMs: 2_000 },
-  rapid: { baseMs: 180_000, incrementMs: 3_000 },
-  competitive: { baseMs: 300_000, incrementMs: 5_000 },
-} as const satisfies Record<string, TimeControl>;
-
-export type TimeControlId = keyof typeof TIME_CONTROLS;
+/** Catálogo de modos vive em `shared` (SPEC-008 §2.1); reexportado sem mudança. */
+export { TIME_CONTROLS } from '@ttt/shared/contracts';
+export type { TimeControl, TimeControlId } from '@ttt/shared/contracts';
 
 export const DRIFT_TOLERANCE_MS = 200;
 

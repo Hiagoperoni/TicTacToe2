@@ -1,4 +1,4 @@
-# Worker + Durable Object da sala multiplayer (SPEC-004 B7 · ADR-009).
+# Worker + Durable Objects da sala e do lobby (SPEC-004 B7 · SPEC-008 · ADR-009/010).
 # Plano Free: só classes SQLite. Segredo NUNCA aqui: `wrangler secret put RESUME_SECRET`
 # (produção) ou `.dev.vars` (local, ignorado pelo git; ver .dev.vars.example).
 name = "ttt-room"
@@ -18,6 +18,15 @@ DEFAULT_TIME_CONTROL = "blitz"
 name = "ROOM"
 class_name = "RoomDO"
 
+# SPEC-008 · ADR-010: lobby de matchmaking, um DO por modo de tempo.
+[[durable_objects.bindings]]
+name = "LOBBY"
+class_name = "LobbyDO"
+
 [[migrations]]
 tag = "v1"
 new_sqlite_classes = ["RoomDO"]
+
+[[migrations]]
+tag = "v2"
+new_sqlite_classes = ["LobbyDO"]

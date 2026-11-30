@@ -50,6 +50,19 @@ describe('Worker de borda (SPEC-004 B7 · §4.1 item 8)', () => {
     expect((await ctx.call(`/room/${ROOM}`, { headers: { ...WS, origin: 'capacitor://localhost' } })).status).toBe(200);
   });
 
+  it('SPEC-008: /lobby vai ao LobbyDO do modo; sem binding ⇒ 500; POST interno ⇒ 404/405', async () => {
+    const lobbyRouted: string[] = [];
+    const LOBBY = { idFromName: (n: string) => `lobby-id:${n}`, get: (id: unknown) => ({ fetch: async () => (lobbyRouted.push(String(id)), new Response('LOBBY')) }) };
+    const ctx = setup({ LOBBY, DEFAULT_TIME_CONTROL: 'rapid' });
+    expect(await (await ctx.call('/lobby?tc=bullet')).text()).toBe('LOBBY');
+    await ctx.call('/lobby');
+    expect(lobbyRouted).toEqual(['lobby-id:lobby:bullet', 'lobby-id:lobby:rapid']);
+    expect((await setup().call('/lobby')).status).toBe(500);
+    expect((await ctx.call('/__internal/ghost-room', { method: 'POST', body: '{}' })).status).toBe(404);
+    expect((await ctx.call('/lobby', { method: 'POST', headers: WS })).status).toBe(405);
+    expect(ctx.routed).toEqual([]);
+  });
+
   it('encaminha ao DO por idFromName(roomId)', async () => {
     const ctx = setup();
     const res = await ctx.call(`/room/${ROOM}`);

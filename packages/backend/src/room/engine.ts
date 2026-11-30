@@ -4,13 +4,15 @@
  * reducer puro. Executa os efeitos pelas portas. Não conhece Cloudflare nem Node.
  */
 
-import { ClientEventSchema } from '@ttt/shared/contracts';
+import { ClientEventSchema, decodeGameState } from '@ttt/shared/contracts';
+import { createMctsBrain, type BotBrain } from '../bot/brain';
 import type { TimeControlId } from '../clock/fischer';
 import { LIMITS, checkFrame, createRateWindow, hit, type RateWindow } from '../net/limits';
 import type { ConnectionId, Now, RoomScheduler, RoomStore, RoomTransport } from '../ports';
-import { reduce, type RoomInput } from './reducer';
+import { nextAlarm, reduce, type RoomInput } from './reducer';
 import { issueResumeToken, verifyResumeToken } from './resume-token';
-import { ROOM_TIMINGS, createRoom, type InternalEffect, type RoomSnapshot } from './snapshot';
+import { botSearchSeed } from './bot-turn';
+import { ROOM_TIMINGS, createBotRoom, createRoom, type InternalEffect, type RoomSnapshot } from './snapshot';
 
 export interface RoomEngineDeps {
   readonly roomId: string;
@@ -23,6 +25,8 @@ export interface RoomEngineDeps {
   readonly transport: RoomTransport;
   readonly scheduler: RoomScheduler;
   readonly store: RoomStore<RoomSnapshot>;
+  /** SPEC-008: cérebro do Ghost Bot (padrão: MCTS com teto de iterações). */
+  readonly brain?: BotBrain;
 }
 
 export interface RoomEngine {
@@ -31,12 +35,15 @@ export interface RoomEngine {
   alarm(): Promise<void>;
   /** Snapshot em memória (`null` antes de carregar ou após o fim). */
   snapshot(): RoomSnapshot | null;
+  /** SPEC-008: cria a sala já com o Ghost Bot; `false` se a sala já existe. */
+  seedGhost(seed: number): Promise<boolean>;
 }
 
 export function createRoomEngine(deps: RoomEngineDeps): RoomEngine {
   let current: RoomSnapshot | null = null;
   let loaded = false;
   const rates = new Map<ConnectionId, RateWindow>();
+  const brain = deps.brain ?? createMctsBrain();
 
   const ensureLoaded = async () => {
     if (!loaded) {
@@ -70,10 +77,15 @@ export function createRoomEngine(deps: RoomEngineDeps): RoomEngine {
         });
         return deps.transport.send(effect.to, { type: 'SESSION_ISSUED', player: effect.player, resumeToken });
       }
+      case 'bot-think': {
+        if (current === null) return undefined;
+        const move = brain(decodeGameState(current.game), botSearchSeed(current));
+        return apply(current, { kind: 'bot-move', move });
+      }
     }
   };
 
-  const apply = async (base: RoomSnapshot, input: RoomInput) => {
+  const apply = async (base: RoomSnapshot, input: RoomInput): Promise<void> => {
     const result = reduce(base, input, { now: deps.now(), random: deps.random });
     current = result.snapshot;
     if (current !== null) await deps.store.save(current);
@@ -82,6 +94,15 @@ export function createRoomEngine(deps: RoomEngineDeps): RoomEngine {
 
   return {
     snapshot: () => current,
+
+    async seedGhost(seed) {
+      await ensureLoaded();
+      if (current !== null) return false;
+      current = createBotRoom(deps.roomId, deps.timeControl, seed, deps.now());
+      await deps.store.save(current);
+      await deps.scheduler.setAlarm(nextAlarm(current));
+      return true;
+    },
 
     async message(conn, raw) {
       const tooBig = checkFrame(raw);
