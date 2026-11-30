@@ -35,6 +35,8 @@ export const ServerEventSchema = z.discriminatedUnion('type', [
   z.object({ type: z.literal('OPPONENT_STATUS'), status: z.enum(['DISCONNECTED', 'RECONNECTED']), graceMs: z.number().nonnegative() }),
   z.object({ type: z.literal('PONG_SYNC'), serverTime: z.number() }),
   z.object({ type: z.literal('ERROR'), code: z.string() }),
+  /** SPEC-004 §1.4.1: token de retomada e lado do jogador — só para o dono, nunca broadcast. */
+  z.object({ type: z.literal('SESSION_ISSUED'), player: z.union([z.literal(1), z.literal(2)]), resumeToken: z.string().min(1) }),
 ]);
 
 export type ClientEvent = z.infer<typeof ClientEventSchema>;

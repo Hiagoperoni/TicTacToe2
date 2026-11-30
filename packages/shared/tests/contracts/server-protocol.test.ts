@@ -93,3 +93,13 @@ describe('fronteira de validação cross-field (SPEC-004 §5.1)', () => {
     expect(() => MovePayloadSchema.parse(incoherent)).not.toThrow();
   });
 });
+
+describe('SESSION_ISSUED (SPEC-004 §1.4.1)', () => {
+  it('aceita emissão de token com o lado do jogador', () => {
+    expect(ServerEventSchema.safeParse({ type: 'SESSION_ISSUED', player: 2, resumeToken: 'abc.def' }).success).toBe(true);
+  });
+  it('rejeita token vazio ou lado inválido', () => {
+    expect(ServerEventSchema.safeParse({ type: 'SESSION_ISSUED', player: 2, resumeToken: '' }).success).toBe(false);
+    expect(ServerEventSchema.safeParse({ type: 'SESSION_ISSUED', player: 3, resumeToken: 'x' }).success).toBe(false);
+  });
+});

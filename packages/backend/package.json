@@ -1,0 +1,10 @@
+{
+  "name": "@ttt/backend",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "Infrastructure — servidor autoritativo do multiplayer (núcleo puro + adaptadores, ADR-009)",
+  "scripts": {
+    "test": "vitest run --root ../.. packages/backend"
+  }
+}

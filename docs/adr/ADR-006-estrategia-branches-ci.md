@@ -29,13 +29,13 @@ Dois níveis de branch protegida e feature branches por task:
 
 `fix/<TIC-XX>-<slug>` a partir de `main`; PR para `main` (review Tech Lead); **backport obrigatório** para `quality` imediatamente.
 
-### Proteções a aplicar (GitHub)
+### Proteções (GitHub)
 
-> Auditoria de 30/11/2026: a API de branch protection retorna 404 para `main` e `quality` — as proteções abaixo **ainda não estão ativas** e dependem de CI existir (status checks). Aplicar junto com a SPEC de CI.
+> Auditoria de 30/11/2026: a `main` **está protegida** — o merge do PR #9 foi bloqueado com `REVIEW_REQUIRED` (a API de branch protection devolve 404 para contas sem permissão de admin, o que não significa ausência de proteção). A `quality` aceitou merges sem review; alinhar as proteções dela com as da `main` quando a SPEC de CI existir.
 
 Alvo em `main` e `quality`:
-- Pull request obrigatório + 1 approving review; dismiss de reviews obsoletas.
-- Status checks obrigatórios (`strict: true` — branch precisa estar atualizada com a base).
+- Pull request obrigatório + 1 approving review de **outra conta** (o autor não aprova o próprio PR); dismiss de reviews obsoletas.
+- Status checks obrigatórios (`strict: true` — branch precisa estar atualizada com a base), assim que houver CI.
 - Linear history (sem merge commits nativos nas protegidas; feature branches podem ter).
 - Force push e deletions proibidos; **enforce admin** (inclusive para admins).
 
