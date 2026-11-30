@@ -21,7 +21,7 @@ export type {
   ServerEvent,
   RoomStatus,
 } from './server-protocol';
-export type { OnlineSnapshot, OnlineSession } from './online-session';
+export type { ConnectionState, OnlineResult, OnlineSnapshot, OnlineSession } from './online-session';
 export type { AiRequest, AiResponse, AiPort } from './ai-worker';
 export type {
   MatchMode,

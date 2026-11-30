@@ -6,7 +6,7 @@ Fonte: [`base/03-multiplayer-serverless-matchmaking.md`](base/03-multiplayer-ser
 [ADR-005](../adr/ADR-005-estrutura-monorepo-packages.md),
 [ADR-009](../adr/ADR-009-runtime-multiplayer-durable-objects.md) (runtime: Durable Objects + núcleo puro).
 
-Status (30/11/2026): **Trilha B completa (B1–B7)**: núcleo puro, adaptador em memória, adaptador Durable Object e Worker, validados em `wrangler dev` local (partida, queda/retomada, rejeição, desistência). Pendente: **Trilha A** (cliente WebSocket).
+Status (30/11/2026): **Trilha B completa (B1–B7)**: núcleo puro, adaptador em memória, adaptador Durable Object e Worker, validados em `wrangler dev` local (partida, queda/retomada, rejeição, desistência). **Trilha A completa (A1–A3)**: `RoomClient`, `MockRoom` e `OnlineSession`, validados também contra o `wrangler dev` (2 sessões reais jogam com otimismo confirmado). Pendente: tela de partida online (SPEC de interface) e matchmaking.
 
 Papel no roadmap: **Passo 2** — Trilha B (Engine/Infra) dominante; a Trilha A
 entrega o cliente WebSocket e a integração com a UI existente. Issue Linear:
@@ -286,12 +286,68 @@ Reavaliação da linha B7 contra o runtime real; decisões:
 
 | # | Arquivos exatos | Depende de | Done Definition |
 | :--- | :--- | :--- | :--- |
-| A1 | `packages/frontend/src/net/room-client.ts` (`OnlineSession` sobre WS: connect/`JOIN_ROOM`/reconexão com `resume_token`, valida `ServerEventSchema`) · `packages/frontend/tests/net/room-client.test.ts` (WebSocket fake) | Task 0 (B2) | cliente conecta, recebe snapshot, rejeita evento inválido, reconecta |
-| A2 | `packages/frontend/src/mocks/mock-room.ts` (servidor fake em memória que emite os `ServerEvent`s) | Task 0 | UI e testes rodam sem backend (guardrail de mocks) |
-| A3 | `packages/frontend/src/session/online-session.ts` (controller `OnlineSession` sobre `RoomClient`: optimistic submit + rollback em `MOVE_REJECTED`, relógios) · `packages/frontend/tests/session/online-session.test.ts` | A1, A2 | jogada otimista + rollback + `GAME_OVER` testados |
+| A1 | `packages/frontend/src/net/{config,room-client}.ts` (`RoomClient` sobre `SocketFactory`: `JOIN_ROOM` com token guardado, reconexão com backoff limitado à graça, valida `ServerEventSchema`/`ClientEventSchema`) · `packages/frontend/tests/net/room-client.test.ts` | Task 0 (B2) | cliente conecta e envia `JOIN_ROOM`; guarda/usa/apaga o token; descarta evento inválido; reconecta após queda e para nos códigos/limites da §4.2 |
+| A2 | `packages/frontend/src/mocks/mock-room.ts` (servidor fake em memória: `SocketFactory` + oponente automático, validação com o domínio, injeção de queda/rejeição) · `packages/frontend/tests/mocks/mock-room.test.ts` | Task 0 | UI e testes rodam sem backend (guardrail de mocks); todo evento emitido passa no `ServerEventSchema` |
+| A3 | `packages/shared/src/contracts/online-session.ts` (revisão §4.2 item 1) · `packages/frontend/src/session/online-session.ts` (`createOnlineSession` sobre `RoomClient`) · `packages/frontend/tests/session/online-session.test.ts` | A1, A2 | partida completa contra o `mock-room`; jogada otimista + rollback; queda e retomada; `GAME_OVER` com resultado |
 
 Trilhas não colidem: B edita `packages/backend` + `packages/shared/src`
 (raiz só em B1); A edita apenas `packages/frontend`.
+
+### 4.2 Desenho da Trilha A (revisão de 30/11/2026, antes do código)
+
+Reavaliação do contrato §1.3 contra o protocolo real; lacunas e decisões:
+
+1. **Contrato `OnlineSession` incompleto** (revisão do §1.3, sem consumidores
+   ainda, então sem quebra): falta `ready()` (sem ele a sala nunca sai do
+   `READY_CHECK`), `dispose()`, o resultado (`GAME_OVER` traz vencedor e
+   motivo), o estado da conexão e o último erro. `myPlayer` passa a
+   `Player | null`, porque o lado só é conhecido no `SESSION_ISSUED`.
+   `clocksAt` (relógio local na chegada dos relógios) deixa a UI interpolar
+   sem inventar tempo. Contrato novo:
+
+```ts
+export type ConnectionState = 'connecting' | 'open' | 'reconnecting' | 'closed';
+export interface OnlineResult { readonly winner: Player | null; readonly reason: 'WIN' | 'TIMEOUT' | 'RESIGNATION' | 'WO' }
+export interface OnlineSnapshot {
+  readonly state: GameState; readonly status: RoomStatus; readonly myPlayer: Player | null;
+  readonly turn: Player; readonly clocks: { readonly p1: number; readonly p2: number };
+  readonly clocksAt: number; readonly sequence: number; readonly opponentConnected: boolean;
+  readonly pending: 'idle' | 'awaiting-server'; readonly connection: ConnectionState;
+  readonly result: OnlineResult | null; readonly lastError: string | null;
+}
+export interface OnlineSession {
+  readonly subscribe: (listener: () => void) => () => void;
+  readonly getSnapshot: () => OnlineSnapshot;
+  readonly ready: () => void;
+  readonly submit: (move: Move) => void; // otimista; MOVE_REJECTED ⇒ rollback
+  readonly surrender: () => void;
+  readonly dispose: () => void;
+}
+```
+
+2. **`RoomClient` (A1)** depende de portas injetáveis, nunca de globais:
+   `SocketFactory` (WebSocket real ou o `mock-room`), `TokenStore`
+   (`sessionStorage` por sala; o token some no `GAME_OVER`), `Timers` e `Now`.
+   Ao abrir, envia `JOIN_ROOM` com o token guardado (`""` na primeira vez).
+   Todo evento recebido passa por `ServerEventSchema`; inválido é descartado e
+   contado (`protocolErrors`), nunca entregue. Todo evento enviado passa por
+   `ClientEventSchema`.
+3. **Reconexão:** backoff `RECONNECT_BACKOFF_MS` (config em
+   `net/config.ts`) limitado à janela de graça de 30 s (R4.4). Não reconecta em
+   fechamento pelo usuário, depois de `GAME_OVER`, nem nos códigos `1000`
+   (sala encerrou ou outra aba assumiu), `1008` (política: token ruim,
+   rate-limit) e `1009`. `ERROR BAD_TOKEN`/`UNKNOWN_PLAYER` apagam o token.
+4. **Otimismo (A3):** `submit` só age se `connection = open`,
+   `status = IN_PROGRESS`, for a vez do jogador, não houver jogada pendente e a
+   jogada for legal (`isLegalMove`). Aplica localmente, guarda o estado
+   confirmado e envia `sequence = confirmado + 1`. `MOVE_ACCEPTED` substitui
+   pelo estado do servidor; `MOVE_REJECTED` volta ao estado autoritativo do
+   evento; falha de envio ou queda volta ao confirmado na hora.
+5. **`dan`** (reservado, ignorado pelo servidor): o cliente envia a linha do
+   macro e a do micro (`A..C`.`a..c`) por `danOf(move)`; a notação completa
+   fica para o UTTT-FEN/replay (roadmap).
+6. **Fora da A:** tela de partida online e matchmaking (a UI consome
+   `OnlineSession` numa SPEC de interface própria); PING/RTT (§9).
 
 ## 5. Casos de teste obrigatórios
 
