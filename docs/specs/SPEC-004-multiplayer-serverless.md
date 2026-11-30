@@ -3,7 +3,8 @@
 Fonte: [`base/03-multiplayer-serverless-matchmaking.md`](base/03-multiplayer-serverless-matchmaking.md) §2–5,
 [`docs/prd/PRD.md`](../prd/PRD.md) §5.1, §7.2,
 [`docs/tdd/TDD.md`](../tdd/TDD.md) §4 (v1.1.0),
-[ADR-005](../adr/ADR-005-estrutura-monorepo-packages.md).
+[ADR-005](../adr/ADR-005-estrutura-monorepo-packages.md),
+[ADR-009](../adr/ADR-009-runtime-multiplayer-durable-objects.md) (runtime: Durable Objects + núcleo puro).
 
 Papel no roadmap: **Passo 2** — Trilha B (Engine/Infra) dominante; a Trilha A
 entrega o cliente WebSocket e a integração com a UI existente. Issue Linear:
@@ -20,7 +21,9 @@ entrega o cliente WebSocket e a integração com a UI existente. Issue Linear:
 | R4.5 | Relógio Fischer autoritativo + compensação `L_oneway = RTT/2` + drift 200 ms | PRD §7.2 · TDD §4.3 · base03 §5 |
 | R4.6 | Frame ≤ 16 KB (`1009`), 10 msgs/s por conexão (`1008`), 5 conn/s por IP (`429`) | PRD §7.2 |
 | R4.7 | Autoridade total do servidor: validação com o domínio compartilhado; `MOVE_REJECTED` ⇒ rollback no cliente | base03 §3.2 · AGENTS.md |
-| R4.8 | Zero-PII: ids opacos + HMAC; nenhum estado de partida persistido durante o jogo | PRD §8.1 · base03 §8 |
+| R4.8 | Zero-PII: ids opacos + HMAC; estado da partida só no storage volátil do DO (snapshot para hibernação), apagado em `FINISHED`; nada em Supabase | PRD §8.1 · base03 §8 · ADR-009 |
+| R4.9 | Núcleo da sala puro (sem Cloudflare/Node): `(snapshot, evento, agora) ⇒ (snapshot', efeitos[])`; runtime só via portas | ADR-009 §2–3 |
+| R4.10 | Hibernação: `acceptWebSocket`/`serializeAttachment`; **todos** os timeouts por um único alarme (o mais próximo); nunca `setTimeout` | PRD §5.1 · ADR-009 §4 |
 
 ## 1. Contrato TypeScript (fronteira client ↔ servidor)
 
@@ -126,6 +129,48 @@ export interface OnlineSession {
 (Zero-PII). Verificação: assinatura válida + `match_id`/`player_id` batem +
 `expires_at` no futuro.
 
+### 1.5 Portas do runtime (`packages/backend/src/ports.ts` — ADR-009)
+
+Contratos **internos** do backend (não ficam em `shared`, pois o frontend não os usa):
+
+```ts
+import type { ServerEvent } from '@ttt/shared/contracts';
+
+/** Identificador opaco do socket (Zero-PII). */
+export type ConnectionId = string;
+
+/** Efeitos que o núcleo devolve; os adaptadores executam. */
+export type RoomEffect =
+  | { readonly kind: 'send'; readonly to: ConnectionId; readonly event: ServerEvent }
+  | { readonly kind: 'broadcast'; readonly event: ServerEvent }
+  | { readonly kind: 'close'; readonly to: ConnectionId; readonly code: 1008 | 1009 | 1000 }
+  | { readonly kind: 'schedule'; readonly at: number | null } // null cancela o alarme
+  | { readonly kind: 'purge' }; // FINISHED: apagar storage (R4.8)
+
+export interface RoomTransport {
+  send(to: ConnectionId, event: ServerEvent): void;
+  broadcast(event: ServerEvent): void;
+  close(to: ConnectionId, code: number): void;
+}
+
+export interface RoomScheduler {
+  /** Um único alarme pendente por sala (semântica de Alarms do DO). */
+  setAlarm(at: number | null): Promise<void>;
+}
+
+export interface RoomStore<TSnapshot> {
+  load(): Promise<TSnapshot | null>;
+  save(snapshot: TSnapshot): Promise<void>;
+  purge(): Promise<void>;
+}
+
+/** Relógio injetado (determinismo em teste). */
+export type Now = () => number;
+```
+
+O snapshot da sala (`RoomSnapshot`, em `room/room.ts`) é JSON puro: `GameStatePayload`,
+status da FSM, relógios, `seq`, ids opacos dos jogadores e prazos (`deadlines`) dos timeouts.
+
 ## 2. Invariantes (critérios de aceitação)
 
 1. **Autoridade total**: o servidor valida toda jogada com
@@ -143,9 +188,13 @@ export interface OnlineSession {
 5. **Resiliência** (R4.4): desconexão em `IN_PROGRESS` ⇒ graça de 30 s
    (alarme garantido); reconexão com `resume_token` válido dentro da janela ⇒
    `ROOM_STATE_SNAPSHOT` e retomada; expirado/inválido ⇒ `GAME_OVER reason:WO`.
-6. **Sem persistência durante a partida** (R4.8): estado vive só no actor;
-   nada de Supabase/Storage nesta spec; logs sem IP/PII.
-7. **Contrato único** (R4.3): frontend e backend só conversam via
+6. **Sem persistência durável** (R4.8): o estado vive no actor e no storage
+   volátil do DO só para sobreviver à hibernação; `purge` ao entrar em
+   `FINISHED`; nada de Supabase nesta spec; logs sem IP/PII.
+7. **Núcleo puro** (R4.9/R4.10): `packages/backend/src/room/**`,
+   `clock/**` e `net/**` não importam `cloudflare:*`, `ws` nem APIs de Node;
+   tempo sempre via `Now`; timeouts viram `schedule` (alarme único).
+8. **Contrato único** (R4.3): frontend e backend só conversam via
    `packages/shared/src/contracts/*`; zero import cruzado de pacotes.
 
 ## 3. Máquina de estados da sala (TDD §4.1)
@@ -166,12 +215,13 @@ export interface OnlineSession {
 
 | # | Arquivos exatos | Depende de | Done Definition |
 | :--- | :--- | :--- | :--- |
-| B1 | `package.json` raiz (workspaces, `zod`) · `packages/backend/package.json` · `packages/backend/partykit.json` · `packages/backend/tsconfig.json` | — | `npm install` + `tsc --noEmit` limpos |
+| B1 | `package.json` raiz (workspaces, `zod`) · `packages/backend/package.json` (devDeps `wrangler`, `@cloudflare/workers-types`) · `packages/backend/wrangler.toml` (binding `ROOM`, migração `new_sqlite_classes`) · `packages/backend/tsconfig.json` · `packages/backend/src/ports.ts` | — | `npm install` + `tsc --noEmit` limpos |
 | B2 | `packages/shared/src/contracts/server-protocol.ts` · `game-state.ts` · `online-session.ts` (Task 0) · **endurecimento de `stateFromBoards`** (`packages/shared/src/domain/rules.ts`: `activeBoard` fora de 0..8 ou sub-tabuleiro resolvido ⇒ `RangeError` — corrige débito conhecido) | B1 | `packages/shared/tests/contracts/server-protocol.test.ts` + teste novo de `stateFromBoards` verde; suíte antiga verde |
 | B3 | `packages/backend/src/room/fsm.ts` (transições puras da §3) | B1 | `packages/backend/tests/fsm.test.ts` cobre todas as linhas da tabela |
 | B4 | `packages/backend/src/clock/fischer.ts` (Fischer + `L_oneway` + drift 200 ms) · `packages/backend/src/net/limits.ts` (16 KB, 10/s, 5 conn/s) | B1 | `packages/backend/tests/clock.test.ts` e `packages/backend/tests/limits.test.ts` verde |
 | B5 | `packages/backend/src/room/resume-token.ts` (issue/verify HMAC-SHA256) | B1 | `packages/backend/tests/resume-token.test.ts` verde (assinatura, expiração, troca de `player_id`) |
-| B6 | `packages/backend/src/room/room.ts` (actor: wiring FSM+clock+limits+token, handlers `connect/message/close/alarm`, broadcast) · `packages/backend/tests/room.test.ts` | B2–B5 | integração: 2 sockets simulados completam uma partida ponta a ponta |
+| B6 | `packages/backend/src/room/room.ts` (núcleo puro: `RoomSnapshot` + reducer `connect/message/close/alarm` ⇒ efeitos) · `packages/backend/src/adapters/memory.ts` · `packages/backend/tests/room.test.ts` | B2–B5 | integração via adaptador em memória: 2 sockets simulados completam uma partida; nenhum import de runtime no núcleo |
+| B7 | `packages/backend/src/adapters/durable-object.ts` (`RoomDO`: Hibernation API, `alarm()`, `ctx.storage`) · `packages/backend/src/index.ts` (Worker: `GET /room/:id` upgrade ⇒ `idFromName`) · `packages/backend/tests/durable-object.test.ts` (`DurableObjectState` fake) | B6 | adaptador executa os efeitos corretamente com state fake; `npx wrangler deploy --dry-run` empacota sem conta |
 
 ### Trilha A — cliente WebSocket (UI intocada)
 
@@ -206,6 +256,9 @@ Trilhas não colidem: B edita `packages/backend` + `packages/shared/src`
    W.O. ao expirar; jogada ilegal ⇒ `MOVE_REJECTED` com estado autoritativo.
 8. `packages/frontend/tests/session/online-session.test.ts` — otimismo,
    rollback e relógios com `mock-room`.
+9. `packages/backend/tests/durable-object.test.ts` — snapshot salvo a
+   cada transição; reidratação após "hibernação" (instância nova com o mesmo
+   storage) continua a partida; `purge` em `FINISHED`; alarme único reagendado.
 
 ## 6. Done Definition global
 
@@ -219,8 +272,8 @@ Trilhas não colidem: B edita `packages/backend` + `packages/shared/src`
 
 Fila de matchmaking, janela ΔMMR, Glicko-2 e Ghost Bot (base03 §6 → SPEC
 futura); persistência Supabase/`finalize_match`/leaderboards (base03 §8 ·
-TDD §5 → SPEC futura); anti-cheat comportamental (entropia/CPL, base03 §7);
-WebSocket hibernation/`serializeAttachment` (otimização de custo); variantes
+TDD §5 → SPEC futura); anti-cheat comportamental (entropia/CPL, base03 §7); fila por região com
+`locationHint` (ADR-009 §Consequências → SPEC de matchmaking); variantes
 de tabuleiro, Pie Rule no servidor, replay DAN/PGN; espectadores.
 
 ## 8. Validação
