@@ -6,6 +6,8 @@ Fonte: [`base/03-multiplayer-serverless-matchmaking.md`](base/03-multiplayer-ser
 [ADR-005](../adr/ADR-005-estrutura-monorepo-packages.md),
 [ADR-009](../adr/ADR-009-runtime-multiplayer-durable-objects.md) (runtime: Durable Objects + núcleo puro).
 
+Status (30/11/2026): **B1–B6 implementadas** (núcleo puro + adaptador em memória, 132 testes no total); pendentes **B7** (adaptador Durable Object + Worker) e a **Trilha A** (cliente WebSocket).
+
 Papel no roadmap: **Passo 2** — Trilha B (Engine/Infra) dominante; a Trilha A
 entrega o cliente WebSocket e a integração com a UI existente. Issue Linear:
 **TIC-10**.
