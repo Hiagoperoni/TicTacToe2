@@ -45,6 +45,8 @@ export interface RoomSnapshot {
   readonly botSeed?: number | null;
   /** SPEC-008: instante em que o bot joga (entregue pelo alarme único). */
   readonly botMoveAt?: number | null;
+  /** SPEC-009: códigos (`moveCode`) das jogadas aceitas; ausente em salas antigas = []. */
+  readonly history?: readonly number[];
 }
 
 /** Efeito interno: o engine assina o token (async) e envia `SESSION_ISSUED`. */
@@ -108,5 +110,6 @@ export function snapshotEvent(s: RoomSnapshot, now: number): ServerEvent {
     clocks: s.clock === null ? { p1: base, p2: base } : remainingNow(s.clock, now),
     sequence: s.seq,
     status: s.status,
+    history: [...(s.history ?? [])],
   };
 }

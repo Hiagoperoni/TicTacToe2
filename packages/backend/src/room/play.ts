@@ -6,7 +6,7 @@
 
 import type { ClientEvent, MovePayload, ServerEvent } from '@ttt/shared/contracts';
 import { decodeGameState, encodeGameState } from '@ttt/shared/contracts';
-import { applyMove, createInitialState, isLegalMove, type Player } from '@ttt/shared/domain';
+import { applyMove, createInitialState, isLegalMove, moveCode, type Player } from '@ttt/shared/domain';
 import { TIME_CONTROLS, remainingNow, startClock, switchTurn } from '../clock/fischer';
 import { transition } from './fsm';
 import { otherIndex, playerOfSeat, snapshotEvent, withSeat, type InternalEffect, type RoomSnapshot } from './snapshot';
@@ -46,6 +46,7 @@ function onReady(s: RoomSnapshot, seatIdx: 0 | 1, conn: string, ctx: StepContext
     readyDeadline: null,
     game: encodeGameState(createInitialState()),
     seq: 0,
+    history: [],
     clock: startClock(TIME_CONTROLS[s.timeControl], 1, ctx.now),
   };
   const tokens: InternalEffect[] = [];
@@ -85,8 +86,10 @@ export function playMove(s: RoomSnapshot, seatIdx: 0 | 1, payload: MovePayload, 
   const turn = switchTurn(s.clock, ctx.now, seat?.latencyMs ?? 0);
   if (turn.flagged) return finish(playerOfSeat(otherIndex(seatIdx)), 'TIMEOUT');
 
-  const next = applyMove(decodeGameState(s.game), { board: payload.macroIndex, cell: payload.microIndex });
-  const played: RoomSnapshot = { ...s, game: encodeGameState(next), seq: s.seq + 1, clock: turn.clock, botMoveAt: null };
+  const move = { board: payload.macroIndex, cell: payload.microIndex };
+  const next = applyMove(decodeGameState(s.game), move);
+  const history = [...(s.history ?? []), moveCode(move)];
+  const played: RoomSnapshot = { ...s, game: encodeGameState(next), seq: s.seq + 1, history, clock: turn.clock, botMoveAt: null };
   const accepted: InternalEffect = {
     kind: 'broadcast',
     event: {
