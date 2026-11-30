@@ -14,6 +14,7 @@ export {
   RoomStatusSchema,
   ClientEventSchema,
   ServerEventSchema,
+  MoveHistorySchema,
 } from './server-protocol';
 export type {
   MovePayload,
@@ -33,6 +34,8 @@ export { danOf, toMovePayload } from './move-payload';
 export { OpponentKindSchema, LobbyServerEventSchema, LOBBY_ERRORS } from './lobby-protocol';
 export type { OpponentKind, LobbyServerEvent } from './lobby-protocol';
 export type { ConnectionState, OnlineResult, OnlineSnapshot, OnlineSession } from './online-session';
+export { MATCH_TERMINATIONS, MatchTerminationSchema, endingFromOnline } from './match-record';
+export type { MatchEnding, MatchKind, MatchMeta, MatchRecord, MatchTermination } from './match-record';
 export type { AiRequest, AiResponse, AiPort } from './ai-worker';
 export type {
   MatchMode,

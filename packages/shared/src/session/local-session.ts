@@ -46,6 +46,8 @@ interface SessionState {
   readonly lastMove: Move | null;
   readonly lastCapturedBoard: number | null;
   readonly history: readonly HistoryEntry[];
+  /** SPEC-009 B0: lances desde o início (fonte do replay). */
+  readonly moves: readonly Move[];
   /** Token por mutação de estado: resposta a IA antiga é descartada. */
   readonly revision: number;
   readonly requestId: number;
@@ -86,6 +88,7 @@ export function createLocalSession(deps: LocalSessionDeps): GameSession {
     lastMove: null,
     lastCapturedBoard: null,
     history: [],
+    moves: [],
     revision: 0,
     requestId: 0,
   };
@@ -106,6 +109,7 @@ export function createLocalSession(deps: LocalSessionDeps): GameSession {
       canUndo: undoTargetIndex(next) >= 0,
       lastMove: next.lastMove,
       lastCapturedBoard: next.lastCapturedBoard,
+      moves: next.moves,
     };
   }
 
@@ -150,6 +154,7 @@ export function createLocalSession(deps: LocalSessionDeps): GameSession {
       next = {
         ...next,
         history: [...next.history, entry],
+        moves: [...next.moves, response.move],
         state: played,
         lastMove: response.move,
         lastCapturedBoard: capturedBoard(prev, played, response.move.board),
@@ -180,6 +185,7 @@ export function createLocalSession(deps: LocalSessionDeps): GameSession {
       lastMove: null,
       lastCapturedBoard: null,
       history: [],
+      moves: [],
       revision: next.revision + 1,
       requestId: next.requestId,
     };
@@ -199,6 +205,7 @@ export function createLocalSession(deps: LocalSessionDeps): GameSession {
       lastMove: target.lastMove,
       lastCapturedBoard: target.lastCapturedBoard,
       history: next.history.slice(0, idx),
+      moves: next.moves.slice(0, idx),
       aiPending: false,
       aiError: null,
       revision: next.revision + 1,
@@ -223,6 +230,7 @@ export function createLocalSession(deps: LocalSessionDeps): GameSession {
     next = {
       ...next,
       history: [...next.history, entry],
+      moves: [...next.moves, move],
       state: played,
       lastMove: move,
       lastCapturedBoard: capturedBoard(prev, played, move.board),

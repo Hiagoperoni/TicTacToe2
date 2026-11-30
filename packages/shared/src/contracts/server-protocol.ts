@@ -26,8 +26,11 @@ export const ClientEventSchema = z.discriminatedUnion('type', [
   z.object({ type: z.literal('SURRENDER') }),
 ]);
 
+/** SPEC-009 §4.2: códigos das jogadas aceitas (`moveCode` 0..80), em ordem; opcional para clientes antigos. */
+export const MoveHistorySchema = z.array(z.number().int().min(0).max(80)).max(81);
+
 export const ServerEventSchema = z.discriminatedUnion('type', [
-  z.object({ type: z.literal('ROOM_STATE_SNAPSHOT'), roomId: z.string().uuid(), state: GameStatePayloadSchema, turn: z.union([z.literal(1), z.literal(2)]), clocks: z.object({ p1: z.number(), p2: z.number() }), sequence: z.number().int().nonnegative(), status: RoomStatusSchema }),
+  z.object({ type: z.literal('ROOM_STATE_SNAPSHOT'), roomId: z.string().uuid(), state: GameStatePayloadSchema, turn: z.union([z.literal(1), z.literal(2)]), clocks: z.object({ p1: z.number(), p2: z.number() }), sequence: z.number().int().nonnegative(), status: RoomStatusSchema, history: MoveHistorySchema.optional() }),
   z.object({ type: z.literal('MOVE_ACCEPTED'), move: MovePayloadSchema, state: GameStatePayloadSchema, turn: z.union([z.literal(1), z.literal(2)]), clocks: z.object({ p1: z.number(), p2: z.number() }), sequence: z.number().int().positive() }),
   z.object({ type: z.literal('MOVE_REJECTED'), reason: z.string(), state: GameStatePayloadSchema }),
   z.object({ type: z.literal('CLOCK_UPDATE'), p1: z.number(), p2: z.number(), active: z.union([z.literal(1), z.literal(2)]) }),

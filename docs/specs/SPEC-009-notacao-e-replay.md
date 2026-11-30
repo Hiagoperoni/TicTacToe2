@@ -6,8 +6,9 @@ replays") e §4 (DAN) · [`base/01`](base/01-regras-uttt-matematica.md) §1.2 e 
 [TDD](../tdd/TDD.md) (`pgn_replay`) · **[ADR-011](../adr/ADR-011-notacao-uttt-fen-pgn-e-link-de-replay.md)**
 (decisões de formato).
 
-Status (30/11/2026): **Aprovada para dev** (decisão autônoma do Tech Lead, com o dono
-ausente e autorização dele para pesquisar e decidir).
+Status (30/11/2026): **Em desenvolvimento.** A Trilha B (B0–B3) está pronta: notação
+pura com ida e volta testada em 200 partidas aleatórias e histórico autoritativo na
+sala. A Trilha A está em andamento.
 
 Papel no roadmap: abre o item "UTTT-FEN/replay DAN". É a base de três frentes:
 
@@ -148,7 +149,7 @@ interface OnlineSnapshot { …; readonly moves: readonly Move[] }  // lances con
 | I2 | Em 200 partidas aleatórias semeadas, todo estado intermediário e final satisfaz `stateKey(parseFen(toFen(s)))` = `stateKey(s)`, com `moveCount`, `player`, `status` e `winner` iguais. `toFen(createInitialState())` = `INITIAL_FEN`. | `notation/fen.test.ts` |
 | I3 | FEN adulterada dá erro tipado e nunca lança exceção: prefixo `[X]` sem linha, vez trocada, `ply` errado, alvo em quadrante fechado, `pie` ≠ `-`, linha com 4 casas, 8 quadrantes. | `fen.test.ts` |
 | I4 | Em 200 partidas aleatórias, `parsePgn(toPgn(r))` reproduz `r`: lances, fim e meta. Isso vale para partidas com `startFen`, para as inacabadas (`*`) e para as encerradas por tempo, desistência ou W.O. | `notation/pgn.test.ts` |
-| I5 | O parser aceita o exemplo da base 01 §8.2 sem o `SWAP` (com `FREE_MOVE(...)` e comentário). Com `SWAP`, dá `PIE_UNSUPPORTED`. Lance ilegal dá `ILLEGAL_MOVE`, indicando o número do lance. Resultado contraditório (fim por linha com `Result` errado, ou lance depois do fim) dá `RESULT_MISMATCH`/`ILLEGAL_MOVE`. | `pgn.test.ts` |
+| I5 | O parser aceita texto no estilo da base 01 §8.2: `White`/`Black`, `FREE_MOVE(...)` e `{comentário}`. Os lances do exemplo literal da base são ilegais (o 4º lance de X não vai ao quadrante C3); por isso o teste usa uma partida legal escrita nesse estilo. Com `SWAP`, dá `PIE_UNSUPPORTED`. Um `*` numa posição terminal não é contradição: o fim é completado pelas regras. Lance ilegal dá `ILLEGAL_MOVE`, indicando o número do lance. Resultado contraditório (fim por linha com `Result` errado, ou lance depois do fim) dá `RESULT_MISMATCH`/`ILLEGAL_MOVE`. | `pgn.test.ts` |
 | I6 | `buildReplay` produz `frames.length = moves.length + 1`, com `frames[k].state` = `applyMoves(start, moves[0..k))` e `capturedBoard` certo. Para fim pelas regras, `ending` = `endingOf(final)`. | `notation/replay.test.ts` |
 | I7 | O cursor fica sempre em `[0, último]`. O autoplay avança um quadro a cada `REPLAY_CONFIG.stepMs`, para sozinho no último e recomeça do início se o jogador der play no fim. Os timers são injetáveis. | `frontend/tests/replay/use-replay.test.ts` |
 | I8 | Na tela de replay, `←`/`→`/`Home`/`End`/espaço navegam. A lista destaca o lance atual e clicar num lance pula para ele. O tabuleiro não aceita jogada. O cabeçalho diz "Lance k de n". | `frontend/tests/screens/replay-screen.test.tsx` |
