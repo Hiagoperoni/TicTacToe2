@@ -4,7 +4,7 @@
  * domínio compartilhado (R4.7).
  */
 
-import type { ClientEvent, ServerEvent } from '@ttt/shared/contracts';
+import type { ClientEvent, MovePayload, ServerEvent } from '@ttt/shared/contracts';
 import { decodeGameState, encodeGameState } from '@ttt/shared/contracts';
 import { applyMove, createInitialState, isLegalMove, type Player } from '@ttt/shared/domain';
 import { TIME_CONTROLS, remainingNow, startClock, switchTurn } from '../clock/fischer';
@@ -72,17 +72,26 @@ function onSubmit(
   const move = { board: macroIndex, cell: microIndex };
   if (!isLegalMove(state, move)) return reject('ILLEGAL_MOVE');
 
+  return playMove(s, seatIdx, event.payload, ctx);
+}
+
+/**
+ * Aplica uma jogada já validada (humana ou do Ghost Bot — SPEC-008 invariante 3):
+ * cobra o relógio, avança `seq` e emite `MOVE_ACCEPTED`/`GAME_OVER`.
+ */
+export function playMove(s: RoomSnapshot, seatIdx: 0 | 1, payload: MovePayload, ctx: StepContext): StepResult {
+  if (s.clock === null) return keep(s);
   const seat = s.seats[seatIdx];
   const turn = switchTurn(s.clock, ctx.now, seat?.latencyMs ?? 0);
   if (turn.flagged) return finish(playerOfSeat(otherIndex(seatIdx)), 'TIMEOUT');
 
-  const next = applyMove(state, move);
-  const played: RoomSnapshot = { ...s, game: encodeGameState(next), seq: s.seq + 1, clock: turn.clock };
+  const next = applyMove(decodeGameState(s.game), { board: payload.macroIndex, cell: payload.microIndex });
+  const played: RoomSnapshot = { ...s, game: encodeGameState(next), seq: s.seq + 1, clock: turn.clock, botMoveAt: null };
   const accepted: InternalEffect = {
     kind: 'broadcast',
     event: {
       type: 'MOVE_ACCEPTED',
-      move: event.payload,
+      move: payload,
       state: played.game,
       turn: next.player,
       clocks: remainingNow(turn.clock, ctx.now),

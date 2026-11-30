@@ -3,20 +3,18 @@
  * `roomId` canônico em minúsculas (o mesmo nome sempre leva ao mesmo DO).
  */
 
-import { TIME_CONTROLS, type TimeControlId } from '../clock/fischer';
+import { DEFAULT_TIME_CONTROL, isTimeControl, type TimeControlId } from '@ttt/shared/contracts';
+
+export { isTimeControl };
 
 export const ROOM_PATH = /^\/room\/([0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12})$/;
 export const TIME_CONTROL_PARAM = 'tc';
-export const FALLBACK_TIME_CONTROL: TimeControlId = 'blitz';
+export const FALLBACK_TIME_CONTROL: TimeControlId = DEFAULT_TIME_CONTROL;
 
 export type Route =
   | { readonly kind: 'health' }
   | { readonly kind: 'room'; readonly roomId: string; readonly timeControl: TimeControlId | null }
   | { readonly kind: 'error'; readonly status: 400 | 404; readonly code: string };
-
-export function isTimeControl(value: string | null | undefined): value is TimeControlId {
-  return typeof value === 'string' && Object.prototype.hasOwnProperty.call(TIME_CONTROLS, value);
-}
 
 export function parseRoute(url: URL): Route {
   if (url.pathname === '/health') return { kind: 'health' };
