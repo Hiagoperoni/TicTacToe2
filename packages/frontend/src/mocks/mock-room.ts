@@ -23,6 +23,8 @@ export interface MockRoomOptions {
   readonly humanSide?: Player;
   /** Relógio inicial de cada lado em ms (padrão: blitz, 120 s). */
   readonly clockMs?: number;
+  /** SPEC-008 (convite): o oponente só chega quando `opponentArrives()` for chamado. */
+  readonly waitForOpponent?: boolean;
 }
 
 type Status = Extract<ServerEvent, { type: 'ROOM_STATE_SNAPSHOT' }>['status'];
@@ -43,10 +45,12 @@ export class MockRoom {
   private rejectReason: string | null = null;
   private readonly human: Player;
   private readonly clockMs: number;
+  private opponentHere: boolean;
 
   constructor(private readonly opts: MockRoomOptions) {
     this.human = opts.humanSide ?? 1;
     this.clockMs = opts.clockMs ?? DEFAULT_CLOCK_MS;
+    this.opponentHere = opts.waitForOpponent !== true;
   }
 
   readonly factory: SocketFactory = (_url, handlers) => {
@@ -65,6 +69,14 @@ export class MockRoom {
     const h = this.handlers;
     this.handlers = null;
     later(() => h?.onClose(code));
+  }
+
+  /** Convite: o amigo entra na sala (WAITING_PLAYERS ⇒ READY_CHECK). */
+  opponentArrives(): void {
+    this.opponentHere = true;
+    if (this.status !== 'WAITING_PLAYERS' || this.handlers === null) return;
+    this.status = 'READY_CHECK';
+    this.snapshot();
   }
 
   /** A próxima jogada do humano é rejeitada com este motivo. */
@@ -142,7 +154,7 @@ export class MockRoom {
       this.issue();
       return this.snapshot();
     }
-    if (this.status === 'WAITING_PLAYERS') this.status = 'READY_CHECK'; // oponente já está na sala
+    if (this.status === 'WAITING_PLAYERS' && this.opponentHere) this.status = 'READY_CHECK'; // oponente já está na sala
     this.snapshot();
   }
 
