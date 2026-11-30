@@ -20,6 +20,8 @@ export interface GameSnapshot {
   readonly canUndo: boolean;
   readonly lastMove: Move | null;
   readonly lastCapturedBoard: number | null;
+  /** SPEC-009 B0: lances desde o início, em ordem (fonte do replay). */
+  readonly moves: readonly Move[];
 }
 
 export interface ResetOptions {

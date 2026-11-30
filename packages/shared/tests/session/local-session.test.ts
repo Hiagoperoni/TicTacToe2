@@ -144,3 +144,31 @@ describe('createLocalSession (SPEC-003 §5.1 / B2)', () => {
     expect(local2p.getSnapshot().turn).toBe(2);
   });
 });
+
+describe('lances da sessão local (SPEC-009 B0)', () => {
+  it('moves acompanha jogadas, IA, undo e reset', async () => {
+    const session = createLocalSession({ ai: fakeAi().ai });
+    expect(session.getSnapshot().moves).toEqual([]);
+    session.play(CENTER);
+    await vi.waitFor(() => expect(session.getSnapshot().aiPending).toBe(false));
+    const after = session.getSnapshot();
+    expect(after.moves).toHaveLength(2);
+    expect(after.moves[0]).toEqual(CENTER);
+    expect(after.moves[1]).toEqual(after.lastMove);
+    session.undo();
+    expect(session.getSnapshot().moves).toEqual([]);
+    session.play(CENTER);
+    await vi.waitFor(() => expect(session.getSnapshot().aiPending).toBe(false));
+    session.reset();
+    expect(session.getSnapshot().moves).toEqual([]);
+  });
+
+  it('local-2p: undo desfaz um lance por vez', () => {
+    const session = createLocalSession({ ai: fakeAi().ai, mode: 'local-2p' });
+    session.play(CENTER);
+    session.play({ board: 4, cell: 0 });
+    expect(session.getSnapshot().moves).toEqual([CENTER, { board: 4, cell: 0 }]);
+    session.undo();
+    expect(session.getSnapshot().moves).toEqual([CENTER]);
+  });
+});

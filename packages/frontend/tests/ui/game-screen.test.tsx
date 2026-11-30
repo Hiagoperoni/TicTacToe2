@@ -19,6 +19,7 @@ function snapshotOf(mode: MatchMode): GameSnapshot {
     canUndo: true,
     lastMove: null,
     lastCapturedBoard: null,
+    moves: [],
   };
 }
 
