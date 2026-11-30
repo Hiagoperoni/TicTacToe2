@@ -6,6 +6,8 @@ Fonte: [`base/03-multiplayer-serverless-matchmaking.md`](base/03-multiplayer-ser
 [ADR-005](../adr/ADR-005-estrutura-monorepo-packages.md),
 [ADR-009](../adr/ADR-009-runtime-multiplayer-durable-objects.md) (runtime: Durable Objects + núcleo puro).
 
+Status (30/11/2026): **B1–B6 implementadas** (núcleo puro + adaptador em memória, 132 testes no total); pendentes **B7** (adaptador Durable Object + Worker) e a **Trilha A** (cliente WebSocket).
+
 Papel no roadmap: **Passo 2** — Trilha B (Engine/Infra) dominante; a Trilha A
 entrega o cliente WebSocket e a integração com a UI existente. Issue Linear:
 **TIC-10**.
@@ -129,6 +131,19 @@ export interface OnlineSession {
 (Zero-PII). Verificação: assinatura válida + `match_id`/`player_id` batem +
 `expires_at` no futuro.
 
+### 1.4.1 Emissão do `resume_token` (revisão 30/11/2026)
+
+Lacuna encontrada na revisão: nenhum `ServerEvent` entregava o token nem dizia ao
+cliente qual lado ele é. Adição **retrocompatível** em `server-protocol.ts`:
+
+```ts
+z.object({ type: z.literal('SESSION_ISSUED'), player: z.union([z.literal(1), z.literal(2)]), resumeToken: z.string().min(1) })
+```
+
+Enviado só ao dono (nunca em broadcast) ao entrar em `IN_PROGRESS` e a cada
+retomada. Formato concreto: `base64url(JSON{m,p,e}) + "." + base64url(HMAC-SHA256)`.
+`JOIN_ROOM` com `token: ""` = primeira entrada (o servidor gera um `player_id` opaco).
+
 ### 1.5 Portas do runtime (`packages/backend/src/ports.ts` — ADR-009)
 
 Contratos **internos** do backend (não ficam em `shared`, pois o frontend não os usa):
@@ -204,6 +219,8 @@ status da FSM, relógios, `seq`, ids opacos dos jogadores e prazos (`deadlines`)
 | `WAITING_PLAYERS` | 2 jogadores conectados | `READY_CHECK` | associa sockets; timer de 10 s |
 | `READY_CHECK` | `READY` de ambos | `IN_PROGRESS` | sorteia inicial; inicia Fischer; emite `resume_token` |
 | `READY_CHECK` | timeout 10 s | `FINISHED` | cancela sem MMR |
+| `WAITING_PLAYERS`/`READY_CHECK` | `webSocketClose` | `WAITING_PLAYERS` | libera o assento; zera `ready` e o prazo do ready-check (revisão 30/11) |
+| qualquer não-`FINISHED` | `SURRENDER` em `IN_PROGRESS`/graça | `FINISHED` | `GAME_OVER reason:RESIGNATION` |
 | `IN_PROGRESS` | `webSocketClose` | `DISCONNECTED_GRACE_PERIOD` | pausa turno; alarme +30 s; `OPPONENT_STATUS` |
 | `DISCONNECTED_GRACE_PERIOD` | `JOIN_ROOM` + token válido | `IN_PROGRESS` | cancela alarme; `ROOM_STATE_SNAPSHOT` |
 | `DISCONNECTED_GRACE_PERIOD` | alarme expira | `FINISHED` | `GAME_OVER reason:WO` |
@@ -215,13 +232,13 @@ status da FSM, relógios, `seq`, ids opacos dos jogadores e prazos (`deadlines`)
 
 | # | Arquivos exatos | Depende de | Done Definition |
 | :--- | :--- | :--- | :--- |
-| B1 | `package.json` raiz (workspaces, `zod`) · `packages/backend/package.json` (devDeps `wrangler`, `@cloudflare/workers-types`) · `packages/backend/wrangler.toml` (binding `ROOM`, migração `new_sqlite_classes`) · `packages/backend/tsconfig.json` · `packages/backend/src/ports.ts` | — | `npm install` + `tsc --noEmit` limpos |
+| B1 | `packages/backend/package.json` · `packages/backend/src/ports.ts` | — | `npm install` + `tsc --noEmit` limpos (devDeps `wrangler`/`@cloudflare/workers-types` e `wrangler.toml` só no B7: o núcleo não depende deles) |
 | B2 | `packages/shared/src/contracts/server-protocol.ts` · `game-state.ts` · `online-session.ts` (Task 0) · **endurecimento de `stateFromBoards`** (`packages/shared/src/domain/rules.ts`: `activeBoard` fora de 0..8 ou sub-tabuleiro resolvido ⇒ `RangeError` — corrige débito conhecido) | B1 | `packages/shared/tests/contracts/server-protocol.test.ts` + teste novo de `stateFromBoards` verde; suíte antiga verde |
 | B3 | `packages/backend/src/room/fsm.ts` (transições puras da §3) | B1 | `packages/backend/tests/fsm.test.ts` cobre todas as linhas da tabela |
 | B4 | `packages/backend/src/clock/fischer.ts` (Fischer + `L_oneway` + drift 200 ms) · `packages/backend/src/net/limits.ts` (16 KB, 10/s, 5 conn/s) | B1 | `packages/backend/tests/clock.test.ts` e `packages/backend/tests/limits.test.ts` verde |
 | B5 | `packages/backend/src/room/resume-token.ts` (issue/verify HMAC-SHA256) | B1 | `packages/backend/tests/resume-token.test.ts` verde (assinatura, expiração, troca de `player_id`) |
-| B6 | `packages/backend/src/room/room.ts` (núcleo puro: `RoomSnapshot` + reducer `connect/message/close/alarm` ⇒ efeitos) · `packages/backend/src/adapters/memory.ts` · `packages/backend/tests/room.test.ts` | B2–B5 | integração via adaptador em memória: 2 sockets simulados completam uma partida; nenhum import de runtime no núcleo |
-| B7 | `packages/backend/src/adapters/durable-object.ts` (`RoomDO`: Hibernation API, `alarm()`, `ctx.storage`) · `packages/backend/src/index.ts` (Worker: `GET /room/:id` upgrade ⇒ `idFromName`) · `packages/backend/tests/durable-object.test.ts` (`DurableObjectState` fake) | B6 | adaptador executa os efeitos corretamente com state fake; `npx wrangler deploy --dry-run` empacota sem conta |
+| B6 | `packages/backend/src/room/{snapshot,reducer,engine}.ts` (núcleo puro: `RoomSnapshot` + reducer síncrono ⇒ efeitos; `engine` orquestra token async e portas) · `packages/backend/src/adapters/memory.ts` · `packages/backend/tests/room.test.ts` | B2–B5 | integração via adaptador em memória: 2 sockets simulados completam uma partida; nenhum import de runtime no núcleo |
+| B7 | `packages/backend/package.json` (devDeps `wrangler`, `@cloudflare/workers-types`) · `packages/backend/wrangler.toml` (binding `ROOM`, migração `new_sqlite_classes`) · `packages/backend/tsconfig.json` · `packages/backend/src/adapters/durable-object.ts` (`RoomDO`: Hibernation API, `alarm()`, `ctx.storage`) · `packages/backend/src/index.ts` (Worker: `GET /room/:id` upgrade ⇒ `idFromName`) · `packages/backend/tests/durable-object.test.ts` (`DurableObjectState` fake) | B6 | adaptador executa os efeitos corretamente com state fake; `npx wrangler deploy --dry-run` empacota sem conta |
 
 ### Trilha A — cliente WebSocket (UI intocada)
 
@@ -281,3 +298,12 @@ de tabuleiro, Pie Rule no servidor, replay DAN/PGN; espectadores.
 Tech Lead valida antes do dispatch (AGENTS.md §fluxo de especificação).
 Implementação: issue **TIC-13** (Trilha B) com contrato via **TIC-10**;
 cliente via Trilha A da mesma SPEC.
+
+## 9. Débitos registrados na revisão de 30/11/2026
+
+- **`L_oneway` por jogador:** o protocolo não leva o RTT medido pelo cliente ao
+  servidor. Por enquanto o servidor usa `latencyMs = 0` por assento, e a regra de
+  drift de 200 ms ainda protege contra `clientTime` forjado. Próximo passo: um
+  campo opcional `rttMs` em `PING_SYNC` (SPEC futura).
+- **Limitador por conexão é volátil:** os contadores de 10 msgs/s não sobrevivem à
+  hibernação (a janela é de 1 s, então o impacto é desprezível).
