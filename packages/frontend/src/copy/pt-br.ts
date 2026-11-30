@@ -60,4 +60,65 @@ export const COPY = {
   home: {
     stats: (wins: number, streak: number) => `${pluralize(wins, 'vitória', 'vitórias')} · sequência ${streak}`,
   },
+  /** SPEC-008: modo online (fila, convite, partida e resultado). */
+  online: {
+    mode: 'Online',
+    pace: 'Ritmo',
+    /** Nome + ritmo (min + incremento em s) em linhas separadas: cabe em 375 px. */
+    timeControls: {
+      bullet: { name: 'Bullet', pace: '1+1' },
+      blitz: { name: 'Blitz', pace: '2+2' },
+      rapid: { name: 'Rápido', pace: '3+3' },
+      competitive: { name: 'Clássico', pace: '5+5' },
+    },
+    quick: 'Partida rápida',
+    invite: 'Convidar amigo',
+    searching: 'Procurando oponente…',
+    inQueue: (seconds: number) => `${seconds}s na fila`,
+    botIn: (seconds: number) => `Se ninguém aparecer em ${seconds}s, você joga contra o Bot.`,
+    botSoon: 'Ninguém apareceu — chamando o Bot…',
+    cancel: 'Cancelar',
+    inviteTitle: 'Convide um amigo',
+    inviteHint: 'Envie o link. A partida começa assim que seu amigo abrir.',
+    share: 'Compartilhar link',
+    copy: 'Copiar link',
+    copied: 'Link copiado!',
+    waitingFriend: 'Aguardando seu amigo…',
+    you: 'Você',
+    human: 'Oponente',
+    bot: 'Bot',
+    botBadge: 'IA do servidor',
+    reconnecting: 'Conexão instável — reconectando…',
+    opponentLeft: (seconds: number) => `Oponente desconectou — vitória por W.O. em ${seconds}s`,
+    resign: 'Desistir',
+    resignConfirm: 'Desistir desta partida? Conta como derrota.',
+    resignYes: 'Sim, desistir',
+    resignNo: 'Continuar jogando',
+    turn: { yours: 'Sua vez', theirs: 'Vez do oponente', bot: 'Bot pensando…', starting: 'Preparando a partida…', sending: 'Enviando jogada…', over: 'Partida encerrada' },
+    result: { win: 'Você venceu!', loss: 'Você perdeu', draw: 'Empate', again: 'Jogar de novo', menu: 'Menu', inspect: 'Ver tabuleiro', quadrants: 'Quadrantes', moves: 'Jogadas' },
+    reason: {
+      WIN: (won: boolean) => (won ? 'Você fechou três quadrantes em linha.' : 'O oponente fechou três quadrantes em linha.'),
+      TIMEOUT: (won: boolean) => (won ? 'O tempo do oponente acabou.' : 'Seu tempo acabou.'),
+      RESIGNATION: (won: boolean) => (won ? 'O oponente desistiu.' : 'Você desistiu.'),
+      WO: (won: boolean) => (won ? 'O oponente não voltou a tempo (W.O.).' : 'Você não voltou a tempo (W.O.).'),
+      draw: 'Ninguém fechou três quadrantes em linha.',
+    },
+    failed: {
+      UNREACHABLE: 'Servidor online indisponível agora.',
+      QUEUE_FULL: 'A fila está cheia. Tente de novo em instantes.',
+      BOT_UNAVAILABLE: 'Não deu para chamar o Bot. Tente de novo.',
+      ROOM_FULL: 'Essa sala já tem dois jogadores.',
+      BAD_INVITE: 'Este link de convite é inválido.',
+      EXPIRED: 'A sala expirou antes de a partida começar.',
+    },
+    retry: 'Tentar de novo',
+    playAi: 'Jogar contra a IA',
+    back: 'Voltar',
+  },
 } as const;
+
+/** "Blitz 2+2" — rótulo de uma linha do modo de tempo. */
+export function timeControlLabel(id: keyof typeof COPY.online.timeControls): string {
+  const tc = COPY.online.timeControls[id];
+  return `${tc.name} ${tc.pace}`;
+}

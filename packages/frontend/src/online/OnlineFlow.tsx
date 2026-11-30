@@ -1,0 +1,111 @@
+/**
+ * Container do modo online (SPEC-008 A4): liga o `OnlineFlow` às telas de espera,
+ * de partida e de resultado, e dispara som/háptico pelos ganchos do App.
+ */
+
+import { useEffect, useRef, useState } from 'react';
+import type { MobileInputMode } from '@ttt/shared/contracts';
+import type { Move } from '@ttt/shared/domain';
+import { OnlineGameScreen } from '../screens/OnlineGameScreen';
+import { OnlineLobbyScreen } from '../screens/OnlineLobbyScreen';
+import { OnlineResultModal, outcomeOf, type OnlineOutcome } from '../screens/OnlineResultModal';
+import type { OnlineFlow as Flow } from '../session/online-flow';
+import { useNow, useOnlineFlow, useOnlineSnapshot } from '../session/use-online-session';
+
+export type OnlineFeedback = 'select' | 'move' | 'invalid' | OnlineOutcome;
+
+export interface OnlineFlowProps {
+  readonly flow: Flow;
+  readonly inputMode: MobileInputMode;
+  readonly shaking: boolean;
+  readonly onExit: () => void;
+  readonly onPlayAi: () => void;
+  readonly onFeedback: (event: OnlineFeedback) => void;
+}
+
+async function shareLink(link: string): Promise<boolean> {
+  if (typeof navigator.share !== 'function') return false;
+  try {
+    await navigator.share({ url: link });
+    return true;
+  } catch {
+    return false; // cancelado ou bloqueado: cai no copiar
+  }
+}
+
+async function copyLink(link: string): Promise<void> {
+  await navigator.clipboard?.writeText(link).catch(() => undefined);
+}
+
+export function OnlineFlow({ flow, inputMode, shaking, onExit, onPlayAi, onFeedback }: OnlineFlowProps) {
+  const state = useOnlineFlow(flow);
+  const session = flow.session();
+  const snap = useOnlineSnapshot(state.phase === 'playing' ? session : null);
+  const running = state.phase === 'searching' || (snap !== null && snap.result === null && snap.status !== 'WAITING_PLAYERS');
+  const now = useNow(running);
+  const [inspecting, setInspecting] = useState(false);
+  const lastSeq = useRef(0);
+
+  useEffect(() => {
+    setInspecting(false);
+    lastSeq.current = 0;
+  }, [state]);
+
+  useEffect(() => {
+    if (snap === null) return;
+    if (snap.sequence > lastSeq.current) onFeedback('move');
+    lastSeq.current = snap.sequence;
+  }, [snap?.sequence, snap, onFeedback]);
+
+  useEffect(() => {
+    if (snap?.result != null && snap.myPlayer !== null) onFeedback(outcomeOf(snap.result, snap.myPlayer));
+  }, [snap?.result, snap?.myPlayer, onFeedback]);
+
+  const exit = () => {
+    flow.cancel();
+    onExit();
+  };
+
+  if (state.phase === 'idle') return null;
+  if (state.phase !== 'playing' || snap === null || session === null) {
+    if (state.phase === 'playing') return null;
+    return (
+      <OnlineLobbyScreen
+        state={state}
+        now={now}
+        onCancel={exit}
+        onRetry={() => (state.phase === 'failed' ? flow.start(state.entry) : flow.again())}
+        onPlayAi={() => (flow.cancel(), onPlayAi())}
+        onShare={shareLink}
+        onCopy={copyLink}
+      />
+    );
+  }
+
+  return (
+    <>
+      <OnlineGameScreen
+        snapshot={snap}
+        opponent={state.opponent}
+        now={now}
+        inputMode={inputMode}
+        shaking={shaking}
+        onPlay={(move: Move) => session.submit(move)}
+        onSelect={() => onFeedback('select')}
+        onInvalidMove={() => onFeedback('invalid')}
+        onResign={() => session.surrender()}
+        onBackHome={exit}
+      />
+      {snap.result !== null && snap.myPlayer !== null && !inspecting ? (
+        <OnlineResultModal
+          result={snap.result}
+          myPlayer={snap.myPlayer}
+          state={snap.state}
+          onAgain={() => flow.again()}
+          onMenu={exit}
+          onInspect={() => setInspecting(true)}
+        />
+      ) : null}
+    </>
+  );
+}

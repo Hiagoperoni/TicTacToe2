@@ -2,20 +2,27 @@
  * Tela inicial minimalista (SPEC-005 R5.5): escolha de modo, dificuldade e lado.
  */
 
-import { COPY } from '../copy/pt-br';
+import { COPY, timeControlLabel } from '../copy/pt-br';
 import type { Difficulty } from '@ttt/shared/ai/difficulty';
-import type { LocalStats, MatchMode, ThemeId } from '@ttt/shared/contracts';
+import { TIME_CONTROL_IDS, type LocalStats, type MatchMode, type ThemeId, type TimeControlId } from '@ttt/shared/contracts';
 import type { Player } from '@ttt/shared/domain';
 import { Mark } from '../ui/marks';
 
+/** Modo escolhido na Home: partidas locais ou o online (SPEC-008). */
+export type HomeMode = MatchMode | 'online';
+
 export interface HomeScreenProps {
-  readonly mode: MatchMode;
+  readonly mode: HomeMode;
+  readonly timeControl: TimeControlId;
+  readonly onTimeControlChange: (tc: TimeControlId) => void;
+  readonly onQuickMatch: () => void;
+  readonly onInvite: () => void;
   readonly difficulty: Difficulty;
   readonly humanPlayer: Player;
   readonly theme: ThemeId;
   readonly soundEnabled: boolean;
   readonly stats: LocalStats;
-  readonly onModeChange: (mode: MatchMode) => void;
+  readonly onModeChange: (mode: HomeMode) => void;
   readonly onDifficultyChange: (difficulty: Difficulty) => void;
   readonly onHumanPlayerChange: (player: Player) => void;
   readonly onStart: () => void;
@@ -34,6 +41,10 @@ const DIFFICULTIES: readonly { readonly id: Difficulty; readonly label: string }
 
 export function HomeScreen({
   mode,
+  timeControl,
+  onTimeControlChange,
+  onQuickMatch,
+  onInvite,
   difficulty,
   humanPlayer,
   theme,
@@ -112,6 +123,15 @@ export function HomeScreen({
             >
               2 Jogadores
             </button>
+            <button
+              type="button"
+              className="segmented__item"
+              data-testid="mode-online"
+              aria-pressed={mode === 'online'}
+              onClick={() => onModeChange('online')}
+            >
+              {COPY.online.mode}
+            </button>
           </div>
         </div>
 
@@ -160,9 +180,39 @@ export function HomeScreen({
           </>
         ) : null}
 
-        <button type="button" className="primary-btn" data-testid="start-game" onClick={onStart}>
-          Jogar partida
-        </button>
+        {mode === 'online' ? (
+          <>
+            <div>
+              <div className="home__field-label">{COPY.online.pace}</div>
+              <div className="segmented" role="group" aria-label={COPY.online.pace}>
+                {TIME_CONTROL_IDS.map((id) => (
+                  <button
+                    key={id}
+                    type="button"
+                    className="segmented__item segmented__item--stacked"
+                    data-testid={`tc-${id}`}
+                    aria-pressed={timeControl === id}
+                    aria-label={timeControlLabel(id)}
+                    onClick={() => onTimeControlChange(id)}
+                  >
+                    <span>{COPY.online.timeControls[id].name}</span>
+                    <small>{COPY.online.timeControls[id].pace}</small>
+                  </button>
+                ))}
+              </div>
+            </div>
+            <button type="button" className="primary-btn" data-testid="online-quick" onClick={onQuickMatch}>
+              {COPY.online.quick}
+            </button>
+            <button type="button" className="secondary-btn" data-testid="online-invite" onClick={onInvite}>
+              {COPY.online.invite}
+            </button>
+          </>
+        ) : (
+          <button type="button" className="primary-btn" data-testid="start-game" onClick={onStart}>
+            Jogar partida
+          </button>
+        )}
       </div>
 
       <div className="home__footer">

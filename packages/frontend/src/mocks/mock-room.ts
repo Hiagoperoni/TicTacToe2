@@ -14,7 +14,8 @@ import {
   type ServerEvent,
 } from '@ttt/shared/contracts';
 import { applyMove, createInitialState, isLegalMove, legalMoves, type GameState, type Move, type Player } from '@ttt/shared/domain';
-import type { SocketFactory, SocketHandlers } from '../net/room-client';
+import { TIME_CONTROLS, isTimeControl } from '@ttt/shared/contracts';
+import type { SocketFactory, SocketHandlers, Timers } from '../net/room-client';
 import { toMovePayload } from '../net/move-payload';
 
 export interface MockRoomOptions {
@@ -25,6 +26,14 @@ export interface MockRoomOptions {
   readonly clockMs?: number;
   /** SPEC-008 (convite): o oponente só chega quando `opponentArrives()` for chamado. */
   readonly waitForOpponent?: boolean;
+  /** SPEC-008 (modo mock visual): relógio Fischer real. Padrão: relógio parado (testes). */
+  readonly now?: () => number;
+  readonly incrementMs?: number;
+  /** Usa `?tc=` da URL para base/incremento (como o servidor). */
+  readonly clockFromUrl?: boolean;
+  /** Reflexão do oponente automático; exige `timers`. Padrão: responde na hora. */
+  readonly opponentDelayMs?: number;
+  readonly timers?: Timers;
 }
 
 type Status = Extract<ServerEvent, { type: 'ROOM_STATE_SNAPSHOT' }>['status'];
@@ -44,17 +53,38 @@ export class MockRoom {
   private token: string | null = null;
   private rejectReason: string | null = null;
   private readonly human: Player;
-  private readonly clockMs: number;
+  private clockMs: number;
+  private incrementMs: number;
   private opponentHere: boolean;
+  private remaining: Record<Player, number>;
+  private turnStartedAt: number | null = null;
+  private readonly now: () => number;
 
   constructor(private readonly opts: MockRoomOptions) {
     this.human = opts.humanSide ?? 1;
     this.clockMs = opts.clockMs ?? DEFAULT_CLOCK_MS;
+    this.incrementMs = opts.incrementMs ?? 0;
     this.opponentHere = opts.waitForOpponent !== true;
+    this.remaining = { 1: this.clockMs, 2: this.clockMs };
+    this.now = opts.now ?? (() => 0);
   }
 
-  readonly factory: SocketFactory = (_url, handlers) => {
+  /** Relógios agora (desconta o lado da vez desde o início do turno). */
+  private clocks(): { p1: number; p2: number } {
+    const live = this.turnStartedAt === null ? 0 : Math.max(0, this.now() - this.turnStartedAt);
+    const side = this.game.player;
+    const left = (p: Player) => Math.max(0, p === side ? this.remaining[p] - live : this.remaining[p]);
+    return { p1: left(1), p2: left(2) };
+  }
+
+  readonly factory: SocketFactory = (url, handlers) => {
     this.handlers = handlers;
+    const tc = this.opts.clockFromUrl ? new URL(url).searchParams.get('tc') : null;
+    if (isTimeControl(tc) && this.turnStartedAt === null) {
+      this.clockMs = TIME_CONTROLS[tc].baseMs;
+      this.incrementMs = TIME_CONTROLS[tc].incrementMs;
+      this.remaining = { 1: this.clockMs, 2: this.clockMs };
+    }
     later(() => this.handlers === handlers && handlers.onOpen());
     return {
       send: (data) => later(() => this.handlers === handlers && this.receive(data)),
@@ -115,7 +145,7 @@ export class MockRoom {
       roomId: this.opts.roomId,
       state: this.payload(),
       turn: this.game.player,
-      clocks: { p1: this.clockMs, p2: this.clockMs },
+      clocks: this.clocks(),
       sequence: this.seq,
       status: this.status,
     });
@@ -161,6 +191,7 @@ export class MockRoom {
   private ready(): void {
     if (this.status !== 'READY_CHECK') return this.push({ type: 'ERROR', code: 'OUT_OF_PHASE' });
     this.status = 'IN_PROGRESS';
+    this.turnStartedAt = this.now();
     this.issue();
     this.snapshot();
     if (this.game.player !== this.human) this.opponentMove();
@@ -178,6 +209,9 @@ export class MockRoom {
 
   /** Aplica e anuncia a jogada; `true` se a partida segue. */
   private play(move: Move): boolean {
+    const mover = this.game.player;
+    this.remaining = { ...this.remaining, [mover]: this.clocks()[mover === 1 ? 'p1' : 'p2'] + this.incrementMs };
+    this.turnStartedAt = this.now();
     this.game = applyMove(this.game, move);
     this.seq += 1;
     this.push({
@@ -185,7 +219,7 @@ export class MockRoom {
       move: toMovePayload(move),
       state: this.payload(),
       turn: this.game.player,
-      clocks: { p1: this.clockMs, p2: this.clockMs },
+      clocks: this.clocks(),
       sequence: this.seq,
     });
     if (this.game.status === 'in_progress') return true;
@@ -195,8 +229,14 @@ export class MockRoom {
 
   /** Oponente determinístico: primeira jogada legal em ordem canônica. */
   private opponentMove(): void {
-    const move = legalMoves(this.game)[0];
-    if (move !== undefined) this.play(move);
+    const { opponentDelayMs, timers } = this.opts;
+    const act = () => {
+      if (this.status !== 'IN_PROGRESS' || this.game.player === this.human) return;
+      const move = legalMoves(this.game)[0];
+      if (move !== undefined) this.play(move);
+    };
+    if (opponentDelayMs !== undefined && opponentDelayMs > 0 && timers !== undefined) timers.setTimeout(act, opponentDelayMs);
+    else act();
   }
 
   private over(winner: Player | null, reason: Extract<ServerEvent, { type: 'GAME_OVER' }>['reason']): void {
