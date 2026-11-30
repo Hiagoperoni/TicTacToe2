@@ -1,7 +1,5 @@
 /**
- * Célula do sub-tabuleiro (SPEC-003 A2): marca X/O em SVG procedural,
- * pré-seleção (marca de caneta fantasma a 50% alfa + anel âmbar) e estado
- * finalizado (marcas translúcidas sob o carimbo macro, `pointer-events: none`).
+ * Célula individual do sub-tabuleiro (SPEC-005 A3).
  */
 
 import { microStatus, type GameState, type MicroStatus } from '@ttt/shared/domain';
@@ -12,46 +10,45 @@ export interface CellProps {
   readonly cell: number;
   readonly state: GameState;
   readonly selected: boolean;
-  readonly ghost: boolean;
+  readonly isLastMove: boolean;
   readonly finalized: boolean;
   readonly disabled: boolean;
   readonly onPress: (move: { readonly board: number; readonly cell: number }) => void;
   readonly onHover?: (move: { readonly board: number; readonly cell: number } | null) => void;
 }
 
-const GLYPH_FOR_CELL = (state: GameState, board: number, cell: number): MarkId | null => {
+function glyphAt(state: GameState, board: number, cell: number): MarkId | null {
   const bit = 1 << cell;
   if ((state.x[board] & bit) !== 0) return 'X';
   if ((state.o[board] & bit) !== 0) return 'O';
   return null;
-};
+}
 
 export function Cell({
   board,
   cell,
   state,
   selected,
-  ghost,
+  isLastMove,
   finalized,
   disabled,
   onPress,
   onHover,
 }: CellProps) {
   const status: MicroStatus = microStatus(state, board);
-  const glyph = GLYPH_FOR_CELL(state, board, cell);
+  const glyph = glyphAt(state, board, cell);
   const playerMark: MarkId = state.player === 1 ? 'X' : 'O';
 
   const className = [
     'ttt-cell',
-    `ttt-cell--${status}`,
     selected ? 'ttt-cell--selected' : '',
-    ghost ? 'ttt-cell--ghost' : '',
+    isLastMove ? 'ttt-cell--last' : '',
   ]
     .filter(Boolean)
     .join(' ');
 
   const label =
-    `Quadrante ${board}, sub-célula ${cell}` +
+    `Quadrante ${board + 1}, célula ${cell + 1}` +
     (glyph !== null ? `, marca ${glyph}` : '') +
     (finalized ? ', quadrante finalizado' : selected ? ', pré-selecionada' : '');
 
@@ -63,6 +60,7 @@ export function Cell({
       data-cell={cell}
       data-status={status}
       data-selected={selected ? 'true' : 'false'}
+      data-last-move={isLastMove ? 'true' : 'false'}
       disabled={disabled || finalized}
       aria-label={label}
       onClick={() => onPress({ board, cell })}

@@ -1,15 +1,10 @@
 /**
- * Hook React sobre a sessão oficial (SPEC-003 A7: "hook sobre `GameSession`").
- * Toda a regra de partida vive em `@ttt/shared/session/local-session`
- * (`createLocalSession` → contrato `GameSession` de `@ttt/shared/contracts`);
- * aqui só adaptamos a sessão para React via `useSyncExternalStore`, com cache
- * de identidade do snapshot para evitar re-renderizações. Zero lógica de
- * negócio duplicada no cliente (guardrail: dumb components).
+ * Hook React sobre `GameSession` (SPEC-005 A5).
  */
 
 import { useCallback, useRef, useState, useSyncExternalStore } from 'react';
-import type { AiPort, GameSession, GameSnapshot, MatchMode } from '@ttt/shared/contracts';
-import type { Move } from '@ttt/shared/domain';
+import type { AiPort, GameSession, GameSnapshot, MatchMode, ResetOptions } from '@ttt/shared/contracts';
+import type { Move, Player } from '@ttt/shared/domain';
 import type { Difficulty } from '@ttt/shared/ai/difficulty';
 import { createLocalSession } from '@ttt/shared/session/local-session';
 
@@ -19,37 +14,41 @@ export interface UseGameSessionOptions {
   readonly ai: AiPort;
   readonly mode?: MatchMode;
   readonly difficulty?: Difficulty;
+  readonly humanPlayer?: Player;
   readonly seed?: number;
 }
 
 export interface GameSessionApi {
   readonly snapshot: GameSnapshot;
-  /** Jogada do jogador atual; ilegal não muda o snapshot (vira `error`). */
   readonly play: (move: Move) => void;
-  readonly reset: () => void;
+  readonly undo: () => void;
+  readonly reset: (options?: ResetOptions) => void;
   readonly setDifficulty: (difficulty: Difficulty) => void;
-  /** Erro da última jogada rejeitada (ex.: `RangeError` do domínio) — feedback de UI (R3.4). */
   readonly error: string | null;
 }
 
-/** Comparação rasa: o contrato devolve objeto novo a cada `getSnapshot()`. */
 function sameSnapshot(a: GameSnapshot, b: GameSnapshot): boolean {
   return (
     a.state === b.state &&
     a.mode === b.mode &&
     a.difficulty === b.difficulty &&
+    a.humanPlayer === b.humanPlayer &&
     a.turn === b.turn &&
     a.aiPending === b.aiPending &&
-    a.lastMove === b.lastMove
+    a.aiError === b.aiError &&
+    a.canUndo === b.canUndo &&
+    a.lastMove === b.lastMove &&
+    a.lastCapturedBoard === b.lastCapturedBoard
   );
 }
 
 export function useGameSession(options: UseGameSessionOptions): GameSessionApi {
-  const { ai, mode, difficulty, seed } = options;
-  const [session] = useState<GameSession>(() => createLocalSession({ ai, mode, difficulty, seed }));
+  const { ai, mode, difficulty, humanPlayer, seed } = options;
+  const [session] = useState<GameSession>(() =>
+    createLocalSession({ ai, mode, difficulty, humanPlayer, seed }),
+  );
   const [error, setError] = useState<string | null>(null);
 
-  // Cache de identidade exigido por useSyncExternalStore (Object.is por chamada).
   const cacheRef = useRef<GameSnapshot | null>(null);
   const getSnapshot = useCallback((): GameSnapshot => {
     const next = session.getSnapshot();
@@ -73,11 +72,18 @@ export function useGameSession(options: UseGameSessionOptions): GameSessionApi {
     [session],
   );
 
-  const reset = useCallback(() => {
-    // Preserva modo/dificuldade atuais (o reset do contrato volta ao modo padrão).
-    session.reset({ mode: session.getSnapshot().mode });
+  const undo = useCallback(() => {
+    session.undo();
     setError(null);
   }, [session]);
+
+  const reset = useCallback(
+    (nextOptions?: ResetOptions) => {
+      session.reset(nextOptions);
+      setError(null);
+    },
+    [session],
+  );
 
   const setDifficulty = useCallback(
     (next: Difficulty) => {
@@ -86,5 +92,5 @@ export function useGameSession(options: UseGameSessionOptions): GameSessionApi {
     [session],
   );
 
-  return { snapshot, play, reset, setDifficulty, error };
+  return { snapshot, play, undo, reset, setDifficulty, error };
 }

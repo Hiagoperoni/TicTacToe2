@@ -1,12 +1,11 @@
 /**
- * Quadrante (micro-tabuleiro 3x3) dentro do macro-tabuleiro (SPEC-003 A2).
- * `overview`: grade compacta das 9 sub-células; `focused`: grade ampliada
- * (auto-zoom). `isDestination` marca o destino tático do preview no hover.
+ * Quadrante 3×3 (SPEC-005 A3): renderiza células, overlay conquistado e trinca local.
  */
 
-import { microStatus, type GameState, type MicroStatus } from '@ttt/shared/domain';
-import { FinalOverlay } from './highlights';
+import { microStatus, type GameState, type MicroStatus, type Move } from '@ttt/shared/domain';
 import { Cell } from './cell';
+import { FinalOverlay } from './highlights';
+import { WinLine } from './win-line';
 
 export type QuadrantVariant = 'overview' | 'focused';
 
@@ -16,12 +15,12 @@ export interface QuadrantProps {
   readonly state: GameState;
   readonly isActive: boolean;
   readonly isDestination?: boolean;
-  /** Onda visual de confirmação (aqui entrou a última marca). */
   readonly isWave?: boolean;
-  readonly ghost: boolean;
+  readonly disabled?: boolean;
   readonly selectedCell: number | null;
-  readonly onCellPress: (move: { readonly board: number; readonly cell: number }) => void;
-  readonly onCellHover?: (move: { readonly board: number; readonly cell: number } | null) => void;
+  readonly lastMove?: Move | null;
+  readonly onCellPress: (move: Move) => void;
+  readonly onCellHover?: (move: Move | null) => void;
 }
 
 export function Quadrant({
@@ -31,8 +30,9 @@ export function Quadrant({
   isActive,
   isDestination = false,
   isWave = false,
-  ghost,
+  disabled = false,
   selectedCell,
+  lastMove,
   onCellPress,
   onCellHover,
 }: QuadrantProps) {
@@ -46,12 +46,15 @@ export function Quadrant({
     isDestination ? 'ttt-quadrant--destination' : '',
     isWave ? 'ttt-quadrant--wave' : '',
     finalized ? 'ttt-quadrant--finalized' : '',
+    status === 'wonX' ? 'ttt-quadrant--won-x' : '',
+    status === 'wonO' ? 'ttt-quadrant--won-o' : '',
   ]
     .filter(Boolean)
     .join(' ');
 
   const cells = [];
   for (let cell = 0; cell < 9; cell += 1) {
+    const isLast = lastMove !== undefined && lastMove !== null && lastMove.board === board && lastMove.cell === cell;
     cells.push(
       <Cell
         key={cell}
@@ -59,9 +62,9 @@ export function Quadrant({
         cell={cell}
         state={state}
         selected={!finalized && selectedCell === cell}
-        ghost={!finalized && ghost && selectedCell === cell}
+        isLastMove={isLast}
         finalized={finalized}
-        disabled={finalized}
+        disabled={disabled || finalized}
         onPress={onCellPress}
         onHover={onCellHover}
       />,
@@ -70,6 +73,8 @@ export function Quadrant({
 
   return (
     <section className={className} data-board={board} data-status={status} data-active={isActive ? 'true' : 'false'}>
+      {status === 'wonX' ? <WinLine mask={state.x[board]} winner={1} strokeWidth={4} /> : null}
+      {status === 'wonO' ? <WinLine mask={state.o[board]} winner={2} strokeWidth={4} /> : null}
       {finalized ? <FinalOverlay board={board} status={status} /> : null}
       <div className="ttt-quadrant__grid">{cells}</div>
     </section>

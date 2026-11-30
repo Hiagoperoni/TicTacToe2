@@ -24,4 +24,5 @@ export interface AiResponse {
 /** Fronteira única sessão ↔ IA: worker real em produção, fake em teste/demo. */
 export interface AiPort {
   readonly request: (request: AiRequest) => Promise<AiResponse>;
+  readonly dispose?: () => void;
 }

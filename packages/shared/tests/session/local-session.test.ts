@@ -97,4 +97,50 @@ describe('createLocalSession (SPEC-003 §5.1 / B2)', () => {
     session.play({ board: 4, cell: 0 });
     expect(listener).toHaveBeenCalledTimes(1);
   });
+
+  it('falha em ai.request preenche aiError e limpa aiPending sem travar a sessão', async () => {
+    const failingAi: AiPort = {
+      request: vi.fn().mockRejectedValue(new Error('worker indisponível')),
+    };
+    const session = createLocalSession({ ai: failingAi });
+    session.play(CENTER);
+    await vi.waitFor(() => {
+      expect(session.getSnapshot().aiPending).toBe(false);
+    });
+    expect(session.getSnapshot().aiError).toContain('worker indisponível');
+  });
+
+  it('humanPlayer=2 faz a IA jogar o primeiro lance automaticamente', async () => {
+    const { ai, request } = fakeAi();
+    const session = createLocalSession({ ai, humanPlayer: 2 });
+    await vi.waitFor(() => {
+      expect(session.getSnapshot().aiPending).toBe(false);
+    });
+    const snap = session.getSnapshot();
+    expect(request).toHaveBeenCalledTimes(1);
+    expect(snap.state.moveCount).toBe(1);
+    expect(snap.turn).toBe(2);
+    expect(snap.canUndo).toBe(false);
+  });
+
+  it('undo restaura turno humano em vs-ai e um lance por vez em local-2p', async () => {
+    const vsAi = createLocalSession({ ai: fakeAi().ai });
+    vsAi.play(CENTER);
+    await vi.waitFor(() => {
+      expect(vsAi.getSnapshot().aiPending).toBe(false);
+    });
+    expect(vsAi.getSnapshot().canUndo).toBe(true);
+    vsAi.undo();
+    expect(vsAi.getSnapshot().state.moveCount).toBe(0);
+    expect(vsAi.getSnapshot().turn).toBe(1);
+    expect(vsAi.getSnapshot().canUndo).toBe(false);
+
+    const local2p = createLocalSession({ ai: fakeAi().ai, mode: 'local-2p' });
+    local2p.play(CENTER);
+    local2p.play({ board: 4, cell: 0 });
+    expect(local2p.getSnapshot().state.moveCount).toBe(2);
+    local2p.undo();
+    expect(local2p.getSnapshot().state.moveCount).toBe(1);
+    expect(local2p.getSnapshot().turn).toBe(2);
+  });
 });

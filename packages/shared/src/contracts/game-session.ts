@@ -1,7 +1,6 @@
 /**
- * Contrato da sessão local (SPEC-003 §1.2, Task 0). Estado apenas em
- * memória: nenhum Storage, nenhum dado pessoal (Zero-PII). Ficam
- * **read-only** após o dispatch.
+ * Contrato da sessão local (SPEC-003 §1.2 / SPEC-005 §1.2, Task 0).
+ * Estado apenas em memória: nenhum Storage, nenhum dado pessoal (Zero-PII).
  */
 
 import type { GameState, Move, Player } from '../domain';
@@ -13,16 +12,21 @@ export interface GameSnapshot {
   readonly state: GameState;
   readonly mode: MatchMode;
   readonly difficulty: Difficulty;
+  readonly humanPlayer: Player;
   readonly turn: Player;
-  /** true enquanto a IA calcula: a UI bloqueia toques do oponente. */
+  /** true enquanto a IA calcula: a UI bloqueia toques do jogador humano. */
   readonly aiPending: boolean;
+  readonly aiError: string | null;
+  readonly canUndo: boolean;
   readonly lastMove: Move | null;
+  readonly lastCapturedBoard: number | null;
 }
 
 export interface ResetOptions {
   readonly seed?: number;
   readonly difficulty?: Difficulty;
   readonly mode?: MatchMode;
+  readonly humanPlayer?: Player;
 }
 
 export interface GameSession {
@@ -30,6 +34,7 @@ export interface GameSession {
   readonly getSnapshot: () => GameSnapshot;
   /** Jogada do jogador atual. Ilegal lança RangeError e não muda o snapshot. */
   readonly play: (move: Move) => void;
+  readonly undo: () => void;
   readonly reset: (options?: ResetOptions) => void;
   readonly setDifficulty: (difficulty: Difficulty) => void;
 }

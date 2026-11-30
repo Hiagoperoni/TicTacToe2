@@ -1,55 +1,64 @@
 // @vitest-environment jsdom
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { cleanup, fireEvent, render } from '@testing-library/react';
+import { cleanup, fireEvent, render, screen } from '@testing-library/react';
 import { applyMove, createInitialState } from '@ttt/shared/domain';
+import type { MobileInputMode } from '@ttt/shared/contracts';
 import { Board } from '../../src/ui/board';
 
 afterEach(cleanup);
 
-function setup() {
+function setup(inputMode: MobileInputMode) {
   const onPlay = vi.fn();
   const onZoom = vi.fn();
+  const onSelect = vi.fn();
   const onInvalidMove = vi.fn();
   const state = applyMove(createInitialState(), { board: 4, cell: 6 });
   render(
     <Board
       state={state}
+      inputMode={inputMode}
       onPlay={onPlay}
+      onSelect={onSelect}
       onZoom={onZoom}
       onInvalidMove={onInvalidMove}
     />,
   );
   const cell = (board: number, cell: number) =>
     document.querySelector(`[data-board="${board}"][data-cell="${cell}"]`) as HTMLElement;
-  return { onPlay, onZoom, onInvalidMove, cell };
+  return { onPlay, onZoom, onSelect, onInvalidMove, cell };
 }
 
-describe('Board interaction (SPEC-003 A3/A2)', () => {
-  it('1º toque pré-seleciona a célula (data-selected) e marca o ghost do destino', () => {
-    const { cell } = setup();
-    fireEvent.click(cell(6, 2));
-    expect(cell(6, 2).dataset.selected).toBe('true');
-    expect(cell(6, 2).className).toContain('ttt-cell--selected');
-  });
-
-  it('2º toque na mesma célula aplica a jogada (onPlay) e limpa a seleção', () => {
-    const { cell, onPlay } = setup();
-    fireEvent.click(cell(6, 2));
+describe('Board interaction (SPEC-005 R5.3)', () => {
+  it('modo direct (Desktop): 1 clique aplica a jogada mantendo todas as 81 células visíveis', () => {
+    const { cell, onPlay } = setup('direct');
     fireEvent.click(cell(6, 2));
     expect(onPlay).toHaveBeenCalledWith({ board: 6, cell: 2 });
-    expect(cell(6, 2).dataset.selected).toBe('false');
+    expect(document.querySelectorAll('.ttt-cell')).toHaveLength(81);
   });
 
-  it('toque ilegal não altera estado nem aplica jogada', () => {
-    const { cell, onPlay, onInvalidMove } = setup();
-    fireEvent.click(cell(0, 0)); // board 0 ≠ activeBoard 6 => ilegal
+  it('toque ilegal não aplica jogada e dispara onInvalidMove', () => {
+    const { cell, onPlay, onInvalidMove } = setup('direct');
+    fireEvent.click(cell(0, 0));
     expect(onPlay).not.toHaveBeenCalled();
     expect(onInvalidMove).toHaveBeenCalled();
   });
 
-  it('toque no quadrante ativo dispara o auto-zoom', () => {
-    const { cell, onZoom } = setup();
+  it('modo zoom-two-step (Mobile): abre zoom com mini-mapa, troca célula em 1 toque e confirma no 2º', () => {
+    const { cell, onPlay, onZoom, onSelect } = setup('zoom-two-step');
     fireEvent.click(cell(6, 2));
     expect(onZoom).toHaveBeenCalledWith(6);
+    expect(onSelect).toHaveBeenCalledTimes(1);
+    expect(screen.getByTestId('macro-minimap')).toBeTruthy();
+    expect(cell(6, 2).dataset.selected).toBe('true');
+
+    // Trocar de ideia para outra célula deve selecionar em 1 toque (não voltar para idle)
+    fireEvent.click(cell(6, 5));
+    expect(onPlay).not.toHaveBeenCalled();
+    expect(cell(6, 5).dataset.selected).toBe('true');
+    expect(cell(6, 2).dataset.selected).toBe('false');
+
+    // 2º toque na mesma célula confirma
+    fireEvent.click(cell(6, 5));
+    expect(onPlay).toHaveBeenCalledWith({ board: 6, cell: 5 });
   });
 });

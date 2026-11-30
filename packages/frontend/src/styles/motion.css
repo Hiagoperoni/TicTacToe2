@@ -1,143 +1,129 @@
 /**
- * Motion — keyframes de game feel (SPEC-003 R3.4): pulso 1,2 Hz do quadrante
- * ativo, assentamento da marca, carimbo de conquista, onda de confirmação,
- * respiração do ghost e entrada da visão geral. Tudo CSS puro, alvo de 60 FPS
- * (só transform/opacity) e com respeito a `prefers-reduced-motion`.
+ * Motion — keyframes leves a 60 FPS com respeito integral a prefers-reduced-motion.
  */
 
 @keyframes active-pulse {
   from {
-    box-shadow: inset 0 0 0 2px rgb(201 154 46 / 0.5);
+    box-shadow: inset 0 0 0 2px color-mix(in srgb, var(--accent-active) 55%, transparent);
   }
   to {
-    box-shadow: inset 0 0 0 4px rgb(201 154 46 / 0.95);
+    box-shadow: inset 0 0 0 3px var(--accent-active);
   }
 }
 
-@keyframes mark-settle {
-  0% {
-    transform: scale(0.55) rotate(-4deg);
-    opacity: 0.2;
+@keyframes draw-stroke {
+  from {
+    stroke-dashoffset: 1;
   }
-  70% {
-    transform: scale(1.08) rotate(1deg);
-    opacity: 1;
-  }
-  100% {
-    transform: scale(1) rotate(0deg);
+  to {
+    stroke-dashoffset: 0;
   }
 }
 
 @keyframes stamp-in {
   0% {
-    transform: scale(1.7) rotate(-7deg);
+    transform: scale(1.38);
     opacity: 0;
   }
-  60% {
-    transform: scale(0.94) rotate(1.5deg);
-    opacity: 1;
-  }
   100% {
-    transform: scale(1) rotate(0deg);
+    transform: scale(1);
+    opacity: 1;
   }
 }
 
 @keyframes ghost-breathe {
   from {
-    opacity: 0.34;
+    opacity: 0.3;
   }
   to {
-    opacity: 0.6;
-  }
-}
-
-@keyframes destination-breathe {
-  from {
-    outline-color: rgb(201 154 46 / 0.45);
-  }
-  to {
-    outline-color: rgb(201 154 46 / 1);
+    opacity: 0.58;
   }
 }
 
 @keyframes wave-out {
   0% {
-    transform: scale(0.985);
+    transform: scale(0.98);
     opacity: 0.9;
   }
   100% {
-    transform: scale(1.1);
+    transform: scale(1.06);
     opacity: 0;
   }
 }
 
-@keyframes overview-in {
-  0% {
+@keyframes board-enter {
+  from {
     opacity: 0;
-    transform: scale(0.975);
+    transform: scale(0.98);
   }
-  100% {
+  to {
     opacity: 1;
     transform: scale(1);
   }
 }
 
-@keyframes shake-flash {
-  0% {
-    opacity: 0;
+@keyframes zoom-in {
+  from {
+    opacity: 0.65;
+    transform: scale(0.86);
   }
-  35% {
+  to {
     opacity: 1;
-  }
-  100% {
-    opacity: 0;
+    transform: scale(1);
   }
 }
 
 @keyframes board-shake {
   0%,
   100% {
-    transform: translate(0, 0);
+    transform: translateX(0);
   }
   25% {
-    transform: translate(-4px, 2px);
+    transform: translateX(-5px);
   }
   50% {
-    transform: translate(4px, -2px);
+    transform: translateX(5px);
   }
   75% {
-    transform: translate(-2px, -1px);
+    transform: translateX(-3px);
   }
 }
 
 @keyframes think-blink {
   from {
-    opacity: 0.25;
+    opacity: 0.3;
   }
   to {
     opacity: 1;
   }
 }
 
-@media (prefers-reduced-motion: reduce) {
-  .ttt-quadrant--active,
-  .ttt-highlight--active-border,
-  .ttt-quadrant--destination,
-  .ttt-highlight--ghost,
-  .ttt-cell__glyph--ghost,
-  .ttt-cell__glyph--played,
-  .ttt-highlight--final .ttt-stamp,
-  .ttt-quadrant--focused,
-  .ttt-board__grid,
-  .app__result,
-  .app__shake,
-  .app__board--shake,
-  .app__chip--thinking .app__chip-dot,
-  .ttt-quadrant--wave::after {
-    animation: none;
+@keyframes fade-in {
+  from {
+    opacity: 0;
   }
+  to {
+    opacity: 1;
+  }
+}
 
-  .ttt-quadrant--active {
-    box-shadow: inset 0 0 0 3px rgb(201 154 46 / 0.9);
+@keyframes modal-pop {
+  from {
+    opacity: 0;
+    transform: translateY(8px) scale(0.97);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
   }
 }
