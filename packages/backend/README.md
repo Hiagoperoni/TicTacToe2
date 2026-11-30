@@ -1,6 +1,7 @@
 # `packages/backend` — Infrastructure (servidor)
 
-Estado autoritativo serverless: PartyKit / Cloudflare Durable Objects,
+Estado autoritativo serverless: Cloudflare Durable Objects (ADR-009),
+com núcleo de sala puro (`src/room`) e adaptadores (`src/adapters`),
 relógio Fischer, Ghost Bot e persistência assíncrona no Supabase (RPC
 `finalize_match`).
 
