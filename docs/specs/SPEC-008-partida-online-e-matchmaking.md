@@ -7,8 +7,8 @@ Fonte: [`docs/prd/PRD.md`](../prd/PRD.md) §3 (personas Alex e Leo), §5.2 ·
 [ADR-009](../adr/ADR-009-runtime-multiplayer-durable-objects.md) ·
 **[ADR-010](../adr/ADR-010-matchmaking-lobby-e-ghost-bot-transparente.md)** (decisões desta SPEC).
 
-Status (30/11/2026): **Proposta.** Aguarda validação do Tech Lead antes do
-dispatch. Issue Linear: a criar.
+Status (30/11/2026): **Aprovada pelo dono** (bot identificado aceito). Trilha B em
+implementação. Issue Linear: a criar.
 
 Papel no roadmap: fecha o item "Tela de partida online + matchmaking/Ghost
 Bot". Depois desta SPEC, o jogo online fica utilizável de ponta a ponta. Só

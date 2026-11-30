@@ -1,6 +1,6 @@
 # ADR-010 — Matchmaking por lobby em Durable Object e Ghost Bot no servidor, sempre identificado
 
-**Status:** Proposta (validar com o Tech Lead junto com a [SPEC-008](../specs/SPEC-008-partida-online-e-matchmaking.md))
+**Status:** Aceita pelo dono em 30/11/2026 (junto com a [SPEC-008](../specs/SPEC-008-partida-online-e-matchmaking.md))
 **Data:** 30/11/2026
 **Decisão de:** sessão de desenvolvimento, por delegação do dono do projeto ("pesquise e decida")
 **Relacionados:** [`PRD`](../prd/PRD.md) §5.2 · [`base/03`](../specs/base/03-multiplayer-serverless-matchmaking.md) §6.3–6.4 · [ADR-009](ADR-009-runtime-multiplayer-durable-objects.md) · [SPEC-004](../specs/SPEC-004-multiplayer-serverless.md)

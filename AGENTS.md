@@ -98,7 +98,7 @@ tsconfig.json         paths @ttt/shared/* · include de packages/*
 - [x] **Passo 2 — SPEC-006 publicação multiplataforma (PWA + Android + iOS via Capacitor)**
 - [x] SPEC-007 legibilidade do tabuleiro ("#" macro + "#" micro) e HUD enxuto, a partir de auditoria visual
 - [x] **Passo 3 — SPEC-004 multiplayer serverless** (ADR-009) — Trilha B (núcleo puro + Durable Object + Worker) e Trilha A (`RoomClient` + `MockRoom` + `OnlineSession`) prontas
-- [ ] **Passo 4 — SPEC-008 partida online jogável** (lobby FIFO, Ghost Bot identificado, convite por link, tela com relógios; ADR-010) — proposta, aguardando validação
+- [ ] **Passo 4 — SPEC-008 partida online jogável** (lobby FIFO, Ghost Bot identificado, convite por link, tela com relógios; ADR-010) — aprovada, Trilha B em andamento
 - [ ] Deploy Cloudflare (conta Free do dono) · contas + Glicko-2 (Supabase)
 - [ ] Zobrist + transposição · UTTT-FEN/replay DAN · mineração de puzzles
 - [ ] Pie Rule, relógio Fischer e variantes (bases 01/03/05)
