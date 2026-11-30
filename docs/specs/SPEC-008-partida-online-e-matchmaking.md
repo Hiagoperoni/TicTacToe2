@@ -7,8 +7,9 @@ Fonte: [`docs/prd/PRD.md`](../prd/PRD.md) §3 (personas Alex e Leo), §5.2 ·
 [ADR-009](../adr/ADR-009-runtime-multiplayer-durable-objects.md) ·
 **[ADR-010](../adr/ADR-010-matchmaking-lobby-e-ghost-bot-transparente.md)** (decisões desta SPEC).
 
-Status (30/11/2026): **Aprovada pelo dono** (bot identificado aceito). Trilha B em
-implementação. Issue Linear: a criar.
+Status (30/11/2026): **Aprovada pelo dono** (bot identificado aceito). **Trilha B
+completa (B0–B4)**, validada em `wrangler dev` (pareamento, fallback do bot em 15,1 s,
+reflexões de 1,3–3,0 s, desistência). Trilha A pendente. Issue Linear: a criar.
 
 Papel no roadmap: fecha o item "Tela de partida online + matchmaking/Ghost
 Bot". Depois desta SPEC, o jogo online fica utilizável de ponta a ponta. Só
@@ -259,8 +260,8 @@ export const GHOST_BOT_CONFIG = {
 
 | # | Arquivos exatos | Depende de | Done Definition |
 | :--- | :--- | :--- | :--- |
-| B0 | **Task 0:** `packages/shared/src/contracts/{time-control,lobby-protocol}.ts` · `contracts/index.ts` · `contracts/online-session.ts` (`lastMove`) · `packages/backend/src/clock/fischer.ts` (reexporta o catálogo) · `packages/shared/tests/contracts/lobby-protocol.test.ts` | — | eventos válidos passam e malformados falham no Zod; suíte do backend verde sem mudança de comportamento |
-| B1 | `packages/backend/src/bot/{config,think,brain}.ts` · `packages/backend/tests/bot.test.ts` · `packages/shared/scripts/bench.ts` (caso "ghost bot") | B0 | `thinkMs` respeita os limites do invariante 4 em 10⁴ amostras; mesma semente ⇒ mesmo tempo e mesma jogada; teste de config (inv. 6); bench imprime p95 do bot |
+| B0 | **Task 0:** `packages/shared/src/contracts/{time-control,lobby-protocol,move-payload}.ts` · `contracts/index.ts` · `packages/backend/src/clock/fischer.ts` (reexporta o catálogo) · `packages/shared/tests/contracts/lobby-protocol.test.ts` | — | eventos válidos passam e malformados falham no Zod; suíte do backend verde sem mudança de comportamento |
+| B1 | `packages/backend/src/bot/{config,think,brain}.ts` · `packages/backend/tests/bot.test.ts` · `packages/backend/scripts/bench-bot.ts` (o bench fica no backend: `shared` não importa o backend) | B0 | `thinkMs` respeita os limites do invariante 4 em 10⁴ amostras; mesma semente ⇒ mesmo tempo e mesma jogada; teste de config (inv. 6); bench imprime p95 do bot |
 | B2 | `packages/backend/src/room/{snapshot,reducer,play}.ts` (assento `bot`, `botMoveAt`, input `bot-move`, efeito `bot-think`) · `packages/backend/src/room/engine.ts` (porta `BotBrain`) · `packages/backend/tests/room-bot.test.ts` | B1 | via adaptador em memória: humano × bot completa a partida; bot pausa na graça e retoma; nunca perde por tempo de reflexão; snapshot antigo sem `kind` carrega como humano |
 | B3 | `packages/backend/src/lobby/{pairing,reducer}.ts` · `packages/backend/tests/lobby.test.ts` | B0 | inv. 1 e 2 com relógio injetado: pareamento FIFO, ticket fechado não pareia, fallback no prazo, `QUEUE_FULL` |
 | B4 | `packages/backend/src/adapters/lobby-durable-object.ts` (`LobbyDO`) · `packages/backend/src/adapters/durable-object.ts` (`GHOST_PATH`, 409) · `packages/backend/src/http/route.ts` (`/lobby`) · `packages/backend/src/worker.ts` · `packages/backend/src/index.ts` · `packages/backend/src/runtime/cf.ts` (`LOBBY`) · `packages/backend/wrangler.toml` (binding `LOBBY`, migração `v2`) · `packages/backend/tests/{lobby-durable-object,worker,route}.test.ts` | B2, B3 | com state fake: dois sockets pareados recebem o mesmo `roomId`; fallback cria sala com bot; `POST` externo ⇒ 405; `GHOST_PATH` repetido ⇒ 409; `npm run build -w @ttt/backend` limpo; smoke em `wrangler dev`: 2 clientes pareiam e 1 cliente sozinho joga contra o bot até o `GAME_OVER` |
@@ -270,7 +271,7 @@ export const GHOST_BOT_CONFIG = {
 | # | Arquivos exatos | Depende de | Done Definition |
 | :--- | :--- | :--- | :--- |
 | A1 | `packages/frontend/src/net/{lobby-client,room-link}.ts` · `packages/frontend/src/net/config.ts` (`onlineTransport`, `lobbyUrl`) · `packages/frontend/tests/net/{lobby-client,room-link}.test.ts` | B0 | `MATCH_FOUND` chega validado; frame inválido é descartado; fechamento anormal antes do match ⇒ `UNREACHABLE`; `cancel` fecha sem falha; link montado e lido de ida e volta, e link malformado ⇒ `null` |
-| A2 | `packages/frontend/src/mocks/mock-lobby.ts` (pareia com atraso configurável ou devolve bot após o prazo) · `packages/frontend/src/session/online-session.ts` (`lastMove`) · `packages/frontend/tests/mocks/mock-lobby.test.ts` · `packages/frontend/tests/session/online-session.test.ts` | B0 | todo evento do mock passa no `LobbyServerEventSchema`; `lastMove` acompanha a otimista, o rollback e a jogada do oponente |
+| A2 | `packages/frontend/src/mocks/mock-lobby.ts` (pareia com atraso configurável ou devolve bot após o prazo) · `packages/shared/src/contracts/online-session.ts` + `packages/frontend/src/session/online-session.ts` (`lastMove`, movido do B0 para a A2: o campo novo quebra o typecheck do frontend se entrar sem a implementação) · `packages/frontend/tests/mocks/mock-lobby.test.ts` · `packages/frontend/tests/session/online-session.test.ts` | B0 | todo evento do mock passa no `LobbyServerEventSchema`; `lastMove` acompanha a otimista, o rollback e a jogada do oponente |
 | A3 | `packages/frontend/src/session/{online-flow,use-online-session}.ts` (máquina da §2.4, `useSyncExternalStore`) · `packages/frontend/src/ui/{clock-display.ts,player-clock.tsx}` · `packages/frontend/tests/session/online-flow.test.ts` · `packages/frontend/tests/ui/clock-display.test.ts` | A1, A2 | transições: quick ⇒ searching ⇒ playing(bot/humano) ⇒ resultado ⇒ jogar de novo; invite-host e invite-guest; falhas da §2.4; `liveClocks` só desconta o relógio ativo, nunca fica negativo e congela em `FINISHED` ou na graça |
 | A4 | `packages/frontend/src/session/use-local-stats.ts` (extraído do App) · `packages/frontend/src/online/OnlineFlow.tsx` · `packages/frontend/src/screens/{OnlineLobbyScreen,OnlineGameScreen,OnlineResultModal}.tsx` · `packages/frontend/src/screens/HomeScreen.tsx` (seção Online) · `packages/frontend/src/App.tsx` · `packages/frontend/src/copy/pt-br.ts` · `packages/frontend/src/styles/online.css` · `packages/frontend/tests/screens/online-*.test.tsx` | A3 | testes de tela com mocks: relógio visível, oponente rotulado ("Bot"/"Humano"), confirmação de desistência, motivo no resultado, `UNREACHABLE` com atalho para a IA; `App.tsx` ≤ 300 linhas; auditoria visual (mobile 375×812 e desktop, Claro e Escuro) com `VITE_ONLINE_TRANSPORT=mock` e crítica registrada |
 | A5 | — (validação) | A4, B4 | e2e local: frontend `ws` contra `wrangler dev`, com duas abas pareando e jogando, uma aba sozinha caindo no bot e o convite por link entre duas abas |
@@ -296,8 +297,15 @@ revanche na mesma sala; espectadores; Discord Activity; Pie Rule.
 
 ## 8. Débitos e riscos
 
-- **CPU medida em Node, não no workerd.** O A5/B4 confere no `wrangler dev`.
-  Se o p95 passar de 8 ms, o B1 reduz `iterations` (é config).
+- **CPU do bot só se confirma em produção.** Em Node (`scripts/bench-bot.ts`, 534
+  jogadas): p50 1,6 ms · p95 2,7 ms · p99 3,7 ms (máx. 17 ms na 1ª chamada, JIT
+  frio). O `wrangler dev` só mede tempo de parede por alarme (4–149 ms, somando
+  storage, chamada à sala e JIT), não CPU. Depois do deploy, conferir a CPU no
+  painel da Cloudflare; se o p95 passar de 8 ms, baixar `iterations` (é config).
+- **Close 1000 e o cliente Node 22:** o `WebSocket` nativo do Node 22 não dispara
+  `close` quando o servidor fecha com 1000 (Chromium dispara; verificado no
+  `wrangler dev`). O cliente do lobby (A1) deve fechar sozinho ao receber
+  `MATCH_FOUND`, sem depender do close do servidor.
 - **Lobby global por modo:** a fila espera no PoP do DO. A sala humana nasce
   perto do primeiro jogador a conectar, mas a sala com bot nasce perto do
   **lobby**, porque é ele quem a cria. Um jogador distante do lobby paga a

@@ -7,6 +7,7 @@
 import { ServerEventSchema, type ServerEvent } from '@ttt/shared/contracts';
 import type { TimeControlId } from '../clock/fischer';
 import type { CloseCode, ConnectionId, Now, RoomScheduler, RoomStore, RoomTransport } from '../ports';
+import type { BotBrain } from '../bot/brain';
 import { createRoomEngine, type RoomEngine } from '../room/engine';
 import type { RoomSnapshot } from '../room/snapshot';
 
@@ -68,6 +69,8 @@ export interface MemoryRoomOptions {
   readonly now: Now;
   readonly random: () => number;
   readonly newId: () => string;
+  /** SPEC-008: cérebro do bot injetável (teste determinístico e barato). */
+  readonly brain?: BotBrain;
 }
 
 export function createMemoryRoom(opts: MemoryRoomOptions) {

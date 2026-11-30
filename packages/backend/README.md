@@ -7,8 +7,9 @@ relógio Fischer, Ghost Bot e persistência assíncrona no Supabase (RPC
 
 ```
 src/room, clock, net   núcleo puro (sem runtime; teste core-purity)
-src/adapters/          memória (testes) · durable-object (RoomDO, Hibernation API)
-src/http/route.ts      rota /room/:uuid-v4 e ?tc=
+src/bot, lobby         Ghost Bot (reflexão + MCTS com teto) e matchmaking FIFO — puros (SPEC-008)
+src/adapters/          memória (testes) · durable-object (RoomDO) · lobby-durable-object (LobbyDO)
+src/http/route.ts      rotas /room/:uuid-v4, /lobby e ?tc=
 src/worker.ts          lógica do Worker (upgrade, origem, 429 por chave opaca)
 src/index.ts           entrypoint do wrangler (só handlers e classes)
 src/runtime/cf.ts      tipos estruturais mínimos do runtime Cloudflare
@@ -22,7 +23,10 @@ npm run dev -w @ttt/backend      # wrangler dev em http://127.0.0.1:8787
 npm run build -w @ttt/backend    # wrangler deploy --dry-run (empacota, não publica)
 ```
 
-Cliente: `ws://127.0.0.1:8787/room/<uuid-v4>?tc=blitz` e envie `JOIN_ROOM`.
+Cliente: `ws://127.0.0.1:8787/lobby?tc=blitz` entra na fila (`MATCH_FOUND` em até
+15 s, com humano ou com o Ghost Bot identificado); depois
+`ws://127.0.0.1:8787/room/<roomId>?tc=blitz` e envie `JOIN_ROOM`.
+Bench do bot: `npx tsx packages/backend/scripts/bench-bot.ts`.
 Deploy real exige conta Cloudflare (plano Free) e `wrangler secret put RESUME_SECRET`.
 
 Importa do domínio só via `@ttt/shared/*`. Nenhuma task desta pasta pode

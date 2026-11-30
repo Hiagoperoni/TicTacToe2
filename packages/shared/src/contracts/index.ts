@@ -21,6 +21,17 @@ export type {
   ServerEvent,
   RoomStatus,
 } from './server-protocol';
+export {
+  TIME_CONTROLS,
+  TIME_CONTROL_IDS,
+  TimeControlIdSchema,
+  DEFAULT_TIME_CONTROL,
+  isTimeControl,
+} from './time-control';
+export type { TimeControl, TimeControlId } from './time-control';
+export { danOf, toMovePayload } from './move-payload';
+export { OpponentKindSchema, LobbyServerEventSchema, LOBBY_ERRORS } from './lobby-protocol';
+export type { OpponentKind, LobbyServerEvent } from './lobby-protocol';
 export type { ConnectionState, OnlineResult, OnlineSnapshot, OnlineSession } from './online-session';
 export type { AiRequest, AiResponse, AiPort } from './ai-worker';
 export type {
