@@ -17,7 +17,7 @@ const MS = 1_000;
 const HEADER_RE = /^\s*\[([A-Za-z]\w*)\s+"((?:[^"\\]|\\.)*)"\]\s*$/;
 const MOVE_NUMBER_RE = /^\d+\.+/;
 const DATE_RE = /^(\d{4})\.(\d{2})\.(\d{2})$/;
-const KINDS: readonly MatchKind[] = ['vs-ai', 'local-2p', 'online', 'shared'];
+const KINDS: readonly MatchKind[] = ['vs-ai', 'local-2p', 'online', 'shared', 'puzzle'];
 const RESULTS: readonly string[] = Object.values(RESULT_TOKENS);
 
 const escapeValue = (v: string): string => v.replace(/\\/g, '\\\\').replace(/"/g, '\\"');
