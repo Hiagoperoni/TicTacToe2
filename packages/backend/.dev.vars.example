@@ -1,0 +1,3 @@
+# Copie para .dev.vars (ignorado pelo git) e gere um valor aleatório local:
+#   node -e "console.log(crypto.randomBytes(32).toString('hex'))"
+RESUME_SECRET=

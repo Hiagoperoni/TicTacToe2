@@ -1,0 +1,244 @@
+/**
+ * Puzzles e Desafio do dia (SPEC-010 §4.3): camada de tela cheia do puzzle, faixa de
+ * objetivo com pastilhas de lances, painel de veredito e card do diário na Home.
+ * Só tokens (Claro/Escuro).
+ */
+
+.puzzle-layer {
+  position: fixed;
+  inset: 0;
+  z-index: 35;
+  background: var(--bg-canvas);
+  animation: fade-in 160ms var(--ease-out) both;
+}
+
+.puzzle {
+  display: grid;
+  grid-template-rows: auto auto minmax(0, 1fr) auto;
+  gap: 8px;
+  height: 100%;
+  max-width: 780px;
+  margin: 0 auto;
+  padding: max(10px, env(safe-area-inset-top)) max(14px, env(safe-area-inset-right))
+    max(12px, env(safe-area-inset-bottom)) max(14px, env(safe-area-inset-left));
+}
+
+.puzzle__hud {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.puzzle__title {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.puzzle__title h2 {
+  margin: 0;
+  font-size: 18px;
+  font-weight: 800;
+  letter-spacing: -0.01em;
+}
+
+.puzzle__level {
+  padding: 2px 10px;
+  border-radius: var(--radius-pill);
+  background: var(--bg-elevated);
+  color: var(--text-secondary);
+  font-size: 12px;
+  font-weight: 700;
+}
+
+.puzzle__level--4 {
+  background: var(--accent-preview-soft);
+  color: var(--accent-preview);
+}
+
+.puzzle__goal {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 8px 10px;
+  padding: 8px 12px;
+  border-radius: var(--radius-md);
+  background: var(--bg-surface);
+  box-shadow: var(--shadow-sm);
+  font-size: 15px;
+}
+
+.puzzle__mark {
+  display: inline-grid;
+  width: 22px;
+  height: 22px;
+}
+
+.puzzle__mark--x {
+  color: var(--mark-x);
+}
+
+.puzzle__mark--o {
+  color: var(--mark-o);
+}
+
+.puzzle__pips {
+  display: inline-flex;
+  gap: 5px;
+}
+
+.puzzle__pip {
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  border: 2px solid var(--line-micro);
+  transition: background-color var(--dur-mid) var(--ease-out), border-color var(--dur-mid) var(--ease-out);
+}
+
+.puzzle__pip--on {
+  border-color: var(--accent-active);
+  background: var(--accent-active);
+}
+
+.puzzle__board {
+  min-height: 0;
+}
+
+.puzzle__panel {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  min-height: 56px;
+  justify-content: center;
+}
+
+.puzzle__hint {
+  margin: 0;
+  text-align: center;
+  font-size: 14px;
+  color: var(--text-secondary);
+}
+
+.puzzle__verdict {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+  text-align: center;
+}
+
+.puzzle__verdict strong {
+  font-size: 18px;
+  font-weight: 800;
+}
+
+.puzzle__verdict span {
+  font-size: 14px;
+  color: var(--text-secondary);
+}
+
+.puzzle__panel--solved .puzzle__verdict strong {
+  color: var(--accent-active);
+}
+
+.puzzle__panel--failed .puzzle__verdict strong {
+  color: var(--danger);
+}
+
+.puzzle__actions {
+  display: flex;
+  gap: 8px;
+}
+
+.puzzle__actions > * {
+  flex: 1 1 0;
+}
+
+/* ——— Card do Desafio do dia (Home) ——— */
+
+.daily-card {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  grid-template-areas: 'text cta' 'meta cta';
+  align-items: center;
+  gap: 4px 12px;
+  width: 100%;
+  padding: 14px 16px;
+  border: 0;
+  border-radius: var(--radius-lg);
+  background: var(--bg-surface);
+  box-shadow: var(--shadow-sm), inset 0 0 0 2px var(--accent-active-soft);
+  color: var(--text-primary);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+  transition: transform var(--dur-fast) var(--ease-out), box-shadow var(--dur-fast) var(--ease-out);
+}
+
+.daily-card:hover {
+  box-shadow: var(--shadow-sm), inset 0 0 0 2px var(--accent-active);
+}
+
+.daily-card:active {
+  transform: scale(0.99);
+}
+
+.daily-card__text {
+  grid-area: text;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 2px 8px;
+}
+
+.daily-card__text strong {
+  font-size: 16px;
+  font-weight: 800;
+}
+
+.daily-card__text span,
+.daily-card__meta {
+  font-size: 13px;
+  color: var(--text-secondary);
+}
+
+.daily-card__meta {
+  grid-area: meta;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 2px 10px;
+}
+
+.daily-card--solved .daily-card__status {
+  color: var(--accent-active);
+  font-weight: 700;
+}
+
+.daily-card__streak {
+  font-weight: 700;
+  color: var(--accent-preview);
+}
+
+.daily-card__cta {
+  grid-area: cta;
+  padding: 8px 14px;
+  border-radius: var(--radius-md);
+  background: var(--text-primary);
+  color: var(--bg-surface);
+  font-size: 14px;
+  font-weight: 700;
+}
+
+.training__progress {
+  margin: 0;
+  text-align: center;
+  font-size: 13px;
+  color: var(--text-secondary);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .puzzle-layer {
+    animation: none;
+  }
+}
