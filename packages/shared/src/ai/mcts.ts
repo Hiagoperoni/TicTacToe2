@@ -21,6 +21,7 @@ import {
 } from '../domain';
 import { createRng, type Rng } from './rng';
 import { pickRolloutMove, type RolloutPolicy } from './policy';
+import { SearchTree, findReusable } from './tree';
 
 export interface MctsOptions {
   /** Teto de iterações (uma expansão de nó por iteração). */
@@ -52,6 +53,10 @@ export interface MctsResult {
   readonly iterations: number;
   readonly nodes: number;
   readonly elapsedMs: number;
+  /** Visitas herdadas do turno anterior na raiz (0 = busca do zero). SPEC-011. */
+  readonly reusedVisits: number;
+  /** Árvore final: passe-a de volta em `search(…, previous)` no próximo turno. */
+  readonly tree: SearchTree;
 }
 
 const DEFAULTS = {
@@ -96,7 +101,7 @@ function timeUp(start: number, budget: number, now: () => number, every: number,
   return budget > 0 && iteration > 0 && iteration % every === 0 && now() - start >= budget;
 }
 
-export function search(state: GameState, options: MctsOptions = {}): MctsResult {
+export function search(state: GameState, options: MctsOptions = {}, previous: SearchTree | null = null): MctsResult {
   const iterations = Math.max(1, options.iterations ?? DEFAULTS.iterations);
   const timeBudgetMs = options.timeBudgetMs ?? DEFAULTS.timeBudgetMs;
   const exploration = options.exploration ?? DEFAULTS.exploration;
@@ -107,25 +112,19 @@ export function search(state: GameState, options: MctsOptions = {}): MctsResult 
 
   const stats: RootMoveStat[] = [];
   if (isTerminal(state) || legalMoveCount(state) === 0) {
-    return { move: null, stats, iterations: 0, nodes: 0, elapsedMs: 0 };
+    return { move: null, stats, iterations: 0, nodes: 0, elapsedMs: 0, reusedVisits: 0, tree: new SearchTree(state, 1) };
   }
 
   const start = now();
 
-  // ---------- Arena ----------
-  const capacity = iterations + 1;
-  const visits = new Int32Array(capacity);
-  const rewards = new Float64Array(capacity);
-  const parent = new Int32Array(capacity).fill(-1);
-  const firstChild = new Int32Array(capacity).fill(-1);
-  const nextSibling = new Int32Array(capacity).fill(-1);
-  const nodeMove = new Int32Array(capacity).fill(-1);
-  const nodeState: GameState[] = new Array(capacity);
-  nodeState[0] = state;
+  // ---------- Arena (herdada do turno anterior quando a posição está nela) ----------
+  const reuse = previous === null ? -1 : findReusable(previous, state);
+  const tree = previous !== null && reuse >= 0 ? previous.rerootAt(reuse, iterations) : new SearchTree(state, iterations + 1);
+  const reusedVisits = tree.visits[0] as number;
+  const { visits, rewards, firstChild, nextSibling, nodeMove, states } = tree;
 
   const path = new Int32Array(MAX_PLIES);
   const usedCodes = new Uint8Array(MAX_MOVES);
-  let nodesUsed = 1;
   let completed = 0;
 
   const rootPlayer = state.player;
@@ -137,7 +136,7 @@ export function search(state: GameState, options: MctsOptions = {}): MctsResult 
     let node = 0;
     let depth = 0;
     while (true) {
-      const current = nodeState[node];
+      const current = states[node] as GameState;
       path[depth++] = node;
       if (isTerminal(current)) break;
 
@@ -149,12 +148,7 @@ export function search(state: GameState, options: MctsOptions = {}): MctsResult 
         const move = pickUnexpanded(current, node, firstChild, nextSibling, nodeMove, usedCodes);
         if (move === null) break; // defensivo: contagem inconsistente
 
-        const child = nodesUsed++;
-        nodeState[child] = applyMove(current, move);
-        parent[child] = node;
-        nodeMove[child] = moveCode(move);
-        nextSibling[child] = firstChild[node];
-        firstChild[node] = child;
+        const child = tree.addChild(node, moveCode(move), applyMove(current, move));
         path[depth++] = child;
         node = child;
         break;
@@ -165,28 +159,28 @@ export function search(state: GameState, options: MctsOptions = {}): MctsResult 
     }
 
     // ---------- Simulation ----------
-    const leaf = nodeState[node];
+    const leaf = states[node] as GameState;
     const value = isTerminal(leaf)
       ? outcomeFor(leaf, rootPlayer)
       : simulate(leaf, rollout, rng, rootPlayer);
 
     // ---------- Backpropagation ----------
     for (let i = depth - 1; i >= 0; i--) {
-      const n = path[i];
+      const n = path[i] as number;
       visits[n]++;
-      // `value` está na perspectiva do jogador da raiz.
-      rewards[n] += nodeState[n].player === rootPlayer ? value : -value;
+      // `value` está na perspectiva do jogador da raiz; `rewards[n]`, na de quem joga em `n`.
+      rewards[n] += (states[n] as GameState).player === rootPlayer ? value : -value;
     }
     completed++;
   }
 
   // ---------- Escolha final ----------
-  for (let child = firstChild[0]; child !== -1; child = nextSibling[child]) {
-    const n = visits[child];
+  for (let child = firstChild[0] as number; child !== -1; child = nextSibling[child] as number) {
+    const n = visits[child] as number;
     stats.push({
-      move: legalMoveFromCode(nodeMove[child]),
+      move: legalMoveFromCode(nodeMove[child] as number),
       visits: n,
-      value: n === 0 ? 0 : -rewards[child] / n,
+      value: n === 0 ? 0 : -(rewards[child] as number) / n,
     });
   }
   stats.sort((a, b) => b.visits - a.visits);
@@ -196,8 +190,10 @@ export function search(state: GameState, options: MctsOptions = {}): MctsResult 
     move,
     stats,
     iterations: completed,
-    nodes: nodesUsed,
+    nodes: tree.size,
     elapsedMs: now() - start,
+    reusedVisits,
+    tree,
   };
 }
 

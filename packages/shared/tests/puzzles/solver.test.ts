@@ -80,3 +80,19 @@ describe('orçamento do solver (SPEC-010 I2)', () => {
     expect(a.nodes).toBe(b.nodes);
   });
 });
+
+describe('tabela de transposição no solver (SPEC-011 I3)', () => {
+  it('mesmas respostas com e sem tabela; com tabela gasta menos nós', () => {
+    let off = 0;
+    let full = 0;
+    for (const s of endgamePositions().slice(0, 100)) {
+      const a = newBudget(5_000_000, 0);
+      const b = newBudget(5_000_000);
+      expect(minimalWin(s, 3, b)).toBe(minimalWin(s, 3, a));
+      expect(winningMoves(s, 2, b)).toEqual(winningMoves(s, 2, a));
+      off += a.nodes;
+      full += b.nodes;
+    }
+    expect(full).toBeLessThan(off);
+  });
+});

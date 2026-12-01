@@ -19,6 +19,8 @@ export interface AiResponse {
   readonly move: { readonly board: number; readonly cell: number } | null;
   readonly iterations: number;
   readonly elapsedMs: number;
+  /** Visitas herdadas do turno anterior (SPEC-011); ausente em fakes e versões antigas. */
+  readonly reusedVisits?: number;
 }
 
 /** Fronteira única sessão ↔ IA: worker real em produção, fake em teste/demo. */

@@ -12,6 +12,11 @@ export interface DifficultyPreset extends Required<Pick<MctsOptions, 'iterations
   readonly exploration: number | 'dynamic';
   readonly rollout: 'light' | 'heuristic';
   readonly temperature: number;
+  /**
+   * Reaproveita a árvore do turno anterior (SPEC-011 · ADR-013): a posição nova é
+   * achada pelo hash de Zobrist. Desligado nos níveis fracos de propósito (base 02 §3).
+   */
+  readonly reuseTree: boolean;
 }
 
 export const DIFFICULTY_PRESETS: Readonly<Record<Difficulty, DifficultyPreset>> = Object.freeze({
@@ -21,6 +26,7 @@ export const DIFFICULTY_PRESETS: Readonly<Record<Difficulty, DifficultyPreset>> 
     exploration: 2.0,
     rollout: 'light',
     temperature: 2.0,
+    reuseTree: false,
   },
   casual: {
     iterations: 3_000,
@@ -28,6 +34,7 @@ export const DIFFICULTY_PRESETS: Readonly<Record<Difficulty, DifficultyPreset>> 
     exploration: 1.414,
     rollout: 'light',
     temperature: 1.0,
+    reuseTree: false,
   },
   competitivo: {
     iterations: 30_000,
@@ -35,6 +42,7 @@ export const DIFFICULTY_PRESETS: Readonly<Record<Difficulty, DifficultyPreset>> 
     exploration: 1.0,
     rollout: 'heuristic',
     temperature: 0.3,
+    reuseTree: true,
   },
   mestre: {
     iterations: 120_000,
@@ -42,6 +50,7 @@ export const DIFFICULTY_PRESETS: Readonly<Record<Difficulty, DifficultyPreset>> 
     exploration: 'dynamic',
     rollout: 'heuristic',
     temperature: 0.05,
+    reuseTree: true,
   },
 });
 
