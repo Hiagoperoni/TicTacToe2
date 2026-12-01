@@ -46,3 +46,5 @@ export {
   LINES,
 } from './rules';
 export type { StateInput } from './rules';
+export { ZOBRIST_CONFIG, hashOf, hashAfter, sameHash } from './zobrist';
+export type { ZobristHash } from './zobrist';
