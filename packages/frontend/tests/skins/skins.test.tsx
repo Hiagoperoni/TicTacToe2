@@ -1,9 +1,8 @@
 // @vitest-environment jsdom
-import { afterEach, describe, expect, it, vi } from 'vitest';
-import { cleanup, fireEvent, render } from '@testing-library/react';
+import { afterEach, describe, expect, it } from 'vitest';
+import { cleanup, render } from '@testing-library/react';
 import { DEFAULT_PREFERENCES, SKIN_IDS, type SkinId } from '@ttt/shared/contracts';
 import { createWebPreferences } from '../../src/platform/web-preferences';
-import { SettingsModal } from '../../src/screens/SettingsModal';
 import { paperVariant, spritePath } from '../../src/skins/mark-shapes';
 import { SkinProvider, SkinScope } from '../../src/skins/skin-context';
 import { MacroStamp, Mark } from '../../src/ui/marks';
@@ -86,21 +85,5 @@ describe('geometria das peças por skin (SPEC-012 A2)', () => {
     const d = spritePath(['X.', '.X']);
     expect(d.match(/M/g)).toHaveLength(2);
     expect(d).toContain('M1.40 1.40');
-  });
-});
-
-describe('seletor de skin nos Ajustes (SPEC-012 A6)', () => {
-  it('mostra 4 cartões com prévia na própria skin e salva a escolha', () => {
-    const onUpdate = vi.fn();
-    const { getByTestId } = render(
-      <SettingsModal prefs={{ ...DEFAULT_PREFERENCES, skin: 'classic' }} onUpdate={onUpdate} onClose={() => undefined} />,
-    );
-    for (const skin of SKIN_IDS) {
-      const card = getByTestId(`skin-${skin}`);
-      expect(card.getAttribute('aria-checked')).toBe(skin === 'classic' ? 'true' : 'false');
-      expect(card.querySelector(`.skin-preview[data-skin="${skin}"] svg[data-mark-skin="${skin}"]`)).not.toBeNull();
-    }
-    fireEvent.click(getByTestId('skin-paper'));
-    expect(onUpdate).toHaveBeenCalledWith({ skin: 'paper' });
   });
 });

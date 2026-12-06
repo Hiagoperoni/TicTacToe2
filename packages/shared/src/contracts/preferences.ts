@@ -4,6 +4,7 @@
 
 import type { Difficulty } from '../ai/difficulty';
 import { DEFAULT_SKIN, type SkinId } from './skins';
+import { DEFAULT_PIECE_COLORS, type PieceColors } from './piece-colors';
 
 export type ThemeId = 'light' | 'dark';
 export type MobileInputMode = 'direct' | 'zoom-two-step';
@@ -16,6 +17,8 @@ export interface UserPreferences {
   readonly defaultDifficulty: Difficulty;
   /** Emenda SPEC-012: skin do tabuleiro. */
   readonly skin: SkinId;
+  /** Emenda SPEC-013: cor comprada de cada símbolo, aplicada sobre qualquer skin. */
+  readonly pieceColors: PieceColors;
 }
 
 export interface LocalStats {
@@ -33,6 +36,7 @@ export const DEFAULT_PREFERENCES: UserPreferences = {
   mobileInputMode: 'zoom-two-step',
   defaultDifficulty: 'casual',
   skin: DEFAULT_SKIN,
+  pieceColors: DEFAULT_PIECE_COLORS,
 };
 
 export const DEFAULT_STATS: LocalStats = {

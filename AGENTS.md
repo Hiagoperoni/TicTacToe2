@@ -106,6 +106,7 @@ tsconfig.json         paths @ttt/shared/* · include de packages/*
 - [x] **Passo 6 — SPEC-010 puzzles táticos e Desafio do dia** (ADR-012)
 - [x] **Passo 7 — SPEC-011 Zobrist, transposição e IA que lembra entre turnos** (ADR-013)
 - [x] **Passo 8 — SPEC-012 skins (Madeira, Pixel Art, Papel e Lápis) e animações com profundidade** (ADR-014)
+- [x] **Passo 9 — SPEC-013 cores de peça por símbolo, "Skins/Temas" e molduras** (padrão de skins em SPEC-013 §3)
 - [ ] Pie Rule, relógio Fischer e variantes (bases 01/03/05)
 - [ ] Economia F2P e pagamentos (bases 04, 06) — após multiplayer
 - [ ] Privacidade/AppSec (base 07) — checklist por release

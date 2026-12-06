@@ -80,8 +80,8 @@ const HIGHLIGHTS: Record<ShapeId, readonly (readonly [number, number])[]> = {
 };
 const PX = 3.25;
 const ORIGIN = 1.4;
-/** Cada pixel invade 0,08 do vizinho: sem frestas de anti-aliasing (num só path não escurece). */
-const SIDE = PX + 0.08;
+/** Cada pixel invade 0,4 do vizinho: com crispEdges, menos que ~1px de tela arredonda e abre fresta. */
+const SIDE = PX + 0.4;
 
 /** Path de pixels quadrados (exportado para teste). */
 export function spritePath(rows: readonly string[], dx = 0, dy = 0): string {
@@ -100,7 +100,7 @@ function pixel(id: ShapeId): ReactNode {
   const hi = HIGHLIGHTS[id].map(([x, y]) => `M${ORIGIN + x * PX} ${ORIGIN + y * PX}h${PX}v${PX}h-${PX}z`).join('');
   return (
     <g shapeRendering="crispEdges">
-      <path d={spritePath(rows, PX, PX)} fill="rgb(0 0 0 / 0.38)" />
+      <path d={spritePath(rows, PX, PX)} fill="rgb(0 0 0 / 0.38)" className="ttt-mark__px-shadow" />
       <path d={spritePath(rows)} fill="currentColor" />
       <path d={hi} fill="rgb(255 255 255 / 0.5)" />
     </g>
