@@ -3,6 +3,7 @@
  */
 
 import type { Difficulty } from '../ai/difficulty';
+import { DEFAULT_SKIN, type SkinId } from './skins';
 
 export type ThemeId = 'light' | 'dark';
 export type MobileInputMode = 'direct' | 'zoom-two-step';
@@ -13,6 +14,8 @@ export interface UserPreferences {
   readonly hapticsEnabled: boolean;
   readonly mobileInputMode: MobileInputMode;
   readonly defaultDifficulty: Difficulty;
+  /** Emenda SPEC-012: skin do tabuleiro. */
+  readonly skin: SkinId;
 }
 
 export interface LocalStats {
@@ -29,6 +32,7 @@ export const DEFAULT_PREFERENCES: UserPreferences = {
   hapticsEnabled: true,
   mobileInputMode: 'zoom-two-step',
   defaultDifficulty: 'casual',
+  skin: DEFAULT_SKIN,
 };
 
 export const DEFAULT_STATS: LocalStats = {

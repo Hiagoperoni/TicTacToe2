@@ -28,6 +28,7 @@ import { usePuzzleRoute } from './puzzles/use-puzzle-route';
 import { dayOf, recordFromLocal } from './replay/match-record';
 import { useReplayRoute } from './replay/use-replay-route';
 import { SettingsModal } from './screens/SettingsModal';
+import { SkinProvider } from './skins/skin-context';
 import { TutorialModal } from './screens/TutorialModal';
 import { useGameSession } from './session/use-game-session';
 import { randomSeed, useAiPort } from './session/use-ai-port';
@@ -77,7 +78,7 @@ export function App(props: AppProps = {}) {
     readonly board: number | null;
     readonly color: string;
     readonly intensity: 'quadrant' | 'victory';
-  }>({ key: 0, board: null, color: '#2563EB', intensity: 'quadrant' });
+  }>({ key: 0, board: null, color: 'var(--piece-x)', intensity: 'quadrant' });
 
   const { snapshot, play, undo, reset, error } = useGameSession({
     ai: aiPort,
@@ -135,7 +136,7 @@ export function App(props: AppProps = {}) {
 
   useEffect(() => {
     if (!shaking) return;
-    const timer = setTimeout(() => setShaking(false), 160);
+    const timer = setTimeout(() => setShaking(false), 340);
     return () => clearTimeout(timer);
   }, [shaking]);
 
@@ -147,7 +148,7 @@ export function App(props: AppProps = {}) {
     if (snapshot.lastCapturedBoard !== null && snapshot.state.status === 'in_progress') {
       synth.play('quadrantWin');
       haptics.trigger('quadrantWin');
-      const winnerColor = snapshot.state.player === 2 ? '#2563EB' : '#E14B32';
+      const winnerColor = snapshot.state.player === 2 ? 'var(--piece-x)' : 'var(--piece-o)';
       setFxBurst((prev) => ({
         key: prev.key + 1,
         board: snapshot.lastCapturedBoard,
@@ -170,7 +171,7 @@ export function App(props: AppProps = {}) {
     if (snapshot.state.status !== 'draw') {
       synth.play(won ? 'gameOverWin' : 'gameOverLose');
       haptics.trigger(won ? 'victory' : 'error');
-      const winColor = snapshot.state.winner === 1 ? '#2563EB' : '#E14B32';
+      const winColor = snapshot.state.winner === 1 ? 'var(--piece-x)' : 'var(--piece-o)';
       setFxBurst((prev) => ({ key: prev.key + 1, board: null, color: winColor, intensity: 'victory' }));
     }
 
@@ -222,6 +223,7 @@ export function App(props: AppProps = {}) {
   };
 
   return (
+    <SkinProvider skin={prefs.skin}>
     <div className="app-shell" data-testid="app">
       {screen === 'home' ? (
         <HomeScreen
@@ -291,5 +293,6 @@ export function App(props: AppProps = {}) {
       ) : null}
       <Layers replay={replay} puzzles={puzzles} inputMode={effectiveInputMode} synth={synth} haptics={haptics} />
     </div>
+    </SkinProvider>
   );
 }

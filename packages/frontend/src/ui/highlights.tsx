@@ -40,7 +40,7 @@ export function winnerLabel(winner: Player | null): string {
 export function FinalOverlay({ board, status }: { readonly board: number; readonly status: MicroStatus }) {
   return (
     <div className="ttt-highlight--final" data-board={board} data-testid="final-overlay">
-      <MacroStamp id={glyphForStatus(status)} />
+      <MacroStamp id={glyphForStatus(status)} seed={board} />
     </div>
   );
 }

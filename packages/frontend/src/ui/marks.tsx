@@ -1,47 +1,38 @@
 /**
- * Marcas vetoriais minimalistas em SVG inline (SPEC-005, zero assets).
- * Usa `pathLength={1}` para animação progressiva limpa do traço.
+ * Marcas em SVG inline (SPEC-005, zero assets) com geometria da skin ativa
+ * (SPEC-012 A2). Traços usam `pathLength={1}` para o desenho progressivo.
  */
+
+import { useSkin } from '../skins/skin-context';
+import { shapeFor, type ShapeId } from '../skins/mark-shapes';
 
 export type MarkId = 'X' | 'O';
 export type StampId = MarkId | 'D';
 
-export function Mark({ id, className }: { readonly id: MarkId; readonly className?: string }) {
+function Shape({ id, seed = 0, className }: { readonly id: ShapeId; readonly seed?: number; readonly className?: string }) {
+  const skin = useSkin();
   return (
     <svg
-      className={className === undefined ? 'ttt-mark' : `ttt-mark ${className}`}
+      className={`ttt-mark ttt-mark--${skin}${className === undefined ? '' : ` ${className}`}`}
       viewBox="0 0 32 32"
       aria-hidden="true"
       focusable="false"
       data-mark={id}
+      data-mark-skin={skin}
     >
-      {id === 'X' ? (
-        <>
-          <path pathLength={1} d="M7.5 7.5 L24.5 24.5" />
-          <path pathLength={1} d="M24.5 7.5 L7.5 24.5" />
-        </>
-      ) : (
-        <path
-          pathLength={1}
-          d="M16 5.5 A 10.5 10.5 0 1 1 15.99 5.5 Z"
-        />
-      )}
+      {shapeFor(skin, id, seed)}
     </svg>
   );
 }
 
-function DrawBar() {
-  return (
-    <svg className="ttt-mark" viewBox="0 0 32 32" aria-hidden="true" focusable="false" data-mark="D">
-      <path pathLength={1} d="M8 16 L24 16" />
-    </svg>
-  );
+export function Mark({ id, seed, className }: { readonly id: MarkId; readonly seed?: number; readonly className?: string }) {
+  return <Shape id={id} seed={seed} className={className} />;
 }
 
-export function MacroStamp({ id }: { readonly id: StampId }) {
+export function MacroStamp({ id, seed = 0 }: { readonly id: StampId; readonly seed?: number }) {
   return (
     <div className={`ttt-stamp ttt-stamp--${id.toLowerCase()}`} data-mark={id}>
-      {id === 'D' ? <DrawBar /> : <Mark id={id} />}
+      <Shape id={id} seed={seed} />
     </div>
   );
 }

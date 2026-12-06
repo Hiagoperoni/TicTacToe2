@@ -5,6 +5,7 @@
 import {
   DEFAULT_PREFERENCES,
   DEFAULT_STATS,
+  isSkinId,
   type LocalStats,
   type PreferencesPort,
   type ThemeId,
@@ -63,6 +64,7 @@ export function createWebPreferences(): PreferencesPort {
           saved.defaultDifficulty === 'mestre'
             ? saved.defaultDifficulty
             : DEFAULT_PREFERENCES.defaultDifficulty,
+        skin: isSkinId(saved.skin) ? saved.skin : DEFAULT_PREFERENCES.skin,
       };
     },
     savePreferences: (prefs) => safeWriteJson(PREFS_KEY, prefs),
