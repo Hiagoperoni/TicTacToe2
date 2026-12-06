@@ -13,6 +13,7 @@ interface Particle {
   size: number;
   alpha: number;
   color: string;
+  square: boolean;
 }
 
 export interface FxCanvasProps {
@@ -26,6 +27,15 @@ function prefersReducedMotion(): boolean {
   return typeof window !== 'undefined' && typeof window.matchMedia === 'function'
     ? window.matchMedia('(prefers-reduced-motion: reduce)').matches
     : false;
+}
+
+/** Cor/forma vindas da skin (SPEC-012): aceita `var(--token)` e lê `--fx-shape`. */
+function resolveSkinFx(el: HTMLElement, color: string): { readonly color: string; readonly square: boolean } {
+  const style = typeof getComputedStyle === 'function' ? getComputedStyle(el) : null;
+  const token = /^var\((--[\w-]+)\)$/.exec(color);
+  const resolved = token !== null && style !== null ? style.getPropertyValue(token[1]).trim() : color;
+  const square = style !== null && style.getPropertyValue('--fx-shape').trim() === 'square';
+  return { color: resolved === '' ? '#888' : resolved, square };
 }
 
 export function FxCanvas({ burstKey, boardIndex, color, intensity = 'quadrant' }: FxCanvasProps) {
@@ -51,6 +61,7 @@ export function FxCanvas({ burstKey, boardIndex, color, intensity = 'quadrant' }
     const originY =
       boardIndex === null ? height / 2 : (Math.floor(boardIndex / 3) + 0.5) * (height / 3);
     const count = intensity === 'victory' ? 28 : 14;
+    const fx = resolveSkinFx(canvas, color);
 
     for (let i = 0; i < count; i++) {
       const angle = (Math.PI * 2 * i) / count + (i % 3) * 0.14;
@@ -62,7 +73,8 @@ export function FxCanvas({ burstKey, boardIndex, color, intensity = 'quadrant' }
         vy: Math.sin(angle) * speed,
         size: intensity === 'victory' ? 4 : 3,
         alpha: 0.9,
-        color,
+        color: fx.color,
+        square: fx.square,
       });
     }
 
@@ -88,9 +100,14 @@ export function FxCanvas({ burstKey, boardIndex, color, intensity = 'quadrant' }
         if (p.alpha > 0.02) {
           context.globalAlpha = p.alpha;
           context.fillStyle = p.color;
-          context.beginPath();
-          context.arc(p.x, p.y, p.size, 0, Math.PI * 2);
-          context.fill();
+          if (p.square) {
+            const px = p.size * 1.6;
+            context.fillRect(Math.round(p.x / px) * px, Math.round(p.y / px) * px, px, px);
+          } else {
+            context.beginPath();
+            context.arc(p.x, p.y, p.size, 0, Math.PI * 2);
+            context.fill();
+          }
           alive.push(p);
         }
       }

@@ -46,6 +46,8 @@ export type {
   ResetOptions,
 } from './game-session';
 export { DEFAULT_PREFERENCES, DEFAULT_STATS } from './preferences';
+export { SKIN_IDS, DEFAULT_SKIN, isSkinId } from './skins';
+export type { SkinId } from './skins';
 export type {
   ThemeId,
   MobileInputMode,

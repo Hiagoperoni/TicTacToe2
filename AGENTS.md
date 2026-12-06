@@ -26,7 +26,7 @@ Regra: nenhuma task é entregue com `typecheck` ou testes vermelhos.
 AGENTS.md             regras gerais do projeto (este arquivo)
 docs/prd/PRD.md       requisitos de produto (v1.0.0, aprovado)
 docs/tdd/TDD.md       desenho técnico (v1.1.0, aprovado)
-docs/adr/             decisões estruturais (ADR-001..013; ADR-007 não adotado, revogado pelo 009)
+docs/adr/             decisões estruturais (ADR-001..014; ADR-007 não adotado, revogado pelo 009)
 docs/specs/           SPEC-XXX contratos ativos (fonte da verdade p/ dev)
 docs/specs/base/      referências de produto de onde nascem as SPECs
 
@@ -105,6 +105,7 @@ tsconfig.json         paths @ttt/shared/* · include de packages/*
 - [x] **Passo 5 — SPEC-009 notação UTTT-FEN/PGN e replay compartilhável** (ADR-011)
 - [x] **Passo 6 — SPEC-010 puzzles táticos e Desafio do dia** (ADR-012)
 - [x] **Passo 7 — SPEC-011 Zobrist, transposição e IA que lembra entre turnos** (ADR-013)
+- [x] **Passo 8 — SPEC-012 skins (Madeira, Pixel Art, Papel e Lápis) e animações com profundidade** (ADR-014)
 - [ ] Pie Rule, relógio Fischer e variantes (bases 01/03/05)
 - [ ] Economia F2P e pagamentos (bases 04, 06) — após multiplayer
 - [ ] Privacidade/AppSec (base 07) — checklist por release
