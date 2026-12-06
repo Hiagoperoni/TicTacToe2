@@ -77,11 +77,11 @@ export function Cell({
     >
       {glyph !== null ? (
         <span className={`ttt-cell__glyph ttt-cell__glyph--${glyph.toLowerCase()} ttt-cell__glyph--played`}>
-          <Mark id={glyph} />
+          <Mark id={glyph} seed={board * 9 + cell} />
         </span>
       ) : selected ? (
         <span className={`ttt-cell__glyph ttt-cell__glyph--${playerMark.toLowerCase()} ttt-cell__glyph--ghost`}>
-          <Mark id={playerMark} />
+          <Mark id={playerMark} seed={board * 9 + cell} />
         </span>
       ) : (
         <span className="ttt-cell__glyph" aria-hidden="true" />

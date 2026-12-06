@@ -22,6 +22,7 @@ import { GridLines } from './grid-lines';
 import { ghostBoardOf } from './highlights';
 import { handleGridKeyDown } from './keyboard-nav';
 import { MiniMap } from './mini-map';
+import { useTilt } from './motion/use-tilt';
 import { Quadrant } from './quadrant';
 import { WinLine } from './win-line';
 
@@ -61,6 +62,7 @@ export function Board({
   const [selection, setSelection] = useState<SelectionState>(() => initialSelection());
   const [zoomedBoard, setZoomedBoard] = useState<number | null>(null);
   const [hovered, setHovered] = useState<Move | null>(null);
+  const tiltRef = useTilt();
 
   useEffect(() => {
     setSelection(initialSelection());
@@ -152,7 +154,7 @@ export function Board({
   }
 
   return (
-    <div className="ttt-board" data-mode="overview" data-free-move={isFreeMove ? 'true' : 'false'} onKeyDown={handleGridKeys}>
+    <div ref={tiltRef} className="ttt-board" data-mode="overview" data-free-move={isFreeMove ? 'true' : 'false'} onKeyDown={handleGridKeys}>
       <div className="ttt-board__grid">
         {Array.from({ length: 9 }, (_, board) => {
           const status: MicroStatus = microStatus(state, board);

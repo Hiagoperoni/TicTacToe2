@@ -338,3 +338,97 @@
   color: var(--text-secondary);
   line-height: 1.45;
 }
+
+/* ——— Seletor de skin (SPEC-012 A6): cartões que levantam como cartas ——— */
+
+.skin-picker {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+}
+
+.skin-card {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 4px;
+  padding: 8px 8px 10px;
+  border-radius: var(--radius-md);
+  background: var(--bg-elevated);
+  text-align: left;
+  box-shadow: 0 0 0 1px var(--line-micro);
+  transition:
+    transform var(--dur-quick) var(--ease-signature),
+    box-shadow var(--dur-quick) var(--ease-signature);
+}
+
+.skin-card:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 0 0 1px var(--line-micro), 0 8px 16px -10px var(--piece-shadow);
+}
+
+.skin-card:active {
+  transform: translateY(0) scale(0.97);
+  transition-duration: 80ms;
+}
+
+.skin-card[aria-checked='true'] {
+  box-shadow: 0 0 0 2px var(--accent-active), 0 10px 18px -10px var(--piece-shadow);
+  transform: translateY(-2px);
+}
+
+.skin-preview {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  height: 58px;
+  border-radius: var(--surface-radius, var(--radius-sm));
+  background: var(--surface-bg, var(--bg-surface));
+  box-shadow: var(--surface-edge, inset 0 0 0 1px var(--line-micro));
+  overflow: hidden;
+}
+
+.skin-preview__piece {
+  width: 30px;
+  height: 30px;
+  transition: transform var(--dur-standard) var(--ease-pop);
+}
+
+.skin-preview__piece--x {
+  color: var(--piece-x);
+}
+
+.skin-preview__piece--o {
+  color: var(--piece-o);
+}
+
+.skin-card:hover .skin-preview__piece--x {
+  transform: translateY(-3px) rotate(-6deg);
+}
+
+.skin-card:hover .skin-preview__piece--o {
+  transform: translateY(-3px) rotate(6deg);
+  transition-delay: 40ms;
+}
+
+.skin-card__name {
+  margin-top: 4px;
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--text-primary);
+}
+
+.skin-card__blurb {
+  font-size: 11px;
+  line-height: 1.3;
+  color: var(--text-secondary);
+}
+
+.skin-defs {
+  position: absolute;
+  width: 0;
+  height: 0;
+  overflow: hidden;
+  pointer-events: none;
+}
