@@ -1,0 +1,9 @@
+@import './tokens.css';
+@import './base.css';
+@import './board.css';
+@import './skins.css';
+@import './screens.css';
+@import './online.css';
+@import './replay.css';
+@import './puzzles.css';
+@import './motion.css';

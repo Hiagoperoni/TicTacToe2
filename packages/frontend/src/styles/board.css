@@ -1,0 +1,525 @@
+/**
+ * Tabuleiro 9×9, quadrantes, células, mini-mapa mobile e linha vencedora (SPEC-005).
+ */
+
+.board-stage {
+  flex: 1 1 auto;
+  min-height: 0;
+  position: relative;
+  display: grid;
+  place-items: center;
+  container-type: size;
+  padding: 4px 0;
+}
+
+.board-stage--shake {
+  /* Erro (skill): 3 oscilações amortecidas, sem overshoot, 320 ms */
+  animation: board-shake 320ms var(--ease-signature) both;
+}
+
+.ttt-board {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  /* Reserva a calha da superfície (--bleed) e o ornamento da moldura (--frame-out) */
+  width: min(
+    calc(100cqh - 40px - (var(--bleed) + var(--frame-out)) * 2),
+    calc(100cqw - (var(--bleed) + var(--frame-out)) * 2),
+    640px
+  );
+  max-width: 100%;
+  user-select: none;
+  isolation: isolate;
+  --tx: 0;
+  --ty: 0;
+}
+
+/* Sombra no chão (SPEC-012 R12.4/R12.7): fica na mesa e escorrega no sentido
+   oposto à inclinação do tabuleiro — contra-movimento de ~25%. */
+.ttt-board[data-mode='overview']::before {
+  content: '';
+  position: absolute;
+  top: calc(var(--bleed) * -1);
+  left: calc(var(--bleed) * -1);
+  right: calc(var(--bleed) * -1);
+  aspect-ratio: 1;
+  z-index: -1;
+  border-radius: var(--surface-radius, var(--radius-lg));
+  box-shadow: var(--surface-shadow, none);
+  transform: translate(calc(var(--tx) * -5px), calc(var(--ty) * -5px + 2px));
+  transition: transform var(--dur-slow) var(--ease-signature);
+  pointer-events: none;
+}
+
+.ttt-board__grid {
+  position: relative;
+  display: grid;
+  /* Terços rígidos nos dois eixos: o conteúdo (uma marca) nunca alarga uma linha
+     da grade, senão quadrantes e células saem de baixo do "#" desenhado em terços. */
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  grid-template-rows: repeat(3, minmax(0, 1fr));
+  width: 100%;
+  aspect-ratio: 1;
+  isolation: isolate;
+  transform: perspective(1400px) rotateX(calc(var(--ty) * -2.4deg)) rotateY(calc(var(--tx) * 2.4deg));
+  transition: transform var(--dur-slow) var(--ease-signature);
+  animation: board-enter var(--dur-standard) var(--ease-enter) backwards;
+}
+
+.ttt-board[data-tilt='on'] .ttt-board__grid {
+  will-change: transform;
+}
+
+/* Superfície física da skin (madeira, folha, tela): gira junto com o tabuleiro */
+.ttt-board__grid::before {
+  content: '';
+  position: absolute;
+  inset: calc(var(--bleed) * -1);
+  z-index: -1;
+  border-radius: var(--surface-radius, var(--radius-lg));
+  background: var(--surface-bg, transparent);
+  box-shadow: var(--surface-edge, none);
+  transform: rotate(var(--surface-rotate, 0deg));
+  pointer-events: none;
+}
+
+
+
+/* ——— "#" grande e "#" pequeno (SPEC-007 R7.1) ——— */
+
+.ttt-gridlines {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+  pointer-events: none;
+  fill: none;
+  stroke-linecap: var(--grid-cap, round);
+  shape-rendering: var(--grid-rendering, auto);
+  filter: var(--grid-filter, none);
+}
+
+.ttt-gridlines--macro {
+  z-index: 1;
+  stroke: var(--grid-macro, var(--line-macro));
+  stroke-width: var(--grid-macro-width, var(--line-macro-width));
+}
+
+.ttt-gridlines--micro {
+  stroke: var(--grid-micro, var(--line-micro));
+  stroke-width: var(--grid-micro-width, var(--line-micro-width));
+  transition: stroke var(--dur-standard) var(--ease-signature);
+}
+
+.ttt-quadrant {
+  position: relative;
+  display: grid;
+  min-width: 0;
+  min-height: 0;
+  padding: var(--quadrant-pad);
+  transition: opacity var(--dur-standard) var(--ease-signature);
+}
+
+/* Coreografia de entrada: cascata do centro para os cantos, < 450 ms (skill §Choreography) */
+.ttt-board__grid > .ttt-quadrant {
+  animation: quadrant-in var(--dur-standard) var(--ease-enter) backwards;
+}
+.ttt-board__grid > .ttt-quadrant:nth-child(5) { animation-delay: 40ms; }
+.ttt-board__grid > .ttt-quadrant:nth-child(2n) { animation-delay: 85ms; }
+.ttt-board__grid > .ttt-quadrant:nth-child(1),
+.ttt-board__grid > .ttt-quadrant:nth-child(3),
+.ttt-board__grid > .ttt-quadrant:nth-child(7),
+.ttt-board__grid > .ttt-quadrant:nth-child(9) { animation-delay: 130ms; }
+
+.ttt-quadrant__grid {
+  position: relative;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  grid-template-rows: repeat(3, minmax(0, 1fr));
+  width: 100%;
+  height: 100%;
+  isolation: isolate;
+  --q-tint: transparent;
+  transition: transform var(--dur-standard) var(--ease-signature);
+}
+
+/* Fundo de estado do quadrante, um pouco maior que o "#" pequeno, para que os
+   traços terminem dentro da área tingida (lê como "#", não como tabela). */
+.ttt-quadrant__grid::before {
+  content: '';
+  position: absolute;
+  inset: calc(var(--quadrant-pad) * -0.6);
+  z-index: -1;
+  border-radius: var(--q-radius, var(--radius-md));
+  background: var(--q-tint);
+  outline: 2px solid transparent;
+  transition:
+    background-color var(--dur-standard) var(--ease-signature),
+    outline-color var(--dur-standard) var(--ease-signature),
+    box-shadow var(--dur-standard) var(--ease-signature);
+}
+
+/* Onde se pode jogar: fundo de destaque + "#" na cor de ação (R7.2) */
+.ttt-quadrant--playable .ttt-quadrant__grid {
+  --q-tint: var(--q-playable, var(--accent-active-soft));
+}
+
+.ttt-quadrant--playable .ttt-gridlines--micro {
+  stroke: var(--grid-micro-active, var(--line-micro-active));
+}
+
+/* Quadrante ativo "levanta" da mesa como carta selecionada (skill: profundidade = escala + sombra) */
+.ttt-quadrant--active .ttt-quadrant__grid {
+  transform: translateY(var(--lift, -2px));
+}
+
+.ttt-quadrant--active .ttt-quadrant__grid::before {
+  box-shadow: var(--lift-shadow, 0 6px 14px -8px var(--piece-shadow));
+  animation: active-pulse var(--pulse-hz) var(--pulse-ease, ease-in-out) infinite alternate;
+}
+
+/* Onde NÃO se pode jogar: esmaece em direção ao canvas, nunca clareia */
+.ttt-board:not([data-free-move='true']) .ttt-quadrant--overview:not(.ttt-quadrant--active):not(.ttt-quadrant--finalized) {
+  opacity: var(--dim-inactive);
+}
+
+/* Preview de destino: contorno tracejado, sem preenchimento (R7.7) */
+.ttt-quadrant--destination .ttt-quadrant__grid::before {
+  outline: 2px dashed var(--accent-preview);
+}
+
+.ttt-quadrant--wave .ttt-quadrant__grid::after {
+  content: '';
+  position: absolute;
+  inset: calc(var(--quadrant-pad) * -0.6);
+  border-radius: var(--q-radius, var(--radius-md));
+  border: 2px solid var(--accent-active);
+  pointer-events: none;
+  /* Camada secundária da jogada: chega 80 ms depois da peça */
+  animation: wave-out 460ms var(--ease-signature) 80ms both;
+}
+
+.ttt-quadrant--won-x .ttt-quadrant__grid {
+  --q-tint: var(--piece-x-soft);
+}
+
+.ttt-quadrant--won-o .ttt-quadrant__grid {
+  --q-tint: var(--piece-o-soft);
+}
+
+/* Impacto do carimbo: o quadrante afunda e volta (follow-through) */
+.ttt-quadrant--finalized .ttt-quadrant__grid {
+  animation: quadrant-thud var(--dur-slow) var(--ease-signature) 300ms both;
+}
+
+.ttt-quadrant--finalized .ttt-cell,
+.ttt-quadrant--finalized .ttt-gridlines--micro {
+  opacity: var(--dim-finalized-cells);
+}
+
+.ttt-quadrant--finalized .ttt-quadrant__grid .ttt-winline {
+  opacity: var(--dim-finalized-line);
+}
+
+/* ——— Sub-visão focada Mobile com Mini-Mapa ——— */
+
+.ttt-board--focused {
+  /* Zoom (mobile): além do quadrante quadrado, cabem a barra do topo (voltar +
+     mini-mapa, ~66px) e a dica de confirmação, que pode quebrar em 2 linhas.
+     Sem descontar essa moldura, o quadrante invade o relógio abaixo do tabuleiro. */
+  --focus-chrome: 130px;
+  width: min(calc(100cqh - var(--focus-chrome)), 100cqw, 640px);
+  gap: 8px;
+}
+
+.ttt-focus-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  width: 100%;
+}
+
+.ttt-quadrant--focused {
+  width: 100%;
+  aspect-ratio: 1;
+  padding: 10px;
+  border-radius: var(--surface-radius, var(--radius-lg));
+  background: var(--surface-bg, var(--bg-surface));
+  box-shadow: var(--surface-shadow, var(--shadow-board)), var(--surface-edge, 0 0 transparent), inset 0 0 0 2.5px var(--accent-active);
+  animation: zoom-in var(--dur-standard) var(--ease-enter) both;
+}
+
+.ttt-quadrant--focused .ttt-gridlines--micro {
+  stroke-width: calc(var(--line-micro-width) * 2);
+}
+
+/* ——— Mini-mapa macro 3×3 ——— */
+
+.ttt-minimap {
+  display: grid;
+  grid-template-columns: repeat(3, 18px);
+  grid-template-rows: repeat(3, 18px);
+  gap: 2px;
+  padding: 4px;
+  border-radius: var(--radius-sm);
+  background: var(--bg-elevated);
+  border: 1px solid var(--line-micro);
+}
+
+.ttt-minimap__tile {
+  display: grid;
+  place-items: center;
+  border-radius: 3px;
+  background: var(--bg-surface);
+  font-size: 10px;
+  font-weight: 800;
+  color: var(--text-secondary);
+}
+
+.ttt-minimap__tile--focus {
+  box-shadow: inset 0 0 0 2px var(--accent-active);
+}
+
+.ttt-minimap__tile--dest {
+  background: var(--accent-preview-soft);
+  box-shadow: inset 0 0 0 2px var(--accent-preview);
+}
+
+.ttt-minimap__tile--wonx {
+  background: var(--mark-x-soft);
+  color: var(--mark-x);
+}
+
+.ttt-minimap__tile--wono {
+  background: var(--mark-o-soft);
+  color: var(--mark-o);
+}
+
+/* ——— Célula ——— */
+
+.ttt-cell {
+  position: relative;
+  display: grid;
+  place-items: center;
+  min-width: 0;
+  min-height: 0;
+  padding: 0;
+  border-radius: var(--cell-radius, 6px);
+  touch-action: manipulation;
+  transition: background-color var(--dur-quick) var(--ease-signature), transform var(--dur-quick) var(--ease-signature);
+}
+
+.ttt-cell--last {
+  background: var(--last-move-bg);
+}
+
+.ttt-cell[data-playable='true']:hover {
+  background: var(--accent-active-soft);
+}
+
+.ttt-cell[data-playable='true']:active {
+  transform: scale(0.92);
+  transition-duration: 80ms;
+}
+
+.ttt-cell--selected {
+  background: var(--accent-preview-soft);
+  box-shadow: inset 0 0 0 2px var(--accent-preview);
+}
+
+.ttt-cell__glyph {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 74%;
+  height: 74%;
+  pointer-events: none;
+}
+
+.ttt-board .ttt-cell__glyph--x {
+  color: var(--piece-x);
+}
+
+.ttt-board .ttt-cell__glyph--o {
+  color: var(--piece-o);
+}
+
+/* ——— Peça jogada: 3 camadas (SPEC-012 R12.5) ———
+   primária: a peça cai (antecipação → impacto com squash → assenta);
+   secundária: a sombra de contato, 40 ms depois, encolhe e escurece na queda. */
+
+.ttt-cell__glyph--played > .ttt-mark {
+  position: relative;
+  z-index: 1;
+  animation: var(--anim-piece, piece-drop 380ms both);
+}
+
+.ttt-cell__glyph--played::before {
+  content: '';
+  position: absolute;
+  inset: 14% 4% -6% 12%;
+  border-radius: 50%;
+  background: radial-gradient(closest-side, var(--piece-shadow), transparent);
+  opacity: var(--piece-shadow-opacity, 0.55);
+  animation: var(--anim-piece-shadow, shadow-land 380ms 40ms both);
+}
+
+.ttt-cell__glyph--played .ttt-mark path[pathLength] {
+  animation: var(--anim-stroke, draw-stroke 220ms var(--ease-signature) both);
+}
+
+.ttt-cell__glyph--played .ttt-mark path[data-stroke='2'] {
+  animation-delay: var(--stroke-gap, 60ms);
+}
+
+.ttt-cell__glyph--ghost {
+  opacity: 0.45;
+  animation: ghost-breathe 650ms var(--ease-float) infinite alternate;
+}
+
+.ttt-mark {
+  display: block;
+  width: 100%;
+  height: 100%;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 3.4;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.ttt-mark path[pathLength] {
+  stroke-dasharray: 1;
+  stroke-dashoffset: 0;
+}
+
+/* ——— Overlay de quadrante conquistado & Linha vencedora ——— */
+
+.ttt-highlight--final {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  display: grid;
+  place-items: center;
+  pointer-events: none;
+}
+
+.ttt-stamp {
+  position: relative;
+  width: 74%;
+  height: 74%;
+  animation: var(--anim-stamp, stamp-slam 520ms both);
+}
+
+/* Sombra do carimbo: nasce no impacto (secundária) */
+.ttt-stamp::before {
+  content: '';
+  position: absolute;
+  inset: 16% 6% -4% 14%;
+  z-index: -1;
+  border-radius: 50%;
+  background: radial-gradient(closest-side, var(--piece-shadow), transparent);
+  opacity: var(--piece-shadow-opacity, 0.55);
+  animation: var(--anim-stamp-shadow, shadow-land 520ms 60ms both);
+}
+
+/* Respiração ambiente das peças grandes, defasada por quadrante (skill: camada ambiente) */
+.ttt-stamp > .ttt-mark {
+  animation: var(--anim-sway, stamp-sway 5.2s var(--ease-float) 900ms infinite alternate);
+}
+.ttt-quadrant:nth-child(2n) .ttt-stamp > .ttt-mark { animation-delay: 1.6s; }
+.ttt-quadrant:nth-child(3n) .ttt-stamp > .ttt-mark { animation-delay: 2.4s; }
+
+.ttt-stamp--x {
+  color: var(--piece-x);
+}
+
+.ttt-stamp--o {
+  color: var(--piece-o);
+}
+
+.ttt-stamp--d {
+  color: var(--piece-d);
+}
+
+.ttt-stamp .ttt-mark path[pathLength] {
+  animation: var(--anim-stamp-stroke, none);
+}
+
+.ttt-stamp .ttt-mark path[data-stroke='2'] {
+  animation-delay: var(--stroke-gap, 60ms);
+}
+
+.ttt-stamp .ttt-mark {
+  stroke-width: 2.6;
+}
+
+.ttt-winline {
+  position: absolute;
+  inset: 0;
+  z-index: 3;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  filter: var(--grid-filter, none);
+}
+
+.ttt-winline__stroke {
+  fill: none;
+  stroke-linecap: var(--grid-cap, round);
+  stroke-dasharray: 1;
+  stroke-dashoffset: 0;
+  animation: draw-stroke var(--dur-slow) var(--ease-signature) 120ms both;
+}
+
+.ttt-winline__stroke--x {
+  stroke: var(--piece-x);
+}
+
+.ttt-winline__stroke--o {
+  stroke: var(--piece-o);
+}
+
+.ttt-board__bar {
+  /* A superfície da skin transborda a grade em --bleed: a dica desce junto */
+  margin-top: var(--bleed);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 28px;
+}
+
+.ttt-board__hint {
+  padding: 4px 12px;
+  border-radius: var(--radius-pill);
+  background: var(--bg-surface);
+  border: 1px solid var(--line-micro);
+  color: var(--text-secondary);
+  font-size: 12px;
+  font-weight: 600;
+  opacity: 0;
+  transition: opacity var(--dur-fast) var(--ease-out);
+}
+
+.ttt-board__hint[data-visible='true'] {
+  opacity: 1;
+}
+
+.ttt-board__hint[data-free='true'] {
+  color: var(--accent-active);
+  border-color: var(--accent-active);
+}
+
+.fx-canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  z-index: 10;
+}

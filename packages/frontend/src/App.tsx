@@ -1,0 +1,295 @@
+/**
+ * App raiz do Ultimate Tic-Tac-Toe (SPEC-005): orquestra Home, Partida,
+ * WorkerAi real, Web Audio, hápticos, tema Claro/Escuro e estatísticas locais.
+ */
+
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import type { Difficulty } from '@ttt/shared/ai/difficulty';
+import type {
+  AiPort,
+  HapticsPort,
+  MatchMode,
+  PreferencesPort,
+  UserPreferences,
+} from '@ttt/shared/contracts';
+import { DEFAULT_TIME_CONTROL, type TimeControlId } from '@ttt/shared/contracts';
+import type { Move, Player } from '@ttt/shared/domain';
+import { createSynth } from './audio/synth';
+import { createPlatform } from './platform/create-platform';
+import { GameScreen } from './screens/GameScreen';
+import { HomeScreen, type HomeMode } from './screens/HomeScreen';
+import { OnlineFlow } from './online/OnlineFlow';
+import { useOnlineApp } from './online/use-online-app';
+import { useLocalStats } from './session/use-local-stats';
+import { ResultModal } from './screens/ResultModal';
+import { Layers } from './app/Layers';
+import { DailyCard, TrainingPanel } from './puzzles/PuzzleHome';
+import { usePuzzleRoute } from './puzzles/use-puzzle-route';
+import { dayOf, recordFromLocal } from './replay/match-record';
+import { useReplayRoute } from './replay/use-replay-route';
+import { SettingsModal } from './screens/SettingsModal';
+import { SkinsModal } from './screens/SkinsModal';
+import { SkinProvider } from './skins/skin-context';
+import { TutorialModal } from './screens/TutorialModal';
+import { useGameSession } from './session/use-game-session';
+import { randomSeed, useAiPort } from './session/use-ai-port';
+import { useIsCompactViewport } from './ui/interaction/viewport';
+
+export interface AppProps {
+  readonly ai?: AiPort;
+  readonly preferences?: PreferencesPort;
+  readonly haptics?: HapticsPort;
+}
+
+export function App(props: AppProps = {}) {
+  const hapticsEnabledRef = useRef(true);
+  const platform = useMemo(() => createPlatform(() => hapticsEnabledRef.current), []);
+  const prefsPort = useMemo(() => props.preferences ?? platform.preferences, [props.preferences, platform]);
+  const [prefs, setPrefs] = useState<UserPreferences>(() => prefsPort.loadPreferences());
+  const { stats, record: recordStats } = useLocalStats(prefsPort);
+
+  hapticsEnabledRef.current = prefs.hapticsEnabled;
+  const haptics = useMemo(() => props.haptics ?? platform.haptics, [props.haptics, platform]);
+
+  const synth = useMemo(() => createSynth({ initialMuted: !prefs.soundEnabled }), []);
+  useEffect(() => {
+    synth.setMuted(!prefs.soundEnabled);
+  }, [prefs.soundEnabled, synth]);
+
+  useEffect(() => {
+    document.documentElement.dataset.theme = prefs.theme;
+    platform.syncSystemTheme(prefs.theme);
+  }, [prefs.theme, platform]);
+
+  const aiPort = useAiPort(props.ai);
+
+  const [screen, setScreen] = useState<'home' | 'game' | 'online'>('home');
+  const [setupMode, setSetupMode] = useState<MatchMode>('vs-ai');
+  const [special, setSpecial] = useState<'online' | 'puzzles' | null>(null);
+  const [timeControl, setTimeControl] = useState<TimeControlId>(DEFAULT_TIME_CONTROL);
+  const [setupDifficulty, setSetupDifficulty] = useState<Difficulty>(prefs.defaultDifficulty);
+  const [setupSide, setSetupSide] = useState<Player>(1);
+  const [showTutorial, setShowTutorial] = useState(false);
+  const [showSettings, setShowSettings] = useState<false | 'settings' | 'skins'>(false);
+  const [resultDismissed, setResultDismissed] = useState(false);
+  const [showResult, setShowResult] = useState(false);
+  const [shaking, setShaking] = useState(false);
+  const [fxBurst, setFxBurst] = useState<{
+    readonly key: number;
+    readonly board: number | null;
+    readonly color: string;
+    readonly intensity: 'quadrant' | 'victory';
+  }>({ key: 0, board: null, color: 'var(--piece-x)', intensity: 'quadrant' });
+
+  const { snapshot, play, undo, reset, error } = useGameSession({
+    ai: aiPort,
+    mode: setupMode,
+    difficulty: setupDifficulty,
+    humanPlayer: setupSide,
+    seed: randomSeed(),
+  });
+
+  const invalidRef = useRef<() => void>(() => undefined);
+  const showOnline = useCallback(() => setScreen('online'), []);
+  const online = useOnlineApp({ synth, haptics, onInvalid: () => invalidRef.current(), showOnline });
+  const replay = useReplayRoute();
+  const puzzles = usePuzzleRoute(window.localStorage);
+
+  const isCompact = useIsCompactViewport();
+  const effectiveInputMode = isCompact ? prefs.mobileInputMode : 'direct';
+  const recordedGameRef = useRef<boolean>(false);
+
+  useEffect(() => {
+    return platform.onHardwareBack(() => {
+      if (replay.record !== null) return (replay.close(), true);
+      if (puzzles.session !== null) return (puzzles.close(), true);
+      if (showTutorial) return (setShowTutorial(false), true);
+      if (showSettings !== false) return (setShowSettings(false), true);
+      if (screen === 'online') online.flow.cancel();
+      if (screen !== 'home') {
+        setScreen('home');
+        return true;
+      }
+      return false;
+    });
+  }, [platform, showTutorial, showSettings, screen, online.flow, replay.record, replay.close, puzzles.session, puzzles.close]);
+
+  const updatePrefs = useCallback(
+    (patch: Partial<UserPreferences>) => {
+      setPrefs((prev) => {
+        const next = { ...prev, ...patch };
+        prefsPort.savePreferences(next);
+        return next;
+      });
+    },
+    [prefsPort],
+  );
+
+  const triggerShake = useCallback(() => {
+    setShaking(true);
+  }, []);
+
+  useEffect(() => {
+    if (!shaking) return;
+    const timer = setTimeout(() => setShaking(false), 340);
+    return () => clearTimeout(timer);
+  }, [shaking]);
+
+  useEffect(() => {
+    if (error !== null) triggerShake();
+  }, [error, triggerShake]);
+
+  useEffect(() => {
+    if (snapshot.lastCapturedBoard !== null && snapshot.state.status === 'in_progress') {
+      synth.play('quadrantWin');
+      haptics.trigger('quadrantWin');
+      const winnerColor = snapshot.state.player === 2 ? 'var(--piece-x)' : 'var(--piece-o)';
+      setFxBurst((prev) => ({
+        key: prev.key + 1,
+        board: snapshot.lastCapturedBoard,
+        color: winnerColor,
+        intensity: 'quadrant',
+      }));
+    }
+  }, [snapshot.lastCapturedBoard, snapshot.state.moveCount, snapshot.state.player, snapshot.state.status, synth, haptics]);
+
+  useEffect(() => {
+    if (snapshot.state.status === 'in_progress') {
+      recordedGameRef.current = false;
+      setShowResult(false);
+      return;
+    }
+    if (screen !== 'game') return;
+
+    const won =
+      snapshot.mode === 'local-2p' || snapshot.state.winner === snapshot.humanPlayer;
+    if (snapshot.state.status !== 'draw') {
+      synth.play(won ? 'gameOverWin' : 'gameOverLose');
+      haptics.trigger(won ? 'victory' : 'error');
+      const winColor = snapshot.state.winner === 1 ? 'var(--piece-x)' : 'var(--piece-o)';
+      setFxBurst((prev) => ({ key: prev.key + 1, board: null, color: winColor, intensity: 'victory' }));
+    }
+
+    if (snapshot.mode === 'vs-ai' && !recordedGameRef.current) {
+      recordedGameRef.current = true;
+      const isDraw = snapshot.state.status === 'draw';
+      recordStats(isDraw ? 'draw' : snapshot.state.winner === snapshot.humanPlayer ? 'win' : 'loss');
+    }
+
+    const timer = setTimeout(() => setShowResult(true), 340);
+    return () => clearTimeout(timer);
+  }, [snapshot.state.status, snapshot.state.winner, snapshot.mode, snapshot.humanPlayer, screen, synth, haptics, recordStats]);
+
+  const startNewMatch = useCallback(() => {
+    void synth.resume();
+    setResultDismissed(false);
+    setShowResult(false);
+    recordedGameRef.current = false;
+    reset({ mode: setupMode, difficulty: setupDifficulty, humanPlayer: setupSide, seed: randomSeed() });
+    setScreen('game');
+  }, [reset, setupMode, setupDifficulty, setupSide, synth]);
+
+  const handlePlay = useCallback(
+    (move: Move) => {
+      void synth.resume();
+      play(move);
+      synth.play('impact');
+      haptics.trigger('confirm');
+    },
+    [play, synth, haptics],
+  );
+
+  const handleSelect = useCallback(() => {
+    void synth.resume();
+    synth.play('select');
+    haptics.trigger('tap');
+  }, [synth, haptics]);
+
+  const handleInvalidMove = useCallback(() => {
+    triggerShake();
+    synth.play('error');
+    haptics.trigger('error');
+  }, [triggerShake, synth, haptics]);
+  invalidRef.current = handleInvalidMove;
+
+  const changeHomeMode = (m: HomeMode) => {
+    setSpecial(m === 'online' || m === 'puzzles' ? m : null);
+    if (m !== 'online' && m !== 'puzzles') setSetupMode(m);
+  };
+
+  return (
+    <SkinProvider skin={prefs.skin} colors={prefs.pieceColors}>
+    <div className="app-shell" data-testid="app">
+      {screen === 'home' ? (
+        <HomeScreen
+          mode={special ?? setupMode}
+          daily={<DailyCard puzzle={puzzles.daily} status={puzzles.dailyStatus} streak={puzzles.streak} onPlay={puzzles.openDaily} />}
+          puzzles={<TrainingPanel level={puzzles.level} progress={puzzles.progress} onLevel={puzzles.setLevel} onTrain={puzzles.openTraining} />}
+          timeControl={timeControl}
+          onTimeControlChange={setTimeControl}
+          onQuickMatch={() => online.startOnline({ kind: 'quick', timeControl })}
+          onInvite={() => online.startOnline({ kind: 'invite-host', timeControl })}
+          difficulty={setupDifficulty}
+          humanPlayer={setupSide}
+          theme={prefs.theme}
+          soundEnabled={prefs.soundEnabled}
+          stats={stats}
+          onModeChange={changeHomeMode}
+          onDifficultyChange={(d) => {
+            setSetupDifficulty(d);
+            updatePrefs({ defaultDifficulty: d });
+          }}
+          onHumanPlayerChange={setSetupSide}
+          onStart={startNewMatch}
+          onOpenTutorial={() => setShowTutorial(true)}
+          onOpenSettings={() => setShowSettings('settings')}
+          onOpenSkins={() => setShowSettings('skins')}
+          onToggleTheme={() => updatePrefs({ theme: prefs.theme === 'light' ? 'dark' : 'light' })}
+          onToggleSound={() => updatePrefs({ soundEnabled: !prefs.soundEnabled })}
+        />
+      ) : screen === 'online' ? (
+        <OnlineFlow
+          flow={online.flow}
+          inputMode={effectiveInputMode}
+          shaking={shaking}
+          onExit={() => setScreen('home')}
+          onPlayAi={() => (setSpecial(null), setSetupMode('vs-ai'), setScreen('home'))}
+          onFeedback={online.onFeedback}
+          onReplay={replay.open}
+        />
+      ) : (
+        <GameScreen
+          snapshot={snapshot}
+          inputMode={effectiveInputMode}
+          shaking={shaking}
+          fxBurst={fxBurst}
+          onPlay={handlePlay}
+          onSelect={handleSelect}
+          onInvalidMove={handleInvalidMove}
+          onUndo={undo}
+          onReset={startNewMatch}
+          onBackHome={() => setScreen('home')}
+          onOpenSettings={() => setShowSettings('settings')}
+        />
+      )}
+
+      {showTutorial ? <TutorialModal onClose={() => setShowTutorial(false)} /> : null}
+      {showSettings === 'settings' ? (
+        <SettingsModal prefs={prefs} onUpdate={updatePrefs} onClose={() => setShowSettings(false)} onOpenSkins={() => setShowSettings('skins')} />
+      ) : null}
+      {showSettings === 'skins' ? <SkinsModal prefs={prefs} onUpdate={updatePrefs} onClose={() => setShowSettings(false)} /> : null}
+      {screen === 'game' && showResult && !resultDismissed && snapshot.state.status !== 'in_progress' ? (
+        <ResultModal
+          snapshot={snapshot}
+          stats={stats}
+          onRematch={startNewMatch}
+          onMenu={() => setScreen('home')}
+          onInspect={() => setResultDismissed(true)}
+          onReplay={() => replay.open(recordFromLocal(snapshot, dayOf(new Date())))}
+        />
+      ) : null}
+      <Layers replay={replay} puzzles={puzzles} inputMode={effectiveInputMode} synth={synth} haptics={haptics} />
+    </div>
+    </SkinProvider>
+  );
+}

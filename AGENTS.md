@@ -1,0 +1,112 @@
+# AGENTS.md — Ultimate Tic-Tac-Toe (TicTacToe2)
+
+Monorepo TypeScript do Ultimate Tic-Tac-Toe: motor de domínio e IA offline
+(`packages/shared`), cliente jogável (`packages/frontend`) e multiplayer
+serverless (`packages/backend`), com TDD (`vitest`). Evoluindo em direção a
+interface jogável, multiplayer (Cloudflare Durable Objects, ADR-009) e economia F2P.
+
+Estrutura de pastas e nomenclatura de pacotes conforme
+[`docs/adr/ADR-005-estrutura-monorepo-packages.md`](docs/adr/ADR-005-estrutura-monorepo-packages.md).
+
+## Comandos
+
+```bash
+npm install
+npm test              # vitest run (test suite inteira)
+npm run test:watch    # vitest em watch mode (TDD)
+npm run typecheck     # tsc --noEmit — deve passar sempre
+npx tsx packages/shared/scripts/bench.ts  # benchmark dos presets
+```
+
+Regra: nenhuma task é entregue com `typecheck` ou testes vermelhos.
+
+## Estrutura
+
+```
+AGENTS.md             regras gerais do projeto (este arquivo)
+docs/prd/PRD.md       requisitos de produto (v1.0.0, aprovado)
+docs/tdd/TDD.md       desenho técnico (v1.1.0, aprovado)
+docs/adr/             decisões estruturais (ADR-001..014; ADR-007 não adotado, revogado pelo 009)
+docs/specs/           SPEC-XXX contratos ativos (fonte da verdade p/ dev)
+docs/specs/base/      referências de produto de onde nascem as SPECs
+
+packages/shared/      Domínio + Application — ZERO dependências externas
+  src/domain/         regras puras + bitboards + hash de Zobrist (SPEC-011)
+  src/ai/             MCTS (arena + reaproveitamento), transposição, PRNG, dificuldades
+  src/notation/       DAN, UTTT-FEN, PGN-UTTT, replay e link (SPEC-009)
+  src/puzzles/        solver exato, pacote minerado e desafio do dia (SPEC-010)
+  src/contracts/      tipos/Zod compartilhados (criados por SPECs)
+  tests/              espelho de src/: domain/ e ai/
+  scripts/            benchmark
+packages/frontend/    Presentation — roda no navegador
+  src/worker/         Web Worker: estado → jogada (já existe)
+  src/                UI React/Canvas (nascem na SPEC-003)
+packages/backend/     Infrastructure — Durable Objects (ADR-009) + Supabase
+  src/                servidor autoritativo (nasce na SPEC-004)
+vitest.config.ts      alias @ttt/shared/* → packages/shared/src/*
+tsconfig.json         paths @ttt/shared/* · include de packages/*
+```
+
+## Convenções
+
+- **Domínio puro**: `packages/shared/src/domain/` não importa nada externo,
+  não usa timer, rede, DOM nem UI. Funções puras `(state, move) => newState`.
+- **Import entre pacotes**: só pelo alias `@ttt/shared/*`
+  (ex.: `import { applyMove } from '@ttt/shared/domain'`). Import relativo
+  cruzando `../` de um pacote para outro é proibido.
+- **Estado imutável**: `readonly` nos tipos; nunca mutar `GameState`.
+- **Nomenclatura**: código e identificadores em inglês; docs, comentários e
+  ADRs em português. Arquivos kebab-case. Pastas de `docs/` em minúsculas.
+- **Numeração SPEC-XXX**: sequencial, em `docs/specs/SPEC-XXX-<slug>.md`;
+  ADRs em `docs/adr/ADR-NNN-<slug>.md`.
+- **PRNG determinístico**: toda busca aceita semente; mesma semente + mesmo
+  orçamento ⇒ mesma jogada.
+- **TDD**: escrever teste falhando primeiro em `packages/shared/tests/`
+  (ou no teste do pacote correspondente), depois implementar.
+
+## Fluxo de especificação (obrigatório antes de dev)
+
+1. Requisito vem de `docs/prd/PRD.md` e `docs/tdd/TDD.md`, de
+   `docs/specs/base/*` ou de pedido direto do usuário.
+2. Escrever `docs/specs/SPEC-XXX-*.md` contendo:
+   - contrato TypeScript das interfaces de fronteira (client ↔ engine,
+     client ↔ servidor);
+   - matriz de tarefas paralelas **Trilha A (Client/UI/Hooks)** e
+     **Trilha B (Engine/Multiplayer/Infra)** com arquivos exatos por task;
+   - critério de aceite mensurável ("Done Definition") por task.
+3. Submeter ao Tech Lead para validação antes do dispatch.
+4. Decisão estrutural → ADR novo em `docs/adr/ADR-NNN-<slug>.md`.
+
+## Guardrails de fatiamento
+
+- PROIBIDO duas tasks na mesma branch/arquivo que forcem um dev a esperar
+  o outro. Se elas colidirem, refatorar o corte.
+- PROIBIDO requisito ambíguo: sem contrato de tipos TypeScript ou sem
+  critério de aceite testável, a task não existe.
+- Trilha A usa **mocks do contrato** (implementação fake em
+  `packages/frontend/src/mocks/`); Trilha B não toca em UI.
+- Contratos compartilhados ficam em `packages/shared/src/contracts/`,
+  arquivo novo de propriedade da SPEC que o cria; depois de aprovado é
+  read-only para ambas as trilhas.
+- Frontend e backend só conversam via contratos de `packages/shared` —
+  nenhum import de `packages/frontend` em `packages/backend` ou vice-versa.
+
+## Roadmap atual
+
+- [x] SPEC-001 regras/bitboards · [x] SPEC-002 MCTS · [x] Web Worker
+- [x] Estrutura monorepo `packages/{shared,frontend,backend}` (ADR-005)
+- [x] SPEC-003 protótipo inicial de interface (evoluída pela SPEC-005 após auditoria)
+- [x] **Passo 1 — SPEC-005 experiência polida, minimalismo Claro/Escuro e core loop** (ADR-008)
+- [x] **Passo 2 — SPEC-006 publicação multiplataforma (PWA + Android + iOS via Capacitor)**
+- [x] SPEC-007 legibilidade do tabuleiro ("#" macro + "#" micro) e HUD enxuto, a partir de auditoria visual
+- [x] **Passo 3 — SPEC-004 multiplayer serverless** (ADR-009) — Trilha B (núcleo puro + Durable Object + Worker) e Trilha A (`RoomClient` + `MockRoom` + `OnlineSession`) prontas
+- [x] **Passo 4 — SPEC-008 partida online jogável** (lobby FIFO, Ghost Bot identificado, convite por link, tela com relógios, retomada no F5; ADR-010)
+- [ ] Deploy Cloudflare (conta Free do dono) · contas + Glicko-2 (Supabase)
+- [x] **Passo 5 — SPEC-009 notação UTTT-FEN/PGN e replay compartilhável** (ADR-011)
+- [x] **Passo 6 — SPEC-010 puzzles táticos e Desafio do dia** (ADR-012)
+- [x] **Passo 7 — SPEC-011 Zobrist, transposição e IA que lembra entre turnos** (ADR-013)
+- [x] **Passo 8 — SPEC-012 skins (Madeira, Pixel Art, Papel e Lápis) e animações com profundidade** (ADR-014)
+- [x] **Passo 9 — SPEC-013 cores de peça por símbolo, "Skins/Temas" e molduras** (padrão de skins em SPEC-013 §3)
+- [ ] Pie Rule, relógio Fischer e variantes (bases 01/03/05)
+- [ ] Economia F2P e pagamentos (bases 04, 06) — após multiplayer
+- [ ] Privacidade/AppSec (base 07) — checklist por release
