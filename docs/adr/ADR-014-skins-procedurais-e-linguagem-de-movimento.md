@@ -20,6 +20,9 @@ a marca aparece, mas nada pesa, cai ou projeta sombra.
    movimento; o *chrome* (HUD, menus) continua governado pelo tema Claro/Escuro. Para
    não quebrar a semiótica, toda skin mantém **X = família azul, O = família vermelha**
    (`--piece-x`, `--piece-o`), com contraste ≥ 3:1 sobre a própria superfície.
+   *Emenda SPEC-013:* a cor da peça passou a ser cosmético comprável por símbolo; cada
+   skin declara sua cor nativa (ex.: grafite no papel, vernizes na madeira) e um
+   "material" que traduz a cor comprada — padrão em SPEC-013 §3.
 3. **Tokens herdam, seletores não vazam.** Variáveis CSS respeitam o ancestral mais
    próximo com `data-skin`; por isso a prévia de skin nos Ajustes é só um elemento com
    outro `data-skin`. Regras estruturais por skin ficam no mínimo necessário.

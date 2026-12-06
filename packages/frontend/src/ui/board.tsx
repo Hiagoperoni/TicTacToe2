@@ -22,6 +22,7 @@ import { GridLines } from './grid-lines';
 import { ghostBoardOf } from './highlights';
 import { handleGridKeyDown } from './keyboard-nav';
 import { MiniMap } from './mini-map';
+import { SkinFrame } from '../skins/skin-frame';
 import { useTilt } from './motion/use-tilt';
 import { Quadrant } from './quadrant';
 import { WinLine } from './win-line';
@@ -155,6 +156,7 @@ export function Board({
 
   return (
     <div ref={tiltRef} className="ttt-board" data-mode="overview" data-free-move={isFreeMove ? 'true' : 'false'} onKeyDown={handleGridKeys}>
+      <SkinFrame />
       <div className="ttt-board__grid">
         {Array.from({ length: 9 }, (_, board) => {
           const status: MicroStatus = microStatus(state, board);

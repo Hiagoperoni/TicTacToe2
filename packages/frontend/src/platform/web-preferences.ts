@@ -6,6 +6,7 @@ import {
   DEFAULT_PREFERENCES,
   DEFAULT_STATS,
   isSkinId,
+  parsePieceColors,
   type LocalStats,
   type PreferencesPort,
   type ThemeId,
@@ -65,6 +66,7 @@ export function createWebPreferences(): PreferencesPort {
             ? saved.defaultDifficulty
             : DEFAULT_PREFERENCES.defaultDifficulty,
         skin: isSkinId(saved.skin) ? saved.skin : DEFAULT_PREFERENCES.skin,
+        pieceColors: parsePieceColors(saved.pieceColors),
       };
     },
     savePreferences: (prefs) => safeWriteJson(PREFS_KEY, prefs),

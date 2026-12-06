@@ -2,18 +2,17 @@
  * Modal de preferências (SPEC-005 R5.6): tema, som, háptico e toque mobile.
  */
 
-import { SKIN_IDS, type MobileInputMode, type ThemeId, type UserPreferences } from '@ttt/shared/contracts';
-import { SKIN_LABELS } from '../skins/skin-catalog';
-import { SkinScope } from '../skins/skin-context';
-import { Mark } from '../ui/marks';
+import type { MobileInputMode, ThemeId, UserPreferences } from '@ttt/shared/contracts';
 
 export interface SettingsModalProps {
   readonly prefs: UserPreferences;
   readonly onUpdate: (patch: Partial<UserPreferences>) => void;
   readonly onClose: () => void;
+  /** SPEC-013: atalho para o modal "Skins/Temas". */
+  readonly onOpenSkins?: () => void;
 }
 
-export function SettingsModal({ prefs, onUpdate, onClose }: SettingsModalProps) {
+export function SettingsModal({ prefs, onUpdate, onClose, onOpenSkins }: SettingsModalProps) {
   const setTheme = (theme: ThemeId) => onUpdate({ theme });
   const setMobileMode = (mobileInputMode: MobileInputMode) => onUpdate({ mobileInputMode });
 
@@ -49,31 +48,14 @@ export function SettingsModal({ prefs, onUpdate, onClose }: SettingsModalProps) 
           </div>
         </div>
 
-        <div>
-          <div className="home__field-label">Skin do tabuleiro</div>
-          <div className="skin-picker" role="radiogroup" aria-label="Skin do tabuleiro">
-            {SKIN_IDS.map((skin) => (
-              <button
-                key={skin}
-                type="button"
-                role="radio"
-                aria-checked={prefs.skin === skin}
-                className="skin-card"
-                data-testid={`skin-${skin}`}
-                onClick={() => onUpdate({ skin })}
-              >
-                <span className="skin-preview" data-skin={skin} aria-hidden="true">
-                  <SkinScope skin={skin}>
-                    <span className="skin-preview__piece skin-preview__piece--x"><Mark id="X" seed={1} /></span>
-                    <span className="skin-preview__piece skin-preview__piece--o"><Mark id="O" seed={2} /></span>
-                  </SkinScope>
-                </span>
-                <span className="skin-card__name">{SKIN_LABELS[skin].name}</span>
-                <span className="skin-card__blurb">{SKIN_LABELS[skin].blurb}</span>
-              </button>
-            ))}
+        {onOpenSkins !== undefined ? (
+          <div className="setting-row">
+            <span>Skins e cores das peças</span>
+            <button type="button" className="icon-btn" data-testid="settings-open-skins" onClick={onOpenSkins}>
+              Skins/Temas
+            </button>
           </div>
-        </div>
+        ) : null}
 
         <div>
           <div className="home__field-label">Toque no celular</div>

@@ -48,6 +48,8 @@ export type {
 export { DEFAULT_PREFERENCES, DEFAULT_STATS } from './preferences';
 export { SKIN_IDS, DEFAULT_SKIN, isSkinId } from './skins';
 export type { SkinId } from './skins';
+export { PIECE_COLOR_IDS, DEFAULT_PIECE_COLORS, isPieceColorId, parsePieceColors } from './piece-colors';
+export type { PieceColorId, PieceColors } from './piece-colors';
 export type {
   ThemeId,
   MobileInputMode,

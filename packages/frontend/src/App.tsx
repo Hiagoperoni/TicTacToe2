@@ -28,6 +28,7 @@ import { usePuzzleRoute } from './puzzles/use-puzzle-route';
 import { dayOf, recordFromLocal } from './replay/match-record';
 import { useReplayRoute } from './replay/use-replay-route';
 import { SettingsModal } from './screens/SettingsModal';
+import { SkinsModal } from './screens/SkinsModal';
 import { SkinProvider } from './skins/skin-context';
 import { TutorialModal } from './screens/TutorialModal';
 import { useGameSession } from './session/use-game-session';
@@ -69,7 +70,7 @@ export function App(props: AppProps = {}) {
   const [setupDifficulty, setSetupDifficulty] = useState<Difficulty>(prefs.defaultDifficulty);
   const [setupSide, setSetupSide] = useState<Player>(1);
   const [showTutorial, setShowTutorial] = useState(false);
-  const [showSettings, setShowSettings] = useState(false);
+  const [showSettings, setShowSettings] = useState<false | 'settings' | 'skins'>(false);
   const [resultDismissed, setResultDismissed] = useState(false);
   const [showResult, setShowResult] = useState(false);
   const [shaking, setShaking] = useState(false);
@@ -102,14 +103,8 @@ export function App(props: AppProps = {}) {
     return platform.onHardwareBack(() => {
       if (replay.record !== null) return (replay.close(), true);
       if (puzzles.session !== null) return (puzzles.close(), true);
-      if (showTutorial) {
-        setShowTutorial(false);
-        return true;
-      }
-      if (showSettings) {
-        setShowSettings(false);
-        return true;
-      }
+      if (showTutorial) return (setShowTutorial(false), true);
+      if (showSettings !== false) return (setShowSettings(false), true);
       if (screen === 'online') online.flow.cancel();
       if (screen !== 'home') {
         setScreen('home');
@@ -223,7 +218,7 @@ export function App(props: AppProps = {}) {
   };
 
   return (
-    <SkinProvider skin={prefs.skin}>
+    <SkinProvider skin={prefs.skin} colors={prefs.pieceColors}>
     <div className="app-shell" data-testid="app">
       {screen === 'home' ? (
         <HomeScreen
@@ -247,7 +242,8 @@ export function App(props: AppProps = {}) {
           onHumanPlayerChange={setSetupSide}
           onStart={startNewMatch}
           onOpenTutorial={() => setShowTutorial(true)}
-          onOpenSettings={() => setShowSettings(true)}
+          onOpenSettings={() => setShowSettings('settings')}
+          onOpenSkins={() => setShowSettings('skins')}
           onToggleTheme={() => updatePrefs({ theme: prefs.theme === 'light' ? 'dark' : 'light' })}
           onToggleSound={() => updatePrefs({ soundEnabled: !prefs.soundEnabled })}
         />
@@ -273,14 +269,15 @@ export function App(props: AppProps = {}) {
           onUndo={undo}
           onReset={startNewMatch}
           onBackHome={() => setScreen('home')}
-          onOpenSettings={() => setShowSettings(true)}
+          onOpenSettings={() => setShowSettings('settings')}
         />
       )}
 
       {showTutorial ? <TutorialModal onClose={() => setShowTutorial(false)} /> : null}
-      {showSettings ? (
-        <SettingsModal prefs={prefs} onUpdate={updatePrefs} onClose={() => setShowSettings(false)} />
+      {showSettings === 'settings' ? (
+        <SettingsModal prefs={prefs} onUpdate={updatePrefs} onClose={() => setShowSettings(false)} onOpenSkins={() => setShowSettings('skins')} />
       ) : null}
+      {showSettings === 'skins' ? <SkinsModal prefs={prefs} onUpdate={updatePrefs} onClose={() => setShowSettings(false)} /> : null}
       {screen === 'game' && showResult && !resultDismissed && snapshot.state.status !== 'in_progress' ? (
         <ResultModal
           snapshot={snapshot}

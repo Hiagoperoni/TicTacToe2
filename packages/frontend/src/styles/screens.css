@@ -378,6 +378,9 @@
 }
 
 .skin-preview {
+  /* Recalcula a cor aqui: senão herdaria a tinta já resolvida no html (skin ativa) */
+  --piece-x: var(--tint-x, var(--mark-x));
+  --piece-o: var(--tint-o, var(--mark-o));
   display: flex;
   align-items: center;
   justify-content: center;
@@ -431,4 +434,67 @@
   height: 0;
   overflow: hidden;
   pointer-events: none;
+}
+
+/* ——— Skins/Temas (SPEC-013 A2) ——— */
+
+.modal-card--wide {
+  width: min(560px, 100%);
+}
+
+.skins-note {
+  margin: -6px 0 0;
+  font-size: 12px;
+  color: var(--text-secondary);
+}
+
+.color-picker {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 8px;
+}
+
+.color-swatch {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 4px;
+  padding: 5px 5px 6px;
+  border-radius: var(--radius-md);
+  background: var(--bg-elevated);
+  box-shadow: 0 0 0 1px var(--line-micro);
+  transition:
+    transform var(--dur-quick) var(--ease-signature),
+    box-shadow var(--dur-quick) var(--ease-signature);
+}
+
+.color-swatch .skin-preview {
+  height: 44px;
+}
+
+.color-swatch:hover {
+  transform: translateY(-2px);
+}
+
+.color-swatch[aria-checked='true'] {
+  box-shadow: 0 0 0 2px var(--accent-active), 0 8px 14px -10px var(--piece-shadow);
+  transform: translateY(-2px);
+}
+
+.color-swatch:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.color-swatch__name {
+  font-size: 11px;
+  font-weight: 600;
+  text-align: center;
+  color: var(--text-secondary);
+}
+
+@media (max-width: 480px) {
+  .color-picker {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
 }

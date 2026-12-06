@@ -24,7 +24,12 @@
   align-items: center;
   justify-content: center;
   gap: 10px;
-  width: min(calc(100cqh - 40px - var(--bleed) * 2), calc(100cqw - var(--bleed) * 2), 640px);
+  /* Reserva a calha da superfície (--bleed) e o ornamento da moldura (--frame-out) */
+  width: min(
+    calc(100cqh - 40px - (var(--bleed) + var(--frame-out)) * 2),
+    calc(100cqw - (var(--bleed) + var(--frame-out)) * 2),
+    640px
+  );
   max-width: 100%;
   user-select: none;
   isolation: isolate;
@@ -481,6 +486,8 @@
 }
 
 .ttt-board__bar {
+  /* A superfície da skin transborda a grade em --bleed: a dica desce junto */
+  margin-top: var(--bleed);
   display: flex;
   align-items: center;
   justify-content: center;
