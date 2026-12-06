@@ -13,7 +13,7 @@ send_metrics = false
 [vars]
 DEFAULT_TIME_CONTROL = "blitz"
 # Origens aceitas no upgrade WebSocket: site no Pages, apps Capacitor (iOS/Android) e Vite local.
-ALLOWED_ORIGINS = "https://ultimate-ttt-2st.pages.dev,capacitor://localhost,https://localhost,http://localhost:5173,http://127.0.0.1:5173"
+ALLOWED_ORIGINS = "https://ultimate-ttt-2st.pages.dev,https://quality.ultimate-ttt-2st.pages.dev,capacitor://localhost,https://localhost,http://localhost:5173,http://127.0.0.1:5173"
 
 [[durable_objects.bindings]]
 name = "ROOM"
