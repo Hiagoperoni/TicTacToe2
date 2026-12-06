@@ -29,6 +29,8 @@ export interface HomeScreenProps {
   readonly onStart: () => void;
   readonly onOpenTutorial: () => void;
   readonly onOpenSettings: () => void;
+  /** SPEC-013: botão exclusivo "Skins/Temas". */
+  readonly onOpenSkins?: () => void;
   readonly onToggleTheme: () => void;
   readonly onToggleSound: () => void;
   /** SPEC-010: card do Desafio do dia (sempre visível) e painel de treino. */
@@ -60,6 +62,7 @@ export function HomeScreen({
   onStart,
   onOpenTutorial,
   onOpenSettings,
+  onOpenSkins,
   onToggleTheme,
   onToggleSound,
   daily,
@@ -90,6 +93,11 @@ export function HomeScreen({
           >
             {theme === 'light' ? 'Escuro' : 'Claro'}
           </button>
+          {onOpenSkins !== undefined ? (
+            <button type="button" className="icon-btn icon-btn--skins" data-testid="open-skins" onClick={onOpenSkins}>
+              Skins/Temas
+            </button>
+          ) : null}
           <button type="button" className="icon-btn" data-testid="open-settings" onClick={onOpenSettings}>
             Ajustes
           </button>

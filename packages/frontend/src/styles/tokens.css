@@ -59,13 +59,15 @@
   --focus-ring: 2px solid var(--accent-active);
 
   /* SPEC-012 — peças do tabuleiro (a skin sobrescreve dentro de .ttt-board) */
-  --piece-x: var(--mark-x);
-  --piece-o: var(--mark-o);
-  --piece-x-soft: var(--mark-x-soft);
-  --piece-o-soft: var(--mark-o-soft);
+  /* SPEC-013: `--tint-*` (cor comprada, posta no html pelo SkinProvider) vence a nativa */
+  --piece-x: var(--tint-x, var(--mark-x));
+  --piece-o: var(--tint-o, var(--mark-o));
+  --piece-x-soft: var(--tint-x-soft, var(--mark-x-soft));
+  --piece-o-soft: var(--tint-o-soft, var(--mark-o-soft));
   --piece-d: var(--text-secondary);
   --piece-shadow: rgb(17 24 39 / 0.26);
   --bleed: 0px;
+  --frame-out: 0px;
 
   /* SPEC-012 §3 — linguagem de movimento (motion design skill) */
   --ease-signature: cubic-bezier(0.2, 0, 0, 1);
