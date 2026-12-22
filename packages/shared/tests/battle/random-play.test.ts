@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import type { BattleState, TechniqueUse } from '@ttt/shared/contracts';
-import { battleEngine as engine } from '@ttt/shared/battle';
+import { battleEngine as engine, simpleLoadout } from '@ttt/shared/battle';
 import { createRng } from '@ttt/shared/ai/rng';
 import { legalMoves } from '@ttt/shared/domain';
 
@@ -8,7 +8,7 @@ const TECHNIQUE_CHANCE = 0.2;
 
 function randomFight(seed: number, check: (b: BattleState) => void): BattleState {
   const rng = createRng(seed);
-  let b = engine.start(['brasa', 'cantoneira', 'cicatriz'], seed);
+  let b = engine.start(simpleLoadout(['brasa', 'cantoneira', 'cicatriz']), seed);
   while (b.status === 'fighting') {
     if (b.game.player === 1 && rng.next() < TECHNIQUE_CHANCE) {
       const board = rng.nextInt(9);

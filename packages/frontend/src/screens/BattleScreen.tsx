@@ -3,59 +3,108 @@
  * tem altura fixa para o tabuleiro não mudar de tamanho quando a mensagem muda.
  */
 
-import { useEffect, useState, type MouseEvent } from 'react';
+import { useEffect, useRef, useState, type MouseEvent, type ReactNode } from 'react';
 import { battleEngine } from '@ttt/shared/battle';
-import type { AiPort, BattleEngine, MobileInputMode, RelicId } from '@ttt/shared/contracts';
-import { BattleDialog, bossNews, hitsIn } from '../battle/BattleDialog';
+import {
+  TECHNIQUE_IDS,
+  type AiPort,
+  type BattleConfig,
+  type BattleEngine,
+  type BattleLoadout,
+  type BattleState,
+  type EnemyId,
+  type MobileInputMode,
+} from '@ttt/shared/contracts';
+import { animateTechnique } from '../battle/animate';
+import { BattleDialog, bossNews } from '../battle/BattleDialog';
+import { BattleHelp } from '../battle/BattleHelp';
 import { BossBar, PlayerBar } from '../battle/BattleHud';
+import { HitCallout } from '../battle/HitCallout';
 import { ScoreBreakdown } from '../battle/ScoreBreakdown';
+import { hitsIn } from '../battle/sequence';
 import { TechniqueBar, TechniquePicker, pickBoard, techniqueUse, type Picking } from '../battle/TechniqueBar';
 import { useBattle } from '../battle/use-battle';
-import { BATTLE_COPY as B } from '../copy/battle';
+import { BATTLE_COPY as B, ENEMY_COPY } from '../copy/battle';
 import { Board } from '../ui/board';
 import { FxCanvas } from '../ui/fx-canvas';
 
-export type BattleFeedback = 'move' | 'hit' | 'hurt' | 'strike' | 'technique' | 'invalid' | 'won' | 'lost';
+export type BattleFeedback = 'move' | 'combo' | 'hit' | 'hurt' | 'strike' | 'technique' | 'invalid' | 'won' | 'lost';
 
 export interface BattleScreenProps {
-  readonly relics: readonly RelicId[];
+  readonly enemy: EnemyId;
+  readonly loadout: BattleLoadout;
+  readonly config?: BattleConfig;
+  readonly gold: number;
   readonly seed: number;
   readonly ai: AiPort;
   readonly inputMode: MobileInputMode;
   readonly onBack: () => void;
-  readonly onAgain: () => void;
-  readonly onChange: () => void;
+  /** Luta encerrada: chega antes de a animação final terminar. */
+  readonly onEnd: (battle: BattleState) => void;
+  /** Conteúdo da janela de fim: renda e próximo passo. */
+  readonly result: ReactNode;
   readonly onFeedback?: (event: BattleFeedback) => void;
   readonly engine?: BattleEngine;
-  readonly hitPauseMs?: number;
+  readonly pace?: number;
 }
 
-export function BattleScreen({ relics, seed, ai, inputMode, onBack, onAgain, onChange, onFeedback, engine = battleEngine, hitPauseMs }: BattleScreenProps) {
-  const session = useBattle({ relics, seed, ai, engine, hitPauseMs });
-  const { battle, myTurn, mine, boss, step } = session;
+export function BattleScreen({ enemy, loadout, config, gold, seed, ai, inputMode, onBack, onEnd, result, onFeedback, engine = battleEngine, pace }: BattleScreenProps) {
+  const session = useBattle({ loadout, config, seed, ai, engine, pace });
+  const { battle, myTurn, mine, boss, step, frame } = session;
+  const playing = frame !== null;
+  const stage = useRef<HTMLElement>(null);
+  const [help, setHelp] = useState(false);
   const [picking, setPicking] = useState<Picking | null>(null);
 
+  const { name } = ENEMY_COPY[enemy];
+  const owned = TECHNIQUE_IDS.filter((id) => loadout.techniques[id].uses > 0);
+
   useEffect(() => {
-    if (step === 0) return;
+    if (battle.status !== 'fighting') onEnd(battle);
+  }, [battle.status]);
+
+  useEffect(() => {
+    if (frame !== null) onFeedback?.(frame.landed ? 'hit' : 'combo');
+  }, [frame]);
+
+  useEffect(() => {
+    if (step === 0 || playing) return;
     const has = (type: string) => battle.events.some((e) => e.type === type);
     if (battle.status !== 'fighting') onFeedback?.(battle.status);
     else if (has('playerHit')) onFeedback?.('hurt');
-    else if (has('bossHit')) onFeedback?.('hit');
+    else if (has('bossHit')) {
+      if (pace === 0) onFeedback?.('hit'); // senão, o som já tocou quando o dano chegou
+    }
     else if (has('strike')) onFeedback?.('strike');
     else onFeedback?.(has('techniqueUsed') ? 'technique' : 'move');
     // `step` identifica a ação; o resto é lido no momento dela.
-  }, [step]);
+  }, [step, playing]);
+
+  useEffect(() => {
+    for (const e of battle.events) {
+      if (e.type === 'techniqueUsed') animateTechnique(stage.current, e.use);
+      else if (e.type === 'strike' && e.board !== null && e.kind !== 'none') animateTechnique(stage.current, { id: e.kind, board: e.board });
+    }
+  }, [battle]);
 
   const use = picking === null ? null : techniqueUse(picking);
   const preview = use === null ? null : engine.previewTechnique(battle, use);
   const target = engine.strikeTarget(battle);
-  const hits = hitsIn(mine);
-  const news = bossNews(boss);
-  const lastHit = hits[hits.length - 1];
+  const hits = playing ? [] : hitsIn(mine);
+  const news = bossNews(boss, name);
+  const used = battle.events.find((e) => e.type === 'techniqueUsed');
+  const lost = boss.reduce((n, e) => n + (e.type === 'playerHit' ? e.amount : 0), 0);
+  /** Tabuleiro à mostra: o encerrado fica até o jogador continuar. */
+  const shownBoard = battle.boardNumber - (session.closing === null ? 0 : 1);
 
   const pick = (board: number) => setPicking((p) => (p === null ? p : pickBoard(p, board)));
   /** Mirando, qualquer toque no tabuleiro escolhe o quadrante em vez de jogar. */
   const aim = (event: MouseEvent<HTMLElement>) => {
+    if (playing) {
+      event.stopPropagation();
+      session.skip();
+      return;
+    }
     if (picking === null) return;
     event.stopPropagation();
     const board = (event.target as Element).closest<HTMLElement>('.ttt-quadrant')?.dataset.board;
@@ -68,13 +117,14 @@ export function BattleScreen({ relics, seed, ai, inputMode, onBack, onAgain, onC
   };
 
   return (
-    <section className="battle" data-testid="battle-screen" aria-label={B.boss}>
-      <BossBar battle={battle} target={target} onBack={onBack} />
+    <section className="battle" data-testid="battle-screen" aria-label={name}>
+      <BossBar battle={battle} enemy={name} target={target} life={session.shownBossLife} boardNumber={shownBoard} frame={frame} onBack={onBack} onHelp={() => setHelp(true)} />
 
       <main
+        ref={stage}
         className={`board-stage battle__board${news.length > 0 ? ' board-stage--shake' : ''}`}
         data-testid="battle-board"
-        data-strike={picking === null ? (target ?? undefined) : undefined}
+        data-strike={picking === null && session.closing === null ? (target ?? undefined) : undefined}
         data-soon={battle.strikeIn === 1 ? 'true' : undefined}
         data-aiming={picking === null ? undefined : 'true'}
         data-pick-a={picking?.boards[0]}
@@ -82,8 +132,8 @@ export function BattleScreen({ relics, seed, ai, inputMode, onBack, onAgain, onC
         onClickCapture={aim}
       >
         <Board
-          key={battle.boardNumber}
-          state={preview ?? battle.game}
+          key={shownBoard}
+          state={session.closing ?? preview ?? battle.game}
           inputMode={picking === null ? inputMode : 'direct'}
           disabled={!myTurn}
           lastMove={picking === null ? session.lastMove : null}
@@ -92,14 +142,22 @@ export function BattleScreen({ relics, seed, ai, inputMode, onBack, onAgain, onC
           onInvalidMove={() => onFeedback?.('invalid')}
         />
         <FxCanvas
-          burstKey={hits.length > 0 ? step : 0}
-          boardIndex={lastHit?.board ?? null}
+          burstKey={frame?.landed === true ? session.mineStep * 10_000 + frame.dealt : 0}
+          boardIndex={frame?.hit.board ?? null}
           color="var(--piece-x)"
-          intensity={battle.status === 'won' || lastHit?.kind === 'execution' ? 'victory' : 'quadrant'}
+          intensity={battle.status === 'won' || frame?.hit.kind === 'execution' ? 'victory' : 'quadrant'}
         />
+        {frame !== null ? <HitCallout frame={frame} /> : null}
+        {!playing && news.length > 0 ? (
+          <div key={step} className="boss-callout" aria-hidden="true">
+            {news.map((text) => (
+              <p key={text}>{text}</p>
+            ))}
+          </div>
+        ) : null}
       </main>
 
-      <PlayerBar battle={battle} />
+      <PlayerBar key={lost > 0 ? step : 0} battle={battle} frame={frame} gold={gold} lost={lost} />
 
       <div className="battle__panel" data-testid="battle-panel">
         {session.aiError ? (
@@ -122,14 +180,15 @@ export function BattleScreen({ relics, seed, ai, inputMode, onBack, onAgain, onC
               {news.map((text) => (
                 <p key={text} className="battle__bad">{text}</p>
               ))}
-              {hits.length === 0 && news.length === 0 ? <p>{myTurn ? B.turn : B.thinking}</p> : null}
+              {hits.length === 0 && news.length === 0 ? <p>{used !== undefined ? B.events.used(used.use.id) : myTurn ? B.turn : playing ? B.skip : B.thinking(name)}</p> : null}
             </div>
-            <TechniqueBar battle={battle} enabled={myTurn} onChoose={(id) => setPicking({ id, boards: [] })} />
+            <TechniqueBar battle={battle} owned={owned} enabled={myTurn} onChoose={(id) => setPicking({ id, boards: [] })} />
           </>
         )}
       </div>
 
-      <BattleDialog session={session} onAgain={onAgain} onChange={onChange} />
+      {help ? <BattleHelp battle={battle} enemy={enemy} owned={owned} onClose={() => setHelp(false)} /> : null}
+      <BattleDialog session={session} enemy={name} result={result} />
     </section>
   );
 }

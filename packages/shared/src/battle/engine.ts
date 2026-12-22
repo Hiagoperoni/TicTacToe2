@@ -21,7 +21,7 @@ function end(b: BattleState, result: 'won' | 'lost', lossReason: BattleState['lo
 
 /** Dano no chefe, com a corrente e a vida do momento; encerra se ele cair. */
 function hitBoss(b: BattleState, shape: Pick<HitContext, 'kind' | 'board' | 'hasDiagonal' | 'ambush'>): BattleState {
-  const ctx = { ...shape, links: Math.max(0, b.chain - 1), lifeLost: b.config.playerLife - b.playerLife };
+  const ctx = { ...shape, links: Math.max(0, b.chain - 1), lifeLost: b.config.playerLife - b.playerLife, sharp: b.sharpened };
   const hit = scoreHit(ctx, b.relics, b.config);
   const next = emit({ ...b, bossLife: Math.max(0, b.bossLife - hit.damage) }, { type: 'bossHit', hit });
   return next.bossLife === 0 ? end(next, 'won') : next;
@@ -73,14 +73,15 @@ function begin(b: BattleState, player: Player): BattleState {
 
 function previewTechnique(b: BattleState, use: TechniqueUse): GameState | null {
   if (b.status !== 'fighting' || b.game.player !== 1) return null;
-  if (b.techniqueUsedThisTurn || b.techniqueUses[use.id] <= 0) return null;
+  if (b.techniqueUsedThisTurn || b.techniques[use.id].uses <= 0) return null;
   return applyTechnique(b.game, use);
 }
 
 export const battleEngine: BattleEngine = {
-  start(relics, seed, config = BATTLE_CONFIG) {
-    const valid = relics.length === config.relicSlots && new Set(relics).size === relics.length && relics.every((r) => RELIC_IDS.includes(r));
-    if (!valid) throw new RangeError(`escolha ${config.relicSlots} relíquias diferentes`);
+  start({ relics, techniques }, seed, config = BATTLE_CONFIG) {
+    const ids = relics.map((r) => r.id);
+    const valid = ids.length <= config.relicSlots && new Set(ids).size === ids.length && ids.every((r) => RELIC_IDS.includes(r));
+    if (!valid) throw new RangeError(`leve até ${config.relicSlots} relíquias diferentes`);
     const phase = config.phases[0];
     if (phase === undefined) throw new RangeError('a luta precisa de ao menos um tabuleiro');
     return {
@@ -92,8 +93,9 @@ export const battleEngine: BattleEngine = {
       playerLife: config.playerLife,
       bossLife: config.bossLife,
       chain: 0,
-      techniqueUses: config.techniqueUses,
+      techniques,
       techniqueUsedThisTurn: false,
+      sharpened: false,
       strikeIn: phase.strikeEvery,
       status: 'fighting',
       lossReason: null,
@@ -107,6 +109,7 @@ export const battleEngine: BattleEngine = {
     const closed = game.macroX !== b.game.macroX;
     let next: BattleState = { ...b, game, chain: closed ? b.chain + 1 : 0, techniqueUsedThisTurn: false };
     if (closed) next = hitBoss(next, closureOf(game, move));
+    next = { ...next, sharpened: false };
     return next.status === 'fighting' ? settleBoard(next) : next;
   },
 
@@ -118,22 +121,26 @@ export const battleEngine: BattleEngine = {
     if (next.status !== 'fighting') return next;
     if (game.status !== 'in_progress') return settleBoard(next);
 
+    const phase = b.config.phases[b.boardNumber - 1]!;
+    if (phase.strike === 'none') return next;
     if (next.strikeIn > 1) return { ...next, strikeIn: next.strikeIn - 1 };
     const board = mirrorTarget(game);
-    const struck = board === null ? null : applyTechnique(game, { id: 'invert', board });
-    const strikeIn = b.config.phases[b.boardNumber - 1]!.strikeEvery;
-    return emit({ ...next, game: struck ?? game, strikeIn }, { type: 'strike', board });
+    const struck = board === null ? null : applyTechnique(game, { id: phase.strike, board });
+    const event = { type: 'strike', kind: phase.strike, board: struck === null ? null : board } as const;
+    return emit({ ...next, game: struck ?? game, strikeIn: phase.strikeEvery }, event);
   },
 
   useTechnique(battle, use) {
     const game = previewTechnique(battle, use);
     if (game === null) throw new RangeError(`técnica ilegal: ${JSON.stringify(use)}`);
-    const techniqueUses = { ...battle.techniqueUses, [use.id]: battle.techniqueUses[use.id] - 1 };
-    const next: BattleState = { ...battle, game, techniqueUses, techniqueUsedThisTurn: true, events: [{ type: 'techniqueUsed', use }] };
+    const owned = battle.techniques[use.id];
+    const techniques = { ...battle.techniques, [use.id]: { ...owned, uses: owned.uses - 1 } };
+    const next: BattleState = { ...battle, game, techniques, techniqueUsedThisTurn: true, sharpened: owned.sharp, events: [{ type: 'techniqueUsed', use }] };
     return settleBoard(next);
   },
 
   canUse: (battle, use) => previewTechnique(battle, use) !== null,
   previewTechnique,
-  strikeTarget: (battle) => (battle.status === 'fighting' ? mirrorTarget(battle.game) : null),
+  strikeTarget: (battle) =>
+    battle.status === 'fighting' && battle.config.phases[battle.boardNumber - 1]!.strike !== 'none' ? mirrorTarget(battle.game) : null,
 };

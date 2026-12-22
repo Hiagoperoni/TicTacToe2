@@ -5,7 +5,7 @@
 
 import { optionsFor, type Difficulty } from '../ai/difficulty';
 import { search } from '../ai/mcts';
-import { TECHNIQUE_IDS, type BattleConfig, type BattleState, type RelicId, type ScoreStep, type TechniqueUse } from '../contracts/battle';
+import { TECHNIQUE_IDS, type BattleConfig, type BattleLoadout, type BattleState, type RelicId, type ScoreStep, type TechniqueUse } from '../contracts/battle';
 import { BOARD_COUNT, legalMoves, type GameState, type Move } from '../domain';
 import { BATTLE_CONFIG } from './config';
 import { battleEngine as engine } from './engine';
@@ -20,9 +20,11 @@ export interface SimOptions {
   readonly bossIterations: Readonly<Partial<Record<Difficulty, number>>>;
 }
 
-export const SIM_DEFAULTS: SimOptions = { playerIterations: 400, bossIterations: { casual: 3_000, competitivo: 1_000 } };
+export const SIM_DEFAULTS: SimOptions = { playerIterations: 400, bossIterations: { iniciante: 300, casual: 3_000, competitivo: 1_000 } };
 
 export interface FightReport {
+  /** Estado final, para a simulação da run acertar as contas. */
+  readonly end: BattleState;
   readonly won: boolean;
   readonly lossReason: BattleState['lossReason'];
   readonly playerMoves: number;
@@ -32,6 +34,8 @@ export interface FightReport {
   readonly chained: number;
   readonly executions: number;
   readonly damage: number;
+  /** Maior golpe. */
+  readonly best: number;
   readonly executionDamage: number;
   /** Quantas vezes cada passo entrou numa conta. */
   readonly sources: Readonly<Partial<Record<ScoreStep['source'], number>>>;
@@ -77,10 +81,10 @@ function comboPlan(b: BattleState): Plan {
   return best;
 }
 
-export function simulateFight(relics: readonly RelicId[], policy: SimPolicy, seed: number, options: SimOptions = SIM_DEFAULTS): FightReport {
-  let b = engine.start(relics, seed, options.config ?? BATTLE_CONFIG);
+export function simulateFight(loadout: BattleLoadout, policy: SimPolicy, seed: number, options: SimOptions = SIM_DEFAULTS): FightReport {
+  let b = engine.start(loadout, seed, options.config ?? BATTLE_CONFIG);
   let ply = 0;
-  const tally = { playerMoves: 0, closures: 0, chained: 0, executions: 0, damage: 0, executionDamage: 0 };
+  const tally = { playerMoves: 0, closures: 0, chained: 0, executions: 0, damage: 0, best: 0, executionDamage: 0 };
   const sources: Partial<Record<ScoreStep['source'], number>> = {};
 
   const note = (next: BattleState): BattleState => {
@@ -88,6 +92,7 @@ export function simulateFight(relics: readonly RelicId[], policy: SimPolicy, see
       if (event.type !== 'bossHit') continue;
       const { hit } = event;
       tally.damage += hit.damage;
+      tally.best = Math.max(tally.best, hit.damage);
       if (hit.kind === 'execution') {
         tally.executions++;
         tally.executionDamage += hit.damage;
@@ -121,7 +126,7 @@ export function simulateFight(relics: readonly RelicId[], policy: SimPolicy, see
     b = note(engine.playMove(b, plan.move ?? think(b.game, 'competitivo', options.playerIterations)));
     tally.playerMoves++;
   }
-  return { won: b.status === 'won', lossReason: b.lossReason, boards: b.boardNumber, ...tally, sources };
+  return { won: b.status === 'won', end: b, lossReason: b.lossReason, boards: b.boardNumber, ...tally, sources };
 }
 
 /** Todas as combinações de `size` relíquias, na ordem do catálogo. */

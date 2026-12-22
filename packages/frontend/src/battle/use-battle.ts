@@ -3,15 +3,11 @@
  * precisa narrar. Sair desmonta o hook, e resposta atrasada da IA é ignorada.
  */
 
-import { useCallback, useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { battleEngine } from '@ttt/shared/battle';
-import type { AiPort, BattleEngine, BattleEvent, BattleState, RelicId, TechniqueUse } from '@ttt/shared/contracts';
-import type { Move } from '@ttt/shared/domain';
-
-export const BATTLE_UI = {
-  /** Respiro depois de um golpe do jogador, para a conta ser lida antes da resposta. */
-  hitPauseMs: 1_100,
-} as const;
+import type { AiPort, BattleEngine, BattleConfig, BattleEvent, BattleLoadout, BattleState, TechniqueUse } from '@ttt/shared/contracts';
+import { applyMove, type GameState, type Move } from '@ttt/shared/domain';
+import { hitFrames, hitsIn, type HitFrame } from './sequence';
 
 /** Faixa de ids própria: a porta da IA é a mesma da partida local. */
 const REQUEST_BASE = 1_000_000;
@@ -31,39 +27,53 @@ interface View {
   /** Conta as ações: serve de chave para reiniciar animações. */
   readonly step: number;
   readonly interlude: boolean;
+  /** `step` da última ação do jogador: identifica a sequência do golpe. */
+  readonly mineStep: number;
+  /** Vida do chefe antes da última ação do jogador. */
+  readonly lifeBefore: number;
+  /** Tabuleiro encerrado, à mostra até o jogador continuar. */
+  readonly closing: GameState | null;
   readonly stats: BattleStats;
 }
 
 export interface BattleOptions {
-  readonly relics: readonly RelicId[];
+  readonly loadout: BattleLoadout;
+  readonly config?: BattleConfig;
   readonly seed: number;
   readonly ai: AiPort;
   readonly engine?: BattleEngine;
-  readonly hitPauseMs?: number;
+  /** Ritmo da sequência do golpe: 1 = normal, 0 = resultado direto. */
+  readonly pace?: number;
 }
 
 export interface BattleSession extends View {
   readonly aiError: boolean;
   /** O jogador pode agir agora. */
   readonly myTurn: boolean;
+  /** Quadro atual da sequência do golpe; `null` = nada tocando. */
+  readonly frame: HitFrame | null;
+  /** Vida do chefe a exibir: só cai quando o dano chega. */
+  readonly shownBossLife: number;
+  readonly skip: () => void;
   readonly play: (move: Move) => void;
   readonly technique: (use: TechniqueUse) => void;
   readonly resume: () => void;
   readonly retryAi: () => void;
 }
 
-const hitsOf = (events: readonly BattleEvent[]): number[] => events.flatMap((e) => (e.type === 'bossHit' ? [e.hit.damage] : []));
-
-function advance(view: View, battle: BattleState, side: 'mine' | 'boss', lastMove: Move | null): View {
-  const hits = hitsOf(battle.events);
+function advance(view: View, battle: BattleState, side: 'mine' | 'boss', lastMove: Move | null, closed: GameState | null): View {
+  const hits = hitsIn(battle.events).map((h) => h.damage);
   const nextBoard = battle.events.some((e) => e.type === 'nextBoard');
   return {
     battle,
-    lastMove: nextBoard ? null : lastMove,
+    lastMove,
     mine: side === 'mine' ? battle.events : view.mine,
     boss: side === 'boss' ? battle.events : [],
     step: view.step + 1,
     interlude: nextBoard,
+    mineStep: side === 'mine' ? view.step + 1 : view.mineStep,
+    lifeBefore: side === 'mine' ? view.battle.bossLife : view.lifeBefore,
+    closing: nextBoard ? closed : null,
     stats: {
       moves: view.stats.moves + (side === 'mine' && lastMove !== null ? 1 : 0),
       damage: hits.reduce((a, b) => a + b, view.stats.damage),
@@ -72,24 +82,39 @@ function advance(view: View, battle: BattleState, side: 'mine' | 'boss', lastMov
   };
 }
 
-export function useBattle({ relics, seed, ai, engine = battleEngine, hitPauseMs = BATTLE_UI.hitPauseMs }: BattleOptions): BattleSession {
+export function useBattle({ loadout, config, seed, ai, engine = battleEngine, pace = 1 }: BattleOptions): BattleSession {
   const [view, setView] = useState<View>(() => ({
-    battle: engine.start(relics, seed),
+    battle: engine.start(loadout, seed, config),
     lastMove: null,
     mine: [],
     boss: [],
     step: 0,
     interlude: false,
+    mineStep: 0,
+    lifeBefore: 0,
+    closing: null,
     stats: { moves: 0, damage: 0, best: 0 },
   }));
   const [aiError, setAiError] = useState(false);
   const requestId = useRef(REQUEST_BASE);
   const { battle } = view;
   const bossTurn = battle.status === 'fighting' && battle.game.player === 2;
-  const pauseMs = hitsOf(view.mine).length > 0 ? hitPauseMs : 0;
+
+  // Sequência do golpe: `mine` não muda enquanto o chefe joga, então ela toca uma vez só.
+  const frames = useMemo(() => (pace === 0 ? [] : hitFrames(view.mine)), [view.mine, pace]);
+  const [cursor, setCursor] = useState({ step: 0, at: 0 });
+  const at = cursor.step === view.mineStep ? cursor.at : 0;
+  const frame = frames[at] ?? null;
+  const playing = frame !== null;
 
   useEffect(() => {
-    if (!bossTurn || aiError) return;
+    if (frame === null) return;
+    const timer = setTimeout(() => setCursor({ step: view.mineStep, at: at + 1 }), frame.ms * pace);
+    return () => clearTimeout(timer);
+  }, [frame, at, view.mineStep, pace]);
+
+  useEffect(() => {
+    if (!bossTurn || aiError || playing) return;
     let alive = true;
     const ask = async (): Promise<void> => {
       try {
@@ -103,29 +128,28 @@ export function useBattle({ relics, seed, ai, engine = battleEngine, hitPauseMs 
         if (!alive) return;
         if (move === null) throw new Error('IA sem lance');
         const next = engine.bossMove(battle, move);
-        setView((v) => advance(v, next, 'boss', move));
+        setView((v) => advance(v, next, 'boss', move, applyMove(battle.game, move)));
       } catch {
         if (alive) setAiError(true);
       }
     };
-    const timer = setTimeout(() => void ask(), pauseMs);
+    void ask();
     return () => {
       alive = false;
-      clearTimeout(timer);
     };
-  }, [ai, aiError, battle, bossTurn, engine, pauseMs, seed]);
+  }, [ai, aiError, battle, bossTurn, engine, playing, seed]);
 
-  const myTurn = battle.status === 'fighting' && battle.game.player === 1 && !view.interlude;
+  const myTurn = battle.status === 'fighting' && battle.game.player === 1 && !view.interlude && !playing;
 
   const play = useCallback(
     (move: Move) => {
-      if (myTurn) setView((v) => (v.battle === battle ? advance(v, engine.playMove(battle, move), 'mine', move) : v));
+      if (myTurn) setView((v) => (v.battle === battle ? advance(v, engine.playMove(battle, move), 'mine', move, applyMove(battle.game, move)) : v));
     },
     [battle, engine, myTurn],
   );
   const technique = useCallback(
     (use: TechniqueUse) => {
-      if (myTurn && engine.canUse(battle, use)) setView((v) => (v.battle === battle ? advance(v, engine.useTechnique(battle, use), 'mine', null) : v));
+      if (myTurn && engine.canUse(battle, use)) setView((v) => (v.battle === battle ? advance(v, engine.useTechnique(battle, use), 'mine', null, engine.previewTechnique(battle, use)) : v));
     },
     [battle, engine, myTurn],
   );
@@ -134,9 +158,12 @@ export function useBattle({ relics, seed, ai, engine = battleEngine, hitPauseMs 
     ...view,
     aiError,
     myTurn,
+    frame,
+    shownBossLife: frame === null ? battle.bossLife : Math.max(0, view.lifeBefore - frame.dealt),
+    skip: () => setCursor({ step: view.mineStep, at: frames.length }),
     play,
     technique,
-    resume: useCallback(() => setView((v) => ({ ...v, interlude: false })), []),
+    resume: useCallback(() => setView((v) => ({ ...v, interlude: false, closing: null, lastMove: null })), []),
     retryAi: useCallback(() => setAiError(false), []),
   };
 }

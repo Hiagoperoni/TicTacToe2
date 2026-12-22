@@ -1,18 +1,28 @@
 /** Placar da luta (SPEC-014 I12): vidas, golpe anunciado, corrente e relíquias em ordem. */
 
-import { useState } from 'react';
-import type { BattleState, RelicId } from '@ttt/shared/contracts';
-import { BATTLE_COPY as B } from '../copy/battle';
+import type { BattleState } from '@ttt/shared/contracts';
+import { BATTLE_COPY as B, relicText } from '../copy/battle';
+import { Gold } from '../run/Gold';
 import { Icon } from '../ui/icons';
+import type { HitFrame } from './sequence';
+import { Tip } from './Tip';
 
 export interface BossBarProps {
   readonly battle: BattleState;
+  readonly enemy: string;
   readonly target: number | null;
+  /** Vida exibida e número do tabuleiro à mostra: seguem a animação, não o motor. */
+  readonly life: number;
+  readonly boardNumber: number;
+  readonly frame: HitFrame | null;
   readonly onBack: () => void;
+  readonly onHelp: () => void;
 }
 
-export function BossBar({ battle, target, onBack }: BossBarProps) {
-  const { bossLife, config, strikeIn } = battle;
+export function BossBar({ battle, enemy, target, life, boardNumber, frame, onBack, onHelp }: BossBarProps) {
+  const { config, strikeIn } = battle;
+  const phase = config.phases[battle.boardNumber - 1]!;
+  const landed = frame?.landed === true ? frame : null;
   return (
     <header className="battle__top">
       <button type="button" className="icon-btn icon-btn--square" aria-label={B.back} data-testid="battle-back" onClick={onBack}>
@@ -20,43 +30,61 @@ export function BossBar({ battle, target, onBack }: BossBarProps) {
       </button>
       <div className="boss">
         <div className="boss__line">
-          <h2>{B.boss}</h2>
-          <span data-testid="board-number">{B.board(battle.boardNumber, config.phases.length)}</span>
+          <h2>{enemy}</h2>
+          <span data-testid="board-number">{B.board(boardNumber, config.phases.length)}</span>
         </div>
-        <div className="boss__bar" role="meter" aria-label={B.bossLife(bossLife, config.bossLife)} aria-valuemin={0} aria-valuemax={config.bossLife} aria-valuenow={bossLife}>
-          <span className="boss__fill" style={{ transform: `scaleX(${bossLife / config.bossLife})` }} />
-          <b data-testid="boss-life">{bossLife}</b>
+        <div className={`boss__bar${landed !== null ? ' boss__bar--hit' : ''}`} role="meter" aria-label={B.bossLife(life, config.bossLife)} aria-valuemin={0} aria-valuemax={config.bossLife} aria-valuenow={life}>
+          <span className="boss__ghost" style={{ transform: `scaleX(${life / config.bossLife})` }} />
+          <span className="boss__fill" style={{ transform: `scaleX(${life / config.bossLife})` }} />
+          <b data-testid="boss-life">{life}</b>
         </div>
-        <p className={`boss__strike${strikeIn === 1 ? ' boss__strike--soon' : ''}`} data-testid="strike">
-          <strong>{B.strikeIn(strikeIn)}</strong> · {B.strikeAt(target)}
+        {landed !== null ? <span key={landed.dealt} className="boss__loss" data-testid="boss-loss" aria-hidden="true">−{landed.hit.damage}</span> : null}
+        <p className={`boss__strike${phase.strike !== 'none' && strikeIn === 1 ? ' boss__strike--soon' : ''}`} data-testid="strike">
+          {phase.strike === 'none' ? B.noStrike : <><strong>{B.strikeIn(phase.strike, strikeIn)}</strong> · {B.strikeAt(target)}</>}
         </p>
       </div>
+      <button type="button" className="icon-btn icon-btn--square battle__help" aria-label={B.help.open} data-testid="battle-help-open" onClick={onHelp}>?</button>
     </header>
   );
 }
 
-export function PlayerBar({ battle }: { readonly battle: BattleState }) {
-  const [open, setOpen] = useState<RelicId | null>(null);
+export interface PlayerBarProps {
+  readonly battle: BattleState;
+  readonly frame: HitFrame | null;
+  readonly gold: number;
+  /** Vida perdida na última jogada do chefe. */
+  readonly lost: number;
+}
+
+export function PlayerBar({ battle, frame, gold, lost }: PlayerBarProps) {
+  /** Quem está agindo na conta agora: a relíquia (ou a corrente) acende. */
+  const acting = frame === null || frame.landed ? null : frame.hit.steps[frame.shown - 1]!.source;
   const { playerLife, config, chain, relics } = battle;
   return (
     <div className="me">
-      <div className="me__line">
+      <div className="me__line tip-row">
         <span className="me__life" role="img" aria-label={B.playerLife(playerLife, config.playerLife)} data-testid="player-life" data-life={playerLife}>
           {Array.from({ length: config.playerLife }, (_, i) => (
             <span key={i} className={i < playerLife ? 'me__heart' : 'me__heart me__heart--lost'}>♥</span>
           ))}
           <b>{playerLife}</b>
+          {lost > 0 ? <span className="me__loss" data-testid="player-loss" aria-hidden="true">−{lost}</span> : null}
         </span>
-        <span className={`me__chain${chain > 0 ? ' me__chain--on' : ''}`} data-testid="chain">{B.chainLabel(chain)}</span>
+        <Tip title={B.chain} lines={[B.chainText]}>
+          <span tabIndex={0} className={`me__chain${chain > 0 ? ' me__chain--on' : ''}${acting === 'chain' ? ' is-acting' : ''}`} data-testid="chain">{B.chainLabel(chain)}</span>
+        </Tip>
+        <Gold value={gold} />
         <span className="me__relics" data-testid="relics">
-          {relics.map((id) => (
-            <button key={id} type="button" aria-expanded={open === id} onClick={() => setOpen(open === id ? null : id)}>
-              {B.relics[id].name}
-            </button>
+          {relics.length === 0 ? <span className="me__empty">{B.noRelics}</span> : null}
+          {relics.map(({ id, level }) => (
+            <Tip key={id} title={B.relics[id].name + B.level(level)} lines={[relicText({ id, level }), B.relicAlways]}>
+              <button type="button" className={acting === id ? 'is-acting' : undefined} data-testid={`my-${id}`}>
+                {B.relics[id].name}{B.level(level)}
+              </button>
+            </Tip>
           ))}
         </span>
       </div>
-      {open !== null ? <p className="me__relic-text" role="status">{B.relics[open].text}</p> : null}
     </div>
   );
 }

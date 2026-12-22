@@ -1,5 +1,5 @@
 import type { BattleState, RelicId } from '@ttt/shared/contracts';
-import { BATTLE_CONFIG, battleEngine } from '@ttt/shared/battle';
+import { battleEngine, simpleLoadout } from '@ttt/shared/battle';
 import { stateFromBoards, type GameState, type Player } from '@ttt/shared/domain';
 
 /** Máscara de 9 bits a partir das células. */
@@ -19,8 +19,7 @@ export const position = (p: Position): GameState =>
 
 /** Luta numa posição montada; sem relíquias por padrão. */
 export function fightAt(p: Position, patch: Partial<BattleState> = {}, relics: readonly RelicId[] = []): BattleState {
-  const config = { ...BATTLE_CONFIG, relicSlots: relics.length };
-  return { ...battleEngine.start(relics, 1, config), game: position(p), ...patch };
+  return { ...battleEngine.start(simpleLoadout(relics), 1), game: position(p), ...patch };
 }
 
 /** Três linhas prontas: quadrantes 0 e 1 fechados por X. */

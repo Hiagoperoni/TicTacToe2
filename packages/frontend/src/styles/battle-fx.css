@@ -1,0 +1,310 @@
+/**
+ * Golpe, dano e dicas da luta (SPEC-014 I17–I18). A sequência vem do JS; aqui fica só o
+ * movimento de cada peça. `motion.css` reduz tudo com `prefers-reduced-motion`.
+ */
+
+/* ——— Conta no meio do tabuleiro ——— */
+
+.callout,
+.boss-callout {
+  position: absolute;
+  z-index: 5;
+  pointer-events: none;
+  text-align: center;
+  border-radius: var(--radius-lg);
+  background: color-mix(in srgb, var(--bg-surface) 94%, transparent);
+  box-shadow: var(--shadow-modal), inset 0 0 0 2px var(--callout-line);
+}
+
+.callout {
+  --callout-line: var(--mark-x);
+  min-width: 230px;
+  padding: 12px 20px 14px;
+  animation: callout-in var(--dur-standard) var(--ease-pop) both;
+}
+
+.callout--execution {
+  --callout-line: var(--accent-preview);
+}
+
+.callout p,
+.boss-callout p {
+  margin: 0;
+}
+
+.callout__kind {
+  font-size: 15px;
+  font-weight: 700;
+  color: var(--text-secondary);
+}
+
+.callout__sum {
+  display: flex;
+  align-items: flex-start;
+  justify-content: center;
+  gap: 12px;
+  font-variant-numeric: tabular-nums;
+}
+
+.callout__sum span {
+  display: flex;
+  flex-direction: column;
+  min-width: 64px;
+}
+
+.callout__sum b {
+  font-size: 44px;
+  font-weight: 800;
+  line-height: 1.1;
+  animation: number-pop var(--dur-standard) var(--ease-pop);
+}
+
+.callout__sum i {
+  font-size: 28px;
+  font-style: normal;
+  line-height: 48px;
+  color: var(--text-secondary);
+}
+
+.callout__sum small {
+  font-size: 12px;
+  color: var(--text-secondary);
+}
+
+.callout__force {
+  color: var(--mark-x);
+}
+
+.callout__mult {
+  color: var(--mark-o);
+}
+
+.callout__steps {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  margin: 6px 0 0;
+  padding: 0;
+  list-style: none;
+  font-size: 14px;
+}
+
+.callout__steps li {
+  padding: 3px 10px;
+  border-radius: var(--radius-sm);
+  background: var(--bg-elevated);
+  animation: number-pop var(--dur-standard) var(--ease-pop);
+}
+
+.callout__damage {
+  display: block;
+  margin-top: 8px;
+  font-size: 28px;
+  font-weight: 800;
+  color: var(--callout-line);
+  animation: damage-in var(--dur-slow) var(--ease-pop) both;
+}
+
+.boss-callout {
+  --callout-line: var(--danger);
+  padding: 10px 16px;
+  font-size: 15px;
+  font-weight: 700;
+  color: var(--danger);
+  animation: notice 2s var(--ease-signature) both;
+}
+
+/* ——— Vida que cai ——— */
+
+.boss {
+  position: relative;
+}
+
+.boss__ghost {
+  position: absolute;
+  inset: 0;
+  background: var(--text-primary);
+  opacity: 0.55;
+  transform-origin: left;
+  transition: transform 700ms var(--ease-signature) 260ms;
+}
+
+.boss__bar--hit {
+  animation: board-shake 320ms var(--ease-signature);
+}
+
+.boss__loss,
+.me__loss {
+  position: absolute;
+  z-index: 6;
+  font-weight: 800;
+  color: var(--danger);
+  pointer-events: none;
+  animation: loss-float 950ms var(--ease-signature) both;
+}
+
+.boss__loss {
+  right: 12px;
+  top: 14px;
+  font-size: 30px;
+  text-shadow: 0 0 6px var(--bg-surface), 0 0 2px var(--bg-surface);
+}
+
+.me__life {
+  position: relative;
+}
+
+.me__loss {
+  left: 100%;
+  bottom: 0;
+  font-size: 24px;
+  animation-duration: 1.6s;
+}
+
+/* ——— Quem está agindo na conta ——— */
+
+.me__relics .is-acting,
+.me__chain.is-acting {
+  background: var(--accent-active);
+  color: var(--bg-surface);
+  animation: acting 520ms var(--ease-pop);
+}
+
+/* ——— Dicas ——— */
+
+.tip-row {
+  position: relative;
+}
+
+.tip-host {
+  display: inline-flex;
+}
+
+.techniques .tip-host {
+  display: grid;
+}
+
+/* Botão desabilitado engole o mouse; assim a dica explica também por que ele está travado. */
+.techniques button:disabled {
+  pointer-events: none;
+}
+
+.tip {
+  position: absolute;
+  z-index: 20;
+  left: 0;
+  right: 0;
+  bottom: calc(100% + 8px);
+  width: fit-content;
+  max-width: min(100%, 420px);
+  margin: 0 auto;
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  padding: 10px 14px;
+  border-radius: var(--radius-md);
+  background: var(--bg-surface);
+  color: var(--text-primary);
+  box-shadow: var(--shadow-modal), inset 0 0 0 1px var(--line-micro);
+  font-size: 13px;
+  font-weight: 400;
+  line-height: 1.4;
+  text-align: left;
+  pointer-events: none;
+}
+
+.tip strong {
+  font-size: 14px;
+}
+
+.battle__help {
+  font-size: 18px;
+  font-weight: 800;
+}
+
+.battle-help h3,
+.battle-help p,
+.battle-help ul {
+  margin: 0;
+  font-size: 14px;
+  line-height: 1.45;
+}
+
+.battle-help h3 {
+  font-size: 15px;
+}
+
+.battle-help ul {
+  padding-left: 18px;
+}
+
+@keyframes callout-in {
+  from {
+    opacity: 0;
+    transform: scale(0.7);
+  }
+}
+
+@keyframes number-pop {
+  from {
+    transform: scale(1.5);
+  }
+}
+
+@keyframes damage-in {
+  from {
+    opacity: 0;
+    transform: scale(2);
+  }
+}
+
+@keyframes loss-float {
+  0% {
+    opacity: 0;
+    transform: translateY(8px) scale(0.6);
+  }
+  20%,
+  70% {
+    opacity: 1;
+    transform: none;
+  }
+  100% {
+    opacity: 0;
+    transform: translateY(-14px);
+  }
+}
+
+@keyframes notice {
+  0% {
+    opacity: 0;
+    transform: scale(0.8);
+  }
+  12%,
+  80% {
+    opacity: 1;
+    transform: none;
+  }
+  100% {
+    opacity: 0;
+  }
+}
+
+@keyframes acting {
+  40% {
+    transform: translateY(-6px) scale(1.18);
+  }
+}
+
+/* O aviso do golpe passa por baixo do botão de ajuda para caber numa linha a 375 px. */
+.boss__strike {
+  margin-right: -56px;
+  white-space: nowrap;
+}
+
+.tip > span::first-letter {
+  text-transform: uppercase;
+}
+
+.battle-help > * {
+  flex: none;
+}

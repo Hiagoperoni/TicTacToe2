@@ -12,6 +12,27 @@ export type RelicId = (typeof RELIC_IDS)[number];
 export const TECHNIQUE_IDS = ['invert', 'rotate', 'swap'] as const;
 export type TechniqueId = (typeof TECHNIQUE_IDS)[number];
 
+export type RelicLevel = 1 | 2 | 3;
+export interface OwnedRelic {
+  readonly id: RelicId;
+  readonly level: RelicLevel;
+}
+export interface OwnedTechnique {
+  /** Usos por luta (no estado da luta: usos que restam). */
+  readonly uses: number;
+  /** Fechar no turno em que a usou dá Mult extra (SPEC-015 §2.3). */
+  readonly sharp: boolean;
+}
+export type Techniques = Readonly<Record<TechniqueId, OwnedTechnique>>;
+
+/** O que o jogador leva para a luta (SPEC-015 §3.1). */
+export interface BattleLoadout {
+  readonly relics: readonly OwnedRelic[]; // 0 a relicSlots
+  readonly techniques: Techniques;
+}
+
+export type StrikeKind = 'none' | 'rotate' | 'invert';
+
 export type TechniqueUse =
   | { readonly id: 'invert' | 'rotate'; readonly board: number }
   | { readonly id: 'swap'; readonly a: number; readonly b: number };
@@ -20,7 +41,7 @@ export type HitKind = 'straight' | 'diagonal' | 'double' | 'execution';
 
 /** Um passo da conta, para a tela animar de onde veio o dano. */
 export interface ScoreStep {
-  readonly source: 'base' | 'chain' | RelicId;
+  readonly source: 'base' | 'chain' | 'sharp' | RelicId;
   readonly force: number; // valores acumulados DEPOIS deste passo
   readonly mult: number;
 }
@@ -36,11 +57,13 @@ export type BattleEvent =
   | { readonly type: 'bossHit'; readonly hit: ScoredHit }
   | { readonly type: 'playerHit'; readonly amount: number; readonly cause: 'quadrant' | 'line' }
   | { readonly type: 'techniqueUsed'; readonly use: TechniqueUse }
-  | { readonly type: 'strike'; readonly board: number | null } // null = golpe falhou
+  | { readonly type: 'strike'; readonly kind: StrikeKind; readonly board: number | null } // null = golpe falhou
   | { readonly type: 'nextBoard'; readonly boardNumber: number }
   | { readonly type: 'ended'; readonly result: 'won' | 'lost' };
 
 export interface BattlePhase {
+  readonly strike: StrikeKind;
+  /** Turnos do chefe entre golpes; sem efeito com `none`. */
   readonly strikeEvery: number;
   readonly difficulty: Difficulty;
 }
@@ -51,7 +74,6 @@ export interface BattleConfig {
   readonly relicSlots: number;
   /** Peças de cada lado sorteadas em cada quadrante no início de todo tabuleiro (0 a 2). */
   readonly openingPieces: number;
-  readonly techniqueUses: Readonly<Record<TechniqueId, number>>;
   readonly quadrantDamage: number;
   readonly lineDamage: number;
   readonly base: Readonly<Record<HitKind, { readonly force: number; readonly mult: number }>>;
@@ -63,14 +85,16 @@ export interface BattleState {
   readonly config: BattleConfig;
   /** Semente da abertura dos tabuleiros. */
   readonly seed: number;
-  readonly relics: readonly RelicId[];
+  readonly relics: readonly OwnedRelic[];
   readonly game: GameState;
   readonly boardNumber: number; // 1..phases.length
   readonly playerLife: number;
   readonly bossLife: number;
   readonly chain: number; // fechamentos seguidos, contando o último
-  readonly techniqueUses: Readonly<Record<TechniqueId, number>>;
+  readonly techniques: Techniques;
   readonly techniqueUsedThisTurn: boolean;
+  /** A técnica deste turno era afiada. */
+  readonly sharpened: boolean;
   readonly strikeIn: number;
   readonly status: 'fighting' | 'won' | 'lost';
   readonly lossReason: 'life' | 'boards' | null;
@@ -80,7 +104,7 @@ export interface BattleState {
 
 /** Fronteira tela ↔ motor. Ações ilegais lançam RangeError, como `applyMove`. */
 export interface BattleEngine {
-  readonly start: (relics: readonly RelicId[], seed: number, config?: BattleConfig) => BattleState;
+  readonly start: (loadout: BattleLoadout, seed: number, config?: BattleConfig) => BattleState;
   readonly playMove: (battle: BattleState, move: Move) => BattleState; // jogador
   readonly bossMove: (battle: BattleState, move: Move) => BattleState; // chefe + golpe
   readonly useTechnique: (battle: BattleState, use: TechniqueUse) => BattleState;

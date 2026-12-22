@@ -1,7 +1,8 @@
 /** Técnicas (SPEC-014 I14): escolher, apontar o alvo, ver a prévia e só então usar. */
 
-import { TECHNIQUE_IDS, type BattleState, type TechniqueId, type TechniqueUse } from '@ttt/shared/contracts';
+import type { BattleState, TechniqueId, TechniqueUse } from '@ttt/shared/contracts';
 import { BATTLE_COPY as B } from '../copy/battle';
+import { Tip } from './Tip';
 
 export interface Picking {
   readonly id: TechniqueId;
@@ -25,18 +26,28 @@ export function pickBoard(picking: Picking, board: number): Picking {
 
 export interface TechniqueBarProps {
   readonly battle: BattleState;
+  /** Só estas aparecem (SPEC-015 I12). */
+  readonly owned: readonly TechniqueId[];
   readonly enabled: boolean;
   readonly onChoose: (id: TechniqueId) => void;
 }
 
-export function TechniqueBar({ battle, enabled, onChoose }: TechniqueBarProps) {
+/** Por que a técnica pode ou não ser usada agora. */
+function availability(battle: BattleState, enabled: boolean, uses: number): string {
+  if (uses === 0) return B.technique.spent;
+  if (!enabled) return B.technique.wait;
+  return battle.techniqueUsedThisTurn ? B.technique.oncePerTurn : B.technique.ready;
+}
+
+export function TechniqueBar({ battle, owned, enabled, onChoose }: TechniqueBarProps) {
+  if (owned.length === 0) return <p className="techniques__none" data-testid="techniques">{B.technique.none}</p>;
   return (
-    <div className="techniques" data-testid="techniques">
-      {TECHNIQUE_IDS.map((id) => {
-        const uses = battle.techniqueUses[id];
+    <div className="techniques tip-row" data-testid="techniques">
+      {owned.map((id) => {
+        const { uses, sharp } = battle.techniques[id];
         return (
+          <Tip key={id} title={B.techniques[id].name} lines={[B.techniques[id].text, ...(sharp ? [B.sharpText] : []), B.technique.when, availability(battle, enabled, uses)]}>
           <button
-            key={id}
             type="button"
             className="secondary-btn"
             data-testid={`technique-${id}`}
@@ -46,6 +57,7 @@ export function TechniqueBar({ battle, enabled, onChoose }: TechniqueBarProps) {
             {B.techniques[id].name}
             <small>{B.technique.uses(uses)}</small>
           </button>
+          </Tip>
         );
       })}
     </div>

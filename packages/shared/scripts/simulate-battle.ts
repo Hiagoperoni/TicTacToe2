@@ -6,7 +6,7 @@
 import { fork } from 'node:child_process';
 import { availableParallelism } from 'node:os';
 import { fileURLToPath } from 'node:url';
-import { BATTLE_CONFIG } from '../src/battle';
+import { BATTLE_CONFIG, simpleLoadout } from '../src/battle';
 import { SIM_DEFAULTS, relicBuilds, simulateFight, type FightReport, type SimPolicy } from '../src/battle/simulate';
 import { RELIC_IDS } from '../src/contracts/battle';
 
@@ -21,7 +21,7 @@ const MAX_SHARDS = 8;
 
 /** Uma linha por build. */
 type Table = FightReport[][];
-const play = (policy: SimPolicy, seedList: readonly number[]): Table => builds.map((b) => seedList.map((s) => simulateFight(b, policy, s, options)));
+const play = (policy: SimPolicy, seedList: readonly number[]): Table => builds.map((b) => seedList.map((s) => simulateFight(simpleLoadout(b), policy, s, options)));
 
 const sum = (rs: readonly FightReport[], pick: (r: FightReport) => number): number => rs.reduce((t, r) => t + pick(r), 0);
 const pct = (part: number, total: number): string => `${total === 0 ? 0 : Math.round((100 * part) / total)}%`;
