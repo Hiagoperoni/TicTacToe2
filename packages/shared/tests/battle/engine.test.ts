@@ -1,18 +1,19 @@
 import { describe, expect, it } from 'vitest';
 import type { BattleEvent, BattleState } from '@ttt/shared/contracts';
-import { BATTLE_CONFIG, battleEngine as engine } from '@ttt/shared/battle';
+import { BATTLE_CONFIG, battleEngine as engine, simpleLoadout, techniquesWith } from '@ttt/shared/battle';
 import { TIED, TOP, fightAt, mask } from './helpers';
 
 const types = (b: BattleState): string[] => b.events.map((e) => e.type);
 const hits = (b: BattleState) => b.events.flatMap((e: BattleEvent) => (e.type === 'bossHit' ? [e.hit] : []));
 
 describe('SPEC-014: início', () => {
-  it('exige relíquias válidas, distintas e em número certo', () => {
-    const b = engine.start(['brasa', 'esquadro', 'cicatriz'], 1);
+  it('aceita de 0 a 3 relíquias, sempre distintas', () => {
+    const b = engine.start(simpleLoadout(['brasa', 'esquadro', 'cicatriz']), 1);
     expect(b).toMatchObject({ boardNumber: 1, status: 'fighting', chain: 0, strikeIn: BATTLE_CONFIG.phases[0]!.strikeEvery });
     expect(b.game.player).toBe(1);
-    expect(() => engine.start(['brasa'], 1)).toThrow(RangeError);
-    expect(() => engine.start(['brasa', 'brasa', 'esquadro'], 1)).toThrow(RangeError);
+    expect(engine.start(simpleLoadout([], 0), 1)).toMatchObject({ relics: [], techniques: techniquesWith(0) });
+    expect(() => engine.start(simpleLoadout(['brasa', 'esquadro', 'cicatriz', 'emboscada']), 1)).toThrow(RangeError);
+    expect(() => engine.start(simpleLoadout(['brasa', 'brasa', 'esquadro']), 1)).toThrow(RangeError);
   });
 });
 
@@ -80,7 +81,7 @@ describe('SPEC-014 I5: técnicas na luta', () => {
 
   it('uma por turno, um uso por luta, só na vez do jogador', () => {
     const b = engine.useTechnique(start, { id: 'invert', board: 5 });
-    expect([b.game.player, b.techniqueUses.invert, types(b)]).toEqual([1, 0, ['techniqueUsed']]);
+    expect([b.game.player, b.techniques.invert.uses, types(b)]).toEqual([1, 0, ['techniqueUsed']]);
     expect(engine.canUse(b, { id: 'rotate', board: 5 })).toBe(false);
     expect(() => engine.useTechnique(b, { id: 'rotate', board: 5 })).toThrow(RangeError);
     const boss = engine.playMove(b, { board: 5, cell: 8 });
@@ -93,7 +94,7 @@ describe('SPEC-014 I5: técnicas na luta', () => {
   it('prévia mostra o resultado sem gastar uso', () => {
     expect(engine.previewTechnique(start, { id: 'invert', board: 5 })!.o[5]).toBe(mask(0, 1));
     expect(engine.previewTechnique(start, { id: 'invert', board: 0 })).toBeNull();
-    expect(start.techniqueUses.invert).toBe(1);
+    expect(start.techniques.invert.uses).toBe(1);
   });
 
   it('Permuta que alinha o macro executa', () => {
@@ -152,8 +153,8 @@ describe('SPEC-014 I6–I7: fim da luta e tabuleiros', () => {
     expect(types(b)).toEqual(['ended']);
   });
   it('vida e usos de técnica passam para o próximo tabuleiro', () => {
-    const uses = { invert: 0, rotate: 1, swap: 0 };
-    expect(locked({ playerLife: 3, techniqueUses: uses })).toMatchObject({ playerLife: 3, techniqueUses: uses });
+    const techniques = { ...techniquesWith(0), rotate: { uses: 1, sharp: true } };
+    expect(locked({ playerLife: 3, techniques })).toMatchObject({ playerLife: 3, techniques });
   });
 });
 
@@ -164,11 +165,11 @@ describe('SPEC-014 I8: golpe na luta', () => {
     const waiting = engine.bossMove(at(2), { board: 7, cell: 5 });
     expect([waiting.strikeIn, types(waiting), engine.strikeTarget(waiting)]).toEqual([1, [], 3]);
     const b = engine.bossMove(at(1), { board: 7, cell: 5 });
-    expect(b.events).toEqual([{ type: 'strike', board: 3 }]);
+    expect(b.events).toEqual([{ type: 'strike', kind: 'invert', board: 3 }]);
     expect([b.game.x[3], b.game.o[3], b.strikeIn]).toEqual([0, mask(0, 4), BATTLE_CONFIG.phases[0]!.strikeEvery]);
   });
   it('falha sem alvo', () => {
-    expect(engine.bossMove(at(1, {}), { board: 7, cell: 5 }).events).toEqual([{ type: 'strike', board: null }]);
+    expect(engine.bossMove(at(1, {}), { board: 7, cell: 5 }).events).toEqual([{ type: 'strike', kind: 'invert', board: null }]);
   });
   it('não ocorre quando a peça do chefe encerra o tabuleiro', () => {
     const b = engine.bossMove(
@@ -180,5 +181,30 @@ describe('SPEC-014 I8: golpe na luta', () => {
   it('ações fora da vez são recusadas', () => {
     expect(() => engine.playMove(at(2), { board: 7, cell: 5 })).toThrow(RangeError);
     expect(() => engine.bossMove(fightAt({}), { board: 7, cell: 5 })).toThrow(RangeError);
+  });
+});
+
+describe('SPEC-015 I2 e I8: golpe por inimigo e técnica afiada', () => {
+  const withStrike = (strike: 'none' | 'rotate') => ({ ...BATTLE_CONFIG, phases: [{ strike, strikeEvery: 4, difficulty: 'casual' as const }] });
+  const at = (strike: 'none' | 'rotate', x: number) => fightAt({ x: { 3: x }, active: 7, player: 2 }, { strikeIn: 1, config: withStrike(strike) });
+
+  it('sem golpe, nada é anunciado nem acontece', () => {
+    const b = at('none', mask(0, 4));
+    expect(engine.strikeTarget(b)).toBeNull();
+    expect(engine.bossMove(b, { board: 7, cell: 5 }).events).toEqual([]);
+  });
+  it('girar move as peças do alvo anunciado; sem efeito, falha', () => {
+    const b = at('rotate', mask(0, 1));
+    expect(engine.strikeTarget(b)).toBe(3);
+    const after = engine.bossMove(b, { board: 7, cell: 5 });
+    expect([after.events, after.game.x[3]]).toEqual([[{ type: 'strike', kind: 'rotate', board: 3 }], mask(2, 5)]);
+    expect(engine.bossMove(at('rotate', mask(4)), { board: 7, cell: 5 }).events).toEqual([{ type: 'strike', kind: 'rotate', board: null }]);
+  });
+  it('afiada vale só no turno do uso', () => {
+    const techniques = { ...techniquesWith(1), rotate: { uses: 1, sharp: true } };
+    const start = fightAt({ x: { 4: mask(0, 1), 8: mask(0) }, active: 4 }, { techniques });
+    const used = engine.playMove(engine.useTechnique(start, { id: 'rotate', board: 8 }), { board: 4, cell: 2 });
+    expect([hits(used)[0]!.damage, used.sharpened]).toEqual([120, false]);
+    expect(hits(engine.playMove(engine.useTechnique(start, { id: 'invert', board: 8 }), { board: 4, cell: 2 }))[0]!.damage).toBe(30);
   });
 });

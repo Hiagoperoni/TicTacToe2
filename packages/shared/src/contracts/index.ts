@@ -41,17 +41,25 @@ export type { Puzzle, PuzzleLevel, PuzzleRunState, PuzzleRunStatus } from './puz
 export { RELIC_IDS, TECHNIQUE_IDS } from './battle';
 export type {
   BattleConfig,
+  BattleLoadout,
   BattleEngine,
   BattleEvent,
   BattlePhase,
   BattleState,
   HitKind,
+  OwnedRelic,
+  OwnedTechnique,
   RelicId,
+  RelicLevel,
   ScoredHit,
   ScoreStep,
+  StrikeKind,
   TechniqueId,
   TechniqueUse,
+  Techniques,
 } from './battle';
+export { ENEMY_IDS, FIGHT_COUNT, RunStateSchema } from './run';
+export type { BuyCheck, EnemyId, Income, InterestInfo, RunEngine, RunState, ShopCard, ShopOffer } from './run';
 export type { AiRequest, AiResponse, AiPort } from './ai-worker';
 export type {
   MatchMode,

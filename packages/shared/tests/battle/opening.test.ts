@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { BATTLE_CONFIG, battleEngine } from '@ttt/shared/battle';
+import { BATTLE_CONFIG, battleEngine, simpleLoadout } from '@ttt/shared/battle';
 import { openingState } from '@ttt/shared/battle/opening';
 import { bitCount } from '@ttt/shared/domain';
 
@@ -16,7 +16,7 @@ describe('SPEC-014 I16: abertura em disputa', () => {
     expect(openingState(5, 1, 1)).toEqual(openingState(5, 1, 1));
     expect(openingState(5, 2, 1)).not.toEqual(openingState(5, 1, 1));
     expect(openingState(6, 1, 1)).not.toEqual(openingState(5, 1, 1));
-    expect(battleEngine.start(['brasa', 'esquadro', 'cicatriz'], 5).game).toEqual(openingState(5, 1, BATTLE_CONFIG.openingPieces));
+    expect(battleEngine.start(simpleLoadout(['brasa', 'esquadro', 'cicatriz']), 5).game).toEqual(openingState(5, 1, BATTLE_CONFIG.openingPieces));
   });
   it('0 peças é o tabuleiro vazio; fora de 0 a 2 é recusado', () => {
     expect(openingState(1, 1, 0).moveCount).toBe(0);
