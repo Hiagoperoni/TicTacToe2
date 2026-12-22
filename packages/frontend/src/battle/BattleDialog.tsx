@@ -1,15 +1,15 @@
 /** Pausas da luta (SPEC-014 I14): troca de tabuleiro e fim, com a conta do último golpe. */
 
-import type { BattleEvent, ScoredHit } from '@ttt/shared/contracts';
+import type { ReactNode } from 'react';
+import type { BattleEvent } from '@ttt/shared/contracts';
 import { BATTLE_COPY as B } from '../copy/battle';
 import { ScoreBreakdown } from './ScoreBreakdown';
+import { hitsIn } from './sequence';
 import type { BattleSession } from './use-battle';
 
-export const hitsIn = (events: readonly BattleEvent[]): ScoredHit[] => events.flatMap((e) => (e.type === 'bossHit' ? [e.hit] : []));
-
-export function bossNews(events: readonly BattleEvent[]): string[] {
+export function bossNews(events: readonly BattleEvent[], enemy: string): string[] {
   return events.flatMap((e) => {
-    if (e.type === 'strike') return [e.board === null ? B.events.missed : B.events.struck(e.board)];
+    if (e.type === 'strike') return [e.board === null ? B.events.missed(enemy) : B.events.struck(enemy, e.kind, e.board)];
     if (e.type === 'playerHit') return [B.events[e.cause](e.amount)];
     return [];
   });
@@ -17,20 +17,22 @@ export function bossNews(events: readonly BattleEvent[]): string[] {
 
 export interface BattleDialogProps {
   readonly session: BattleSession;
-  readonly onAgain: () => void;
-  readonly onChange: () => void;
+  readonly enemy: string;
+  /** O que vem depois da luta: renda, próxima tela. */
+  readonly result: ReactNode;
 }
 
-export function BattleDialog({ session, onAgain, onChange }: BattleDialogProps) {
+export function BattleDialog({ session, enemy, result }: BattleDialogProps) {
   const { battle, interlude, stats } = session;
   const over = battle.status !== 'fighting';
-  if (!over && !interlude) return null;
+  // A conta termina de tocar antes de qualquer pausa cobrir o tabuleiro.
+  if (session.frame !== null || (!over && !interlude)) return null;
 
   // Os eventos do motor são os da ação que encerrou o tabuleiro ou a luta.
   const hits = hitsIn(battle.events);
-  const news = bossNews(battle.events);
+  const news = bossNews(battle.events, enemy);
   const [before, now] = [battle.config.phases[battle.boardNumber - 2], battle.config.phases[battle.boardNumber - 1]!];
-  const title = !over ? B.interlude.title(battle.boardNumber) : battle.status === 'won' ? B.end.won : B.end.lost;
+  const title = !over ? B.interlude.title(battle.boardNumber) : battle.status === 'won' ? B.end.won(enemy) : B.end.lost;
 
   return (
     <div className="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="battle-dialog-title" data-testid={over ? 'battle-end' : 'interlude'}>
@@ -51,14 +53,11 @@ export function BattleDialog({ session, onAgain, onChange }: BattleDialogProps) 
                 </div>
               ))}
             </div>
-            <div className="modal-card__actions">
-              <button type="button" className="secondary-btn" data-testid="battle-change" onClick={onChange}>{B.end.change}</button>
-              <button type="button" className="primary-btn" data-testid="battle-again" autoFocus onClick={onAgain}>{B.end.again}</button>
-            </div>
+            {result}
           </>
         ) : (
           <>
-            <p>{B.interlude.text} {before !== undefined && before.strikeEvery !== now.strikeEvery ? B.interlude.faster(now.strikeEvery) : B.interlude.same}</p>
+            <p>{B.interlude.text(enemy)} {before !== undefined && before.strikeEvery !== now.strikeEvery ? B.interlude.faster(now.strike, now.strikeEvery) : B.interlude.same}</p>
             <button type="button" className="primary-btn" data-testid="interlude-go" autoFocus onClick={session.resume}>{B.interlude.go}</button>
           </>
         )}

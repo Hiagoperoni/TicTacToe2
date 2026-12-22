@@ -1,13 +1,13 @@
 import { describe, expect, it } from 'vitest';
 import type { RelicId } from '@ttt/shared/contracts';
-import { BATTLE_CONFIG } from '@ttt/shared/battle';
+import { BATTLE_CONFIG, simpleLoadout } from '@ttt/shared/battle';
 import { scoreHit, type HitContext } from '@ttt/shared/battle/score';
 
 const ctx = (patch: Partial<HitContext> = {}): HitContext => ({
-  kind: 'straight', board: 1, hasDiagonal: false, ambush: false, links: 0, lifeLost: 0, ...patch,
+  kind: 'straight', board: 1, hasDiagonal: false, ambush: false, links: 0, lifeLost: 0, sharp: false, ...patch,
 });
 const diagonal = { kind: 'diagonal', hasDiagonal: true } as const;
-const damage = (c: HitContext, relics: readonly RelicId[] = []): number => scoreHit(c, relics, BATTLE_CONFIG).damage;
+const damage = (c: HitContext, relics: readonly RelicId[] = []): number => scoreHit(c, simpleLoadout(relics).relics, BATTLE_CONFIG).damage;
 
 describe('SPEC-014 I2: conta Força × Mult', () => {
   it.each<[string, HitContext, readonly RelicId[], number]>([
@@ -25,9 +25,27 @@ describe('SPEC-014 I2: conta Força × Mult', () => {
   ])('%s', (_name, c, relics, expected) => expect(damage(c, relics)).toBe(expected));
 
   it('relíquia sem condição não entra nos passos; o dano é o do último passo', () => {
-    const hit = scoreHit(ctx({ links: 1, board: 0 }), ['esquadro', 'emboscada', 'cantoneira'], BATTLE_CONFIG);
+    const hit = scoreHit(ctx({ links: 1, board: 0 }), simpleLoadout(['esquadro', 'emboscada', 'cantoneira']).relics, BATTLE_CONFIG);
     expect(hit.steps.map((s) => s.source)).toEqual(['base', 'chain', 'cantoneira']);
     const last = hit.steps[hit.steps.length - 1]!;
     expect(hit.damage).toBe(last.force * last.mult);
+  });
+});
+
+describe('SPEC-015 I7–I8: níveis e técnica afiada', () => {
+  it.each<[RelicId, HitContext, readonly [number, number, number]]>([
+    ['esquadro', ctx(diagonal), [180, 240, 330]],
+    ['cantoneira', ctx({ board: 0 }), [60, 90, 120]],
+    ['emboscada', ctx({ ambush: true }), [90, 150, 240]],
+    ['brasa', ctx({ links: 1 }), [120, 150, 210]],
+    ['cicatriz', ctx({ lifeLost: 2 }), [50, 70, 100]],
+  ])('%s cresce com o nível', (id, c, expected) => {
+    expect(([1, 2, 3] as const).map((level) => scoreHit(c, [{ id, level }], BATTLE_CONFIG).damage)).toEqual(expected);
+  });
+
+  it('afiada soma antes das relíquias e não vale na Execução', () => {
+    const hit = scoreHit(ctx({ board: 0, sharp: true }), [{ id: 'cantoneira', level: 1 }], BATTLE_CONFIG);
+    expect([hit.steps.map((s) => s.source), hit.damage]).toEqual([['base', 'sharp', 'cantoneira'], 240]);
+    expect(damage(ctx({ kind: 'execution', board: null, sharp: true }))).toBe(300);
   });
 });

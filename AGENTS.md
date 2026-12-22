@@ -36,6 +36,7 @@ packages/shared/      Domínio + Application — ZERO dependências externas
   src/notation/       DAN, UTTT-FEN, PGN-UTTT, replay e link (SPEC-009)
   src/puzzles/        solver exato, pacote minerado e desafio do dia (SPEC-010)
   src/battle/         luta contra chefe: dano, relíquias, técnicas (SPEC-014)
+  src/run/            campanha: 5 lutas, ouro, juros e loja (SPEC-015)
   src/contracts/      tipos/Zod compartilhados (criados por SPECs)
   tests/              espelho de src/: domain/ e ai/
   scripts/            benchmark
@@ -108,8 +109,9 @@ tsconfig.json         paths @ttt/shared/* · include de packages/*
 - [x] **Passo 7 — SPEC-011 Zobrist, transposição e IA que lembra entre turnos** (ADR-013)
 - [x] **Passo 8 — SPEC-012 skins (Madeira, Pixel Art, Papel e Lápis) e animações com profundidade** (ADR-014)
 - [x] **Passo 9 — SPEC-013 cores de peça por símbolo, "Skins/Temas" e molduras** (padrão de skins em SPEC-013 §3)
-- [ ] **Passo 10 — SPEC-014 protótipo de luta da campanha roguelike** (ADR-015) — jogável; falta o portão de diversão do dono (§7)
-- [ ] Run completa (3 atos, loja, fogueira, saco de peças) — só se a SPEC-014 passar no portão de diversão
+- [x] **Passo 10 — SPEC-014 protótipo de luta da campanha roguelike** (ADR-015) — portão de diversão aprovado
+- [x] **Passo 11 — SPEC-015 run de 5 lutas com loja, ouro e juros** — falta o dono jogar 3 runs (§7)
+- [ ] Atos 2 e 3, fogueira e saco de peças — depois da SPEC-015
 - [ ] Pie Rule, relógio Fischer e variantes (bases 01/03/05)
 - [ ] Economia F2P e pagamentos (bases 04, 06) — após multiplayer
 - [ ] Privacidade/AppSec (base 07) — checklist por release

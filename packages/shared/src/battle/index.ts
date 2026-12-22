@@ -3,5 +3,5 @@
  * simulação (`./simulate`) usa a IA e por isso não é exportada aqui.
  */
 
-export { BATTLE_CONFIG } from './config';
+export { BATTLE_CONFIG, RELIC_LEVELS, SHARP_MULT, simpleLoadout, techniquesWith } from './config';
 export { battleEngine } from './engine';

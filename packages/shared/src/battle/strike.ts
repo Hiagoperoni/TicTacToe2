@@ -1,4 +1,4 @@
-/** Golpe do chefe O Espelho (SPEC-014 §2.7): qual quadrante seria invertido agora. */
+/** Alvo do golpe do chefe (SPEC-014 §2.7 · SPEC-015 §2.1): o mesmo para inverter e girar. */
 
 import { BOARD_COUNT, bitCount, isBoardResolved, type GameState } from '../domain';
 

@@ -5,12 +5,13 @@ Fonte:
 - **[ADR-015](../adr/ADR-015-campanha-roguelike-como-foco-do-produto.md)**: decisões desta SPEC;
 - [SPEC-001](SPEC-001-regras-e-bitboards.md) e [SPEC-002](SPEC-002-mcts.md): regras e IA, reaproveitadas sem alteração.
 
-Status (22/12/2026): **Aprovada pelo dono; em implementação.**
+Status (22/12/2026): **Implementada; portão de diversão aprovado pelo dono (§9).**
 
 - Trilha B (B0–B4): motor e simulação prontos (I1–I10, I15 e I16).
 - Trilha A (A1–A4): tela pronta e jogada no navegador (375 px Escuro, desktop Claro).
 - Emenda do dono (22/12/2026): tabuleiro começa em disputa e o jogador tem 4 de vida.
-- Falta o portão de diversão (§7).
+- Emenda pós-portão: o dono não percebia os poderes agindo; entraram a sequência do golpe e as dicas (I17 e I18).
+- Próxima etapa: [SPEC-015](SPEC-015-run-com-loja-e-economia.md).
 
 Objetivo: responder a uma pergunta, **"fechar um quadrante com combo contra um chefe
 é divertido?"**, com o mínimo de código. É uma luta só: 1 chefe, 5 relíquias e
@@ -270,6 +271,8 @@ export const battleEngine: BattleEngine;
 | I14 | **Fluxo.** Técnica pede alvo, mostra a prévia e só aplica ao confirmar; cancelar não gasta uso. Na vez do chefe tudo trava. Resposta da IA que chega depois de sair é ignorada. Falha da IA mostra "Tentar de novo". O fim oferece "Lutar de novo" e "Trocar relíquias". | `frontend/tests/battle/use-battle.test.tsx`, `battle-screen.test.tsx` |
 | I15 | **Simulação reproduzível.** A mesma semente gera o mesmo relatório. | `shared/tests/battle/simulate.test.ts` |
 | I16 | **Abertura.** Um X e um O por quadrante, nenhum quadrante fechado, vez de X com jogada livre. Mesma semente, mesma abertura; cada tabuleiro tem a sua. | `shared/tests/battle/opening.test.ts` |
+| I17 | **Sequência do golpe.** Os passos da conta aparecem um por vez no meio do tabuleiro e a relíquia que age acende. A vida só cai quando o dano chega, com o valor perdido à vista. Chefe e janelas esperam o fim; tocar no tabuleiro pula. Técnica e golpe do chefe movem o quadrante, salvo com movimento reduzido. | `battle-screen.test.tsx`, `use-battle.test.tsx` |
+| I18 | **Poderes explicados.** Relíquia, corrente e técnica mostram dica com mouse, toque ou foco. A da técnica diz se pode ser usada agora e por que não. O botão "?" abre a conta, as relíquias e as técnicas. | `battle-screen.test.tsx` |
 
 ## 5. Desenho
 
@@ -404,7 +407,11 @@ As duas piores (56%) combinam Emboscada e Brasa, as relíquias que menos agem.
   a 15%. O robô não planeja para ativá-las, então o portão decide se mudam.
 - Ninguém perdeu por esgotar os 3 tabuleiros.
 
-Portão de diversão: *a preencher*.
+**Portão de diversão (22/12/2026): aprovado para seguir.** O dono teve vontade de jogar
+outra. Respostas diretas às perguntas 2, 3 e 5 não foram dadas; a 4 foi **não**: ele não
+percebeu os poderes agindo, quanto dano deram nem o que as técnicas fazem. A correção são
+I17 e I18. O resto do retorno (começar sem poderes, loja, ouro com juros e melhorias)
+virou a SPEC-015.
 
 - **Duração:** se a luta passar de 15 lances, o primeiro ajuste é a vida do chefe.
 - **Corrente rara:** fechar em turnos seguidos pode quase não acontecer e deixar a
