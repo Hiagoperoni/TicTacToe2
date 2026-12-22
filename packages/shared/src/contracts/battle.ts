@@ -1,0 +1,91 @@
+/**
+ * Contrato da luta contra chefe (SPEC-014 §3.1 · ADR-015): fechar quadrante causa
+ * Força × Mult de dano. A vez é `battle.game.player` (1 = jogador, 2 = chefe).
+ */
+
+import type { Difficulty } from '../ai/difficulty';
+import type { GameState, Move } from '../domain';
+
+export const RELIC_IDS = ['esquadro', 'cantoneira', 'emboscada', 'brasa', 'cicatriz'] as const;
+export type RelicId = (typeof RELIC_IDS)[number];
+
+export const TECHNIQUE_IDS = ['invert', 'rotate', 'swap'] as const;
+export type TechniqueId = (typeof TECHNIQUE_IDS)[number];
+
+export type TechniqueUse =
+  | { readonly id: 'invert' | 'rotate'; readonly board: number }
+  | { readonly id: 'swap'; readonly a: number; readonly b: number };
+
+export type HitKind = 'straight' | 'diagonal' | 'double' | 'execution';
+
+/** Um passo da conta, para a tela animar de onde veio o dano. */
+export interface ScoreStep {
+  readonly source: 'base' | 'chain' | RelicId;
+  readonly force: number; // valores acumulados DEPOIS deste passo
+  readonly mult: number;
+}
+
+export interface ScoredHit {
+  readonly kind: HitKind;
+  readonly board: number | null; // null na Execução
+  readonly steps: readonly ScoreStep[]; // só passos que mudaram a conta; o 1º é 'base'
+  readonly damage: number;
+}
+
+export type BattleEvent =
+  | { readonly type: 'bossHit'; readonly hit: ScoredHit }
+  | { readonly type: 'playerHit'; readonly amount: number; readonly cause: 'quadrant' | 'line' }
+  | { readonly type: 'techniqueUsed'; readonly use: TechniqueUse }
+  | { readonly type: 'strike'; readonly board: number | null } // null = golpe falhou
+  | { readonly type: 'nextBoard'; readonly boardNumber: number }
+  | { readonly type: 'ended'; readonly result: 'won' | 'lost' };
+
+export interface BattlePhase {
+  readonly strikeEvery: number;
+  readonly difficulty: Difficulty;
+}
+
+export interface BattleConfig {
+  readonly playerLife: number;
+  readonly bossLife: number;
+  readonly relicSlots: number;
+  /** Peças de cada lado sorteadas em cada quadrante no início de todo tabuleiro (0 a 2). */
+  readonly openingPieces: number;
+  readonly techniqueUses: Readonly<Record<TechniqueId, number>>;
+  readonly quadrantDamage: number;
+  readonly lineDamage: number;
+  readonly base: Readonly<Record<HitKind, { readonly force: number; readonly mult: number }>>;
+  /** Uma entrada por tabuleiro; o tamanho é o máximo de tabuleiros. */
+  readonly phases: readonly BattlePhase[];
+}
+
+export interface BattleState {
+  readonly config: BattleConfig;
+  /** Semente da abertura dos tabuleiros. */
+  readonly seed: number;
+  readonly relics: readonly RelicId[];
+  readonly game: GameState;
+  readonly boardNumber: number; // 1..phases.length
+  readonly playerLife: number;
+  readonly bossLife: number;
+  readonly chain: number; // fechamentos seguidos, contando o último
+  readonly techniqueUses: Readonly<Record<TechniqueId, number>>;
+  readonly techniqueUsedThisTurn: boolean;
+  readonly strikeIn: number;
+  readonly status: 'fighting' | 'won' | 'lost';
+  readonly lossReason: 'life' | 'boards' | null;
+  /** Eventos da última ação, em ordem. */
+  readonly events: readonly BattleEvent[];
+}
+
+/** Fronteira tela ↔ motor. Ações ilegais lançam RangeError, como `applyMove`. */
+export interface BattleEngine {
+  readonly start: (relics: readonly RelicId[], seed: number, config?: BattleConfig) => BattleState;
+  readonly playMove: (battle: BattleState, move: Move) => BattleState; // jogador
+  readonly bossMove: (battle: BattleState, move: Move) => BattleState; // chefe + golpe
+  readonly useTechnique: (battle: BattleState, use: TechniqueUse) => BattleState;
+  readonly canUse: (battle: BattleState, use: TechniqueUse) => boolean;
+  /** Tabuleiro resultante, para a prévia; null se ilegal. */
+  readonly previewTechnique: (battle: BattleState, use: TechniqueUse) => GameState | null;
+  readonly strikeTarget: (battle: BattleState) => number | null;
+}

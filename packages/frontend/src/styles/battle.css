@@ -1,0 +1,487 @@
+/**
+ * Luta contra chefe (SPEC-014): preparação, placar, conta do dano e técnicas. Só
+ * tokens (Claro/Escuro). A camada de tela cheia é a mesma dos puzzles.
+ */
+
+.battle,
+.loadout {
+  height: 100%;
+  max-width: 780px;
+  margin: 0 auto;
+  padding: max(10px, env(safe-area-inset-top)) max(14px, env(safe-area-inset-right))
+    max(12px, env(safe-area-inset-bottom)) max(14px, env(safe-area-inset-left));
+}
+
+.battle {
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr) auto 124px;
+  gap: 6px;
+}
+
+.battle__top {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+}
+
+.battle__top h2 {
+  margin: 0;
+  font-size: 18px;
+  font-weight: 800;
+}
+
+/* ——— Chefe ——— */
+
+.boss {
+  flex: 1 1 auto;
+  min-width: 0;
+}
+
+.boss__line {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 8px;
+  font-size: 13px;
+  color: var(--text-secondary);
+}
+
+.boss__line h2 {
+  color: var(--mark-o);
+}
+
+.boss__bar {
+  position: relative;
+  height: 20px;
+  margin-top: 4px;
+  overflow: hidden;
+  border-radius: var(--radius-pill);
+  background: var(--bg-elevated);
+  box-shadow: inset 0 0 0 1px var(--line-micro);
+}
+
+.boss__fill {
+  position: absolute;
+  inset: 0;
+  background: var(--mark-o);
+  opacity: 0.45;
+  transform-origin: left;
+  transition: transform var(--dur-slow) var(--ease-signature);
+}
+
+.boss__bar b {
+  position: relative;
+  display: block;
+  text-align: center;
+  font-size: 13px;
+  line-height: 20px;
+  font-variant-numeric: tabular-nums;
+}
+
+.boss__strike {
+  margin: 4px 0 0;
+  font-size: 12px;
+  color: var(--text-secondary);
+}
+
+.boss__strike--soon strong {
+  color: var(--danger);
+}
+
+/* ——— Marcação de quadrantes ——— */
+
+.battle__board .ttt-quadrant {
+  outline: 3px dashed transparent;
+  outline-offset: -3px;
+  border-radius: var(--radius-md);
+}
+
+.battle__board[data-strike='0'] .ttt-quadrant[data-board='0'],
+.battle__board[data-strike='1'] .ttt-quadrant[data-board='1'],
+.battle__board[data-strike='2'] .ttt-quadrant[data-board='2'],
+.battle__board[data-strike='3'] .ttt-quadrant[data-board='3'],
+.battle__board[data-strike='4'] .ttt-quadrant[data-board='4'],
+.battle__board[data-strike='5'] .ttt-quadrant[data-board='5'],
+.battle__board[data-strike='6'] .ttt-quadrant[data-board='6'],
+.battle__board[data-strike='7'] .ttt-quadrant[data-board='7'],
+.battle__board[data-strike='8'] .ttt-quadrant[data-board='8'] {
+  outline-color: color-mix(in srgb, var(--mark-o) 90%, transparent);
+}
+
+.battle__board[data-soon='true'][data-strike='0'] .ttt-quadrant[data-board='0'],
+.battle__board[data-soon='true'][data-strike='1'] .ttt-quadrant[data-board='1'],
+.battle__board[data-soon='true'][data-strike='2'] .ttt-quadrant[data-board='2'],
+.battle__board[data-soon='true'][data-strike='3'] .ttt-quadrant[data-board='3'],
+.battle__board[data-soon='true'][data-strike='4'] .ttt-quadrant[data-board='4'],
+.battle__board[data-soon='true'][data-strike='5'] .ttt-quadrant[data-board='5'],
+.battle__board[data-soon='true'][data-strike='6'] .ttt-quadrant[data-board='6'],
+.battle__board[data-soon='true'][data-strike='7'] .ttt-quadrant[data-board='7'],
+.battle__board[data-soon='true'][data-strike='8'] .ttt-quadrant[data-board='8'] {
+  outline: 3px solid var(--danger);
+}
+
+.battle__board[data-pick-a='0'] .ttt-quadrant[data-board='0'],
+.battle__board[data-pick-a='1'] .ttt-quadrant[data-board='1'],
+.battle__board[data-pick-a='2'] .ttt-quadrant[data-board='2'],
+.battle__board[data-pick-a='3'] .ttt-quadrant[data-board='3'],
+.battle__board[data-pick-a='4'] .ttt-quadrant[data-board='4'],
+.battle__board[data-pick-a='5'] .ttt-quadrant[data-board='5'],
+.battle__board[data-pick-a='6'] .ttt-quadrant[data-board='6'],
+.battle__board[data-pick-a='7'] .ttt-quadrant[data-board='7'],
+.battle__board[data-pick-a='8'] .ttt-quadrant[data-board='8'],
+.battle__board[data-pick-b='0'] .ttt-quadrant[data-board='0'],
+.battle__board[data-pick-b='1'] .ttt-quadrant[data-board='1'],
+.battle__board[data-pick-b='2'] .ttt-quadrant[data-board='2'],
+.battle__board[data-pick-b='3'] .ttt-quadrant[data-board='3'],
+.battle__board[data-pick-b='4'] .ttt-quadrant[data-board='4'],
+.battle__board[data-pick-b='5'] .ttt-quadrant[data-board='5'],
+.battle__board[data-pick-b='6'] .ttt-quadrant[data-board='6'],
+.battle__board[data-pick-b='7'] .ttt-quadrant[data-board='7'],
+.battle__board[data-pick-b='8'] .ttt-quadrant[data-board='8'] {
+  outline: 3px solid var(--accent-preview);
+}
+
+/* Mirando, todo quadrante é alvo possível: nada fica apagado. */
+.battle__board[data-aiming='true'] {
+  --dim-inactive: 1;
+  cursor: pointer;
+}
+
+/* ——— Você ——— */
+
+.me__line {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 4px 10px;
+  font-size: 13px;
+}
+
+.me__life {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  font-size: 16px;
+}
+
+.me__life b {
+  margin-left: 3px;
+  font-size: 14px;
+}
+
+.me__heart {
+  color: var(--danger);
+}
+
+.me__heart--lost {
+  color: var(--line-micro);
+}
+
+.me__chain {
+  padding: 2px 8px;
+  border-radius: var(--radius-pill);
+  background: var(--bg-elevated);
+  color: var(--text-secondary);
+  font-weight: 700;
+}
+
+.me__chain--on {
+  background: var(--accent-preview-soft);
+  color: var(--accent-preview);
+}
+
+.me__relics {
+  display: inline-flex;
+  gap: 4px;
+  margin-left: auto;
+}
+
+.me__relics button {
+  min-height: 28px;
+  padding: 0 8px;
+  border-radius: var(--radius-sm);
+  background: var(--bg-surface);
+  box-shadow: inset 0 0 0 1px var(--line-micro);
+  font-size: 12px;
+  font-weight: 700;
+}
+
+.me__relics button[aria-expanded='true'] {
+  box-shadow: inset 0 0 0 2px var(--accent-active);
+}
+
+.me__relic-text {
+  margin: 4px 0 0;
+  font-size: 13px;
+  color: var(--text-secondary);
+}
+
+/* ——— Painel ——— */
+
+.battle__panel {
+  display: grid;
+  grid-template-rows: minmax(0, 1fr) auto;
+  gap: 6px;
+  min-height: 0;
+}
+
+.battle__news {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  gap: 2px;
+  min-height: 0;
+  overflow-y: auto;
+  text-align: center;
+  font-size: 14px;
+  color: var(--text-secondary);
+}
+
+.battle__news p,
+.battle-dialog p {
+  margin: 0;
+}
+
+.battle__bad,
+.battle-dialog__bad {
+  color: var(--danger);
+  font-weight: 700;
+}
+
+.battle__error {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+}
+
+.score__hit {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 3px 6px;
+  font-size: 12px;
+}
+
+.score__step {
+  padding: 2px 7px;
+  border-radius: var(--radius-sm);
+  background: var(--bg-elevated);
+  color: var(--text-primary);
+  animation: score-in var(--dur-standard) var(--ease-enter) backwards;
+}
+
+.score__total {
+  color: var(--mark-x);
+  font-size: 19px;
+  font-weight: 800;
+  animation: score-in var(--dur-standard) var(--ease-pop) backwards;
+}
+
+.score__hit--execution .score__total {
+  color: var(--accent-preview);
+}
+
+@keyframes score-in {
+  from {
+    opacity: 0;
+    transform: scale(0.7);
+  }
+}
+
+.techniques {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 8px;
+}
+
+.techniques .secondary-btn {
+  padding: 0 6px;
+}
+
+.techniques small {
+  color: var(--text-secondary);
+  font-weight: 500;
+}
+
+.techniques .secondary-btn:disabled {
+  opacity: 0.45;
+}
+
+.picker {
+  grid-row: 1 / -1;
+  display: grid;
+  grid-template-columns: 112px 1fr;
+  gap: 14px;
+  align-items: center;
+}
+
+.picker__map {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 3px;
+  height: 112px;
+}
+
+.picker__map button {
+  border-radius: 6px;
+  background: var(--bg-elevated);
+  box-shadow: inset 0 0 0 1px var(--line-micro);
+}
+
+.picker__map button[aria-pressed='true'] {
+  background: var(--accent-preview);
+}
+
+.picker__side p {
+  margin: 0 0 8px;
+  font-size: 13px;
+}
+
+.picker__actions {
+  display: flex;
+  gap: 8px;
+}
+
+.picker__actions > * {
+  flex: 1 1 0;
+  height: 44px;
+  padding: 0 8px;
+}
+
+.picker .primary-btn:disabled,
+.loadout .primary-btn:disabled {
+  opacity: 0.45;
+}
+
+.battle-dialog {
+  text-align: center;
+}
+
+.battle-dialog--won .modal-card__title {
+  color: var(--accent-active);
+}
+
+.battle-dialog--lost .modal-card__title {
+  color: var(--danger);
+}
+
+/* ——— Preparação ——— */
+
+.loadout {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  overflow-y: auto;
+}
+
+.loadout .battle__top {
+  align-items: center;
+}
+
+.loadout > * {
+  flex: none;
+}
+
+.loadout h3 {
+  margin: 4px 0 0;
+  font-size: 14px;
+  font-weight: 700;
+}
+
+.loadout__rules {
+  margin: 0;
+  padding: 0 0 0 18px;
+  font-size: 14px;
+  line-height: 1.45;
+  color: var(--text-secondary);
+}
+
+.loadout__relics {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+  gap: 8px;
+}
+
+.relic-card {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-height: 52px;
+  padding: 8px 12px;
+  border-radius: var(--radius-md);
+  background: var(--bg-surface);
+  box-shadow: inset 0 0 0 1px var(--line-micro);
+  text-align: left;
+  font-size: 13px;
+}
+
+.relic-card strong {
+  font-size: 15px;
+}
+
+.relic-card span {
+  color: var(--text-secondary);
+}
+
+.relic-card[aria-pressed='true'] {
+  background: var(--accent-active-soft);
+  box-shadow: inset 0 0 0 2px var(--accent-active);
+}
+
+.relic-card:disabled {
+  opacity: 0.5;
+}
+
+.loadout__slots {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.loadout__slot {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 2px;
+  min-height: 72px;
+  border-radius: var(--radius-md);
+  background: var(--bg-surface);
+  box-shadow: inset 0 0 0 1px var(--line-micro);
+  font-size: 13px;
+}
+
+.loadout__slot--empty {
+  background: none;
+  color: var(--text-secondary);
+}
+
+.loadout__slot button {
+  min-width: 40px;
+  height: 36px;
+}
+
+.loadout__slot button:disabled {
+  opacity: 0.25;
+}
+
+.campaign-card {
+  box-shadow: var(--shadow-sm), inset 0 0 0 2px var(--mark-o-soft);
+}
+
+.campaign-card:hover {
+  box-shadow: var(--shadow-sm), inset 0 0 0 2px var(--mark-o);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .score__step,
+  .score__total {
+    animation: none;
+  }
+}
