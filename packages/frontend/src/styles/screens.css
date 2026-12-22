@@ -4,11 +4,18 @@
 
 .home {
   flex: 1 1 auto;
+  /* Telas baixas: rola em vez de cortar o botão de jogar. */
+  min-height: 0;
+  overflow-y: auto;
   display: flex;
   flex-direction: column;
   justify-content: space-between;
   gap: 14px;
   padding: 8px 0;
+}
+
+.home > * {
+  flex: none;
 }
 
 .home__topbar {

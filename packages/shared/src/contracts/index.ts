@@ -38,6 +38,20 @@ export { MATCH_TERMINATIONS, MatchTerminationSchema, endingFromOnline } from './
 export type { MatchEnding, MatchKind, MatchMeta, MatchRecord, MatchTermination } from './match-record';
 export { PUZZLE_LEVELS, isPuzzleLevel } from './puzzle';
 export type { Puzzle, PuzzleLevel, PuzzleRunState, PuzzleRunStatus } from './puzzle';
+export { RELIC_IDS, TECHNIQUE_IDS } from './battle';
+export type {
+  BattleConfig,
+  BattleEngine,
+  BattleEvent,
+  BattlePhase,
+  BattleState,
+  HitKind,
+  RelicId,
+  ScoredHit,
+  ScoreStep,
+  TechniqueId,
+  TechniqueUse,
+} from './battle';
 export type { AiRequest, AiResponse, AiPort } from './ai-worker';
 export type {
   MatchMode,

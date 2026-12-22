@@ -15,6 +15,7 @@ import type {
 import { DEFAULT_TIME_CONTROL, type TimeControlId } from '@ttt/shared/contracts';
 import type { Move, Player } from '@ttt/shared/domain';
 import { createSynth } from './audio/synth';
+import { CampaignCard, useCampaignRoute } from './battle/Campaign';
 import { createPlatform } from './platform/create-platform';
 import { GameScreen } from './screens/GameScreen';
 import { HomeScreen, type HomeMode } from './screens/HomeScreen';
@@ -94,6 +95,7 @@ export function App(props: AppProps = {}) {
   const online = useOnlineApp({ synth, haptics, onInvalid: () => invalidRef.current(), showOnline });
   const replay = useReplayRoute();
   const puzzles = usePuzzleRoute(window.localStorage);
+  const campaign = useCampaignRoute();
 
   const isCompact = useIsCompactViewport();
   const effectiveInputMode = isCompact ? prefs.mobileInputMode : 'direct';
@@ -102,6 +104,7 @@ export function App(props: AppProps = {}) {
   useEffect(() => {
     return platform.onHardwareBack(() => {
       if (replay.record !== null) return (replay.close(), true);
+      if (campaign.active) return (campaign.close(), true);
       if (puzzles.session !== null) return (puzzles.close(), true);
       if (showTutorial) return (setShowTutorial(false), true);
       if (showSettings !== false) return (setShowSettings(false), true);
@@ -112,7 +115,7 @@ export function App(props: AppProps = {}) {
       }
       return false;
     });
-  }, [platform, showTutorial, showSettings, screen, online.flow, replay.record, replay.close, puzzles.session, puzzles.close]);
+  }, [platform, showTutorial, showSettings, screen, online.flow, replay.record, replay.close, puzzles.session, puzzles.close, campaign.active, campaign.close]);
 
   const updatePrefs = useCallback(
     (patch: Partial<UserPreferences>) => {
@@ -223,7 +226,7 @@ export function App(props: AppProps = {}) {
       {screen === 'home' ? (
         <HomeScreen
           mode={special ?? setupMode}
-          daily={<DailyCard puzzle={puzzles.daily} status={puzzles.dailyStatus} streak={puzzles.streak} onPlay={puzzles.openDaily} />}
+          daily={<><CampaignCard onOpen={campaign.open} /><DailyCard puzzle={puzzles.daily} status={puzzles.dailyStatus} streak={puzzles.streak} onPlay={puzzles.openDaily} /></>}
           puzzles={<TrainingPanel level={puzzles.level} progress={puzzles.progress} onLevel={puzzles.setLevel} onTrain={puzzles.openTraining} />}
           timeControl={timeControl}
           onTimeControlChange={setTimeControl}
@@ -288,7 +291,7 @@ export function App(props: AppProps = {}) {
           onReplay={() => replay.open(recordFromLocal(snapshot, dayOf(new Date())))}
         />
       ) : null}
-      <Layers replay={replay} puzzles={puzzles} inputMode={effectiveInputMode} synth={synth} haptics={haptics} />
+      <Layers replay={replay} puzzles={puzzles} campaign={campaign} ai={aiPort} inputMode={effectiveInputMode} synth={synth} haptics={haptics} />
     </div>
     </SkinProvider>
   );
