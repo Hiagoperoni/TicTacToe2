@@ -1,9 +1,10 @@
 /** Entrada da campanha (SPEC-018 I2 · SPEC-023): caderno, tinta e regras, antes de o mapa abrir. */
 
-import { useState } from 'react';
+import { useContext, useState } from 'react';
 import { STAGE_COUNT, type Progress } from '@ttt/shared/contracts';
 import { RUN_CONFIG, runEngine as engine } from '@ttt/shared/run';
 import { progressEngine } from '@ttt/shared/progress';
+import { Lessons } from '../lessons/lesson-book';
 import { SettingsButton } from '../app/SettingsButton';
 import { useT } from '../i18n/use-i18n';
 import { useScreenFocus } from '../a11y/focus';
@@ -25,6 +26,7 @@ export interface RunPathProps {
 export function RunPath({ progress, onBack, onStart, onStory }: RunPathProps) {
   const t = useT();
   const screen = useScreenFocus<HTMLElement>();
+  const book = useContext(Lessons);
   const [choice, setChoice] = useState<Choice>(() => {
     const notebook = lastNotebook(progress);
     return { notebook, ink: progressEngine.topInk(progress, notebook) };
@@ -65,6 +67,11 @@ export function RunPath({ progress, onBack, onStart, onStory }: RunPathProps) {
           </section>
           <PagesRead progress={progress} />
           <button type="button" className="text-btn" data-testid="story-replay" onClick={onStory}>{t('story.replay')}</button>
+          {book === null ? null : book.seen.length === 0 ? (
+            <p className="run-lessons" role="status" data-testid="lessons-on">{t('lesson.on')}</p>
+          ) : (
+            <button type="button" className="text-btn" data-testid="lessons-replay" onClick={book.restart}>{t('lesson.replay')}</button>
+          )}
         </div>
         {/* Filho direto do caderno: assim fica à vista desde o topo, no celular. */}
         <div className="run-actions">

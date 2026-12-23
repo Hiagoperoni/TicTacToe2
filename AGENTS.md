@@ -48,6 +48,7 @@ packages/frontend/    Presentation — roda no navegador
   src/characters/     Dona Ana e inimigos em pixel art (SPEC-017)
   src/items/          itens da loja em pixel art 16×16 (SPEC-020)
   src/story/          abertura e falas (SPEC-017)
+  src/lessons/        tutorial da História: lições, quando aparecem e onde ficam (SPEC-026)
   src/pixel/          paleta, letra, cenário e logo em pixel art (SPEC-022)
   src/home/           páginas do caderno na entrada (SPEC-022)
   src/a11y/           diálogo, camada, foco e avisos para leitor de tela
@@ -138,6 +139,7 @@ tsconfig.json         paths @ttt/shared/* · include de packages/*
 - [x] **Passo 19 — SPEC-023 mapa em ilhas, lacaios e lojas variadas** (ADR-020) — falta o dono jogar 3 runs (§7)
 - [x] **Passo 20 — SPEC-024 controle de combo na loja** — falta o dono jogar 3 campanhas (§7)
 - [x] **Passo 21 — SPEC-025 skins refeitas em pixel art, escolhas com tinta e Ajustes na História** — falta o dono jogar com cada skin (§5)
+- [x] **Passo 22 — SPEC-026 tutorial da História, uma lição por vez** — falta o dono jogar do começo (§5)
 - [ ] Depois do jogo pronto: 3 DLCs (a 1ª, Elementos) e modo impossível contra IA — só anotado em `docs/specs/base/09-ideias-para-depois.md`
 - [ ] Pie Rule, relógio Fischer e variantes (bases 01/03/05)
 - [ ] Economia F2P e pagamentos (bases 04, 06) — após multiplayer

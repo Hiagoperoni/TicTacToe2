@@ -5,6 +5,8 @@ import { SHEET_IDS, TECHNIQUE_IDS, type RunState } from '@ttt/shared/contracts';
 import { slotsUsed } from '@ttt/shared/battle';
 import { runEngine as engine } from '@ttt/shared/run';
 import { relicLines, relicName, sheetName, sheetText, supplyText } from '../i18n/names';
+import { Coach } from '../lessons/Coach';
+import { shopLessons } from '../lessons/lessons';
 import { SettingsButton } from '../app/SettingsButton';
 import { useT } from '../i18n/use-i18n';
 import { announce } from '../a11y/announcer';
@@ -38,6 +40,7 @@ export function Shop({ run, onAct, onBack, onFeedback }: ShopProps) {
     return why === 'slots' && !canSell ? 'full' : why;
   };
   const techniques = TECHNIQUE_IDS.filter((id) => loadout.techniques[id].uses > 0);
+  const sold = offers.filter((o) => o.sold).length;
   const learned = SHEET_IDS.filter((id) => sheets[id] > 0);
   // Vale o combo de quando as cartas foram sorteadas: comprar não muda o que já está à venda.
   const sharp = useMemo(() => engine.combo(run).sharp, [run.rerolls]);
@@ -168,6 +171,9 @@ export function Shop({ run, onAct, onBack, onFeedback }: ShopProps) {
           </section>
         )}
       </section>
+
+      {/* Uma compra abre um momento novo: a lição seguinte espera por ela. */}
+      <Coach moment={`${run.place.stage}-${run.place.trail.length}-${sold}`} limit={sold === 0 ? 2 : 1} lessons={shopLessons(run)} />
 
       <footer className="shop-next">
         <button type="button" className="primary-btn" data-testid="leave-shop" onClick={() => act('change', engine.leaveShop)}>{t('shop.go')}</button>

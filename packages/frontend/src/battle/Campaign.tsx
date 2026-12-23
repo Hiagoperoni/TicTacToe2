@@ -11,6 +11,7 @@ import { PixelSprite } from '../characters/PixelSprite';
 import { Layer } from '../a11y/Layer';
 import { useT } from '../i18n/use-i18n';
 import { PosterArt } from '../pixel/PosterArt';
+import { Lessons, useLessonBook } from '../lessons/lesson-book';
 import { MapScreen } from '../run/MapScreen';
 import { Reward } from '../run/Reward';
 import { RunEnd } from '../run/RunEnd';
@@ -84,6 +85,7 @@ export function CampaignLayer({ ai, inputMode, pace, synth, haptics, onClose }: 
   const t = useT();
   const session = useRun();
   const { run, settled } = session;
+  const book = useLessonBook();
   /** Fora do mapa: lutando ou na loja, conforme a run. */
   const [playing, setPlaying] = useState(false);
   /** Só antes da primeira campanha: quem retoma uma run vai direto ao jogo. */
@@ -131,6 +133,7 @@ export function CampaignLayer({ ai, inputMode, pace, synth, haptics, onClose }: 
     );
 
   return (
+    <Lessons.Provider value={book}>
     <Layer className="puzzle-layer">
       {run === null ? (
         <>
@@ -163,5 +166,6 @@ export function CampaignLayer({ ai, inputMode, pace, synth, haptics, onClose }: 
         />
       )}
     </Layer>
+    </Lessons.Provider>
   );
 }
