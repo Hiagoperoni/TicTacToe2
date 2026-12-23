@@ -14,7 +14,9 @@ function inkX(g, x, y, size, thick) {
   const arms = (dx, dy, t, c) => { for (let i = 0; i <= size - thick; i++) { put(g, x + dx + i, y + dy + i, t, t, c); put(g, x + dx + size - thick - i, y + dy + i, t, t, c); } };
   arms(1, 1, thick, 'e');
   arms(0, 0, thick, 'k');
-  arms(0, 0, 1, 'l');
+  // O veio passa pelo miolo de cada braço (espessura ímpar), como no logo.
+  const core = (thick - 1) / 2;
+  for (let i = 0; i <= size - thick; i++) { put(g, x + core + i, y + core + i, 1, 1, 'l'); put(g, x + size - thick - i + core, y + core + i, 1, 1, 'l'); }
   put(g, x + 1, y + size, 2, 2, 'k');
   put(g, x + size - 3, y + size, 2, 4, 'k');
 }
@@ -32,7 +34,7 @@ const cover = () => {
   for (let y = 2; y < N - 2; y++) for (let x = 2; x < N - 2; x++) g[y][x] = inner[y][x];
   put(g, 2, N - 3, N - 4, 1, 'e');
   put(g, N - 3, 2, 1, N - 4, 'e');
-  inkX(g, 7, 6, 18, 4);
+  inkX(g, 7, 5, 19, 5);
   return g;
 };
 /** Folha até a borda: o aparelho recorta em círculo ou gota. */

@@ -3,7 +3,7 @@
  * motivo para voltar amanhã) e painel de Treino por nível.
  */
 
-import { PUZZLE_LEVELS, type Puzzle, type PuzzleLevel } from '@ttt/shared/contracts';
+import { PUZZLE_LEVELS, type PuzzleLevel } from '@ttt/shared/contracts';
 import { PUZZLE_PACK, puzzlesOfLevel } from '@ttt/shared/puzzles';
 import { PixelSprite } from '../characters/PixelSprite';
 import { MENU_ART } from '../items/menu';
@@ -11,21 +11,17 @@ import { useT } from '../i18n/use-i18n';
 import type { DailyResult, PuzzleProgress } from './progress';
 
 export interface DailyCardProps {
-  readonly puzzle: Puzzle;
   readonly status: 'new' | DailyResult;
   readonly streak: number;
   readonly onPlay: () => void;
 }
 
-export function DailyCard({ puzzle, status, streak, onPlay }: DailyCardProps) {
+export function DailyCard({ status, streak, onPlay }: DailyCardProps) {
   const t = useT();
   return (
-    <button type="button" className="menu-item menu-item--daily" data-testid="daily-card" data-status={status} onClick={onPlay}>
+    <button type="button" className="menu-item menu-item--small menu-item--daily" data-testid="daily-card" data-status={status} onClick={onPlay}>
       <PixelSprite sprite={MENU_ART.daily} pose="item" className="menu-item__art" />
-      <strong className="menu-item__title">{t('puzzles.daily')}</strong>
-      <span className="menu-item__meta">
-        {t(`puzzles.level.${puzzle.winIn}`)} · {t('puzzles.winIn', { n: puzzle.winIn })}
-      </span>
+      <span>{t('puzzles.daily')}</span>
       <span className="menu-item__meta">
         <span data-testid="daily-status">{t(`puzzles.status.${status}`)}</span>
         {streak > 0 ? <> · <span data-testid="daily-streak">{t('puzzles.streak', { n: streak })}</span></> : null}

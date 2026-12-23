@@ -227,7 +227,8 @@
 
 /* ——— Tabuleiro no papel do caderno ——— */
 
-.battle__board[data-notebook] {
+.board-stage[data-notebook],
+.skin-preview[data-notebook] {
   --bleed: calc(var(--u) * 3);
   --frame-out: calc(var(--u) * 4);
   --surface-radius: 0;
@@ -273,54 +274,54 @@
   --threat: var(--px-pink);
 }
 
-.battle__board[data-notebook] .skin-frame {
+.board-stage[data-notebook] .skin-frame {
   display: none;
 }
 
 /* Com destino obrigatório, quem brilha é o quadrante liberado: a luz da janela recua. */
-.battle__board:has(.ttt-quadrant--active) > .page-light {
+.board-stage:has(.ttt-quadrant--active) > .page-light {
   opacity: 0.35;
 }
 
 /* Penumbra: fora da luz o papel escurece, mas a peça continua legível. */
-.battle__board[data-notebook] .ttt-quadrant:not(.ttt-quadrant--playable, .ttt-quadrant--finalized) .ttt-quadrant__grid {
+.board-stage[data-notebook] .ttt-quadrant:not(.ttt-quadrant--playable, .ttt-quadrant--finalized) .ttt-quadrant__grid {
   --q-tint: var(--q-shade);
 }
 
-.battle__board[data-notebook] .ttt-quadrant--active .ttt-quadrant__grid::before {
+.board-stage[data-notebook] .ttt-quadrant--active .ttt-quadrant__grid::before {
   animation: none;
 }
 
-.battle__board[data-notebook] .ttt-mark__px-shadow {
+.board-stage[data-notebook] .ttt-mark__px-shadow {
   display: none;
 }
 
-.battle__board[data-notebook] .ttt-mark {
+.board-stage[data-notebook] .ttt-mark {
   stroke: none;
 }
 
-.battle__board[data-notebook] .ttt-quadrant--focused {
+.board-stage[data-notebook] .ttt-quadrant--focused {
   box-shadow: inset 0 0 0 calc(var(--u) * 2) var(--px-gold2);
 }
 
 /* Quadrante ampliado: o topo e o aviso usam a largura toda, não a do quadrante; assim a
    frase de confirmar cabe em duas linhas e nunca entra embaixo do painel. */
-.battle .ttt-board--focused {
+:is(.battle, .desk) .ttt-board--focused {
   --focus-chrome: 142px;
 }
 
-.battle .ttt-board--focused .ttt-focus-top {
+:is(.battle, .desk) .ttt-board--focused .ttt-focus-top {
   width: max(100%, min(100cqw, 300px));
 }
 
-.battle .ttt-board--focused .ttt-board__bar {
+:is(.battle, .desk) .ttt-board--focused .ttt-board__bar {
   flex: none;
   width: 100cqw;
   margin-top: 0;
   text-align: center;
 }
 
-.battle .ttt-board__hint {
+:is(.battle, .desk) .ttt-board__hint {
   padding: 3px 10px;
   border: 0;
   border-radius: 0;
@@ -328,7 +329,7 @@
   color: var(--px-paper);
 }
 
-.battle .ttt-board__hint[data-free='true'] {
+:is(.battle, .desk) .ttt-board__hint[data-free='true'] {
   color: var(--px-gold);
 }
 
@@ -672,12 +673,12 @@
 
 /* ——— Janelas: uma folha do caderno ——— */
 
-:is(.battle .modal-backdrop, .modal-backdrop:has(> .story)) {
+.modal-backdrop {
   background: rgb(23 17 31 / 0.72);
   backdrop-filter: none;
 }
 
-:is(.battle .modal-card, .modal-card.story) {
+.modal-card {
   color: var(--px-ink);
   border: calc(var(--u) * 3) solid var(--px-red2);
   border-radius: 0;
@@ -685,7 +686,7 @@
   box-shadow: calc(var(--u) * 2) calc(var(--u) * 3) 0 var(--px-night0);
 }
 
-:is(.battle, .story) .modal-card__title {
+.modal-card__title {
   font-family: var(--font-pixel);
   font-size: calc(var(--u) * 8);
   font-weight: 400;
@@ -694,7 +695,7 @@
   text-transform: uppercase;
 }
 
-.battle .result-stat {
+.result-stat {
   border-radius: 0;
 }
 
@@ -711,7 +712,7 @@
 }
 
 /* Escritas sem letra de pixel: título em corpo comum. */
-:is(:lang(zh), :lang(ko), :lang(ja), :lang(ru), :lang(am), :lang(ar), :lang(fa), :lang(he), :lang(hi)) :is(.battle, .story) :is(.modal-card__title, .boss__line h2) {
+:is(:lang(zh), :lang(ko), :lang(ja), :lang(ru), :lang(am), :lang(ar), :lang(fa), :lang(he), :lang(hi)) :is(.modal-card__title, .boss__line h2, .desk__title) {
   font-size: calc(var(--u) * 4 + 8px);
   font-weight: 800;
 }
@@ -727,12 +728,12 @@
 
 /* Tela baixa em pé: o quadrante aceso já diz onde jogar, então a dica escrita cede o lugar. */
 @media (max-height: 480px), (max-height: 740px) and (orientation: portrait) {
-  .battle__board .ttt-board:not(.ttt-board--focused) {
+  .board-stage .ttt-board:not(.ttt-board--focused) {
     width: min(calc(100cqh - (var(--bleed) + var(--frame-out)) * 2), calc(100cqw - (var(--bleed) + var(--frame-out)) * 2), 640px);
     gap: 0;
   }
 
-  .battle__board .ttt-board:not(.ttt-board--focused) .ttt-board__bar {
+  .board-stage .ttt-board:not(.ttt-board--focused) .ttt-board__bar {
     position: absolute;
     width: 1px;
     height: 1px;
@@ -744,11 +745,11 @@
 
 /* Ampliado em tela baixa: voltar e mini-mapa vão para os lados, e a altura fica com o quadrante. */
 @media (max-height: 740px) and (orientation: portrait) {
-  .battle .ttt-board--focused {
+  :is(.battle, .desk) .ttt-board--focused {
     width: min(calc(100cqh - 66px), calc(100cqw - 144px), 640px);
   }
 
-  .battle .ttt-board--focused .ttt-focus-top {
+  :is(.battle, .desk) .ttt-board--focused .ttt-focus-top {
     position: absolute;
     top: 0;
     left: calc(50% - 50cqw);
@@ -757,12 +758,12 @@
     pointer-events: none;
   }
 
-  .battle .ttt-board--focused .ttt-focus-top > * {
+  :is(.battle, .desk) .ttt-board--focused .ttt-focus-top > * {
     pointer-events: auto;
   }
 
   /* Só a seta; o nome do botão continua para o leitor de tela. */
-  .battle .ttt-focus-top .icon-btn {
+  :is(.battle, .desk) .ttt-focus-top .icon-btn {
     width: 48px;
     min-width: 0;
     min-height: 44px;
@@ -771,7 +772,7 @@
     font-size: 0;
   }
 
-  .battle .ttt-focus-top .back-arrow {
+  :is(.battle, .desk) .ttt-focus-top .back-arrow {
     font-size: 18px;
   }
 }

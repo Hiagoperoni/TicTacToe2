@@ -11,6 +11,8 @@ import { useT } from '../i18n/use-i18n';
 import { useScreenFocus } from '../a11y/focus';
 import { replayUrl, type ShareEnv, type ShareOutcome } from '../replay/share-replay';
 import { useReplayCursor, type CursorAction, type TimerPort } from '../replay/use-replay';
+import { AtticScene } from '../pixel/AtticScene';
+import { Sheet, useSheet } from '../pixel/Sheet';
 import { Board } from '../ui/board';
 import { Icon, type IconId } from '../ui/icons';
 import { MoveList } from '../ui/move-list';
@@ -30,6 +32,7 @@ const noop = () => undefined;
 
 export function ReplayScreen({ record, shareEnv, onShare, onCopyPgn, onBack, timers }: ReplayScreenProps) {
   const t = useT();
+  const sheet = useSheet();
   const screen = useScreenFocus<HTMLElement>();
   const replay = useMemo(() => buildReplay(record), [record]);
   const frames = replay.ok ? replay.value.frames : [];
@@ -52,8 +55,9 @@ export function ReplayScreen({ record, shareEnv, onShare, onCopyPgn, onBack, tim
 
   if (!replay.ok) {
     return (
-      <section className="replay" data-testid="replay-screen">
-        <p className="replay__error" role="alert">{t('replay.broken')}</p>
+      <section className="desk desk--broken px-ui" data-testid="replay-screen">
+        <AtticScene scene="desk" />
+        <p className="replay__error plank" role="alert">{t('replay.broken')}</p>
         <button type="button" className="secondary-btn" onClick={onBack}>{t('common.back')}</button>
       </section>
     );
@@ -77,12 +81,13 @@ export function ReplayScreen({ record, shareEnv, onShare, onCopyPgn, onBack, tim
   );
 
   return (
-    <section ref={screen} tabIndex={-1} data-screen className="replay" data-testid="replay-screen" aria-label={t('replay.title')}>
+    <section ref={screen} tabIndex={-1} data-screen className="desk desk--replay px-ui" data-testid="replay-screen" aria-label={t('replay.title')}>
+      <AtticScene scene="desk" />
       <header className="replay__hud">
         <button type="button" className="icon-btn icon-btn--square" aria-label={t('common.back')} data-testid="replay-back" onClick={onBack}>
           <Icon id="menu" />
         </button>
-        <div className="replay__title">
+        <div className="replay__title plank">
           <h2>{t('replay.title')}</h2>
           <p data-testid="replay-players">
             <span className="replay__x">{record.meta.x}</span> × <span className="replay__o">{record.meta.o}</span> · <span data-testid="replay-result">{resultText}</span>
@@ -90,7 +95,7 @@ export function ReplayScreen({ record, shareEnv, onShare, onCopyPgn, onBack, tim
         </div>
       </header>
 
-      <div className="replay__status" role="status" data-testid="replay-status">
+      <div className="replay__status plank" role="status" data-testid="replay-status">
         <strong>{total === 0 ? t('replay.start') : t('replay.step', { k: cursor.index, n: total })}</strong>
         <span>
           {frame.move !== null && frame.player !== null && frame.dan !== null
@@ -101,11 +106,11 @@ export function ReplayScreen({ record, shareEnv, onShare, onCopyPgn, onBack, tim
         </span>
       </div>
 
-      <div className="board-stage replay__board">
-        <Board state={frame.state} disabled lastMove={frame.move} onPlay={noop} hintMode={cursor.index === total && ending !== null ? 'none' : 'replay'} />
+      <div className="board-stage" data-notebook={sheet}>
+        <Sheet><Board state={frame.state} disabled lastMove={frame.move} onPlay={noop} hintMode={cursor.index === total && ending !== null ? 'none' : 'replay'} /></Sheet>
       </div>
 
-      <div className="replay__controls" dir="ltr">
+      <div className="replay__controls plank" dir="ltr">
         {control('first', 'first', t('replay.first'), cursor.index === 0)}
         {control('prev', 'prev', t('replay.prev'), cursor.index === 0)}
         {control('toggle', cursor.playing ? 'pause' : 'play', cursor.playing ? t('replay.pause') : t('replay.play'), total === 0)}

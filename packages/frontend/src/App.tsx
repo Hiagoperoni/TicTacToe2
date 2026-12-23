@@ -227,7 +227,7 @@ export function App(props: AppProps = {}) {
           mode={special ?? setupMode}
           locked={props.locked ?? LOCKED_MODES}
           campaign={<CampaignCard onOpen={campaign.open} />}
-          daily={<DailyCard puzzle={puzzles.daily} status={puzzles.dailyStatus} streak={puzzles.streak} onPlay={puzzles.openDaily} />}
+          daily={<DailyCard status={puzzles.dailyStatus} streak={puzzles.streak} onPlay={puzzles.openDaily} />}
           puzzles={<TrainingPanel level={puzzles.level} progress={puzzles.progress} onLevel={puzzles.setLevel} onTrain={puzzles.openTraining} />}
           timeControl={timeControl}
           onTimeControlChange={setTimeControl}

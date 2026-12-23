@@ -5,7 +5,7 @@
 
 import type { Player } from '@ttt/shared/domain';
 import { formatClock, isLowTime } from './clock-display';
-import { Mark } from './marks';
+import { Face, PieceTile } from '../pixel/Sheet';
 
 export interface PlayerClockProps {
   readonly player: Player;
@@ -14,19 +14,24 @@ export interface PlayerClockProps {
   readonly ms: number;
   readonly active: boolean;
   readonly testId: string;
+  /** Lado da mesa: decide onde a placa fica. */
+  readonly side: 'me' | 'them';
+  /** Retrato; pessoa do outro lado não tem, só a peça. */
+  readonly face?: 'me' | 'computer' | undefined;
 }
 
-export function PlayerClock({ player, name, badge, ms, active, testId }: PlayerClockProps) {
+export function PlayerClock({ player, name, badge, ms, active, testId, side, face }: PlayerClockProps) {
   const mark = player === 1 ? 'X' : 'O';
   const low = isLowTime(ms);
   return (
     <div
-      className={`player-clock player-clock--${mark.toLowerCase()}${active ? ' player-clock--active' : ''}${low ? ' player-clock--low' : ''}`}
+      className={`player-clock plank player-clock--${side} player-clock--${mark.toLowerCase()}${active ? ' player-clock--active' : ''}${low ? ' player-clock--low' : ''}`}
       data-testid={testId}
       data-active={active}
     >
-      <span className="player-clock__mark" aria-hidden="true">
-        <Mark id={mark} />
+      <span className="player-clock__faces" aria-hidden="true">
+        {face === undefined ? null : <Face who={face} className="player-clock__face" />}
+        <PieceTile mark={mark} />
       </span>
       <span className="player-clock__name">
         {name}

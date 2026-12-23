@@ -18,7 +18,7 @@ describe('SPEC-022 etapa 2: entrada', () => {
     render(<App locked={[]} ai={new FakeAi()} />);
     expect(document.querySelector('.notebook button')!.getAttribute('data-testid')).toBe('campaign-card');
     // Título à vista mesmo com campanha salva, e o clássico logo depois.
-    expect(Array.from(document.querySelectorAll('.notebook button'), (b) => b.getAttribute('data-testid')).slice(0, 3)).toEqual(['campaign-card', 'open-classic', 'daily-card']);
+    expect(Array.from(document.querySelectorAll('.notebook button'), (b) => b.getAttribute('data-testid')).slice(0, 3)).toEqual(['campaign-card', 'open-classic', 'open-online']);
     expect(screen.getByTestId('campaign-card').textContent).toContain('Campanha');
     click('campaign-card');
     expect(screen.getByTestId('run-path')).toBeTruthy();
@@ -54,8 +54,14 @@ describe('SPEC-022 etapa 2: entrada', () => {
 });
 
 describe('SPEC-022 §2.10: modos trancados', () => {
-  it.each([['classic', 'Jogo clássico'], ['daily', 'Desafio do dia'], ['online', 'Online'], ['puzzles', 'Puzzles']])('%s mostra o cadeado, avisa "Em breve" e não abre', (id, name) => {
+  it('com o layout novo, nenhum modo fica trancado', () => {
     render(<App ai={new FakeAi()} />);
+    expect(document.querySelector('.menu-item--locked')).toBeNull();
+    for (const id of ['open-classic', 'open-online', 'daily-card', 'open-puzzles']) expect(screen.getByTestId(id)).toBeTruthy();
+  });
+
+  it.each([['classic', 'Jogo clássico'], ['daily', 'Desafio do dia'], ['online', 'Online'], ['puzzles', 'Puzzles']])('%s mostra o cadeado, avisa "Em breve" e não abre', (id, name) => {
+    render(<App locked={['classic', 'daily', 'online', 'puzzles']} ai={new FakeAi()} />);
     const door = screen.getByTestId(`locked-${id}`);
     expect(screen.queryByTestId(id === 'daily' ? 'daily-card' : `open-${id}`)).toBeNull();
     expect([door.getAttribute('aria-disabled'), door.tabIndex, door.textContent]).toEqual(['true', 0, `${name}, Em breve`]);

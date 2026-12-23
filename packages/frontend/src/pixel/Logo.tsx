@@ -22,7 +22,12 @@ function inkRows(): readonly string[] {
   };
   arms(4, 2, 's', THICK);
   arms(2, 0, 'k', THICK);
-  arms(2, 0, 'l', 1);
+  // O veio passa pelo miolo de cada braço: os dois se cruzam no centro do X.
+  const core = (THICK - 1) / 2;
+  for (let i = 0; i <= ARM - THICK; i++) {
+    put(2 + core + i, core + i, 1, 1, 'l');
+    put(2 + ARM - THICK - i + core, core + i, 1, 1, 'l');
+  }
   for (const [x, y, w, h] of [[3, 34, 3, 5], [30, 34, 3, 8], [34, 34, 2, 4], [38, 2, 2, 2], [0, 28, 2, 2], [39, 25, 3, 3]] as const) put(x, y, w, h, 'k');
   return grid.map((row) => row.join(''));
 }

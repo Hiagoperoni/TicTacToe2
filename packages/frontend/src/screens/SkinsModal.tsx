@@ -29,8 +29,8 @@ export interface SkinsModalProps {
 
 function Preview({ skin, colors, only }: { readonly skin: SkinId; readonly colors: PieceColors; readonly only?: 'x' | 'o' }) {
   return (
-    <span className="skin-preview" data-skin={skin} style={tintVars(skin, colors) as CSSProperties} aria-hidden="true">
-      <SkinScope skin={skin}>
+    <span className="skin-preview" data-skin={skin} data-notebook={skin === 'classic' ? 'true' : undefined} style={tintVars(skin, colors) as CSSProperties} aria-hidden="true">
+      <SkinScope skin={skin === 'classic' ? 'pixel' : skin}>
         {only !== 'o' ? (
           <span className="skin-preview__piece skin-preview__piece--x"><Mark id="X" seed={1} /></span>
         ) : null}
