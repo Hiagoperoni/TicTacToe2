@@ -169,6 +169,7 @@ A etapa 5 corre em paralelo com 1 a 4; a 6 usa um exemplo do contrato até ela c
 - A conta do golpe nunca tapa o tabuleiro. No celular aparece um passo por vez, e a conta inteira fica no painel em seguida; no PC, a lista completa.
 - Apanhar mostra uma moldura vermelha nas bordas; não há clarão em tela cheia.
 - Em tela baixa, a frase que diz onde jogar sai da vista (continua para leitor de tela) e o tabuleiro cresce.
+- No quadrante ampliado, o aviso de confirmar usa a largura toda da tela; em tela baixa, voltar e mini-mapa ficam aos lados.
 
 ## 5. Como saber se deu certo
 
