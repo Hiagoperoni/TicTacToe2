@@ -4,6 +4,7 @@ import { useState } from 'react';
 import { STAGE_COUNT, type Progress } from '@ttt/shared/contracts';
 import { RUN_CONFIG, runEngine as engine } from '@ttt/shared/run';
 import { progressEngine } from '@ttt/shared/progress';
+import { SettingsButton } from '../app/SettingsButton';
 import { useT } from '../i18n/use-i18n';
 import { useScreenFocus } from '../a11y/focus';
 import { ItemIcon, type ItemId } from '../items/ItemIcon';
@@ -44,6 +45,7 @@ export function RunPath({ progress, onBack, onStart, onStory }: RunPathProps) {
           <Icon id="menu" />
         </button>
         <h2>{t('run.title')}</h2>
+        <SettingsButton />
       </header>
 
       {/* No celular, uma página depois da outra; no PC, o caderno aberto. */}

@@ -19,13 +19,13 @@ import { OnlineFlow } from './online/OnlineFlow';
 import { useOnlineApp } from './online/use-online-app';
 import { useLocalStats } from './session/use-local-stats';
 import { ResultModal } from './screens/ResultModal';
+import { Dialogs, type OpenDialog } from './app/Dialogs';
 import { Layers } from './app/Layers';
+import { OpenSettings } from './app/SettingsButton';
 import { DailyCard, TrainingPanel } from './puzzles/PuzzleHome';
 import { usePuzzleRoute } from './puzzles/use-puzzle-route';
 import { dayOf, recordFromLocal } from './replay/match-record';
 import { useReplayRoute } from './replay/use-replay-route';
-import { SettingsModal } from './screens/SettingsModal';
-import { SkinsModal } from './screens/SkinsModal';
 import { SkinProvider } from './skins/skin-context';
 import { TutorialModal } from './screens/TutorialModal';
 import { useGameSession } from './session/use-game-session';
@@ -69,7 +69,8 @@ export function App(props: AppProps = {}) {
   const [setupDifficulty, setSetupDifficulty] = useState<Difficulty>(prefs.defaultDifficulty);
   const [setupSide, setSetupSide] = useState<Player>(1);
   const [showTutorial, setShowTutorial] = useState(false);
-  const [showSettings, setShowSettings] = useState<false | 'settings' | 'skins'>(false);
+  const [showSettings, setShowSettings] = useState<OpenDialog>(false);
+  const openSettings = useCallback(() => setShowSettings('settings'), []);
   const [resultDismissed, setResultDismissed] = useState(false);
   const [showResult, setShowResult] = useState(false);
   const [shaking, setShaking] = useState(false);
@@ -101,11 +102,11 @@ export function App(props: AppProps = {}) {
 
   useEffect(() => {
     return platform.onHardwareBack(() => {
+      if (showSettings !== false) return (setShowSettings(false), true);
       if (replay.record !== null) return (replay.close(), true);
       if (campaign.active) return (campaign.close(), true);
       if (puzzles.session !== null) return (puzzles.close(), true);
       if (showTutorial) return (setShowTutorial(false), true);
-      if (showSettings !== false) return (setShowSettings(false), true);
       if (screen === 'online') online.flow.cancel();
       if (screen !== 'home') {
         setScreen('home');
@@ -246,7 +247,7 @@ export function App(props: AppProps = {}) {
           onHumanPlayerChange={setSetupSide}
           onStart={startNewMatch}
           onOpenTutorial={() => setShowTutorial(true)}
-          onOpenSettings={() => setShowSettings('settings')}
+          onOpenSettings={openSettings}
           onOpenSkins={() => setShowSettings('skins')}
           onToggleTheme={() => updatePrefs({ theme: prefs.theme === 'light' ? 'dark' : 'light' })}
           onToggleSound={() => updatePrefs({ soundEnabled: !prefs.soundEnabled })}
@@ -273,15 +274,11 @@ export function App(props: AppProps = {}) {
           onUndo={undo}
           onReset={startNewMatch}
           onBackHome={() => setScreen('home')}
-          onOpenSettings={() => setShowSettings('settings')}
+          onOpenSettings={openSettings}
         />
       )}
 
       {showTutorial ? <TutorialModal onClose={() => setShowTutorial(false)} /> : null}
-      {showSettings === 'settings' ? (
-        <SettingsModal prefs={prefs} onUpdate={updatePrefs} onClose={() => setShowSettings(false)} onOpenSkins={() => setShowSettings('skins')} />
-      ) : null}
-      {showSettings === 'skins' ? <SkinsModal prefs={prefs} onUpdate={updatePrefs} onClose={() => setShowSettings(false)} /> : null}
       {screen === 'game' && showResult && !resultDismissed && snapshot.state.status !== 'in_progress' ? (
         <ResultModal
           snapshot={snapshot}
@@ -292,7 +289,10 @@ export function App(props: AppProps = {}) {
           onReplay={() => replay.open(recordFromLocal(snapshot, dayOf(new Date())))}
         />
       ) : null}
-      <Layers replay={replay} puzzles={puzzles} campaign={campaign} ai={aiPort} inputMode={effectiveInputMode} hitPace={prefs.hitPace} synth={synth} haptics={haptics} />
+      <OpenSettings.Provider value={openSettings}>
+        <Layers replay={replay} puzzles={puzzles} campaign={campaign} ai={aiPort} inputMode={effectiveInputMode} hitPace={prefs.hitPace} synth={synth} haptics={haptics} />
+      </OpenSettings.Provider>
+      <Dialogs open={showSettings} prefs={prefs} onUpdate={updatePrefs} onOpen={setShowSettings} />
     </div>
     </SkinProvider>
   );

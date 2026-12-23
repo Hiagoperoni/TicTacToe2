@@ -115,12 +115,6 @@
 .map-choice--elite { --band: var(--px-pink); }
 .map-choice[data-risk='dangerous'] { --band: var(--px-pink); }
 
-.map-choice[aria-checked='true'] {
-  background: var(--px-white);
-  outline: calc(var(--u) * 1.5) solid var(--px-gold);
-  outline-offset: 0;
-}
-
 .map-choice:focus-visible {
   outline: 3px solid var(--px-glow);
   outline-offset: 3px;

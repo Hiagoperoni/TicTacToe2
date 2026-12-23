@@ -7,6 +7,7 @@ import type { EnemyPose, HeroPose, Sprite } from '../characters/types';
 import { HERO } from '../characters/hero';
 import { PixelSprite } from '../characters/PixelSprite';
 import { HEART } from '../pixel/hud-sprites';
+import { SettingsButton } from '../app/SettingsButton';
 import { useT } from '../i18n/use-i18n';
 import { Gold } from '../run/Gold';
 import { ItemIcon } from '../items/ItemIcon';
@@ -72,6 +73,7 @@ export function BossBar({ battle, enemy, about, sprite, pose, plan, life, boardN
         </p>
       </div>
       <button type="button" className="icon-btn icon-btn--square battle__help" aria-label={t('help.open')} data-testid="battle-help-open" onClick={onHelp}>?</button>
+      <SettingsButton />
     </header>
   );
 }

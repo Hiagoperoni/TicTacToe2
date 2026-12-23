@@ -6,6 +6,7 @@ import { BASE_RULES, RISK, RIVALS, pageOf, runEngine as engine } from '@ttt/shar
 import { Dialog } from '../a11y/Dialog';
 import { useScreenFocus } from '../a11y/focus';
 import { foeAbout, inkName } from '../i18n/names';
+import { SettingsButton } from '../app/SettingsButton';
 import { useT } from '../i18n/use-i18n';
 import { AtticScene } from '../pixel/AtticScene';
 import { Icon } from '../ui/icons';
@@ -83,6 +84,7 @@ export function MapScreen({ run, view = engine.view(run), onBack, onChoose, onRe
         <h2 data-testid="map-stage">{page > 0 ? t('run.page', { n: page }) : t('run.step', { stage: run.place.stage + 1, total: STAGE_COUNT })}</h2>
         <Life now={run.life} max={playerLife} />
         <Gold value={run.gold} />
+        <SettingsButton />
       </header>
 
       <div className="notebook map-sheet">

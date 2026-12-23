@@ -69,8 +69,6 @@
 /* O escolhido sai da estante e fica na luz. */
 .nb__books button[aria-checked='true'] {
   transform: translateY(-5px);
-  background: var(--px-glow);
-  box-shadow: 0 0 0 var(--u) var(--px-gold2);
 }
 
 .nb__card {
@@ -202,11 +200,6 @@
 
 .nb__inks [data-locked='true'] {
   color: var(--text-secondary);
-}
-
-.nb__inks [aria-checked='true'] {
-  background: var(--px-glow);
-  box-shadow: 0 0 0 var(--u) var(--px-gold2);
 }
 
 .pages {

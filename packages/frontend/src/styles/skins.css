@@ -1,200 +1,228 @@
 /**
- * Skins do tabuleiro (SPEC-012 A3, ADR-014): só tokens, escopados ao tabuleiro
- * (e à prévia dos Ajustes). Texturas 100% procedurais — gradientes e ruído SVG
- * inline, nenhum arquivo de imagem. Luz no canto superior esquerdo.
+ * Skins do tabuleiro (SPEC-012 · SPEC-025 §2.4): só variáveis, escopadas ao tabuleiro e às prévias.
+ * Superfícies em pixels do jogo (`--tex-*`, desenhadas em `skins/textures.ts`), bordas em `--u` e
+ * animação em quadros. O que é comum às três fica no primeiro bloco; cada skin traz o seu material.
  */
 
-/* ——— Madeira rústica: tábua de carvalho com nós, "#" entalhado fundo,
-       peças em vernizes diferentes (nogueira × mogno) ——— */
-
-[data-skin='wood'] .ttt-board,
-.skin-preview[data-skin='wood'] {
-  --wood-base: linear-gradient(176deg, #d9a96c 0%, #c8955a 50%, #b98549 100%);
-  --bleed: clamp(12px, 3cqmin, 20px);
-  --frame-out: clamp(10px, 3cqmin, 20px);
-  --surface-radius: 10px 16px 12px 18px / 16px 10px 18px 12px;
-  --surface-bg:
-    radial-gradient(130% 100% at 20% 10%, rgb(255 238 205 / 0.3), transparent 55%),
-    radial-gradient(ellipse 9% 4.2% at 76% 21%, rgb(58 26 6 / 0.85) 0 16%, rgb(110 58 20 / 0.55) 24%, transparent 30%, rgb(84 42 12 / 0.38) 38%, transparent 46%, rgb(84 42 12 / 0.26) 58%, transparent 68%),
-    radial-gradient(ellipse 7% 3.2% at 18% 78%, rgb(58 26 6 / 0.8) 0 18%, rgb(110 58 20 / 0.5) 28%, transparent 36%, rgb(84 42 12 / 0.3) 46%, transparent 58%),
-    radial-gradient(ellipse 34% 9% at 74% 21%, rgb(90 45 12 / 0.18), transparent 70%),
-    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='520' height='520'%3E%3Cfilter id='g'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.0025 0.075' numOctaves='5' seed='21'/%3E%3CfeColorMatrix values='0 0 0 0 0.3 0 0 0 0 0.15 0 0 0 0 0.04 0 0 0 2.4 -0.8'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23g)'/%3E%3C/svg%3E"),
-    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='300' height='300'%3E%3Cfilter id='f'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.02 0.6' numOctaves='3' seed='3'/%3E%3CfeColorMatrix values='0 0 0 0 0.25 0 0 0 0 0.12 0 0 0 0 0.03 0 0 0 1.8 -0.8'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23f)'/%3E%3C/svg%3E"),
-    repeating-linear-gradient(90.6deg, rgb(96 50 16 / 0.16) 0 1px, transparent 1px 5px, rgb(96 50 16 / 0.1) 5px 7px, transparent 7px 13px, rgb(96 50 16 / 0.2) 13px 14px, transparent 14px 29px),
-    radial-gradient(140% 120% at 50% 50%, transparent 55%, rgb(60 28 6 / 0.28) 100%),
-    var(--wood-base);
-  --surface-edge:
-    inset 0 2px 0 rgb(255 236 205 / 0.45),
-    inset 0 -4px 0 rgb(70 34 8 / 0.3),
-    inset 3px 0 0 rgb(255 236 205 / 0.12),
-    inset -3px 0 0 rgb(70 34 8 / 0.2),
-    inset 0 0 0 1px rgb(60 28 6 / 0.45);
-  --surface-shadow: 0 3px 5px rgb(46 22 6 / 0.22), 0 22px 36px -18px rgb(46 22 6 / 0.6);
-
-  /* Sulcos: largos, escuros e com o filtro de entalhe (parede na sombra, borda que brilha) */
-  --grid-macro: rgb(48 22 5 / 0.95);
-  --grid-micro: rgb(62 30 8 / 0.78);
-  --grid-micro-active: rgb(40 16 2 / 0.95);
-  --grid-macro-width: clamp(6px, 1.7cqmin, 10px);
-  --grid-micro-width: clamp(2.5px, 0.7cqmin, 4px);
-  --grid-filter: url(#ttt-carve);
-  --q-playable: rgb(255 232 160 / 0.2);
-  --lift-shadow: 0 10px 18px -10px rgb(46 22 6 / 0.6), 0 1px 0 rgb(255 240 214 / 0.4);
-  --cell-radius: 50%;
-
-  /* Vernizes nativos; a cor comprada (`--tint-*`) vira verniz tingido (SPEC-013) */
-  --piece-x: var(--tint-x, #3f2616);
-  --piece-o: var(--tint-o, #923a1c);
-  --piece-x-soft: var(--tint-x-soft, rgb(63 38 22 / 0.16));
-  --piece-o-soft: var(--tint-o-soft, rgb(146 58 28 / 0.16));
-  --piece-d: #6e4a2a;
-  --piece-shadow: rgb(46 22 6 / 0.62);
-  --piece-shadow-opacity: 0.75;
-
-  /* Material rígido (skill): ×1,2 de duração, squash curto, quase sem overshoot */
-  --squash-x: 1.05;
-  --squash-y: 0.95;
-  --anim-piece: piece-drop 460ms both;
-  --anim-piece-shadow: shadow-land 460ms 50ms both;
-  --anim-stroke: none;
-  --anim-stamp: stamp-slam 600ms both;
-  --anim-stamp-shadow: shadow-land 600ms 70ms both;
-  --anim-sway: stamp-sway 6.4s var(--ease-float) 900ms infinite alternate;
-}
-
-:root[data-theme='dark'][data-skin='wood'] .ttt-board,
-:root[data-theme='dark'] .skin-preview[data-skin='wood'] {
-  --wood-base: linear-gradient(176deg, #c49158 0%, #b37f46 50%, #a3723c 100%);
-  --surface-shadow: 0 3px 5px rgb(0 0 0 / 0.4), 0 22px 36px -16px rgb(0 0 0 / 0.75);
-}
-
-/* Verniz: brilho especular no topo da peça (por cima de qualquer cor comprada) */
-.ttt-mark--wood {
-  filter: drop-shadow(0 0.5px 0 rgb(255 240 210 / 0.35));
-}
-
-/* ——— Pixel Art: tela de fliperama, sprites 8×8, quadros discretos ——— */
-
-[data-skin='pixel'] .ttt-board,
-.skin-preview[data-skin='pixel'] {
-  --bleed: clamp(8px, 2.2cqmin, 14px);
-  --surface-radius: 4px;
-  --surface-bg:
-    repeating-linear-gradient(0deg, rgb(255 255 255 / 0.035) 0 1px, transparent 1px 3px),
-    radial-gradient(130% 110% at 50% 35%, #262e5e 0%, #181d3d 70%, #12162f 100%);
-  --surface-edge:
-    inset 0 0 0 3px #0b0e24,
-    inset 0 0 0 6px #353e7e,
-    inset 0 0 0 8px #0b0e24;
-  --surface-shadow: 8px 8px 0 rgb(0 0 0 / 0.24);
-
-  --grid-macro: #8e96ec;
-  --grid-micro: #3b4386;
-  --grid-micro-active: #7ce0ff;
+:is([data-skin='wood'], [data-skin='pixel'], [data-skin='paper']) .ttt-board,
+.skin-preview:is([data-skin='wood'], [data-skin='pixel'], [data-skin='paper']) {
+  --tex: none;
+  --bleed: calc(var(--u) * 5);
+  --frame-out: calc(var(--u) * 4);
+  --surface-radius: 0;
+  --surface-bg: var(--tex) 0 0 / calc(var(--u) * 232) auto, var(--base);
+  --surface-shadow: none;
+  --grid-macro-width: calc(var(--u) * 2);
+  --grid-micro-width: calc(var(--u) * 0.75);
   --grid-cap: square;
   --grid-rendering: crispEdges;
-  --q-playable: rgb(124 224 255 / 0.13);
-  --pulse-ease: steps(2, jump-none);
-  --lift-shadow: 4px 4px 0 rgb(0 0 0 / 0.35);
-  --cell-radius: 0;
-  --fx-shape: square;
-
-  --frame-out: clamp(6px, 1.6cqmin, 10px);
-  --piece-x: var(--tint-x, #4cc2ff);
-  --piece-o: var(--tint-o, #ff6b7a);
-  --piece-x-soft: var(--tint-x-soft, rgb(76 194 255 / 0.16));
-  --piece-o-soft: var(--tint-o-soft, rgb(255 107 122 / 0.16));
-  --piece-d: #8a92b8;
-
-  /* Mecânico: steps(1) segura cada quadro-chave — animação "de cartucho" */
-  --anim-piece: piece-pixel 240ms steps(1, end) both;
-  --anim-piece-shadow: none;
-  --piece-shadow-opacity: 0;
-  --anim-stroke: none;
-  --anim-stamp: stamp-pixel 360ms steps(1, end) both;
-  --anim-stamp-shadow: none;
-  --anim-sway: stamp-bob 1.2s steps(2, jump-none) 900ms infinite alternate;
   --q-radius: 0;
-}
-
-/* ——— Papel e Lápis: folha de caderno, grafite trêmulo, marca-texto ——— */
-
-[data-skin='paper'] .ttt-board,
-.skin-preview[data-skin='paper'] {
-  --paper-base: linear-gradient(172deg, #fffdf6 0%, #f7f1e2 100%);
-  /* Calha à esquerda: a margem vermelha mora nela, fora dos quadrantes */
-  --bleed: clamp(20px, 5cqmin, 32px);
-  --frame-out: clamp(10px, 2.6cqmin, 16px);
-  --margin-x: calc(var(--bleed) * 0.6);
-  --surface-radius: 3px;
-  --surface-rotate: -0.8deg;
-  --surface-bg:
-    linear-gradient(90deg, transparent 0 var(--margin-x), rgb(214 72 72 / 0.42) var(--margin-x) calc(var(--margin-x) + 1.5px), transparent calc(var(--margin-x) + 1.5px)),
-    repeating-linear-gradient(180deg, transparent 0 21px, rgb(72 124 204 / 0.2) 21px 22px),
-    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='200' height='200'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='2' seed='4'/%3E%3CfeColorMatrix values='0 0 0 0 0.4 0 0 0 0 0.36 0 0 0 0 0.3 0 0 0 0.5 -0.18'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E"),
-    var(--paper-base);
-  --surface-edge: inset 0 0 0 1px rgb(0 0 0 / 0.05);
-  --surface-shadow: 0 1px 1px rgb(0 0 0 / 0.08), 0 16px 28px -16px rgb(0 0 0 / 0.38);
-
-  --grid-macro: rgb(48 50 58 / 0.9);
-  --grid-micro: rgb(60 62 72 / 0.48);
-  --grid-micro-active: rgb(36 40 58 / 0.85);
-  --grid-macro-width: clamp(3px, 0.95cqmin, 5px);
-  --grid-filter: url(#ttt-pencil);
-  --q-playable: rgb(255 224 60 / 0.26);
+  --cell-radius: 0;
+  /* Onde não se joga: o quadrante escurece, mas a peça continua legível. */
+  --dim-inactive: 1;
+  --dim-finalized-cells: 0.22;
   --lift: 0px;
-  --lift-shadow: none;
-  --cell-radius: 2px;
-  --q-radius: 3px;
-
-  /* Grafite nativo nas duas peças; cor comprada vira lápis de cor (SPEC-013) */
-  --piece-x: var(--tint-x, #3a3d44);
-  --piece-o: var(--tint-o, #3a3d44);
-  --piece-x-soft: var(--tint-x-soft, rgb(58 61 68 / 0.08));
-  --piece-o-soft: var(--tint-o-soft, rgb(58 61 68 / 0.08));
-  --piece-d: #6d6f78;
-
-  /* Material papel: a peça é desenhada, não cai — traço após traço, como a mão */
-  --anim-piece: piece-press 520ms var(--ease-signature) both;
-  --anim-piece-shadow: none;
+  --lift-shadow: 0 0 0 var(--u) var(--px-glow), 0 0 0 calc(var(--u) * 2.5) var(--px-gold2);
+  --last-move-bg: rgb(240 184 60 / 0.45);
+  --fx-shape: square;
   --piece-shadow-opacity: 0;
-  --anim-stroke: draw-stroke 300ms cubic-bezier(0.45, 0, 0.25, 1) both;
-  --stroke-gap: 240ms;
-  --anim-stamp: piece-press 760ms var(--ease-signature) both;
+  --anim-piece-shadow: none;
+  --anim-stroke: none;
   --anim-stamp-shadow: none;
-  --anim-stamp-stroke: draw-stroke 460ms cubic-bezier(0.45, 0, 0.25, 1) both;
   --anim-sway: none;
 }
 
-:root[data-theme='dark'][data-skin='paper'] .ttt-board,
-:root[data-theme='dark'] .skin-preview[data-skin='paper'] {
-  --paper-base: linear-gradient(172deg, #ece6d5 0%, #ded6c2 100%);
-  --surface-shadow: 0 1px 1px rgb(0 0 0 / 0.3), 0 18px 30px -14px rgb(0 0 0 / 0.7);
-}
-
-/* Traço de grafite: linha principal levemente fosca + risco fantasma deslocado */
-.ttt-mark--paper {
-  stroke-width: 2.5;
-  opacity: 0.92;
-}
-
-.ttt-mark--paper .ttt-mark__sketch {
-  stroke-width: 0.7;
-  opacity: 0.35;
-  transform: translate(0.7px, -0.5px);
-}
-
-.ttt-mark--pixel {
+.ttt-board__grid::before,
+.ttt-quadrant--focused,
+.skin-preview {
   image-rendering: pixelated;
 }
 
-/* No carimbo grande a sombra de 1 pixel vira "pontinhos" em cada degrau da diagonal */
-.ttt-stamp .ttt-mark__px-shadow {
-  display: none;
+/* Na prévia, só um contorno: a espessura da tábua ou do bloco cairia em cima do nome. */
+.skin-preview:not([data-notebook]) {
+  box-shadow: 0 0 0 var(--u) var(--px-ink);
 }
 
-/* ——— Molduras (SPEC-013 R13.6): ornamento fora da área jogável ———
-   Mesmo quadrado da superfície; os ornamentos transbordam dele até --frame-out. */
+/* O aviso desce abaixo da borda. */
+.skin-frame ~ .ttt-board__bar {
+  margin-top: calc(var(--bleed) + var(--u) * 4);
+}
+
+.ttt-mark:not(.ttt-mark--classic) {
+  stroke: none;
+}
+
+:is([data-skin='wood'], [data-skin='pixel'], [data-skin='paper']) :is(.ttt-winline, .ttt-gridlines) {
+  shape-rendering: crispEdges;
+}
+
+.ttt-board:has(.skin-frame) .ttt-quadrant:not(.ttt-quadrant--playable, .ttt-quadrant--finalized) .ttt-quadrant__grid {
+  --q-tint: var(--q-shade);
+}
+
+:is([data-skin='wood'], [data-skin='pixel'], [data-skin='paper']) .ttt-quadrant--active .ttt-quadrant__grid::before {
+  animation: none;
+}
+
+/* ——— Madeira: tábua de carvalho, sulcos entalhados, peças de nogueira e cerejeira ——— */
+
+[data-skin='wood'] .ttt-board,
+.skin-preview[data-skin='wood'] {
+  --tex: var(--tex-wood, none);
+  --base: var(--px-wood);
+  --surface-edge:
+    inset 0 var(--u) 0 var(--px-glow),
+    inset calc(var(--u) * -1) calc(var(--u) * -2) 0 var(--px-wood2),
+    0 0 0 var(--u) var(--px-brown3),
+    0 calc(var(--u) * 3) 0 var(--u) var(--px-brown),
+    0 calc(var(--u) * 4) 0 var(--u) var(--px-brown3),
+    calc(var(--u) * 3) calc(var(--u) * 7) 0 var(--u) rgb(23 17 31 / 0.5);
+  --grid-macro: var(--px-brown3);
+  --grid-micro: var(--px-brown2);
+  --grid-micro-active: var(--px-brown3);
+  /* O lado do sulco que pega luz */
+  --grid-filter: drop-shadow(calc(var(--u) * 0.5) calc(var(--u) * 0.75) 0 rgb(255 230 163 / 0.75));
+  --q-playable: rgb(255 230 163 / 0.5);
+  --q-shade: rgb(87 52 55 / 0.14);
+  --piece-x: var(--tint-x, #3b2233);
+  --piece-o: var(--tint-o, #96301f);
+  --piece-x-soft: var(--tint-x-soft, rgb(58 36 48 / 0.34));
+  --piece-o-soft: var(--tint-o-soft, rgb(150 48 31 / 0.3));
+  --piece-d: var(--px-brown);
+  --anim-piece: wood-knock 420ms steps(1, end) both;
+  --anim-stamp: wood-slam 560ms steps(1, end) both;
+  --burst: var(--px-glow);
+  --burst-2: var(--px-brown);
+  --anim-burst: chips-fall 460ms steps(6, end) 140ms both;
+}
+
+.ttt-board .ttt-mark--wood {
+  filter: drop-shadow(calc(var(--u) * 0.5) calc(var(--u) * 0.75) 0 rgb(58 36 48 / 0.55));
+}
+
+/* ——— Pixel Art: tela de fliperama ——— */
+
+[data-skin='pixel'] .ttt-board,
+.skin-preview[data-skin='pixel'] {
+  --tex: var(--tex-pixel, none);
+  --base: var(--px-night1);
+  --surface-edge:
+    inset 0 0 0 var(--u) var(--px-night0),
+    0 0 0 calc(var(--u) * 2) var(--px-lilac2),
+    0 calc(var(--u) * -1) 0 calc(var(--u) * 2) var(--px-lilac),
+    0 0 0 calc(var(--u) * 3) var(--px-night0),
+    calc(var(--u) * 3) calc(var(--u) * 5) 0 calc(var(--u) * 3) rgb(23 17 31 / 0.55);
+  --grid-macro: #a99cf2;
+  --grid-micro: #4d5799;
+  --grid-micro-active: var(--px-sky);
+  --q-playable: rgb(95 168 216 / 0.3);
+  --q-shade: rgb(23 17 31 / 0.42);
+  --last-move-bg: rgb(240 184 60 / 0.34);
+  --lift-shadow: 0 0 0 var(--u) var(--px-sky), 0 0 0 calc(var(--u) * 2) var(--px-navy);
+  --mini-bg: var(--px-night1);
+  --piece-x: var(--tint-x, #5fd0ff);
+  --piece-o: var(--tint-o, #ff7185);
+  --piece-x-soft: var(--tint-x-soft, rgb(95 208 255 / 0.24));
+  --piece-o-soft: var(--tint-o-soft, rgb(255 113 133 / 0.24));
+  --piece-d: var(--px-silver2);
+  --anim-piece: arcade-in 320ms steps(1, end) both;
+  --anim-stamp: arcade-stamp 640ms steps(1, end) both;
+  --burst: var(--px-white);
+  --burst-2: var(--px-gold);
+  --anim-burst: spark-out 360ms steps(5, end) 60ms both;
+}
+
+/* As linhas da tela, por cima de tudo, e a faixa que desce de tempos em tempos. */
+.skin-frame--pixel::before,
+.skin-frame--pixel::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: repeating-linear-gradient(transparent 0 calc(var(--u) * 2), rgb(23 17 31 / 0.09) 0 calc(var(--u) * 3));
+}
+
+.skin-frame--pixel::after {
+  inset: 0 0 auto;
+  height: 12%;
+  background: rgb(169 220 245 / 0.09);
+  animation: screen-sweep 7s steps(48, end) infinite;
+}
+
+/* ——— Papel e Lápis: bloco de espiral, grafite e lápis vermelho ——— */
+
+[data-skin='paper'] .ttt-board,
+.skin-preview[data-skin='paper'] {
+  --tex: var(--tex-paper, none);
+  --base: var(--px-white);
+  --bleed: calc(var(--u) * 7);
+  --frame-out: calc(var(--u) * 3);
+  --surface-edge:
+    0 0 0 var(--u) var(--px-paper3),
+    0 calc(var(--u) * 2) 0 0 var(--px-paper1),
+    0 calc(var(--u) * 2) 0 var(--u) var(--px-paper3),
+    0 calc(var(--u) * 4) 0 0 var(--px-paper1),
+    0 calc(var(--u) * 4) 0 var(--u) var(--px-paper3),
+    calc(var(--u) * 3) calc(var(--u) * 7) 0 0 rgb(23 17 31 / 0.5);
+  --grid-macro: #4a4854;
+  --grid-macro-width: calc(var(--u) * 1.5);
+  --grid-micro: #9a98a6;
+  --grid-micro-active: #4a4854;
+  /* O segundo risco, falhado, de quem passa o lápis duas vezes */
+  --grid-filter: drop-shadow(var(--u) calc(var(--u) * 0.5) 0 rgb(74 72 84 / 0.28));
+  --q-playable: rgb(255 230 163 / 0.24);
+  --q-shade: rgb(74 72 84 / 0.12);
+  --last-move-bg: rgb(255 196 40 / 0.55);
+  --piece-x: var(--tint-x, #34353f);
+  --piece-o: var(--tint-o, #b52f42);
+  --piece-x-soft: var(--tint-x-soft, rgb(52 53 63 / 0.16));
+  --piece-o-soft: var(--tint-o-soft, rgb(181 47 66 / 0.18));
+  --piece-d: var(--px-night5);
+  --anim-piece: none;
+  --anim-stamp: none;
+  --burst: var(--px-paper3);
+  --burst-2: var(--px-pink);
+  --anim-burst: chips-fall 420ms steps(5, end) 380ms both;
+}
+
+.ttt-mark__sketch { opacity: 0.4; }
+
+/* O risco aparece aos pedaços, na ordem da mão; no carimbo, mais devagar. */
+.ttt-cell--last .ttt-cell__glyph--played .ttt-mark__seg {
+  animation: seg-on 1ms steps(1, end) calc(var(--i) * 32ms) backwards;
+}
+
+.ttt-stamp .ttt-mark__seg {
+  animation: seg-on 1ms steps(1, end) calc(120ms + var(--i) * 55ms) backwards;
+}
+
+/* ——— Lascas, faíscas e farelo da última jogada ——— */
+
+.ttt-board:has(.skin-frame) .ttt-cell--last .ttt-cell__glyph--played::after,
+.ttt-board:has(.skin-frame) .ttt-stamp::after {
+  --s: var(--u);
+  content: '';
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  z-index: 2;
+  width: var(--s);
+  height: var(--s);
+  opacity: 0;
+  background: var(--burst);
+  box-shadow:
+    calc(var(--s) * -6) calc(var(--s) * -3) 0 var(--burst),
+    calc(var(--s) * 6) calc(var(--s) * -4) 0 var(--burst-2),
+    calc(var(--s) * -4) calc(var(--s) * 5) 0 var(--burst-2),
+    calc(var(--s) * 5) calc(var(--s) * 5) 0 var(--burst),
+    calc(var(--s) * 1) calc(var(--s) * -7) 0 var(--burst),
+    calc(var(--s) * -8) calc(var(--s) * 1) 0 var(--burst-2),
+    calc(var(--s) * 8) calc(var(--s) * 1) 0 var(--burst);
+  animation: var(--anim-burst, none);
+}
+
+.ttt-board:has(.skin-frame) .ttt-stamp::after { --s: calc(var(--u) * 2.5); }
+
+/* ——— Enfeites da borda ——— */
 
 .skin-frame {
   position: absolute;
@@ -206,130 +234,157 @@
   pointer-events: none;
   transform: perspective(1400px) rotateX(calc(var(--ty) * -2.4deg)) rotateY(calc(var(--tx) * 2.4deg));
   transition: transform var(--dur-slow) var(--ease-signature);
-  animation: frame-in var(--dur-slow) var(--ease-enter) 180ms backwards;
+  animation: frame-in 240ms steps(3, end) 180ms backwards;
 }
 
-.skin-frame svg {
+.skin-art {
   position: absolute;
-  overflow: visible;
+  display: block;
+  width: calc(var(--u) * var(--w));
+  height: calc(var(--u) * var(--h));
+  background: center / 100% 100% no-repeat;
+  image-rendering: pixelated;
 }
 
-/* Madeira: galhos brotando por trás da tábua */
 .skin-frame__branch {
-  width: 30%;
-  aspect-ratio: 1;
-  filter: drop-shadow(1px 2px 1.5px rgb(46 22 6 / 0.4));
+  position: absolute;
+  width: calc(var(--u) * 24);
+  height: calc(var(--u) * 12);
 }
 
-.skin-frame__branch--tl {
-  left: -4%;
-  top: -4.5%;
+.skin-frame__branch--tl { left: calc(var(--u) * -6); top: calc(var(--u) * -6); }
+.skin-frame__branch--br { right: calc(var(--u) * -6); bottom: calc(var(--u) * -7); transform: rotate(180deg); }
+
+.skin-frame__leaf { animation: leaf-nod 2.4s steps(1, end) infinite; }
+.skin-frame__leaf--1 { left: calc(var(--u) * 1); top: calc(var(--u) * -4); }
+.skin-frame__leaf--2 { left: calc(var(--u) * 14); top: calc(var(--u) * 0); animation-delay: -0.8s; }
+.skin-frame__leaf--3 { left: calc(var(--u) * 1); top: calc(var(--u) * 9); animation-delay: -1.5s; }
+.skin-frame__leaf--4 { left: calc(var(--u) * 9); top: calc(var(--u) * -3); animation-delay: -2s; }
+
+.skin-frame__falling {
+  left: calc(var(--u) * -4);
+  top: calc(var(--u) * 8);
+  opacity: 0;
+  animation: leaf-fall 16s steps(1, end) 6s infinite;
 }
 
-.skin-frame__branch--br {
-  right: -4%;
-  bottom: -4.5%;
-  width: 22%;
-  transform: rotate(180deg);
-}
-
-.skin-frame__bark {
-  fill: none;
-  stroke: #5a3a1d;
-  stroke-linecap: round;
-}
-
-.skin-frame__bark-lit {
-  fill: none;
-  stroke: #9a6b3e;
-  stroke-linecap: round;
-  opacity: 0.8;
-}
-
-.skin-frame__leaf {
-  transform-box: fill-box;
-  transform-origin: 0% 50%;
-  animation: leaf-sway 3.6s var(--ease-float) infinite alternate;
-}
-
-.skin-frame__leaf-body {
-  fill: #5f8a35;
-  stroke: #3f6420;
-  stroke-width: 0.5;
-}
-
-.skin-frame__leaf-vein {
-  stroke: #3f6420;
-  stroke-width: 0.6;
-  stroke-linecap: round;
-}
-
-/* Papel: espiral do caderno no topo + fita adesiva no canto */
 .skin-frame__rings {
-  left: 5%;
-  right: 5%;
-  width: 90%;
-  top: -3.4%;
-  height: 7%;
+  position: absolute;
+  inset: calc(var(--u) * -3) calc(var(--u) * 6) auto;
+  display: flex;
+  justify-content: space-between;
 }
 
-.skin-frame__hole {
-  fill: rgb(30 30 40 / 0.5);
-}
-
-.skin-frame__coil {
-  fill: none;
-  stroke: #8d939c;
-  stroke-width: 2.2;
-  stroke-linecap: round;
-}
-
-.skin-frame__coil-lit {
-  fill: none;
-  stroke: #eef0f3;
-  stroke-width: 0.8;
-  stroke-linecap: round;
-}
+.skin-frame__ring { position: static; }
 
 .skin-frame__tape {
-  position: absolute;
-  right: -5%;
-  bottom: 5%;
-  width: 22%;
-  height: 6.5%;
-  background: linear-gradient(180deg, rgb(255 246 200 / 0.62), rgb(240 228 170 / 0.55));
-  box-shadow: 0 1px 2px rgb(0 0 0 / 0.12);
-  clip-path: polygon(0 8%, 4% 0, 8% 10%, 12% 0, 88% 0, 92% 12%, 96% 0, 100% 10%, 100% 92%, 96% 100%, 92% 88%, 88% 100%, 12% 100%, 8% 90%, 4% 100%, 0 90%);
-  transform: rotate(-38deg);
+  right: calc(var(--u) * -6);
+  bottom: calc(var(--u) * 12);
+  opacity: 0.85;
 }
 
-/* Pixel: cantoneiras nos quatro cantos */
+.skin-frame__pencil {
+  left: calc(var(--u) * 12);
+  bottom: calc(var(--u) * -1);
+  filter: drop-shadow(var(--u) var(--u) 0 rgb(23 17 31 / 0.35));
+}
+
 .skin-frame__px {
-  width: 9%;
-  aspect-ratio: 1;
+  position: absolute;
+  width: calc(var(--u) * 9);
+  height: calc(var(--u) * 9);
 }
 
-.skin-frame__px--tl { left: -3%; top: -3%; }
-.skin-frame__px--tr { right: -3%; top: -3%; transform: rotate(90deg); }
-.skin-frame__px--br { right: -3%; bottom: -3%; transform: rotate(180deg); }
-.skin-frame__px--bl { left: -3%; bottom: -3%; transform: rotate(270deg); }
+.skin-frame__px--tl { left: calc(var(--u) * -5); top: calc(var(--u) * -5); }
+.skin-frame__px--tr { right: calc(var(--u) * -5); top: calc(var(--u) * -5); }
+.skin-frame__px--br { right: calc(var(--u) * -5); bottom: calc(var(--u) * -5); }
+.skin-frame__px--bl { left: calc(var(--u) * -5); bottom: calc(var(--u) * -5); }
 
-.skin-frame__px-body { fill: #8e96ec; }
-.skin-frame__px-shadow { fill: rgb(0 0 0 / 0.35); }
-.skin-frame__px-lit { fill: #d7dbff; }
+.skin-frame__lamp--on { animation: lamp-blink 1.6s steps(1, end) infinite; }
+:is(.skin-frame__px--tr, .skin-frame__px--bl) .skin-frame__lamp--on { animation-delay: -0.8s; }
+
+/* ——— Quadros ——— */
 
 @keyframes frame-in {
-  from {
-    opacity: 0;
-    transform: scale(0.96);
-  }
+  from { opacity: 0; }
 }
 
-@keyframes leaf-sway {
-  from {
-    transform: rotate(-6deg);
-  }
-  to {
-    transform: rotate(5deg);
-  }
+@keyframes wood-knock {
+  0% { opacity: 0; transform: translateY(-46%) scale(1.3); }
+  12% { opacity: 1; transform: translateY(-34%) scale(1.25); }
+  34% { transform: translateY(-12%) scale(1.12); }
+  48% { transform: translateY(6%) scale(1.14, 0.8); }
+  66% { transform: translateY(-7%); }
+  82%, 100% { opacity: 1; transform: none; }
+}
+
+@keyframes wood-slam {
+  0% { opacity: 0; transform: translateY(-40%) scale(1.5); }
+  16% { opacity: 1; transform: translateY(-28%) scale(1.4); }
+  38% { transform: translateY(-10%) scale(1.2); }
+  50% { transform: translateY(5%) scale(1.16, 0.82); }
+  66% { transform: translateY(-5%); }
+  80%, 100% { opacity: 1; transform: none; }
+}
+
+@keyframes arcade-in {
+  0% { opacity: 1; transform: scale(0.25); }
+  20% { transform: scale(0.25, 1.4); }
+  40% { transform: scale(1.4, 0.5); }
+  60% { transform: scale(1.2); }
+  80%, 100% { transform: none; }
+}
+
+@keyframes arcade-stamp {
+  0% { opacity: 1; transform: scale(0.3); }
+  12% { transform: scale(0.7); }
+  24% { transform: scale(1.2); }
+  38% { opacity: 0; transform: none; }
+  50% { opacity: 1; }
+  62% { opacity: 0; }
+  74%, 100% { opacity: 1; transform: none; }
+}
+
+@keyframes seg-on {
+  from { opacity: 0; }
+}
+
+@keyframes chips-fall {
+  from { opacity: 1; transform: scale(0.4); }
+  70% { opacity: 1; }
+  to { opacity: 0; transform: translateY(calc(var(--u) * 7)) scale(1.5); }
+}
+
+@keyframes spark-out {
+  from { opacity: 1; transform: scale(0.3); }
+  70% { opacity: 1; }
+  to { opacity: 0; transform: scale(2); }
+}
+
+@keyframes screen-sweep {
+  0%, 40% { transform: translateY(-20%); opacity: 0; }
+  42% { opacity: 1; }
+  98% { opacity: 1; }
+  100% { transform: translateY(733%); opacity: 0; }
+}
+
+@keyframes leaf-nod {
+  0%, 100% { transform: none; }
+  30% { transform: translate(var(--u), var(--u)); }
+  60% { transform: translateY(var(--u)); }
+}
+
+@keyframes leaf-fall {
+  0% { opacity: 1; transform: none; }
+  4% { transform: translate(calc(var(--u) * -2), calc(var(--u) * 12)); }
+  8% { transform: translate(calc(var(--u) * 1), calc(var(--u) * 26)) scaleX(-1); }
+  12% { transform: translate(calc(var(--u) * -3), calc(var(--u) * 42)); }
+  16% { transform: translate(0, calc(var(--u) * 58)) scaleX(-1); }
+  20% { opacity: 1; transform: translate(calc(var(--u) * -3), calc(var(--u) * 74)); }
+  24%, 100% { opacity: 0; transform: translate(calc(var(--u) * -3), calc(var(--u) * 80)); }
+}
+
+@keyframes lamp-blink {
+  0% { opacity: 1; }
+  50%, 100% { opacity: 0; }
 }

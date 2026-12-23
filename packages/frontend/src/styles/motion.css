@@ -196,15 +196,6 @@
   }
 }
 
-@keyframes stamp-bob {
-  from {
-    transform: translateY(0);
-  }
-  to {
-    transform: translateY(-4%);
-  }
-}
-
 @keyframes quadrant-in {
   from {
     opacity: 0;
@@ -261,16 +252,6 @@
   }
   100% {
     opacity: 1;
-    transform: none;
-  }
-}
-
-/* Papel e Lápis: a mão encosta, risca e solta */
-@keyframes piece-press {
-  0% {
-    transform: rotate(-3deg) scale(1.04);
-  }
-  100% {
     transform: none;
   }
 }

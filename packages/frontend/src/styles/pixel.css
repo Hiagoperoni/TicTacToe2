@@ -211,17 +211,6 @@
   transition: none;
 }
 
-:is(.notebook, .modal-card) .segmented__item:hover {
-  background: var(--px-paper);
-  box-shadow: inset 0 0 0 var(--u) var(--px-paper3);
-}
-
-:is(.notebook, .modal-card) .segmented__item[aria-pressed='true'] {
-  background: var(--px-navy);
-  color: var(--px-white);
-  box-shadow: inset 0 var(--u) 0 var(--px-sky2);
-}
-
 /* ——— Luz sobre o papel: passa por cima de tudo, multiplicada. Tinge sem esconder ——— */
 
 .notebook {

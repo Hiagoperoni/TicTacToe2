@@ -80,7 +80,13 @@
   font-weight: 400;
   line-height: 1.2;
   text-transform: uppercase;
+  text-wrap: balance;
   color: var(--px-glow);
+}
+
+@media (max-width: 480px) {
+  .run-top { gap: 8px; }
+  .run-top .settings-btn { flex: none; }
 }
 
 .run-top .gold {

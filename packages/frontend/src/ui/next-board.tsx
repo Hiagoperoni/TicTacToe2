@@ -6,6 +6,7 @@
 import { applyMove, isBoardResolved, type GameState, type Move } from '@ttt/shared/domain';
 import { quadrantName } from '../i18n/names';
 import { useT } from '../i18n/use-i18n';
+import { Mark } from './marks';
 
 const bits = (mask: number): number => Array.from({ length: 9 }, (_, i) => (mask >> i) & 1).reduce((a, b) => a + b, 0);
 
@@ -19,8 +20,8 @@ export function NextBoard({ state, move }: { readonly state: GameState; readonly
   return (
     <figure className="next-board" role="img" aria-label={t('board.next', { quadrant: quadrantName(t, move.cell), x: bits(x), o: bits(o) })} data-testid="next-board" data-board={move.cell}>
       {Array.from({ length: 9 }, (_, cell) => {
-        const mark = (x >> cell) & 1 ? 'x' : (o >> cell) & 1 ? 'o' : undefined;
-        return <i key={cell} data-mark={mark}>{mark?.toUpperCase()}</i>;
+        const mark = (x >> cell) & 1 ? 'X' : (o >> cell) & 1 ? 'O' : undefined;
+        return <i key={cell} data-mark={mark}>{mark === undefined ? null : <Mark id={mark} />}</i>;
       })}
     </figure>
   );

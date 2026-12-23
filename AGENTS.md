@@ -137,6 +137,7 @@ tsconfig.json         paths @ttt/shared/* · include de packages/*
 - [ ] Atos 2 e 3, fogueira e saco de peças — depois da SPEC-015
 - [x] **Passo 19 — SPEC-023 mapa em ilhas, lacaios e lojas variadas** (ADR-020) — falta o dono jogar 3 runs (§7)
 - [x] **Passo 20 — SPEC-024 controle de combo na loja** — falta o dono jogar 3 campanhas (§7)
+- [x] **Passo 21 — SPEC-025 skins refeitas em pixel art, escolhas com tinta e Ajustes na História** — falta o dono jogar com cada skin (§5)
 - [ ] Depois do jogo pronto: 3 DLCs (a 1ª, Elementos) e modo impossível contra IA — só anotado em `docs/specs/base/09-ideias-para-depois.md`
 - [ ] Pie Rule, relógio Fischer e variantes (bases 01/03/05)
 - [ ] Economia F2P e pagamentos (bases 04, 06) — após multiplayer

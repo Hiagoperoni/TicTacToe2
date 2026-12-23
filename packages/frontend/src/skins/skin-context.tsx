@@ -1,14 +1,15 @@
 /**
  * Skin ativa do tabuleiro (SPEC-012 A1, ADR-014 §1–3) e cores de peça (SPEC-013).
  * - `SkinProvider`: raiz do app — reflete a skin em `html[data-skin]`, aplica as
- *   tintas das peças (`--tint-*`) no `html` e monta os filtros SVG.
+ *   tintas das peças (`--tint-*`) no `html` e desenha as superfícies e a tinta das escolhas.
  * - `SkinScope`: só o contexto, para prévias com outra skin sem tocar no `html`.
  */
 
 import { createContext, useContext, useEffect, type ReactNode } from 'react';
 import { DEFAULT_PIECE_COLORS, DEFAULT_SKIN, type PieceColors, type SkinId } from '@ttt/shared/contracts';
 import { tintVars } from './piece-colors';
-import { SkinDefs } from './skin-defs';
+import { inkVars } from '../pixel/ink-art';
+import { textureVars } from './textures';
 
 const SkinContext = createContext<SkinId>(DEFAULT_SKIN);
 
@@ -30,6 +31,9 @@ export function SkinProvider({
   readonly children: ReactNode;
 }) {
   useEffect(() => {
+    for (const [name, value] of Object.entries({ ...inkVars(), ...textureVars() })) document.documentElement.style.setProperty(name, value);
+  }, []);
+  useEffect(() => {
     const root = document.documentElement;
     root.dataset.skin = skin;
     for (const [name, value] of Object.entries(tintVars(skin, colors))) {
@@ -39,7 +43,6 @@ export function SkinProvider({
   }, [skin, colors.x, colors.o]);
   return (
     <SkinContext.Provider value={skin}>
-      <SkinDefs />
       {children}
     </SkinContext.Provider>
   );

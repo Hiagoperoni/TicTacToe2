@@ -504,12 +504,6 @@
 
 .modal-card :is(.skin-card, .color-swatch):hover { transform: none; background: var(--px-white); }
 
-.modal-card :is(.skin-card, .color-swatch)[aria-checked='true'] {
-  transform: none;
-  background: var(--px-white);
-  box-shadow: 0 0 0 calc(var(--u) * 1.5) var(--px-ink), 0 0 0 calc(var(--u) * 3) var(--px-gold);
-}
-
 .modal-card .skin-card { gap: 6px; }
 .modal-card .skin-picker { gap: calc(var(--u) * 7); padding: calc(var(--u) * 3); }
 .modal-card .color-picker { gap: calc(var(--u) * 6); padding: calc(var(--u) * 3); }
@@ -525,3 +519,6 @@
 
 .puzzle-layer,
 .replay-layer { background: var(--px-night1); }
+
+/* Ajustes abertos no meio da História: acima da camada da tela. */
+.app-dialogs .modal-backdrop { z-index: 45; }

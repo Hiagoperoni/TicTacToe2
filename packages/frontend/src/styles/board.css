@@ -275,7 +275,7 @@
   display: grid;
   place-items: center;
   border-radius: 3px;
-  background: var(--bg-surface);
+  background: var(--mini-bg, var(--bg-surface));
   font-size: 10px;
   font-weight: 800;
   color: var(--text-secondary);
@@ -291,13 +291,13 @@
 }
 
 .ttt-minimap__tile--wonx {
-  background: var(--mark-x-soft);
-  color: var(--mark-x);
+  background: linear-gradient(var(--piece-x-soft) 0 0), var(--mini-bg, var(--bg-surface));
+  color: var(--piece-x);
 }
 
 .ttt-minimap__tile--wono {
-  background: var(--mark-o-soft);
-  color: var(--mark-o);
+  background: linear-gradient(var(--piece-o-soft) 0 0), var(--mini-bg, var(--bg-surface));
+  color: var(--piece-o);
 }
 
 /* O quadrante do adversário no próximo lance: mesma moldura dourada do destino no mini-mapa. */
@@ -313,19 +313,15 @@
 .next-board i {
   display: grid;
   place-items: center;
-  background: var(--bg-surface);
-  font-size: 14px;
-  font-style: normal;
-  font-weight: 800;
-  line-height: 1;
+  background: var(--mini-bg, var(--bg-surface));
 }
 
-.next-board i[data-mark='x'] {
-  color: var(--mark-x);
+.next-board i[data-mark='X'] {
+  color: var(--piece-x);
 }
 
-.next-board i[data-mark='o'] {
-  color: var(--mark-o);
+.next-board i[data-mark='O'] {
+  color: var(--piece-o);
 }
 
 /* ——— Célula ——— */
