@@ -426,6 +426,7 @@
   "battle.turn": "Sua vez: feche quadrantes para causar dano",
   "battle.skip": "Toque no tabuleiro para pular",
   "battle.thinking": "{enemy} está jogando…",
+  "battle.piece": "{who}: {mark}",
   "battle.gold": "{n} de ouro",
   "battle.used": "Você usou {technique}. Agora jogue sua peça.",
   "battle.struck.rotate": "{enemy} girou o quadrante {quadrant}",

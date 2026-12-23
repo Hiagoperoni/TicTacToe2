@@ -408,6 +408,7 @@
   "battle.turn": "轮到你了：封下棋盘来造成伤害",
   "battle.skip": "点按棋盘跳过",
   "battle.thinking": "{enemy}正在落子…",
+  "battle.piece": "{who}：{mark}",
   "battle.gold": "{n} 金币",
   "battle.used": "你使用了{technique}。现在请落子。",
   "battle.struck.rotate": "{enemy}旋转了{quadrant}棋盘",

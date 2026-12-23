@@ -408,6 +408,7 @@
   "battle.turn": "Giliranmu: tutup papan untuk memberi kerusakan",
   "battle.skip": "Ketuk papan untuk melewati",
   "battle.thinking": "{enemy} sedang bermain…",
+  "battle.piece": "{who}: {mark}",
   "battle.gold": "{n} emas",
   "battle.used": "Kamu memakai {technique}. Sekarang taruh bidakmu.",
   "battle.struck.rotate": "{enemy} memutar papan {quadrant}",

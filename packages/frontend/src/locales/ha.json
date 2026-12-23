@@ -423,6 +423,7 @@
   "battle.turn": "Lokacinka: rufe alluna don yin lahani",
   "battle.skip": "Taɓa allo don tsallakewa",
   "battle.thinking": "{enemy} yana wasa…",
+  "battle.piece": "{who}: {mark}",
   "battle.gold": "Zinariya {n}",
   "battle.used": "Ka yi amfani da {technique}. Yanzu ajiye ɗan wasanka.",
   "battle.struck.rotate": "{enemy} ya juya allon {quadrant}",
