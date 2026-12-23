@@ -111,14 +111,6 @@
   text-align: center;
 }
 
-.score-pill__x {
-  color: var(--mark-x);
-}
-
-.score-pill__o {
-  color: var(--mark-o);
-}
-
 .turn-banner {
   display: flex;
   align-items: center;
@@ -134,14 +126,6 @@
   display: inline-grid;
   width: 18px;
   height: 18px;
-}
-
-.turn-banner__mark--x {
-  color: var(--mark-x);
-}
-
-.turn-banner__mark--o {
-  color: var(--mark-o);
 }
 
 .turn-banner__mark--thinking {

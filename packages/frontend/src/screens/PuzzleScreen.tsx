@@ -13,7 +13,10 @@ import { usePuzzle } from '../puzzles/use-puzzle';
 import type { TimerPort } from '../replay/use-replay';
 import { Board } from '../ui/board';
 import { Icon } from '../ui/icons';
-import { Mark } from '../ui/marks';
+import { HERO } from '../characters/hero';
+import { PixelSprite } from '../characters/PixelSprite';
+import { AtticScene } from '../pixel/AtticScene';
+import { PieceTile, Sheet, useSheet } from '../pixel/Sheet';
 
 export type PuzzleFeedback = 'move' | 'reply' | 'solved' | 'failed';
 
@@ -61,21 +64,20 @@ export function PuzzleScreen({ puzzle, title, inputMode, onBack, onSolution, onF
   };
 
   return (
-    <section ref={screen} tabIndex={-1} data-screen className="puzzle" data-testid="puzzle-screen" aria-label={title}>
+    <section ref={screen} tabIndex={-1} data-screen className="desk desk--puzzle px-ui" data-testid="puzzle-screen" aria-label={title}>
+      <AtticScene scene="desk" />
       <header className="puzzle__hud">
         <button type="button" className="icon-btn icon-btn--square" aria-label={t('common.back')} data-testid="puzzle-back" onClick={onBack}>
           <Icon id="menu" />
         </button>
-        <div className="puzzle__title">
+        <div className="puzzle__title plank">
           <h2>{title}</h2>
           <span className={`puzzle__level puzzle__level--${puzzle.winIn}`}>{t(`puzzles.level.${puzzle.winIn}`)}</span>
         </div>
       </header>
 
-      <div className="puzzle__goal" role="status" data-testid="puzzle-goal">
-        <span className={`puzzle__mark puzzle__mark--${mark.toLowerCase()}`} aria-hidden="true">
-          <Mark id={mark} />
-        </span>
+      <div className="puzzle__goal plank" role="status" data-testid="puzzle-goal">
+        <PieceTile mark={mark} />
         <strong>{t('puzzles.goal', { mark, n: puzzle.winIn })}</strong>
         {run.status === 'playing' ? (
           <span className="puzzle__pips" role="img" aria-label={t('puzzles.left', { n: run.movesLeft })} title={t('puzzles.left', { n: run.movesLeft })} data-testid="puzzle-left">
@@ -86,7 +88,8 @@ export function PuzzleScreen({ puzzle, title, inputMode, onBack, onSolution, onF
         ) : null}
       </div>
 
-      <div className="board-stage puzzle__board">
+      <div className="board-stage" data-notebook={useSheet()}>
+        <Sheet>
         <Board
           state={view.state}
           inputMode={inputMode}
@@ -94,9 +97,11 @@ export function PuzzleScreen({ puzzle, title, inputMode, onBack, onSolution, onF
           lastMove={view.lastMove}
           onPlay={play}
         />
+        </Sheet>
       </div>
 
-      <div className={`puzzle__panel puzzle__panel--${run.status}`} data-testid="puzzle-panel" data-status={run.status}>
+      <div className={`puzzle__panel plank puzzle__panel--${run.status}`} data-testid="puzzle-panel" data-status={run.status}>
+        <PixelSprite sprite={HERO} pose={run.status === 'solved' ? 'happy' : run.status === 'failed' ? 'hurt' : 'clever'} className="puzzle__face" />
         {run.status === 'playing' ? (
           <p className="puzzle__hint">{view.replying ? t('puzzles.replying') : t('puzzles.find')}</p>
         ) : (

@@ -14,17 +14,6 @@
   animation: fade-in 160ms var(--ease-out) both;
 }
 
-.puzzle {
-  display: grid;
-  grid-template-rows: auto auto minmax(0, 1fr) auto;
-  gap: 8px;
-  height: 100%;
-  max-width: 780px;
-  margin: 0 auto;
-  padding: max(10px, env(safe-area-inset-top)) max(14px, env(safe-area-inset-right))
-    max(12px, env(safe-area-inset-bottom)) max(14px, env(safe-area-inset-left));
-}
-
 .puzzle__hud {
   display: flex;
   align-items: center;
@@ -71,20 +60,6 @@
   font-size: 15px;
 }
 
-.puzzle__mark {
-  display: inline-grid;
-  width: 22px;
-  height: 22px;
-}
-
-.puzzle__mark--x {
-  color: var(--mark-x);
-}
-
-.puzzle__mark--o {
-  color: var(--mark-o);
-}
-
 .puzzle__pips {
   display: inline-flex;
   gap: 5px;
@@ -101,10 +76,6 @@
 .puzzle__pip--on {
   border-color: var(--accent-active);
   background: var(--accent-active);
-}
-
-.puzzle__board {
-  min-height: 0;
 }
 
 .puzzle__panel {

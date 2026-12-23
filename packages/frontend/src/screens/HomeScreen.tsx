@@ -99,9 +99,9 @@ export function HomeScreen({ theme, soundEnabled, stats, onOpenTutorial, onOpenS
             <>
               {campaign}
               {open('classic', 'menu-item menu-item--single menu-item--classic')}
-              {locked.includes('daily') ? <LockedItem id="daily" name={t('puzzles.daily')} sprite={MENU_ART.daily} className="menu-item menu-item--single" /> : daily}
+              {open('online', 'menu-item menu-item--single menu-item--online')}
               <div className="home__row">
-                {open('online', 'menu-item menu-item--small')}
+                {locked.includes('daily') ? <LockedItem id="daily" name={t('puzzles.daily')} sprite={MENU_ART.daily} className="menu-item menu-item--small" /> : daily}
                 {open('puzzles', 'menu-item menu-item--small')}
               </div>
               <div className="home__row">

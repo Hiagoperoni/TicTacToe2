@@ -8,6 +8,8 @@ import { useT } from '../i18n/use-i18n';
 import { useScreenFocus } from '../a11y/focus';
 import { timeControlLabel } from '../online/time-control-label';
 import type { OnlineFlowState } from '../session/online-flow';
+import { AtticScene } from '../pixel/AtticScene';
+import { PageLight } from '../pixel/PageLight';
 import { Icon } from '../ui/icons';
 
 type WaitingState = Extract<OnlineFlowState, { phase: 'searching' | 'inviting' | 'failed' }>;
@@ -78,16 +80,18 @@ export function OnlineLobbyScreen({ state, now, onCancel, onRetry, onPlayAi, onS
   const t = useT();
   const screen = useScreenFocus<HTMLElement>();
   return (
-    <section ref={screen} tabIndex={-1} data-screen aria-label={t('online.mode')} className="online-wait" data-testid="online-lobby" data-phase={state.phase}>
-      <header className="game-hud">
+    <section ref={screen} tabIndex={-1} data-screen aria-label={t('online.mode')} className="online-wait px-ui" data-testid="online-lobby" data-phase={state.phase}>
+      <AtticScene />
+      <header className="online-wait__hud">
         <button type="button" className="icon-btn icon-btn--square" data-testid="online-back" aria-label={t('common.back')} onClick={onCancel}>
           <Icon id="menu" />
         </button>
-        <span className="online-wait__mode">{t('online.mode')}</span>
-        <span className="icon-btn--square" aria-hidden="true" />
       </header>
 
-      <div className="online-wait__card">
+      <div className="notebook">
+        <PageLight scene="attic" />
+        <div className="notebook__page online-wait__card">
+        <span className="online-wait__mode">{t('online.mode')}</span>
         {state.phase === 'searching' ? <Searching state={state} now={now} /> : null}
         {state.phase === 'inviting' ? <Inviting state={state} onShare={onShare} onCopy={onCopy} /> : null}
         {state.phase === 'failed' ? (
@@ -100,16 +104,13 @@ export function OnlineLobbyScreen({ state, now, onCancel, onRetry, onPlayAi, onS
               {t('online.playAi')}
             </button>
           </>
-        ) : null}
-      </div>
-
-      {state.phase !== 'failed' ? (
-        <nav className="game-actions">
+        ) : (
           <button type="button" className="secondary-btn" data-testid="online-cancel" onClick={onCancel}>
             {t('common.cancel')}
           </button>
-        </nav>
-      ) : null}
+        )}
+        </div>
+      </div>
     </section>
   );
 }

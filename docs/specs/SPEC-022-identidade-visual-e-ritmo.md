@@ -3,7 +3,7 @@
 Fonte: pedido direto do dono (23/12/2026) · decisão: [ADR-019](../adr/ADR-019-identidade-pixel-art-luz-contra-tinta.md) ·
 telas: [`docs/arte/SPEC-022-identidade-visual.html`](../arte/SPEC-022-identidade-visual.html)
 
-Status (23/12/2026): **Aprovada**. Etapas 1 a 4 prontas (§4.1 a §4.3); da 5 em diante, o jogo ainda tem o visual antigo.
+Status (23/12/2026): **Aprovada**. Etapas 1 a 4 (§4.1 a §4.3) e 7 (§2.12) prontas; faltam a 5 e a 6.
 
 ## 1. O que está errado hoje
 
@@ -133,9 +133,10 @@ Pedido do dono em 23/12/2026.
 ### 2.10 Modos trancados
 
 Pedido do dono em 23/12/2026: Jogo clássico, Desafio do dia, Online e Puzzles ficam fechados até ganharem o layout novo.
+**Abertos** com a etapa 7 (§2.12): `LOCKED_MODES` está vazia; a regra abaixo vale se um modo voltar a fechar.
 
 - Continuam no menu, apagados e com cadeado. "Em breve" aparece ao passar o mouse, ao receber foco e ao toque, e o leitor de tela anuncia.
-- A lista é `LOCKED_MODES`, em `home/LockedItem.tsx`: para abrir um modo, basta tirá-lo dela.
+- A lista é `LOCKED_MODES`, em `home/LockedItem.tsx`: para fechar um modo, basta pô-lo nela.
 - Links já compartilhados (convite, replay e puzzle) continuam abrindo.
 
 ### 2.11 De quem é cada peça e o lance do inimigo
@@ -147,6 +148,19 @@ Pedido do dono em 23/12/2026: faltava dizer quem é X e quem é O, e o lance do 
 - **Jeito de cada chefe**: o Moinho gira, o Espelho se inverte, o Apressado se estica, a Traça, o Carteiro e o Autor se inclinam; borrões e os demais só pulam.
 - **Tocar no tabuleiro** pula a cena. Com movimento reduzido não há salto: ficam a espera, a casa marcada e a peça.
 - O Apressado mostra os dois lances, um de cada vez.
+
+### 2.12 As outras páginas na mesma mesa (etapa 7)
+
+Pedido do dono em 23/12/2026: refazer a identidade das páginas fora da campanha.
+
+- **Partida clássica, online, puzzle e replay** usam a mesa (`drawDesk`), a folha do caderno, a luz e as placas de madeira da luta. Classe `.desk`, em `styles/desk.css`; `Sheet`, `PieceTile` e `Face`, em `pixel/Sheet.tsx`.
+- **Retratos**: você é Dona Ana; o computador é o Borrão; outra pessoa no online aparece só com a peça. No puzzle, Dona Ana reage ao acerto e ao erro.
+- **Celular**: uma coluna. **PC e celular deitado**: placas dos lados e tabuleiro no centro; o replay tem o tabuleiro à esquerda e a anotação à direita.
+- **Espera do online**: uma página do caderno no sótão.
+- **Janelas** (Ajustes, Skins/Temas, Como jogar, resultados): folha do caderno, em qualquer tela.
+- **Skin**: a Clássica é a folha do caderno; as outras mantêm a própria superfície e colorem também as etiquetas.
+- **Menu**: Online ganha a faixa inteira; o Desafio do dia vai para a fileira pequena, com o estado e a sequência. O nível aparece ao abrir.
+- **X do logo**: o veio violeta passa pelo miolo dos braços e se cruza no centro; os ícones seguem o mesmo desenho.
 
 ## 3. Contratos
 
