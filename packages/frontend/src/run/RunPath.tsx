@@ -116,16 +116,17 @@ export function RunPath({ run, seed, progress, onBack, onGo, onClose, onStory }:
             })}
           </ol>
           {run === null ? <PagesRead progress={progress} /> : null}
-          <div className="run-actions">
-            {run === null ? null : turning ? (
-              <button type="button" className="secondary-btn" data-testid="path-finish" onClick={onClose}>{t('run.finish')}</button>
-            ) : (
-              <button type="button" className="secondary-btn" data-testid="path-abandon" onClick={() => (sure ? onClose() : setSure(true))} onBlur={() => setSure(false)}>
-                {sure ? t('run.abandonSure') : t('run.abandon')}
-              </button>
-            )}
-            <button type="button" className="primary-btn" data-testid="path-go" disabled={run === null && !canStart(progress, choice)} onClick={() => onGo(choice)}>{go}</button>
-          </div>
+        </div>
+        {/* Filho direto do caderno: assim fica à vista desde o topo, no celular. */}
+        <div className="run-actions">
+          {run === null ? null : turning ? (
+            <button type="button" className="secondary-btn" data-testid="path-finish" onClick={onClose}>{t('run.finish')}</button>
+          ) : (
+            <button type="button" className="secondary-btn" data-testid="path-abandon" onClick={() => (sure ? onClose() : setSure(true))} onBlur={() => setSure(false)}>
+              {sure ? t('run.abandonSure') : t('run.abandon')}
+            </button>
+          )}
+          <button type="button" className="primary-btn" data-testid="path-go" disabled={run === null && !canStart(progress, choice)} onClick={() => onGo(choice)}>{go}</button>
         </div>
       </div>
     </section>

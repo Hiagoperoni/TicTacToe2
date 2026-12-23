@@ -207,8 +207,12 @@
   display: flex;
   gap: 14px;
   margin-top: auto;
-  padding: 8px 4px 12px 0;
+  padding: 8px 16px 12px 24px;
   background: var(--px-paper);
+}
+
+[dir='rtl'] .run-actions {
+  padding-inline: 24px 16px;
 }
 
 .run-actions > * {
@@ -825,7 +829,18 @@
 
   .run-book {
     grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    grid-template-rows: 1fr auto;
     align-content: stretch;
+  }
+
+  .run-book > .run-book__setup {
+    grid-row: 1 / span 2;
+  }
+
+  .run-book > .run-actions {
+    grid-column: 2;
+    padding-inline: 24px;
+    border-inline-start: var(--u) solid var(--px-brown2);
   }
 
   .run-book > .run-book__setup {
