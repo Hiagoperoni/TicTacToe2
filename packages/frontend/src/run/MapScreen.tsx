@@ -6,6 +6,8 @@ import { BASE_RULES, RISK, RIVALS, pageOf, runEngine as engine } from '@ttt/shar
 import { Dialog } from '../a11y/Dialog';
 import { useScreenFocus } from '../a11y/focus';
 import { foeAbout, inkName } from '../i18n/names';
+import { Coach } from '../lessons/Coach';
+import { mapLessons } from '../lessons/lessons';
 import { SettingsButton } from '../app/SettingsButton';
 import { useT } from '../i18n/use-i18n';
 import { AtticScene } from '../pixel/AtticScene';
@@ -133,6 +135,7 @@ export function MapScreen({ run, view = engine.view(run), onBack, onChoose, onRe
         )}
       </div>
 
+      {about ? null : <Coach moment={`${run.place.stage}-${run.place.trail.length}`} limit={2} lessons={mapLessons(run, view)} />}
       {about && boss !== null ? (
         <Dialog labelledBy="map-boss-title" testId="map-boss" onClose={() => setAbout(false)}>
           <div className="modal-card">

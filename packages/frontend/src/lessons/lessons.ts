@@ -1,0 +1,97 @@
+/**
+ * Tutorial da História (SPEC-026): quais lições existem e quando cada uma cabe. Tudo aqui é
+ * puro: recebe o estado e devolve as lições em ordem; quem já viu o quê fica com `Coach`.
+ */
+
+import type { BattleState, MapView, RunState } from '@ttt/shared/contracts';
+import { microStatus, occupiedMask, winningCell, type GameState, type Move } from '@ttt/shared/domain';
+import { hitsIn } from '../battle/sequence';
+
+export const LESSON_IDS = [
+  'goal', 'path', 'life', 'coins', 'boss', 'island',
+  'quadrants', 'line', 'send', 'finish', 'damage', 'hurt', 'block', 'velha', 'chain', 'free', 'execution', 'strike', 'technique', 'relic',
+  'shop', 'kinds', 'bag', 'interest', 'reroll', 'sheet',
+] as const;
+export type LessonId = (typeof LESSON_IDS)[number];
+
+export interface Lesson {
+  readonly id: LessonId;
+  /** Seletor do que fica iluminado; o primeiro visível vale. */
+  readonly target?: string;
+  /** Casa ou quadrante marcado dentro da parte iluminada. */
+  readonly mark?: string;
+}
+
+const lessons = (...list: readonly (Lesson | false)[]): readonly Lesson[] => list.filter((l): l is Lesson => l !== false);
+const quadrant = (board: number) => `.ttt-quadrant[data-board="${board}"]`;
+const cell = ({ board, cell }: Move) => `.ttt-cell[data-board="${board}"][data-cell="${cell}"]`;
+
+/** Casa que fecharia uma trinca deste lado num quadrante em que se pode jogar agora. */
+export function closingMove(game: GameState, side: 'x' | 'o'): Move | null {
+  const boards = game.activeBoard === null ? Array.from({ length: 9 }, (_, i) => i) : [game.activeBoard];
+  for (const board of boards) {
+    if (microStatus(game, board) !== 'active') continue;
+    const at = winningCell(game[side][board]!, occupiedMask(game, board));
+    if (at >= 0) return { board, cell: at };
+  }
+  return null;
+}
+
+/** O que a tela de luta sabe além do motor. */
+export interface BattleMoment {
+  readonly battle: BattleState;
+  readonly mine: BattleState['events'];
+  readonly boss: BattleState['events'];
+  readonly step: number;
+  readonly lastMove: Move | null;
+}
+
+/** Só na vez do jogador. Primeiro o que acabou de acontecer; depois o que dá para fazer. */
+export function battleLessons({ battle, mine, boss, step, lastMove }: BattleMoment): readonly Lesson[] {
+  const { game, config } = battle;
+  const finish = closingMove(game, 'x');
+  const block = closingMove(game, 'o');
+  const third = winningCell(game.macroX, game.macroX | game.macroO | game.macroTied);
+  const has = (events: BattleState['events'], type: string) => events.some((e) => e.type === type);
+  return lessons(
+    { id: 'quadrants', target: '.battle .ttt-board' },
+    { id: 'line', target: '.boss__bar' },
+    step > 0 && game.activeBoard !== null && { id: 'send', target: quadrant(game.activeBoard) },
+    hitsIn(mine).length > 0 && { id: 'damage', target: '[data-testid="battle-news"]' },
+    has(boss, 'playerHit') && { id: 'hurt', target: '.me' },
+    (has(mine, 'velha') || has(boss, 'velha')) && { id: 'velha', target: '[data-testid="velha"]' },
+    config.phases[battle.boardNumber - 1]!.strike !== 'none' && { id: 'strike', target: '[data-testid="strike"], [data-testid="boss-about"]' },
+    Object.values(battle.techniques).some((t) => t.uses > 0) && { id: 'technique', target: '[data-testid="techniques"]' },
+    battle.relics.length > 0 && { id: 'relic', target: '[data-testid="relics"]' },
+    finish !== null && { id: 'finish', target: quadrant(finish.board), mark: cell(finish) },
+    block !== null && { id: 'block', target: quadrant(block.board), mark: cell(block) },
+    third >= 0 && { id: 'execution', target: '.battle .ttt-board', mark: quadrant(third) },
+    config.chainMult && battle.chain > 0 && { id: 'chain', target: '[data-testid="chain"]' },
+    game.activeBoard === null && lastMove !== null && { id: 'free', target: '.battle .ttt-board' },
+  );
+}
+
+export function mapLessons(run: RunState, view: MapView): readonly Lesson[] {
+  if (run.stage !== 'map') return [];
+  const fought = run.place.stage > 0 || run.place.trail.length > 0;
+  return lessons(
+    { id: 'goal' },
+    { id: 'path', target: '.map-sheet' },
+    view.choices.some((c) => c.kind === 'island' && c.risk === 'dangerous') && { id: 'island', target: '.map-choices' },
+    fought && { id: 'life', target: '[data-testid="run-life"]' },
+    fought && { id: 'coins', target: '.run-top .gold' },
+    fought && view.stepsToBoss === 0 && { id: 'boss', target: '.map-way' },
+  );
+}
+
+export function shopLessons(run: RunState): readonly Lesson[] {
+  const sheet = run.offers.find((o) => o.card.kind === 'sheet' && !o.sold);
+  return lessons(
+    { id: 'shop', target: '.stalls' },
+    run.stalls.includes('novelty') && { id: 'kinds', target: '.stall--novelty' },
+    run.loadout.relics.length > 0 && { id: 'bag', target: '.shop-bag' },
+    { id: 'interest', target: '.interest' },
+    sheet !== undefined && { id: 'sheet', target: `.stall--${sheet.stall}` },
+    { id: 'reroll', target: '[data-testid="reroll"]' },
+  );
+}
