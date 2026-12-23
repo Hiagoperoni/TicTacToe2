@@ -5,7 +5,8 @@ import { FIGHT_COUNT, type AiPort, type HapticEvent, type HapticsPort, type Mobi
 import { runEngine } from '@ttt/shared/run';
 import type { SoundEvent } from '../audio/recipes';
 import type { SynthController } from '../audio/synth';
-import { RUN_COPY as R } from '../copy/run';
+import { Layer } from '../a11y/Layer';
+import { useT } from '../i18n/use-i18n';
 import { Reward } from '../run/Reward';
 import { RunPath } from '../run/RunPath';
 import { loadRun } from '../run/run-storage';
@@ -26,18 +27,19 @@ export function useCampaignRoute(): CampaignRoute {
 }
 
 export function CampaignCard({ onOpen }: { readonly onOpen: () => void }) {
+  const t = useT();
   // Lido a cada render: a Home é redesenhada quando a campanha fecha.
   const saved = loadRun();
   const text =
-    saved === null ? R.card.text : saved.stage === 'shop' ? R.card.inShop(saved.fight + 1, saved.gold) : R.card.saved(saved.fight, FIGHT_COUNT, saved.gold);
+    saved === null ? t('run.text', { n: FIGHT_COUNT }) : saved.stage === 'shop' ? t('run.inShop', { fight: saved.fight + 1, gold: saved.gold }) : t('run.saved', { fight: saved.fight, total: FIGHT_COUNT, gold: saved.gold });
   return (
     <button type="button" className="daily-card campaign-card" data-testid="campaign-card" onClick={onOpen}>
       <span className="daily-card__text">
-        <strong>{R.card.title}</strong>
-        <span>{R.card.tag}</span>
+        <strong>{t('run.title')}</strong>
+        <span>{t('run.tag')}</span>
       </span>
       <span className="daily-card__meta">{text}</span>
-      <span className="daily-card__cta">{saved === null ? R.card.start : R.card.resume}</span>
+      <span className="daily-card__cta">{saved === null ? t('run.fight') : t('run.resume')}</span>
     </button>
   );
 }
@@ -59,12 +61,14 @@ const FEEDBACK: Readonly<Record<BattleFeedback | ShopFeedback, readonly [SoundEv
 export interface CampaignLayerProps {
   readonly ai: AiPort;
   readonly inputMode: MobileInputMode;
+  /** Ritmo da sequência do golpe: 2 = lento. */
+  readonly pace?: number;
   readonly synth: SynthController;
   readonly haptics: HapticsPort;
   readonly onClose: () => void;
 }
 
-export function CampaignLayer({ ai, inputMode, synth, haptics, onClose }: CampaignLayerProps) {
+export function CampaignLayer({ ai, inputMode, pace, synth, haptics, onClose }: CampaignLayerProps) {
   const session = useRun();
   const { run, settled } = session;
   /** Fora do percurso: lutando ou na loja, conforme a run. */
@@ -87,7 +91,7 @@ export function CampaignLayer({ ai, inputMode, synth, haptics, onClose }: Campai
   const toPath = () => setPlaying(false);
 
   return (
-    <div className="puzzle-layer">
+    <Layer className="puzzle-layer">
       {run === null || !playing ? (
         <RunPath run={run} onBack={onClose} onGo={go} onAbandon={session.abandon} />
       ) : run.stage === 'shop' ? (
@@ -102,12 +106,13 @@ export function CampaignLayer({ ai, inputMode, synth, haptics, onClose }: Campai
           seed={runEngine.battleSeed(run)}
           ai={ai}
           inputMode={inputMode}
+          pace={pace}
           onBack={toPath}
           onEnd={session.finishFight}
           result={settled === null ? null : <Reward run={run} settled={settled} onShop={session.advance} onNewRun={newRun} onHome={onClose} />}
           onFeedback={feedback}
         />
       )}
-    </div>
+    </Layer>
   );
 }

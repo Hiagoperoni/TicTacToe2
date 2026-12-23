@@ -14,10 +14,12 @@ import {
   type UserPreferences,
 } from '@ttt/shared/contracts';
 import { ownsPieceColor, ownsSkin, UNLOCK_ALL } from '../skins/entitlements';
-import { pieceColorName, tintVars } from '../skins/piece-colors';
-import { SKIN_LABELS } from '../skins/skin-catalog';
+import { tintVars } from '../skins/piece-colors';
 import { SkinScope } from '../skins/skin-context';
 import { Mark } from '../ui/marks';
+import { Dialog } from '../a11y/Dialog';
+import { radioKeys } from '../a11y/radio-keys';
+import { useT } from '../i18n/use-i18n';
 
 export interface SkinsModalProps {
   readonly prefs: UserPreferences;
@@ -41,11 +43,12 @@ function Preview({ skin, colors, only }: { readonly skin: SkinId; readonly color
 }
 
 function ColorRow({ side, prefs, onPick }: { readonly side: 'x' | 'o'; readonly prefs: UserPreferences; readonly onPick: (c: PieceColorId) => void }) {
-  const label = side === 'x' ? 'Cor do X' : 'Cor do O';
+  const t = useT();
+  const label = side === 'x' ? t('skins.colorX') : t('skins.colorO');
   return (
     <div>
       <div className="home__field-label">{label}</div>
-      <div className="color-picker" role="radiogroup" aria-label={label}>
+      <div className="color-picker" role="radiogroup" aria-label={label} onKeyDown={radioKeys}>
         {PIECE_COLOR_IDS.map((color) => {
           const owned = ownsPieceColor(side, color);
           return (
@@ -54,14 +57,15 @@ function ColorRow({ side, prefs, onPick }: { readonly side: 'x' | 'o'; readonly 
               type="button"
               role="radio"
               aria-checked={prefs.pieceColors[side] === color}
-              aria-label={`${label}: ${pieceColorName(color)}`}
+              tabIndex={prefs.pieceColors[side] === color ? 0 : -1}
+              aria-label={`${label}: ${t(`color.${color}`)}`}
               className="color-swatch"
               data-testid={`color-${side}-${color}`}
               disabled={!owned}
               onClick={() => onPick(color)}
             >
               <Preview skin={prefs.skin} colors={{ ...prefs.pieceColors, [side]: color }} only={side} />
-              <span className="color-swatch__name">{owned ? pieceColorName(color) : `🔒 ${pieceColorName(color)}`}</span>
+              <span className="color-swatch__name">{owned ? t(`color.${color}`) : `🔒 ${t(`color.${color}`)}`}</span>
             </button>
           );
         })}
@@ -71,35 +75,37 @@ function ColorRow({ side, prefs, onPick }: { readonly side: 'x' | 'o'; readonly 
 }
 
 export function SkinsModal({ prefs, onUpdate, onClose }: SkinsModalProps) {
+  const t = useT();
   const pick = (side: 'x' | 'o') => (color: PieceColorId) => onUpdate({ pieceColors: { ...prefs.pieceColors, [side]: color } });
   return (
-    <div className="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="skins-title" data-testid="skins-modal">
+    <Dialog labelledBy="skins-title" testId="skins-modal" onClose={onClose}>
       <div className="modal-card modal-card--wide">
         <div className="modal-card__header">
-          <h2 id="skins-title" className="modal-card__title">Skins/Temas</h2>
+          <h2 id="skins-title" className="modal-card__title">{t('home.skins')}</h2>
           <button type="button" className="icon-btn" data-testid="close-skins" onClick={onClose}>
-            Fechar
+            {t('common.close')}
           </button>
         </div>
-        {UNLOCK_ALL ? <p className="skins-note">Modo teste: tudo liberado. Só você vê suas skins e cores.</p> : null}
+        {UNLOCK_ALL ? <p className="skins-note">{t('skins.note')}</p> : null}
 
         <div>
-          <div className="home__field-label">Tabuleiro</div>
-          <div className="skin-picker" role="radiogroup" aria-label="Skin do tabuleiro">
+          <div className="home__field-label">{t('skins.board')}</div>
+          <div className="skin-picker" role="radiogroup" aria-label={t('skins.boardChoice')} onKeyDown={radioKeys}>
             {SKIN_IDS.map((skin) => (
               <button
                 key={skin}
                 type="button"
                 role="radio"
                 aria-checked={prefs.skin === skin}
+                tabIndex={prefs.skin === skin ? 0 : -1}
                 className="skin-card"
                 data-testid={`skin-${skin}`}
                 disabled={!ownsSkin(skin)}
                 onClick={() => onUpdate({ skin })}
               >
                 <Preview skin={skin} colors={prefs.pieceColors} />
-                <span className="skin-card__name">{SKIN_LABELS[skin].name}</span>
-                <span className="skin-card__blurb">{SKIN_LABELS[skin].blurb}</span>
+                <span className="skin-card__name">{t(`skins.${skin}.name`)}</span>
+                <span className="skin-card__blurb">{t(`skins.${skin}.blurb`)}</span>
               </button>
             ))}
           </div>
@@ -108,6 +114,6 @@ export function SkinsModal({ prefs, onUpdate, onClose }: SkinsModalProps) {
         <ColorRow side="x" prefs={prefs} onPick={pick('x')} />
         <ColorRow side="o" prefs={prefs} onPick={pick('o')} />
       </div>
-    </div>
+    </Dialog>
   );
 }

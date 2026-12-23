@@ -5,8 +5,9 @@
  *   sempre visível e confirmação em 2 toques (troca de célula em 1 toque).
  */
 
-import { useEffect, useState } from 'react';
-import type { KeyboardEvent as ReactKeyboardEvent } from 'react';
+import { useEffect, useRef, useState } from 'react';
+import type { FocusEvent, KeyboardEvent as ReactKeyboardEvent } from 'react';
+import { focusLost, focusPlay } from '../a11y/focus';
 import {
   isBoardResolved,
   isLegalMove,
@@ -17,10 +18,12 @@ import {
 } from '@ttt/shared/domain';
 import type { MobileInputMode } from '@ttt/shared/contracts';
 import { confirmSelection, initialSelection, type SelectionState } from './interaction/two-step';
-import { COPY, quadrantName } from '../copy/pt-br';
+import { quadrantName } from '../i18n/names';
+import type { Translate } from '../i18n/types';
+import { useT } from '../i18n/use-i18n';
 import { GridLines } from './grid-lines';
 import { ghostBoardOf } from './highlights';
-import { handleGridKeyDown } from './keyboard-nav';
+import { handleGridKeyDown, tabStopOf } from './keyboard-nav';
 import { MiniMap } from './mini-map';
 import { SkinFrame } from '../skins/skin-frame';
 import { useTilt } from './motion/use-tilt';
@@ -41,12 +44,12 @@ export interface BoardProps {
 }
 
 /** Dica sob o tabuleiro: prévia do destino, ordem de jogo ou, no replay, a narração do próximo destino. */
-function hintText(state: GameState, preview: Move | null, sendsFree: boolean, isFree: boolean, mode: 'play' | 'replay' | 'none'): string | null {
+function hintText(t: Translate, state: GameState, preview: Move | null, sendsFree: boolean, isFree: boolean, mode: 'play' | 'replay' | 'none'): string | null {
   if (mode === 'none') return null;
-  if (preview !== null) return sendsFree ? COPY.hint.sendsFree : COPY.hint.sendsTo(preview.cell);
-  if (isFree) return mode === 'replay' ? COPY.replay.nextFree : COPY.hint.free;
+  if (preview !== null) return sendsFree ? t('hint.sendsFree') : t('hint.sendsTo', { quadrant: quadrantName(t, preview.cell) });
+  if (isFree) return mode === 'replay' ? t('replay.nextFree') : t('hint.free');
   if (state.activeBoard === null || state.status !== 'in_progress') return null;
-  return mode === 'replay' ? COPY.replay.nextIn(quadrantName(state.activeBoard)) : COPY.hint.playIn(state.activeBoard);
+  return mode === 'replay' ? t('replay.nextIn', { quadrant: quadrantName(t, state.activeBoard) }) : t('hint.playIn', { quadrant: quadrantName(t, state.activeBoard) });
 }
 
 export function Board({
@@ -60,16 +63,30 @@ export function Board({
   onInvalidMove,
   hintMode = 'play',
 }: BoardProps) {
+  const t = useT();
   const [selection, setSelection] = useState<SelectionState>(() => initialSelection());
   const [zoomedBoard, setZoomedBoard] = useState<number | null>(null);
   const [hovered, setHovered] = useState<Move | null>(null);
   const tiltRef = useTilt();
+  /** Última célula focada: é por ela que o Tab volta ao tabuleiro. */
+  const [cursor, setCursor] = useState<Move | null>(null);
+  const focusedView = useRef<HTMLDivElement>(null);
+  const rememberFocus = (event: FocusEvent<HTMLElement>) => {
+    const { board, cell } = event.target.dataset;
+    if (board !== undefined && cell !== undefined) setCursor({ board: Number(board), cell: Number(cell) });
+  };
+  const tabStop = tabStopOf(state, cursor, inputMode === 'zoom-two-step' ? zoomedBoard : null);
 
   useEffect(() => {
     setSelection(initialSelection());
     setZoomedBoard(null);
     setHovered(null);
   }, [state]);
+
+  // O zoom troca as células por outras: o foco segue para a mesma casa.
+  useEffect(() => {
+    if (cursor !== null && focusLost()) focusPlay(focusedView.current?.isConnected === true ? focusedView.current : document);
+  }, [zoomedBoard]);
 
   const handleBack = () => {
     setSelection(initialSelection());
@@ -115,15 +132,15 @@ export function Board({
   const sendsToFreeMove = destinationBoard !== null && isBoardResolved(state, destinationBoard);
   const isFreeMove = state.activeBoard === null && state.status === 'in_progress';
 
-  const hint = hintText(state, previewMove, sendsToFreeMove, isFreeMove, hintMode);
+  const hint = hintText(t, state, previewMove, sendsToFreeMove, isFreeMove, hintMode);
 
   if (inputMode === 'zoom-two-step' && zoomedBoard !== null) {
     const status: MicroStatus = microStatus(state, zoomedBoard);
     return (
-      <div className="ttt-board ttt-board--focused" data-board={zoomedBoard} onKeyDown={handleGridKeys}>
+      <div ref={focusedView} dir="ltr" className="ttt-board ttt-board--focused" data-board={zoomedBoard} onKeyDown={handleGridKeys} onFocus={rememberFocus}>
         <div className="ttt-focus-top">
           <button type="button" className="icon-btn" data-testid="board-back" onClick={handleBack}>
-            ◀ Visão geral
+            <span className="back-arrow" aria-hidden="true">◀</span> {t('board.overview')}
           </button>
           <MiniMap
             state={state}
@@ -139,15 +156,16 @@ export function Board({
           isActive={status === 'active' && (state.activeBoard === zoomedBoard || state.activeBoard === null)}
           disabled={disabled}
           selectedCell={selectedMove !== null && selectedMove.board === zoomedBoard ? selectedMove.cell : null}
+          tabCell={tabStop.cell}
           lastMove={lastMove}
           onCellPress={handlePress}
           onCellHover={setHovered}
         />
         <div className="ttt-board__bar">
-          <span className="ttt-board__hint" data-visible="true" data-free={sendsToFreeMove ? 'true' : 'false'} data-testid="board-hint" role="status">
+          <span className="ttt-board__hint" dir="auto" data-visible="true" data-free={sendsToFreeMove ? 'true' : 'false'} data-testid="board-hint" role="status">
             {selectedMove !== null
-              ? COPY.hint.confirm(sendsToFreeMove ? COPY.hint.sendsFree : COPY.hint.sendsTo(selectedMove.cell))
-              : COPY.hint.tapToSelect}
+              ? t('hint.confirm', { effect: sendsToFreeMove ? t('hint.sendsFree') : t('hint.sendsTo', { quadrant: quadrantName(t, selectedMove.cell) }) })
+              : t('hint.tapToSelect')}
           </span>
         </div>
       </div>
@@ -155,7 +173,7 @@ export function Board({
   }
 
   return (
-    <div ref={tiltRef} className="ttt-board" data-mode="overview" data-free-move={isFreeMove ? 'true' : 'false'} onKeyDown={handleGridKeys}>
+    <div ref={tiltRef} dir="ltr" className="ttt-board" data-mode="overview" data-free-move={isFreeMove ? 'true' : 'false'} onKeyDown={handleGridKeys} onFocus={rememberFocus}>
       <SkinFrame />
       <div className="ttt-board__grid">
         {Array.from({ length: 9 }, (_, board) => {
@@ -175,6 +193,7 @@ export function Board({
               isWave={lastMove !== undefined && lastMove !== null && lastMove.board === board}
               disabled={disabled}
               selectedCell={selectedMove !== null && selectedMove.board === board ? selectedMove.cell : null}
+              tabCell={tabStop.board === board ? tabStop.cell : null}
               lastMove={lastMove}
               onCellPress={handlePress}
               onCellHover={setHovered}
@@ -187,7 +206,7 @@ export function Board({
       </div>
       <div className="ttt-board__bar">
         <span
-          className="ttt-board__hint"
+          className="ttt-board__hint" dir="auto"
           data-visible={hint === null ? 'false' : 'true'}
           data-free={isFreeMove || sendsToFreeMove ? 'true' : 'false'}
           data-testid="board-hint"
@@ -198,7 +217,7 @@ export function Board({
       </div>
       {lastMove !== undefined && lastMove !== null ? (
         <span className="ttt-visually-hidden" data-testid="last-move">
-          última jogada: quadrante {lastMove.board + 1}, célula {lastMove.cell + 1}
+          {t('board.lastMove', { board: lastMove.board + 1, cell: lastMove.cell + 1 })}
         </span>
       ) : null}
     </div>

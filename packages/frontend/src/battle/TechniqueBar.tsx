@@ -1,7 +1,10 @@
 /** Técnicas (SPEC-014 I14): escolher, apontar o alvo, ver a prévia e só então usar. */
 
 import type { BattleState, TechniqueId, TechniqueUse } from '@ttt/shared/contracts';
-import { BATTLE_COPY as B } from '../copy/battle';
+import { quadrantName } from '../i18n/names';
+import type { Translate } from '../i18n/types';
+import { useT } from '../i18n/use-i18n';
+import { SHARP_MULT } from '@ttt/shared/battle';
 import { Tip } from './Tip';
 
 export interface Picking {
@@ -33,20 +36,21 @@ export interface TechniqueBarProps {
 }
 
 /** Por que a técnica pode ou não ser usada agora. */
-function availability(battle: BattleState, enabled: boolean, uses: number): string {
-  if (uses === 0) return B.technique.spent;
-  if (!enabled) return B.technique.wait;
-  return battle.techniqueUsedThisTurn ? B.technique.oncePerTurn : B.technique.ready;
+function availability(t: Translate, battle: BattleState, enabled: boolean, uses: number): string {
+  if (uses === 0) return t('technique.spent');
+  if (!enabled) return t('technique.wait');
+  return battle.techniqueUsedThisTurn ? t('technique.oncePerTurn') : t('technique.ready');
 }
 
 export function TechniqueBar({ battle, owned, enabled, onChoose }: TechniqueBarProps) {
-  if (owned.length === 0) return <p className="techniques__none" data-testid="techniques">{B.technique.none}</p>;
+  const t = useT();
+  if (owned.length === 0) return <p className="techniques__none" data-testid="techniques">{t('technique.none')}</p>;
   return (
     <div className="techniques tip-row" data-testid="techniques">
       {owned.map((id) => {
         const { uses, sharp } = battle.techniques[id];
         return (
-          <Tip key={id} title={B.techniques[id].name} lines={[B.techniques[id].text, ...(sharp ? [B.sharpText] : []), B.technique.when, availability(battle, enabled, uses)]}>
+          <Tip key={id} title={t(`technique.${id}.name`)} lines={[t(`technique.${id}.text`), ...(sharp ? [t('technique.sharpText', { n: SHARP_MULT })] : []), t('technique.when'), availability(t, battle, enabled, uses)]}>
           <button
             type="button"
             className="secondary-btn"
@@ -54,8 +58,8 @@ export function TechniqueBar({ battle, owned, enabled, onChoose }: TechniqueBarP
             disabled={!enabled || uses === 0 || battle.techniqueUsedThisTurn}
             onClick={() => onChoose(id)}
           >
-            {B.techniques[id].name}
-            <small>{B.technique.uses(uses)}</small>
+            {t(`technique.${id}.name`)}
+            <small>{uses > 0 ? t('technique.uses', { n: uses }) : t('technique.used')}</small>
           </button>
           </Tip>
         );
@@ -74,16 +78,18 @@ export interface TechniquePickerProps {
 }
 
 export function TechniquePicker({ picking, legal, onPick, onConfirm, onCancel }: TechniquePickerProps) {
-  const text = legal === null ? B.techniques[picking.id].pick : legal ? B.technique.preview : B.technique.illegal;
+  const t = useT();
+  const text = legal === null ? t(`technique.${picking.id}.pick`) : legal ? t('technique.preview') : t('technique.illegal');
   return (
     <div className="picker" data-testid="picker">
-      <div className="picker__map" role="group" aria-label={B.techniques[picking.id].pick}>
+      <div className="picker__map" dir="ltr" role="group" aria-label={t(`technique.${picking.id}.pick`)}>
         {Array.from({ length: 9 }, (_, board) => (
           <button
             key={board}
             type="button"
+            autoFocus={board === 0}
             data-testid={`pick-${board}`}
-            aria-label={B.technique.target(board)}
+            aria-label={t('technique.target', { quadrant: quadrantName(t, board) })}
             aria-pressed={picking.boards.includes(board)}
             onClick={() => onPick(board)}
           />
@@ -91,14 +97,14 @@ export function TechniquePicker({ picking, legal, onPick, onConfirm, onCancel }:
       </div>
       <div className="picker__side">
         <p role="status">
-          <strong>{B.techniques[picking.id].name}.</strong> {text}
+          <strong>{t(`technique.${picking.id}.name`)}:</strong> {text}
         </p>
         <div className="picker__actions">
           <button type="button" className="secondary-btn" data-testid="pick-cancel" onClick={onCancel}>
-            {B.technique.cancel}
+            {t('common.cancel')}
           </button>
           <button type="button" className="primary-btn" data-testid="pick-confirm" disabled={legal !== true} onClick={onConfirm}>
-            {B.technique.confirm}
+            {t('technique.confirm')}
           </button>
         </div>
       </div>

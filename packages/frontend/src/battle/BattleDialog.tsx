@@ -2,15 +2,20 @@
 
 import type { ReactNode } from 'react';
 import type { BattleEvent } from '@ttt/shared/contracts';
-import { BATTLE_COPY as B } from '../copy/battle';
+import { quadrantName } from '../i18n/names';
+import type { Translate } from '../i18n/types';
+import { Dialog } from '../a11y/Dialog';
+import { useT } from '../i18n/use-i18n';
 import { ScoreBreakdown } from './ScoreBreakdown';
 import { hitsIn } from './sequence';
 import type { BattleSession } from './use-battle';
 
-export function bossNews(events: readonly BattleEvent[], enemy: string): string[] {
+export function bossNews(t: Translate, events: readonly BattleEvent[], enemy: string): string[] {
   return events.flatMap((e) => {
-    if (e.type === 'strike') return [e.board === null ? B.events.missed(enemy) : B.events.struck(enemy, e.kind, e.board)];
-    if (e.type === 'playerHit') return [B.events[e.cause](e.amount)];
+    if (e.type === 'strike' && e.kind !== 'none') {
+      return [e.board === null ? t('battle.missed', { enemy }) : t(`battle.struck.${e.kind}`, { enemy, quadrant: quadrantName(t, e.board) })];
+    }
+    if (e.type === 'playerHit') return [t(`battle.hurt.${e.cause}`, { n: e.amount })];
     return [];
   });
 }
@@ -23,6 +28,7 @@ export interface BattleDialogProps {
 }
 
 export function BattleDialog({ session, enemy, result }: BattleDialogProps) {
+  const t = useT();
   const { battle, interlude, stats } = session;
   const over = battle.status !== 'fighting';
   // A conta termina de tocar antes de qualquer pausa cobrir o tabuleiro.
@@ -30,12 +36,12 @@ export function BattleDialog({ session, enemy, result }: BattleDialogProps) {
 
   // Os eventos do motor são os da ação que encerrou o tabuleiro ou a luta.
   const hits = hitsIn(battle.events);
-  const news = bossNews(battle.events, enemy);
+  const news = bossNews(t, battle.events, enemy);
   const [before, now] = [battle.config.phases[battle.boardNumber - 2], battle.config.phases[battle.boardNumber - 1]!];
-  const title = !over ? B.interlude.title(battle.boardNumber) : battle.status === 'won' ? B.end.won(enemy) : B.end.lost;
+  const title = !over ? t('interlude.title', { n: battle.boardNumber }) : battle.status === 'won' ? t('end.won', { enemy }) : t('end.lost');
 
   return (
-    <div className="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="battle-dialog-title" data-testid={over ? 'battle-end' : 'interlude'}>
+    <Dialog key={over ? 'end' : 'interlude'} labelledBy="battle-dialog-title" testId={over ? 'battle-end' : 'interlude'}>
       <div className={`modal-card battle-dialog battle-dialog--${battle.status}`}>
         <h2 id="battle-dialog-title" className="modal-card__title">{title}</h2>
         {hits.length > 0 ? <ScoreBreakdown hits={hits} /> : null}
@@ -44,12 +50,12 @@ export function BattleDialog({ session, enemy, result }: BattleDialogProps) {
         ))}
         {over ? (
           <>
-            {battle.status === 'lost' ? <p>{B.end.reason(battle.lossReason, battle.bossLife)}</p> : null}
+            {battle.status === 'lost' ? <p>{t(`end.reason.${battle.lossReason ?? 'life'}`, { n: battle.bossLife })}</p> : null}
             <div className="result-summary">
-              {([['moves', stats.moves], ['damage', stats.damage], ['best', stats.best]] as const).map(([key, value]) => (
+              {([['common.moves', stats.moves], ['end.damage', stats.damage], ['end.best', stats.best]] as const).map(([key, value]) => (
                 <div key={key} className="result-stat">
                   <span className="result-stat__val">{value}</span>
-                  <span className="result-stat__lbl">{B.end[key]}</span>
+                  <span className="result-stat__lbl">{t(key)}</span>
                 </div>
               ))}
             </div>
@@ -57,11 +63,11 @@ export function BattleDialog({ session, enemy, result }: BattleDialogProps) {
           </>
         ) : (
           <>
-            <p>{B.interlude.text(enemy)} {before !== undefined && before.strikeEvery !== now.strikeEvery ? B.interlude.faster(now.strike, now.strikeEvery) : B.interlude.same}</p>
-            <button type="button" className="primary-btn" data-testid="interlude-go" autoFocus onClick={session.resume}>{B.interlude.go}</button>
+            <p>{t('interlude.text', { enemy })} {before !== undefined && before.strikeEvery !== now.strikeEvery && now.strike !== 'none' ? t(`interlude.faster.${now.strike}`, { n: now.strikeEvery }) : t('interlude.same')}</p>
+            <button type="button" className="primary-btn" data-testid="interlude-go" autoFocus onClick={session.resume}>{t('interlude.go')}</button>
           </>
         )}
       </div>
-    </div>
+    </Dialog>
   );
 }

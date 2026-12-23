@@ -48,7 +48,7 @@
 }
 
 .run-line .secondary-btn {
-  height: 40px;
+  min-height: 44px;
 }
 
 .run-note,
@@ -60,7 +60,7 @@
 
 .run-rules {
   margin: 0;
-  padding-left: 18px;
+  padding-inline-start: 18px;
 }
 
 .run-actions {
@@ -78,7 +78,7 @@
   display: inline-flex;
   align-items: center;
   gap: 5px;
-  color: var(--accent-preview);
+  color: var(--accent-preview-text);
   font-weight: 800;
   font-variant-numeric: tabular-nums;
 }
@@ -136,8 +136,8 @@
 .path__number {
   display: grid;
   place-items: center;
-  width: 32px;
-  height: 32px;
+  min-width: 32px;
+  min-height: 32px;
   border-radius: 50%;
   background: var(--bg-elevated);
   font-size: 15px;
@@ -145,7 +145,7 @@
 
 .path__state {
   font-weight: 700;
-  color: var(--accent-active);
+  color: var(--accent-active-text);
 }
 
 .path__step--now {
@@ -153,12 +153,12 @@
 }
 
 .path__step--now .path__state {
-  color: var(--mark-o);
+  color: var(--mark-o-text);
 }
 
 .path__step--done .path__number {
   background: var(--accent-active-soft);
-  color: var(--accent-active);
+  color: var(--accent-active-text);
 }
 
 /* ——— Renda ——— */
@@ -190,11 +190,12 @@
 
 .reward__row dd {
   font-weight: 800;
-  color: var(--accent-preview);
+  color: var(--accent-preview-text);
 }
 
-.reward__row--zero {
-  opacity: 0.55;
+.reward__row--zero,
+.reward__row--zero dd {
+  color: var(--text-secondary);
 }
 
 .reward__total {
@@ -245,6 +246,8 @@
 }
 
 .shop-card {
+  min-width: 0;
+  overflow-wrap: anywhere;
   --kind: var(--mark-x);
   display: flex;
   flex-direction: column;
@@ -255,7 +258,7 @@
   border-radius: var(--radius-md);
   background: var(--bg-surface);
   box-shadow: inset 0 0 0 1px var(--line-micro), inset 0 4px 0 var(--kind);
-  text-align: left;
+  text-align: start;
   font-size: 13px;
   line-height: 1.35;
   animation: callout-in var(--dur-standard) var(--ease-pop) backwards;
@@ -316,13 +319,18 @@
   font-weight: 700;
 }
 
-.run-page button.shop-card--sold {
-  opacity: 0.3;
+/* Carta cara demais continua legível: é o que se está juntando ouro para comprar. */
+.run-page button.shop-card:disabled {
+  opacity: 0.75;
+}
+
+.run-page button.shop-card--sold:disabled {
+  opacity: 0.4;
 }
 
 .shop-relics {
   display: grid;
-  grid-template-columns: repeat(3, 1fr);
+  grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: 8px;
   margin: 0;
   padding: 0;
@@ -335,6 +343,7 @@
   gap: 3px;
   min-height: 72px;
   padding: 8px;
+  overflow-wrap: anywhere;
   border-radius: var(--radius-md);
   background: var(--bg-surface);
   box-shadow: inset 0 0 0 1px var(--line-micro);
@@ -361,8 +370,8 @@
 }
 
 .shop-relic__actions button {
-  min-width: 32px;
-  height: 36px;
+  min-width: 44px;
+  min-height: 44px;
   font-size: 12px;
   font-weight: 700;
 }

@@ -1,6 +1,6 @@
 /**
  * Golpe, dano e dicas da luta (SPEC-014 I17–I18). A sequência vem do JS; aqui fica só o
- * movimento de cada peça. `motion.css` reduz tudo com `prefers-reduced-motion`.
+ * movimento de cada peça. `motion.css` reduz tudo com `data-motion='reduce'`.
  */
 
 /* ——— Conta no meio do tabuleiro ——— */
@@ -76,7 +76,7 @@
 }
 
 .callout__mult {
-  color: var(--mark-o);
+  color: var(--mark-o-text);
 }
 
 .callout__steps {
@@ -124,7 +124,7 @@
   position: absolute;
   inset: 0;
   background: var(--text-primary);
-  opacity: 0.55;
+  opacity: 0.24;
   transform-origin: left;
   transition: transform 700ms var(--ease-signature) 260ms;
 }
@@ -144,7 +144,7 @@
 }
 
 .boss__loss {
-  right: 12px;
+  inset-inline-end: 12px;
   top: 14px;
   font-size: 30px;
   text-shadow: 0 0 6px var(--bg-surface), 0 0 2px var(--bg-surface);
@@ -155,7 +155,7 @@
 }
 
 .me__loss {
-  left: 100%;
+  inset-inline-start: 100%;
   bottom: 0;
   font-size: 24px;
   animation-duration: 1.6s;
@@ -209,7 +209,7 @@
   font-size: 13px;
   font-weight: 400;
   line-height: 1.4;
-  text-align: left;
+  text-align: start;
   pointer-events: none;
 }
 
@@ -235,7 +235,7 @@
 }
 
 .battle-help ul {
-  padding-left: 18px;
+  padding-inline-start: 18px;
 }
 
 @keyframes callout-in {
@@ -297,8 +297,7 @@
 
 /* O aviso do golpe passa por baixo do botão de ajuda para caber numa linha a 375 px. */
 .boss__strike {
-  margin-right: -56px;
-  white-space: nowrap;
+  margin-inline-end: -56px;
 }
 
 .tip > span::first-letter {

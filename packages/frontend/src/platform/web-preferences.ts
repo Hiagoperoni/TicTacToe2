@@ -5,6 +5,7 @@
 import {
   DEFAULT_PREFERENCES,
   DEFAULT_STATS,
+  isLanguageChoice,
   isSkinId,
   parsePieceColors,
   type LocalStats,
@@ -67,6 +68,9 @@ export function createWebPreferences(): PreferencesPort {
             : DEFAULT_PREFERENCES.defaultDifficulty,
         skin: isSkinId(saved.skin) ? saved.skin : DEFAULT_PREFERENCES.skin,
         pieceColors: parsePieceColors(saved.pieceColors),
+        language: isLanguageChoice(saved.language) ? saved.language : DEFAULT_PREFERENCES.language,
+        reducedMotion: saved.reducedMotion === 'on' || saved.reducedMotion === 'off' ? saved.reducedMotion : DEFAULT_PREFERENCES.reducedMotion,
+        hitPace: saved.hitPace === 'slow' ? 'slow' : DEFAULT_PREFERENCES.hitPace,
       };
     },
     savePreferences: (prefs) => safeWriteJson(PREFS_KEY, prefs),

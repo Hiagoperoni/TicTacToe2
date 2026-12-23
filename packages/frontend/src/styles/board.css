@@ -511,7 +511,7 @@
 }
 
 .ttt-board__hint[data-free='true'] {
-  color: var(--accent-active);
+  color: var(--accent-active-text);
   border-color: var(--accent-active);
 }
 

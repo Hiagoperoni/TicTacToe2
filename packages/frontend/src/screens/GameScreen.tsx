@@ -7,7 +7,10 @@
 
 import { bitCount, type Move, type Player } from '@ttt/shared/domain';
 import type { GameSnapshot, MobileInputMode } from '@ttt/shared/contracts';
-import { COPY } from '../copy/pt-br';
+import type { Translate } from '../i18n/types';
+import { useT } from '../i18n/use-i18n';
+import { useScreenFocus } from '../a11y/focus';
+import { useMoveAnnouncer } from '../a11y/use-move-announcer';
 import { Board } from '../ui/board';
 import { FxCanvas } from '../ui/fx-canvas';
 import { Icon } from '../ui/icons';
@@ -29,22 +32,22 @@ export interface GameScreenProps {
 
 const markOf = (p: Player): MarkId => (p === 1 ? 'X' : 'O');
 
-function sideLabel(snapshot: GameSnapshot, player: Player): string {
+function sideLabel(t: Translate, snapshot: GameSnapshot, player: Player): string {
   if (snapshot.mode !== 'vs-ai') return markOf(player);
-  return player === snapshot.humanPlayer ? COPY.hud.you : COPY.hud.ai;
+  return player === snapshot.humanPlayer ? t('common.you') : t('hud.ai');
 }
 
-function statusText(snapshot: GameSnapshot): string {
+function statusText(t: Translate, snapshot: GameSnapshot): string {
   const { state, mode, humanPlayer, aiPending } = snapshot;
   if (state.status === 'wonX' || state.status === 'wonO') {
     const winner: Player = state.status === 'wonX' ? 1 : 2;
-    if (mode === 'vs-ai') return winner === humanPlayer ? COPY.turn.youWon : COPY.turn.aiWon;
-    return COPY.turn.won(markOf(winner));
+    if (mode === 'vs-ai') return winner === humanPlayer ? t('turn.youWon') : t('turn.aiWon');
+    return t('turn.won', { mark: markOf(winner) });
   }
-  if (state.status === 'draw') return COPY.turn.draw;
-  if (aiPending) return COPY.turn.thinking;
-  if (mode === 'vs-ai') return state.player === humanPlayer ? COPY.turn.yours : COPY.turn.ai;
-  return COPY.turn.of(markOf(state.player));
+  if (state.status === 'draw') return t('turn.draw');
+  if (aiPending) return t('turn.thinking');
+  if (mode === 'vs-ai') return state.player === humanPlayer ? t('turn.yours') : t('turn.ai');
+  return t('turn.of', { mark: markOf(state.player) });
 }
 
 export function GameScreen({
@@ -60,21 +63,25 @@ export function GameScreen({
   onBackHome,
   onOpenSettings,
 }: GameScreenProps) {
+  const t = useT();
+  const screen = useScreenFocus<HTMLElement>();
   const { state, aiPending, aiError, canUndo, lastMove } = snapshot;
   const terminal = state.status !== 'in_progress';
   const scores: Record<Player, number> = { 1: bitCount(state.macroX), 2: bitCount(state.macroO) };
   const sides: readonly Player[] = [1, 2];
+  useMoveAnnouncer(state, lastMove, (p) => sideLabel(t, snapshot, p));
 
   return (
     <>
       <header className="game-hud" data-testid="game-hud">
-        <button type="button" className="icon-btn icon-btn--square" data-testid="back-home" aria-label={COPY.hud.menu} onClick={onBackHome}>
+        <button type="button" className="icon-btn icon-btn--square" data-testid="back-home" aria-label={t('common.menu')} onClick={onBackHome}>
           <Icon id="menu" />
         </button>
         <div
           className="score-pill"
           data-testid="score-pill"
-          aria-label={COPY.hud.scoreLabel(sideLabel(snapshot, 1), scores[1], sideLabel(snapshot, 2), scores[2])}
+          role="img"
+          aria-label={t('hud.score', { a: sideLabel(t, snapshot, 1), aScore: scores[1], b: sideLabel(t, snapshot, 2), bScore: scores[2] })}
         >
           {sides.map((p) => (
             <span
@@ -84,12 +91,12 @@ export function GameScreen({
               <span className="score-pill__mark">
                 <Mark id={markOf(p)} />
               </span>
-              <span className="score-pill__name">{sideLabel(snapshot, p)}</span>
+              <span className="score-pill__name">{sideLabel(t, snapshot, p)}</span>
               <strong>{scores[p]}</strong>
             </span>
           ))}
         </div>
-        <button type="button" className="icon-btn icon-btn--square" data-testid="game-settings-btn" aria-label={COPY.hud.settings} onClick={onOpenSettings}>
+        <button type="button" className="icon-btn icon-btn--square" data-testid="game-settings-btn" aria-label={t('hud.settings')} onClick={onOpenSettings}>
           <Icon id="settings" />
         </button>
       </header>
@@ -100,16 +107,16 @@ export function GameScreen({
             <Mark id={markOf(state.player)} />
           </span>
         ) : null}
-        <span data-testid="turn-status">{statusText(snapshot)}</span>
+        <span data-testid="turn-status">{statusText(t, snapshot)}</span>
       </div>
 
       {aiError !== null ? (
         <div className="ai-error-banner" role="alert" data-testid="ai-error">
-          Erro na IA: {aiError}. Use {COPY.hud.reset} ou {COPY.hud.undo}.
+          {t('hud.aiError', { error: aiError, reset: t('hud.reset'), undo: t('hud.undo') })}
         </div>
       ) : null}
 
-      <main className={`board-stage${shaking ? ' board-stage--shake' : ''}`}>
+      <main ref={screen} tabIndex={-1} data-screen aria-label={t('skins.board')} className={`board-stage${shaking ? ' board-stage--shake' : ''}`}>
         <Board
           state={state}
           inputMode={inputMode}
@@ -125,11 +132,11 @@ export function GameScreen({
       <nav className="game-actions" data-testid="game-actions">
         <button type="button" className="icon-btn" data-testid="undo-btn" disabled={!canUndo} onClick={onUndo}>
           <Icon id="undo" />
-          {COPY.hud.undo}
+          {t('hud.undo')}
         </button>
         <button type="button" className="icon-btn" data-testid="reset-btn" onClick={onReset}>
           <Icon id="reset" />
-          {COPY.hud.reset}
+          {t('hud.reset')}
         </button>
       </nav>
     </>

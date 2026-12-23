@@ -5,10 +5,8 @@
 
 import { PUZZLE_LEVELS, type Puzzle, type PuzzleLevel } from '@ttt/shared/contracts';
 import { PUZZLE_PACK, puzzlesOfLevel } from '@ttt/shared/puzzles';
-import { COPY } from '../copy/pt-br';
+import { useT } from '../i18n/use-i18n';
 import type { DailyResult, PuzzleProgress } from './progress';
-
-const P = COPY.puzzles;
 
 export interface DailyCardProps {
   readonly puzzle: Puzzle;
@@ -18,19 +16,20 @@ export interface DailyCardProps {
 }
 
 export function DailyCard({ puzzle, status, streak, onPlay }: DailyCardProps) {
+  const t = useT();
   return (
     <button type="button" className={`daily-card daily-card--${status}`} data-testid="daily-card" data-status={status} onClick={onPlay}>
       <span className="daily-card__text">
-        <strong>{P.daily}</strong>
+        <strong>{t('puzzles.daily')}</strong>
         <span>
-          {P.levels[puzzle.winIn]} · {P.winIn(puzzle.winIn)}
+          {t(`puzzles.level.${puzzle.winIn}`)} · {t('puzzles.winIn', { n: puzzle.winIn })}
         </span>
       </span>
       <span className="daily-card__meta">
-        <span className="daily-card__status" data-testid="daily-status">{P.status[status]}</span>
-        {streak > 0 ? <span className="daily-card__streak" data-testid="daily-streak">{P.streak(streak)}</span> : null}
+        <span className="daily-card__status" data-testid="daily-status">{t(`puzzles.status.${status}`)}</span>
+        {streak > 0 ? <span className="daily-card__streak" data-testid="daily-streak">{t('puzzles.streak', { n: streak })}</span> : null}
       </span>
-      <span className="daily-card__cta">{status === 'new' ? P.play : P.again}</span>
+      <span className="daily-card__cta">{status === 'new' ? t('puzzles.play') : t('common.playAgain')}</span>
     </button>
   );
 }
@@ -43,13 +42,14 @@ export interface TrainingPanelProps {
 }
 
 export function TrainingPanel({ level, progress, onLevel, onTrain }: TrainingPanelProps) {
+  const t = useT();
   const list = puzzlesOfLevel(PUZZLE_PACK, level);
   const done = list.filter((p) => progress.solved.includes(p.id)).length;
   return (
     <>
       <div>
-        <div className="home__field-label">{P.level}</div>
-        <div className="segmented" role="group" aria-label={P.level}>
+        <div className="home__field-label">{t('puzzles.level')}</div>
+        <div className="segmented" role="group" aria-label={t('puzzles.level')}>
           {PUZZLE_LEVELS.map((l) => (
             <button
               key={l}
@@ -59,15 +59,15 @@ export function TrainingPanel({ level, progress, onLevel, onTrain }: TrainingPan
               aria-pressed={level === l}
               onClick={() => onLevel(l)}
             >
-              <span>{P.levels[l]}</span>
-              <small>{P.moves(l)}</small>
+              <span>{t(`puzzles.level.${l}`)}</span>
+              <small>{t('puzzles.moves', { n: l })}</small>
             </button>
           ))}
         </div>
       </div>
-      <p className="training__progress" data-testid="training-progress">{P.progress(done, list.length)}</p>
+      <p className="training__progress" data-testid="training-progress">{t('puzzles.progress', { done, total: list.length })}</p>
       <button type="button" className="primary-btn" data-testid="puzzle-train" onClick={onTrain}>
-        {P.train}
+        {t('puzzles.train')}
       </button>
     </>
   );

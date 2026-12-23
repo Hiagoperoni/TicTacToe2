@@ -1,14 +1,13 @@
 /** Movimento das técnicas e do golpe do chefe (SPEC-014 I17): o quadrante mostra o que mudou. */
 
 import type { TechniqueUse } from '@ttt/shared/contracts';
+import { motionReduced } from '../platform/motion';
 
 const DURATION = 620;
 const EASING = 'cubic-bezier(0.2, 0, 0, 1)';
 
-const reduced = () => typeof window.matchMedia === 'function' && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-
 export function animateTechnique(root: HTMLElement | null, use: TechniqueUse): void {
-  if (root === null || reduced()) return;
+  if (root === null || motionReduced()) return;
   const find = (board: number) => root.querySelector<HTMLElement>(`.ttt-quadrant[data-board="${board}"]`);
   const run = (el: HTMLElement | null, from: string, mid?: string) => {
     const frames = [from, ...(mid === undefined ? [] : [mid]), 'none'].map((transform) => ({ transform, zIndex: 3 }));

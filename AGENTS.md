@@ -26,7 +26,7 @@ Regra: nenhuma task é entregue com `typecheck` ou testes vermelhos.
 AGENTS.md             regras gerais do projeto (este arquivo)
 docs/prd/PRD.md       requisitos de produto (v1.0.0, aprovado)
 docs/tdd/TDD.md       desenho técnico (v1.1.0, aprovado)
-docs/adr/             decisões estruturais (ADR-001..015; ADR-007 não adotado, revogado pelo 009)
+docs/adr/             decisões estruturais (ADR-001..018; ADR-007 não adotado, revogado pelo 009)
 docs/specs/           SPEC-XXX contratos ativos (fonte da verdade p/ dev)
 docs/specs/base/      referências de produto de onde nascem as SPECs
 
@@ -42,6 +42,9 @@ packages/shared/      Domínio + Application — ZERO dependências externas
   scripts/            benchmark
 packages/frontend/    Presentation — roda no navegador
   src/worker/         Web Worker: estado → jogada (já existe)
+  src/locales/        um JSON por língua; `pt-BR.json` é a fonte (SPEC-016)
+  src/i18n/           escolha, formato e troca de língua
+  src/a11y/           diálogo, camada, foco e avisos para leitor de tela
   src/                UI React/Canvas (nascem na SPEC-003)
 packages/backend/     Infrastructure — Durable Objects (ADR-009) + Supabase
   src/                servidor autoritativo (nasce na SPEC-004)
@@ -63,6 +66,13 @@ tsconfig.json         paths @ttt/shared/* · include de packages/*
   ADRs em `docs/adr/ADR-NNN-<slug>.md`.
 - **PRNG determinístico**: toda busca aceita semente; mesma semente + mesmo
   orçamento ⇒ mesma jogada.
+- **Idiomas**: a partir da SPEC-016, todo texto visível novo ou alterado entra em
+  **todas** as línguas de `packages/frontend/src/locales/` no mesmo PR (ADR-017).
+- **Acessibilidade**: teclado, leitor de tela e contraste AA são critério de aceite
+  de toda tela nova (ADR-017). Diálogo usa `a11y/Dialog`, camada usa `a11y/Layer`,
+  aviso usa `announce`, animação em JS consulta `motionReduced()`.
+- **Plataformas**: o jogo sai para PC (Steam), iOS e Android; toda tela nova cabe em
+  375 px e em 1280×800 e funciona com toque, mouse e teclado (ADR-018).
 - **TDD**: escrever teste falhando primeiro em `packages/shared/tests/`
   (ou no teste do pacote correspondente), depois implementar.
 
@@ -111,6 +121,9 @@ tsconfig.json         paths @ttt/shared/* · include de packages/*
 - [x] **Passo 9 — SPEC-013 cores de peça por símbolo, "Skins/Temas" e molduras** (padrão de skins em SPEC-013 §3)
 - [x] **Passo 10 — SPEC-014 protótipo de luta da campanha roguelike** (ADR-015) — portão de diversão aprovado
 - [x] **Passo 11 — SPEC-015 run de 5 lutas com loja, ouro e juros** — falta o dono jogar 3 runs (§7)
+- [x] **Passo 12 — SPEC-016 idiomas (20) e acessibilidade** (ADR-017) — falta revisão nativa das traduções e ouvir com leitor de tela real
+- [ ] **Passo 13 — SPEC-017 Dona Ana, "Deu Velha" e três chefes** (ADR-016) — aprovada, a construir
+- [ ] **Passo 14 — SPEC-018 cadernos, tintas e páginas em branco** — aguardando aprovação do dono
 - [ ] Atos 2 e 3, fogueira e saco de peças — depois da SPEC-015
 - [ ] Pie Rule, relógio Fischer e variantes (bases 01/03/05)
 - [ ] Economia F2P e pagamentos (bases 04, 06) — após multiplayer

@@ -11,16 +11,16 @@
 
 import type { PieceColorId, PieceColors, SkinId } from '@ttt/shared/contracts';
 
-export const PIECE_COLOR_CATALOG: Record<Exclude<PieceColorId, 'default'>, { readonly name: string; readonly hex: string }> = {
-  blue: { name: 'Azul', hex: '#2f6fdc' },
-  red: { name: 'Vermelho', hex: '#d6402f' },
-  green: { name: 'Verde', hex: '#2f9e55' },
-  teal: { name: 'Turquesa', hex: '#169c9c' },
-  purple: { name: 'Roxo', hex: '#7b4bd1' },
-  pink: { name: 'Rosa', hex: '#e0508f' },
-  orange: { name: 'Laranja', hex: '#e07a1f' },
-  gold: { name: 'Dourado', hex: '#c9a227' },
-  graphite: { name: 'Grafite', hex: '#3c3f46' },
+export const PIECE_COLOR_CATALOG: Record<Exclude<PieceColorId, 'default'>, string> = {
+  blue: '#2f6fdc',
+  red: '#d6402f',
+  green: '#2f9e55',
+  teal: '#169c9c',
+  purple: '#7b4bd1',
+  pink: '#e0508f',
+  orange: '#e07a1f',
+  gold: '#c9a227',
+  graphite: '#3c3f46',
 };
 
 /** Como cada skin "pinta" uma matiz base no seu material. */
@@ -31,13 +31,9 @@ const MATERIAL: Record<SkinId, (hex: string) => string> = {
   paper: (hex) => `color-mix(in oklab, ${hex} 80%, #3c3f46)`,
 };
 
-export function pieceColorName(id: PieceColorId): string {
-  return id === 'default' ? 'Padrão da skin' : PIECE_COLOR_CATALOG[id].name;
-}
-
 /** Cor final da peça nesta skin, ou `null` para a cor nativa da skin. */
 export function pieceTint(skin: SkinId, id: PieceColorId): string | null {
-  return id === 'default' ? null : MATERIAL[skin](PIECE_COLOR_CATALOG[id].hex);
+  return id === 'default' ? null : MATERIAL[skin](PIECE_COLOR_CATALOG[id]);
 }
 
 /** Variáveis CSS das duas peças; sempre as 4 chaves (`initial` corta herança do ancestral). */

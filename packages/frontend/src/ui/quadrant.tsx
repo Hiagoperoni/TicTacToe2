@@ -3,6 +3,8 @@
  */
 
 import { microStatus, type GameState, type MicroStatus, type Move } from '@ttt/shared/domain';
+import { quadrantName } from '../i18n/names';
+import { useT } from '../i18n/use-i18n';
 import { Cell } from './cell';
 import { GridLines } from './grid-lines';
 import { FinalOverlay } from './highlights';
@@ -21,6 +23,8 @@ export interface QuadrantProps {
   readonly isWave?: boolean;
   readonly disabled?: boolean;
   readonly selectedCell: number | null;
+  /** Célula deste quadrante que recebe o Tab. */
+  readonly tabCell?: number | null;
   readonly lastMove?: Move | null;
   readonly onCellPress: (move: Move) => void;
   readonly onCellHover?: (move: Move | null) => void;
@@ -36,10 +40,12 @@ export function Quadrant({
   isWave = false,
   disabled = false,
   selectedCell,
+  tabCell = null,
   lastMove,
   onCellPress,
   onCellHover,
 }: QuadrantProps) {
+  const t = useT();
   const status: MicroStatus = microStatus(state, board);
   const finalized = status !== 'active';
 
@@ -72,6 +78,7 @@ export function Quadrant({
         finalized={finalized}
         playable={isPlayable && !finalized && !occupied && state.status === 'in_progress'}
         disabled={disabled || finalized}
+        tabbable={tabCell === cell}
         onPress={onCellPress}
         onHover={onCellHover}
       />,
@@ -79,8 +86,10 @@ export function Quadrant({
   }
 
   return (
-    <section
+    <div
       className={className}
+      role="group"
+      aria-label={t('technique.target', { quadrant: quadrantName(t, board) })}
       data-board={board}
       data-status={status}
       data-active={isActive ? 'true' : 'false'}
@@ -93,6 +102,6 @@ export function Quadrant({
         {status === 'wonO' ? <WinLine mask={state.o[board]} winner={2} strokeWidth={4} /> : null}
       </div>
       {finalized ? <FinalOverlay board={board} status={status} /> : null}
-    </section>
+    </div>
   );
 }

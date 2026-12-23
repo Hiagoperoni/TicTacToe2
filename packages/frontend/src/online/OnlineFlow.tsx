@@ -10,7 +10,7 @@ import { OnlineGameScreen } from '../screens/OnlineGameScreen';
 import { OnlineLobbyScreen } from '../screens/OnlineLobbyScreen';
 import { OnlineResultModal, outcomeOf, type OnlineOutcome } from '../screens/OnlineResultModal';
 import { dayOf, recordFromOnline } from '../replay/match-record';
-import { COPY } from '../copy/pt-br';
+import { useT } from '../i18n/use-i18n';
 import type { OnlineFlow as Flow } from '../session/online-flow';
 import { useNow, useOnlineFlow, useOnlineSnapshot } from '../session/use-online-session';
 
@@ -42,6 +42,7 @@ async function copyLink(link: string): Promise<void> {
 }
 
 export function OnlineFlow({ flow, inputMode, shaking, onExit, onPlayAi, onFeedback, onReplay }: OnlineFlowProps) {
+  const t = useT();
   const state = useOnlineFlow(flow);
   const session = flow.session();
   const snap = useOnlineSnapshot(state.phase === 'playing' ? session : null);
@@ -111,7 +112,7 @@ export function OnlineFlow({ flow, inputMode, shaking, onExit, onPlayAi, onFeedb
           onMenu={exit}
           onInspect={() => setInspecting(true)}
           onReplay={record !== null ? () => onReplay(record) : undefined}
-          replayUnavailable={record === null ? COPY.replay.incomplete : undefined}
+          replayUnavailable={record === null ? t('replay.incomplete') : undefined}
         />
       ) : null}
     </>

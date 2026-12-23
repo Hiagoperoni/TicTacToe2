@@ -51,7 +51,7 @@
 }
 
 .replay__o {
-  color: var(--mark-o);
+  color: var(--mark-o-text);
 }
 
 .replay__status {
@@ -116,7 +116,7 @@
 
 .move-list__num {
   min-width: 2.2em;
-  text-align: right;
+  text-align: end;
   color: var(--text-secondary);
 }
 
@@ -141,7 +141,7 @@
 }
 
 .move-list__move--o {
-  color: var(--mark-o);
+  color: var(--mark-o-text);
 }
 
 .move-list__move--current {
@@ -250,7 +250,7 @@
   }
 }
 
-@media (prefers-reduced-motion: reduce) {
+:root[data-motion='reduce'] {
   .replay-layer {
     animation: none;
   }

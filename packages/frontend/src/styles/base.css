@@ -70,8 +70,8 @@ button:disabled {
   align-items: center;
   justify-content: center;
   gap: 6px;
-  min-width: 36px;
-  height: 36px;
+  min-width: 44px;
+  min-height: 36px;
   padding: 0 10px;
   border-radius: var(--radius-sm);
   background: var(--bg-surface);
@@ -100,8 +100,8 @@ button:disabled {
   align-items: center;
   justify-content: center;
   gap: 8px;
-  height: 46px;
-  padding: 0 20px;
+  min-height: 46px;
+  padding: 4px 20px;
   border-radius: var(--radius-md);
   background: var(--text-primary);
   color: var(--bg-surface);
@@ -125,8 +125,8 @@ button:disabled {
   align-items: center;
   justify-content: center;
   gap: 8px;
-  height: 44px;
-  padding: 0 18px;
+  min-height: 44px;
+  padding: 4px 18px;
   border-radius: var(--radius-md);
   background: var(--bg-surface);
   color: var(--text-primary);
@@ -145,8 +145,8 @@ button:disabled {
 }
 
 .icon-btn--square {
-  width: 40px;
-  height: 40px;
+  width: 44px;
+  height: 44px;
   padding: 0;
 }
 
@@ -159,4 +159,62 @@ button:disabled {
   stroke-width: 2;
   stroke-linecap: round;
   stroke-linejoin: round;
+}
+
+/* ——— Acessibilidade (SPEC-016 §2.5) ——— */
+
+/* Telas recebem o foco só para o leitor de tela se situar. */
+[data-screen]:focus,
+.modal-backdrop:focus {
+  outline: none;
+}
+
+.ttt-cell[aria-disabled='true'] {
+  cursor: default;
+}
+
+/* Botão compacto com área de toque de 44 px. */
+.icon-btn,
+.me__relics button {
+  position: relative;
+}
+
+.icon-btn::after,
+.me__relics button::after {
+  content: '';
+  position: absolute;
+  inset-inline: 0;
+  top: 50%;
+  height: 44px;
+  transform: translateY(-50%);
+}
+
+[dir='rtl'] .back-arrow,
+[dir='rtl'] [data-icon='menu'] {
+  display: inline-block;
+  transform: scaleX(-1);
+}
+
+.language {
+  display: grid;
+  gap: 6px;
+}
+
+.language__select {
+  width: 100%;
+  height: 46px;
+  padding: 0 12px;
+  border-radius: var(--radius-md);
+  border: 1px solid var(--line-micro);
+  background: var(--bg-surface);
+  color: var(--text-primary);
+  font: inherit;
+  font-size: 16px; /* abaixo disso o iOS dá zoom ao focar */
+}
+
+.language__failed {
+  margin: 0;
+  color: var(--danger);
+  font-size: 13px;
+  font-weight: 600;
 }

@@ -3,7 +3,8 @@
  */
 
 import type { ReactNode } from 'react';
-import { COPY, timeControlLabel } from '../copy/pt-br';
+import { useT } from '../i18n/use-i18n';
+import { TIME_CONTROL_PACE, timeControlLabel } from '../online/time-control-label';
 import type { Difficulty } from '@ttt/shared/ai/difficulty';
 import { TIME_CONTROL_IDS, type LocalStats, type MatchMode, type ThemeId, type TimeControlId } from '@ttt/shared/contracts';
 import type { Player } from '@ttt/shared/domain';
@@ -38,12 +39,7 @@ export interface HomeScreenProps {
   readonly puzzles?: ReactNode;
 }
 
-const DIFFICULTIES: readonly { readonly id: Difficulty; readonly label: string }[] = [
-  { id: 'iniciante', label: 'Iniciante' },
-  { id: 'casual', label: 'Casual' },
-  { id: 'competitivo', label: 'Difícil' },
-  { id: 'mestre', label: 'Mestre' },
-];
+const DIFFICULTIES: readonly Difficulty[] = ['iniciante', 'casual', 'competitivo', 'mestre'];
 
 export function HomeScreen({
   mode,
@@ -68,38 +64,39 @@ export function HomeScreen({
   daily,
   puzzles,
 }: HomeScreenProps) {
+  const t = useT();
   return (
     <section className="home" data-testid="home-screen">
       <div className="home__topbar">
         <span className="home__badge" data-testid="home-stats">
-          {COPY.home.stats(stats.wins, stats.currentStreak)}
+          {t('home.stats', { n: stats.wins, streak: stats.currentStreak })}
         </span>
         <div className="home__actions-top">
           <button
             type="button"
             className="icon-btn"
             data-testid="toggle-sound"
-            aria-label={soundEnabled ? 'Silenciar som' : 'Ativar som'}
+            aria-label={soundEnabled ? t('home.mute') : t('home.unmute')}
             onClick={onToggleSound}
           >
-            {soundEnabled ? 'Som: On' : 'Som: Off'}
+            {soundEnabled ? t('home.soundOn') : t('home.soundOff')}
           </button>
           <button
             type="button"
             className="icon-btn"
             data-testid="toggle-theme"
-            aria-label="Alternar tema claro e escuro"
+            aria-label={t('home.toggleTheme')}
             onClick={onToggleTheme}
           >
-            {theme === 'light' ? 'Escuro' : 'Claro'}
+            {theme === 'light' ? t('home.dark') : t('home.light')}
           </button>
           {onOpenSkins !== undefined ? (
             <button type="button" className="icon-btn icon-btn--skins" data-testid="open-skins" onClick={onOpenSkins}>
-              Skins/Temas
+              {t('home.skins')}
             </button>
           ) : null}
           <button type="button" className="icon-btn" data-testid="open-settings" onClick={onOpenSettings}>
-            Ajustes
+            {t('hud.settings')}
           </button>
         </div>
       </div>
@@ -112,15 +109,15 @@ export function HomeScreen({
           <span className="ttt-cell__glyph--x"><Mark id="X" /></span>
         </div>
         <h1 className="home__title">Ultimate Tic-Tac-Toe</h1>
-        <p className="home__subtitle">Cada jogada envia seu oponente para o próximo quadrante.</p>
+        <p className="home__subtitle">{t('home.subtitle')}</p>
       </div>
 
       {daily}
 
       <div className="home__card">
         <div>
-          <div className="home__field-label">Modo de jogo</div>
-          <div className="segmented" role="group" aria-label="Modo de jogo">
+          <div className="home__field-label">{t('home.mode')}</div>
+          <div className="segmented" role="group" aria-label={t('home.mode')}>
             <button
               type="button"
               className="segmented__item"
@@ -128,7 +125,7 @@ export function HomeScreen({
               aria-pressed={mode === 'vs-ai'}
               onClick={() => onModeChange('vs-ai')}
             >
-              Contra IA
+              {t('home.vsAi')}
             </button>
             <button
               type="button"
@@ -137,7 +134,7 @@ export function HomeScreen({
               aria-pressed={mode === 'local-2p'}
               onClick={() => onModeChange('local-2p')}
             >
-              A dois
+              {t('home.local2p')}
             </button>
             <button
               type="button"
@@ -146,7 +143,7 @@ export function HomeScreen({
               aria-pressed={mode === 'online'}
               onClick={() => onModeChange('online')}
             >
-              {COPY.online.mode}
+              {t('online.mode')}
             </button>
             <button
               type="button"
@@ -155,7 +152,7 @@ export function HomeScreen({
               aria-pressed={mode === 'puzzles'}
               onClick={() => onModeChange('puzzles')}
             >
-              {COPY.puzzles.mode}
+              {t('puzzles.mode')}
             </button>
           </div>
         </div>
@@ -163,25 +160,25 @@ export function HomeScreen({
         {mode === 'vs-ai' ? (
           <>
             <div>
-              <div className="home__field-label">Dificuldade</div>
-              <div className="segmented" role="group" aria-label="Dificuldade">
-                {DIFFICULTIES.map((item) => (
+              <div className="home__field-label">{t('home.difficulty')}</div>
+              <div className="segmented" role="group" aria-label={t('home.difficulty')}>
+                {DIFFICULTIES.map((id) => (
                   <button
-                    key={item.id}
+                    key={id}
                     type="button"
                     className="segmented__item"
-                    data-testid={`diff-${item.id}`}
-                    aria-pressed={difficulty === item.id}
-                    onClick={() => onDifficultyChange(item.id)}
+                    data-testid={`diff-${id}`}
+                    aria-pressed={difficulty === id}
+                    onClick={() => onDifficultyChange(id)}
                   >
-                    {item.label}
+                    {t(`difficulty.${id}`)}
                   </button>
                 ))}
               </div>
             </div>
             <div>
-              <div className="home__field-label">Você joga com</div>
-              <div className="segmented" role="group" aria-label="Escolha de símbolo">
+              <div className="home__field-label">{t('home.side')}</div>
+              <div className="segmented" role="group" aria-label={t('home.sideChoice')}>
                 <button
                   type="button"
                   className="segmented__item"
@@ -189,7 +186,7 @@ export function HomeScreen({
                   aria-pressed={humanPlayer === 1}
                   onClick={() => onHumanPlayerChange(1)}
                 >
-                  X (começa)
+                  {t('home.sideX')}
                 </button>
                 <button
                   type="button"
@@ -198,7 +195,7 @@ export function HomeScreen({
                   aria-pressed={humanPlayer === 2}
                   onClick={() => onHumanPlayerChange(2)}
                 >
-                  O (2º turno)
+                  {t('home.sideO')}
                 </button>
               </div>
             </div>
@@ -208,8 +205,8 @@ export function HomeScreen({
         {mode === 'online' ? (
           <>
             <div>
-              <div className="home__field-label">{COPY.online.pace}</div>
-              <div className="segmented" role="group" aria-label={COPY.online.pace}>
+              <div className="home__field-label">{t('online.pace')}</div>
+              <div className="segmented" role="group" aria-label={t('online.pace')}>
                 {TIME_CONTROL_IDS.map((id) => (
                   <button
                     key={id}
@@ -217,34 +214,34 @@ export function HomeScreen({
                     className="segmented__item segmented__item--stacked"
                     data-testid={`tc-${id}`}
                     aria-pressed={timeControl === id}
-                    aria-label={timeControlLabel(id)}
+                    aria-label={timeControlLabel(t, id)}
                     onClick={() => onTimeControlChange(id)}
                   >
-                    <span>{COPY.online.timeControls[id].name}</span>
-                    <small>{COPY.online.timeControls[id].pace}</small>
+                    <span>{t(`online.${id}`)}</span>
+                    <small>{TIME_CONTROL_PACE[id]}</small>
                   </button>
                 ))}
               </div>
             </div>
             <button type="button" className="primary-btn" data-testid="online-quick" onClick={onQuickMatch}>
-              {COPY.online.quick}
+              {t('online.quick')}
             </button>
             <button type="button" className="secondary-btn" data-testid="online-invite" onClick={onInvite}>
-              {COPY.online.invite}
+              {t('online.invite')}
             </button>
           </>
         ) : mode === 'puzzles' ? (
           puzzles
         ) : (
           <button type="button" className="primary-btn" data-testid="start-game" onClick={onStart}>
-            Jogar partida
+            {t('home.start')}
           </button>
         )}
       </div>
 
       <div className="home__footer">
         <button type="button" className="secondary-btn" data-testid="open-tutorial" onClick={onOpenTutorial}>
-          Como jogar
+          {t('home.tutorial')}
         </button>
       </div>
     </section>

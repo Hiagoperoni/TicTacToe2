@@ -1,7 +1,8 @@
 /** Uma carta da loja (SPEC-015 I11): o que é, o que faz, quanto custa e por que não dá. */
 
 import type { BuyCheck, ShopOffer } from '@ttt/shared/contracts';
-import { RUN_COPY as R, cardCopy } from '../copy/run';
+import { useT } from '../i18n/use-i18n';
+import { cardText } from './card-text';
 
 export interface ShopCardProps {
   readonly offer: ShopOffer;
@@ -14,8 +15,9 @@ export interface ShopCardProps {
 }
 
 export function ShopCardView({ offer, check, gold, uses, index, onBuy }: ShopCardProps) {
+  const t = useT();
   const { card, price } = offer;
-  const { name, text, before } = cardCopy(card, uses);
+  const { name, text, before } = cardText(t, card, uses);
   return (
     <button
       type="button"
@@ -25,13 +27,13 @@ export function ShopCardView({ offer, check, gold, uses, index, onBuy }: ShopCar
       disabled={check !== 'ok'}
       onClick={onBuy}
     >
-      <small className="shop-card__kind">{R.shop.kinds[card.kind]}</small>
+      <small className="shop-card__kind">{t(card.kind === 'sharpen' ? 'technique.sharp' : `shop.kind.${card.kind}`)}</small>
       <strong>{name}</strong>
       {before !== undefined ? <s>{before}</s> : null}
       <span className="shop-card__text">{text}</span>
       <span className="shop-card__foot">
-        <span className="gold" role="img" aria-label={R.shop.buy(price)}><b>{price}</b></span>
-        {check !== 'ok' ? <em>{R.shop.why(check, price - gold)}</em> : null}
+        <span className="gold" role="img" aria-label={t('shop.buy', { price })}><b>{price}</b></span>
+        {check !== 'ok' ? <em>{t(`shop.why.${check}`, { n: price - gold })}</em> : null}
       </span>
     </button>
   );

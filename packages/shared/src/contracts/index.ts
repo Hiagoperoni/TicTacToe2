@@ -67,12 +67,16 @@ export type {
   GameSession,
   ResetOptions,
 } from './game-session';
-export { DEFAULT_PREFERENCES, DEFAULT_STATS } from './preferences';
+export { DEFAULT_PREFERENCES, DEFAULT_STATS, LANGUAGE_CODES, isLanguageChoice } from './preferences';
 export { SKIN_IDS, DEFAULT_SKIN, isSkinId } from './skins';
 export type { SkinId } from './skins';
 export { PIECE_COLOR_IDS, DEFAULT_PIECE_COLORS, isPieceColorId, parsePieceColors } from './piece-colors';
 export type { PieceColorId, PieceColors } from './piece-colors';
 export type {
+  HitPace,
+  LanguageChoice,
+  LanguageCode,
+  ReducedMotionChoice,
   ThemeId,
   MobileInputMode,
   UserPreferences,
