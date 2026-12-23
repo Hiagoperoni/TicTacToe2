@@ -1,13 +1,13 @@
 /** Cenário de fundo, desenhado no tamanho da janela em múltiplo inteiro de pixel (SPEC-022 §2.1). */
 
 import { useEffect, useRef } from 'react';
-import { drawAttic, drawDesk, type Light } from './attic';
+import { drawAttic, drawDesk, drawStall, type Light } from './attic';
 
 /** Quantos px de tela cada pixel do jogo ocupa. O CSS usa a mesma regra em `--u`. */
 export const PIXEL_WIDE = '(min-width: 1100px) and (min-height: 700px)';
 
-/** `attic` é o sótão da entrada; `desk`, a mesa vista de perto na luta. */
-const SCENES = { attic: drawAttic, desk: drawDesk } as const;
+/** `attic` é o sótão da entrada; `desk`, a mesa vista de perto na luta; `stall`, a mesa da loja. */
+const SCENES = { attic: drawAttic, desk: drawDesk, stall: drawStall } as const;
 
 /** Dia no tema claro, noite no escuro. */
 export const lightNow = (): Light => (document.documentElement.dataset['theme'] === 'dark' ? 'night' : 'day');

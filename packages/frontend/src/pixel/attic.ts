@@ -18,12 +18,12 @@ interface Tones {
   readonly desk: Color;
   readonly groove: Color;
 }
-const TONES: Readonly<Record<Light, Tones>> = {
+export const TONES: Readonly<Record<Light, Tones>> = {
   night: { wall: 'night5', seam: 'night3', knot: 'night4', desk: 'wood2', groove: 'brown' },
   day: { wall: 'paper2', seam: 'paper3', knot: 'paper3', desk: 'wood', groove: 'wood2' },
 };
 
-function room(s: Surface, desk: number, { wall, seam, knot, desk: top, groove }: Tones): void {
+export function room(s: Surface, desk: number, { wall, seam, knot, desk: top, groove }: Tones): void {
   const random = sequence(77);
   const upTo = (n: number) => Math.floor(random() * n);
   s.rect(0, 0, s.width, desk, wall);
@@ -38,7 +38,7 @@ function room(s: Surface, desk: number, { wall, seam, knot, desk: top, groove }:
   for (let k = 0; k < (s.width * (s.height - desk)) / 520; k++) s.rect(upTo(s.width), desk + 4 + upTo(s.height - desk), 5 + upTo(12), 1, groove);
 }
 
-function beam(s: Surface, from: number, to: number, low: number): void {
+export function beam(s: Surface, from: number, to: number, low: number): void {
   const step = Math.sign(to - from);
   const length = Math.abs(to - from);
   for (let i = 0; i <= length; i++) {
@@ -50,7 +50,7 @@ function beam(s: Surface, from: number, to: number, low: number): void {
   }
 }
 
-function roundWindow(s: Surface, cx: number, cy: number, r: number, light: Light): void {
+export function roundWindow(s: Surface, cx: number, cy: number, r: number, light: Light): void {
   const night = light === 'night';
   for (let j = -r - 3; j <= r + 3; j++) {
     for (let i = -r - 3; i <= r + 3; i++) {
@@ -59,6 +59,8 @@ function roundWindow(s: Surface, cx: number, cy: number, r: number, light: Light
       else if (d < r + 3) s.dot(cx + i, cy + j, i + j < 0 ? 'wood2' : 'brown2');
     }
   }
+  // O céu clareia em volta do sol e da lua.
+  s.glow({ x: cx - 3, y: cy - 3, radius: r - 2 }, night ? 'cool' : 'warm');
   for (let j = -7; j <= 7; j++) {
     for (let i = -7; i <= 7; i++) {
       const disc = Math.hypot(i, j) < 6.5;
@@ -89,7 +91,7 @@ function shelf(s: Surface, x: number, y: number, books: number): void {
   s.rect(x, y + 3, at - x + 8, 2, 'brown3');
 }
 
-function lamp(s: Surface, x: number, y: number, height: number, on: boolean): void {
+export function lamp(s: Surface, x: number, y: number, height: number, on: boolean): void {
   s.rect(x - 11, y + height - 4, 24, 4, 'green2');
   s.rect(x - 9, y + height - 5, 20, 1, 'green');
   s.rect(x, y + 12, 3, height - 16, 'gold2');
@@ -114,6 +116,13 @@ function cup(s: Surface, x: number, y: number): void {
   s.rect(x - 2, y + 11, 20, 2, 'silver2');
 }
 
+/** Abajur aceso, depois da sombra: halo quente na parede, poça de luz na mesa e a lâmpada por cima. */
+function lampLight(s: Surface, x: number, y: number, height: number): void {
+  s.glow({ x: x + 1, y: y + 15, radius: 80 }, 'warm', 3.4);
+  s.shaft(x - 14, y + 17, 30, 0, height, 'warm', 1.6);
+  lamp(s, x, y, height, true);
+}
+
 /** A mesa de perto, durante a luta: pouca parede e a luz do abajur sobre o tabuleiro. */
 export function drawDesk(width: number, height: number, light: Light): Surface {
   const s = new Surface(width, height);
@@ -130,7 +139,30 @@ export function drawDesk(width: number, height: number, light: Light): Surface {
   }
   const lamps: Lamp[] = [wide ? { x: middle, y: Math.floor(height * 0.4), radius: 235 } : { x: Math.floor(width * 0.35), y: Math.floor(height * 0.42), radius: 260 }];
   s.shade(lamps, night ? 3.4 : 1);
-  if (wide && night) lamp(s, lampX, desk - 50, 62, true);
+  if (night && wide) lampLight(s, lampX, desk - 50, 62);
+  else if (night) s.glow({ x: Math.floor(width * 0.35), y: 0, radius: 90 }, 'warm', 2);
+  else s.shaft(Math.round(width * 0.8), 0, Math.round(width * 0.14), -0.7, height, 'warm');
+  return s;
+}
+
+/** A mesa da loja: parede baixa com abajur, estante e xícara; as cartas ficam na madeira. */
+export function drawStall(width: number, height: number, light: Light): Surface {
+  const s = new Surface(width, height);
+  const wide = width >= 300;
+  const middle = Math.floor(width / 2);
+  const desk = wide ? Math.min(66, Math.floor(height * 0.26)) : 40;
+  const lampX = wide ? Math.max(24, middle - 188) : 20;
+  const night = light === 'night';
+  room(s, desk, TONES[light]);
+  if (wide) {
+    beam(s, width - 1, Math.round(width * 0.8), 40);
+    if (width >= 380) shelf(s, middle + 40, desk - 14, 6);
+    lamp(s, lampX, desk - 52, 60, night);
+  }
+  s.shade([{ x: wide ? middle - 40 : middle, y: Math.floor(height * 0.45), radius: wide ? 250 : 240 }], night ? 3.3 : 1);
+  if (night && wide) lampLight(s, lampX, desk - 52, 60);
+  else if (night) s.glow({ x: middle, y: 0, radius: 90 }, 'warm', 2);
+  else s.shaft(Math.round(width * 0.8), 0, Math.round(width * 0.14), -0.7, height, 'warm');
   return s;
 }
 
@@ -153,10 +185,13 @@ export function drawAttic(width: number, height: number, light: Light): Surface 
   const glow: Lamp = { x: lampX + 20, y: lampY + 60, radius: wide ? 230 : 200 };
   if (light === 'night') {
     s.shade([glow, { x: pane.x, y: pane.y, radius: pane.r * 2.2 }], 3.5);
-    // A lâmpada é a própria luz: volta por cima da sombra.
-    lamp(s, lampX, lampY, lampHeight, true);
+    s.glow({ x: pane.x, y: pane.y, radius: pane.r * 2 }, 'cool', 2);
+    s.shaft(pane.x - pane.r, pane.y + pane.r, pane.r * 2, -0.6, height - pane.y - pane.r, 'cool');
+    lampLight(s, lampX, lampY, lampHeight);
   } else {
     s.shade([{ x: pane.x, y: pane.y + 40, radius: width * 1.2 }], 1);
+    s.glow({ x: pane.x, y: pane.y, radius: pane.r * 2 }, 'warm', 2);
+    s.shaft(pane.x - pane.r, pane.y + pane.r, pane.r * 2, -0.6, height - pane.y - pane.r, 'warm');
   }
   return s;
 }

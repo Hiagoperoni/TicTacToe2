@@ -1,25 +1,24 @@
-/** Cadernos, tintas e páginas lidas (SPEC-018). */
+/** Cadernos, tintas e páginas lidas (SPEC-018), nas cores da paleta (SPEC-022 §2.2). */
 
 :root {
-  --ink-1: #6b7280;
-  --ink-2: #2f6fd0;
-  --ink-3: #c93a4c;
-  --ink-4: #1d1a2b;
+  --ink-1: var(--px-night5);
+  --ink-2: var(--px-navy);
+  --ink-3: var(--px-red2);
+  --ink-4: var(--px-ink);
 }
 
 .cover {
-  --cover: #8a6a4a;
+  --cover: var(--px-brown);
   display: block;
   width: 100%;
-  filter: drop-shadow(0 2px 2px rgb(17 24 39 / 0.28));
 }
 
-.cover--receitas { --cover: #c2573f; }
-.cover--contas { --cover: #2f7d5b; }
-.cover--caligrafia { --cover: #3f5fa8; }
-.cover--rascunho { --cover: #c79a3a; }
-.cover--capadura { --cover: #4a4560; }
-.cover--rasgado { --cover: #9a4a7a; }
+.cover--receitas { --cover: var(--px-red); }
+.cover--contas { --cover: var(--px-green); }
+.cover--caligrafia { --cover: var(--px-navy); }
+.cover--rascunho { --cover: var(--px-gold2); }
+.cover--capadura { --cover: var(--px-night3); }
+.cover--rasgado { --cover: var(--px-lilac2); }
 
 .cover__front { fill: var(--cover); }
 .cover__spine { fill: color-mix(in srgb, var(--cover) 68%, #000); }
@@ -47,13 +46,12 @@
 .nb {
   display: flex;
   flex-direction: column;
-  gap: 10px;
+  gap: 12px;
 }
 
 .nb__books {
   display: grid;
-  grid-template-columns: repeat(7, minmax(0, 72px));
-  justify-content: space-between;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
   gap: 4px;
   padding-top: 6px;
 }
@@ -61,28 +59,23 @@
 .nb__books button {
   min-height: 52px;
   padding: 3px;
-  border-radius: var(--radius-sm);
-  transition: transform var(--dur-quick) var(--ease-signature);
 }
 
 .nb__books button:hover {
-  transform: translateY(-2px);
+  background: var(--px-paper1);
 }
 
+/* O escolhido sai da estante e fica na luz. */
 .nb__books button[aria-checked='true'] {
   transform: translateY(-5px);
-  background: var(--accent-active-soft);
-  box-shadow: inset 0 0 0 2px var(--accent-active);
+  background: var(--px-glow);
+  box-shadow: 0 0 0 var(--u) var(--px-gold2);
 }
 
 .nb__card {
   display: flex;
   flex-direction: column;
   gap: 8px;
-  padding: 12px 14px;
-  border-radius: var(--radius-md);
-  background: var(--bg-surface);
-  box-shadow: inset 0 0 0 1px var(--line-micro), var(--shadow-sm);
   font-size: 14px;
   line-height: 1.35;
 }
@@ -105,20 +98,19 @@
 
 /* A cor da tinta corre pela borda, como uma folha manchada. */
 .nb__card--ink {
-  border-inline-start: 5px solid color-mix(in srgb, var(--drop) 70%, var(--text-secondary));
+  padding-inline-start: 12px;
+  border-inline-start: calc(var(--u) * 2) solid var(--drop);
 }
 
-/* Vantagens de um lado, preços do outro; uma coluna só no celular. */
-.facts {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
-  gap: 6px 20px;
-}
-
+/* Vantagens primeiro, preços depois. */
+.facts,
 .facts ul {
   display: flex;
   flex-direction: column;
   gap: 6px;
+}
+
+.facts ul {
   margin: 0;
   padding: 0;
   list-style: none;
@@ -126,36 +118,34 @@
 
 .facts li {
   display: grid;
-  grid-template-columns: 20px 1fr;
+  grid-template-columns: 18px 1fr;
   gap: 8px;
 }
 
 .facts li::before {
   display: grid;
   place-items: center;
-  width: 20px;
-  height: 20px;
-  border-radius: 6px;
+  width: 18px;
+  height: 18px;
   font-weight: 800;
   line-height: 1;
+  color: var(--px-white);
 }
 
 .facts__good li::before {
   content: '+' / '';
-  background: var(--accent-active-soft);
-  color: var(--accent-active-text);
+  background: var(--px-navy);
 }
 
 .facts__bad li::before {
   content: '−' / '';
-  background: var(--mark-o-soft);
-  color: var(--mark-o-text);
+  background: var(--px-red2);
 }
 
 .nb__inks {
   display: grid;
   grid-template-columns: repeat(4, minmax(0, 1fr));
-  gap: 6px;
+  gap: 8px;
 }
 
 .nb__inks button {
@@ -165,21 +155,34 @@
   gap: 4px;
   min-height: 52px;
   padding: 6px 2px;
-  border-radius: var(--radius-sm);
+  background: var(--px-paper1);
   font-size: 12px;
   font-weight: 700;
   overflow-wrap: anywhere;
 }
 
-/* Gota de tinta. */
+.nb__inks button:hover {
+  background: var(--px-paper2);
+}
+
+/* Gota de tinta, em degraus de 2 px numa grade de 8×10. */
 .ink-drop {
+  position: relative;
   flex: none;
-  width: 18px;
-  height: 18px;
-  border-radius: 0 50% 50%;
-  background: radial-gradient(circle at 62% 62%, rgb(255 255 255 / 0.55) 0 12%, transparent 13%), var(--drop);
-  box-shadow: 0 0 0 1.5px var(--text-secondary);
-  transform: rotate(45deg);
+  width: 16px;
+  height: 20px;
+  background: var(--drop);
+  clip-path: polygon(38% 0, 62% 0, 62% 20%, 75% 20%, 75% 40%, 88% 40%, 88% 50%, 100% 50%, 100% 80%, 88% 80%, 88% 90%, 75% 90%, 75% 100%, 25% 100%, 25% 90%, 12% 90%, 12% 80%, 0 80%, 0 50%, 12% 50%, 12% 40%, 25% 40%, 25% 20%, 38% 20%);
+}
+
+.ink-drop::after {
+  content: '';
+  position: absolute;
+  left: 4px;
+  top: 10px;
+  width: 2px;
+  height: 4px;
+  background: var(--px-white);
 }
 
 .nb [data-ink='1'] { --drop: var(--ink-1); }
@@ -187,9 +190,13 @@
 .nb [data-ink='3'] { --drop: var(--ink-3); }
 .nb [data-ink='4'] { --drop: var(--ink-4); }
 
-.nb__inks [data-locked='true'] i {
-  background: none;
-  box-shadow: inset 0 0 0 2.5px var(--drop), 0 0 0 1px var(--text-secondary);
+/* Tinta fechada: gota vazia. */
+.nb__inks [data-locked='true'] i::after {
+  left: 4px;
+  top: 8px;
+  width: 8px;
+  height: 8px;
+  background: var(--px-paper1);
 }
 
 .nb__inks [data-locked='true'] {
@@ -197,18 +204,20 @@
 }
 
 .nb__inks [aria-checked='true'] {
-  background: var(--bg-elevated);
-  box-shadow: inset 0 0 0 2px var(--accent-active);
+  background: var(--px-glow);
+  box-shadow: 0 0 0 var(--u) var(--px-gold2);
 }
 
 .pages {
   display: flex;
   flex-direction: column;
   gap: 6px;
-  padding: 10px 12px;
-  border-radius: var(--radius-md);
-  background: var(--bg-elevated);
   font-size: 13px;
+}
+
+.modal-card .pages {
+  padding: 10px 12px;
+  background: var(--bg-elevated);
 }
 
 .pages p {
@@ -230,38 +239,24 @@
 .pages__news {
   font-weight: 800;
   color: var(--accent-active-text);
-}
-
-.pages__gain,
-.pages__news {
-  animation: callout-in var(--dur-standard) var(--ease-pop) backwards;
+  animation: callout-in 200ms steps(3) backwards;
 }
 
 .pages__bar {
   overflow: hidden;
-  height: 6px;
-  border-radius: var(--radius-pill);
-  background: var(--line-micro);
+  height: 12px;
+  border: 2px solid var(--px-ink);
+  background: var(--px-paper2);
 }
 
 .pages__bar i {
   display: block;
   height: 100%;
-  background: var(--accent-active);
+  background: linear-gradient(var(--px-sky2) 0 2px, var(--px-navy) 0);
   transform-origin: 0 50%;
-  transition: transform 600ms var(--ease-enter);
+  transition: transform 600ms steps(8);
 }
 
 [dir='rtl'] .pages__bar i {
   transform-origin: 100% 50%;
-}
-
-.run-page > .run-actions {
-  position: sticky;
-  bottom: calc(-1 * max(12px, env(safe-area-inset-bottom)));
-  z-index: 2;
-  margin-top: auto;
-  margin-bottom: calc(-1 * max(12px, env(safe-area-inset-bottom)));
-  padding: 8px 0 max(12px, env(safe-area-inset-bottom));
-  background: var(--bg-canvas);
 }

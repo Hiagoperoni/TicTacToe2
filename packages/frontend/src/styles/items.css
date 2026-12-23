@@ -28,64 +28,9 @@
   opacity: 0.6;
 }
 
-/* ——— Loja ——— */
-
-.shop-card__head {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-}
-
-.shop-card__head > span:last-child {
-  display: flex;
-  flex-direction: column;
-  min-width: 0;
-}
-
-/* Cinco cartas lado a lado são estreitas: o nome vai para baixo do desenho. */
-@media (min-width: 481px) {
-  .shop-card__head {
-    flex-direction: column;
-    align-items: flex-start;
-    gap: 6px;
-  }
-}
-
-/* No celular são duas colunas: a quinta carta ocupa a linha inteira. */
-@media (max-width: 480px) {
-  .shop-card:last-child:nth-child(odd) {
-    grid-column: 1 / -1;
-    min-height: 0;
-  }
-}
-
-.shop-card .item-icon {
-  width: 48px;
-  height: 48px;
-}
-
-.shop-card--finish {
-  --kind: var(--px-pink);
-}
-
-.shop-card--supply {
-  --kind: var(--px-wood);
-}
-
-.shop-relic .item-icon {
-  width: 48px;
-  height: 48px;
-  align-self: center;
-  margin-bottom: 4px;
-}
-
 .shop-relic .item-icon__finish {
   width: 24px;
   height: 24px;
-}
-
-.shop-relic__actions [data-testid^='sell-'] {
-  flex: 1 0 100%;
 }
 
 /* ——— Luta ——— */

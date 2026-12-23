@@ -69,6 +69,17 @@ describe('SPEC-015 I10–I11: loja', () => {
     expect(at('shop').textContent).toContain('relíquia não pode ser vendida');
   });
 
+  it('SPEC-022: o tipo da carta se explica sem comprar, até quando ela está travada', () => {
+    open({ gold: 0, offers: [offer({ kind: 'relic', id: 'cantoneira' }, 5), offer({ kind: 'technique', id: 'swap' }, 4)] });
+    expect([at('kind-0').textContent, at('kind-1').textContent, screen.queryByTestId('tip')]).toEqual(['Relíquia', 'Técnica', null]);
+    fireEvent.focus(at('kind-0'));
+    expect(at('tip').textContent).toBe('RelíquiaFunciona sozinha em todas as lutas. Ocupa um espaço.');
+    fireEvent.click(at('kind-0'));
+    expect([at('gold').textContent, at('offer-0').disabled]).toEqual(['0', true]);
+    fireEvent.blur(at('kind-0'));
+    expect(screen.queryByTestId('tip')).toBeNull();
+  });
+
   it('SPEC-018: nas páginas em branco, a loja anuncia o inimigo sorteado', () => {
     open({ fight: 5 });
     expect(at('shop').textContent).toMatch(/Próxima luta: O (Moinho|Agiota|Apressado)/);

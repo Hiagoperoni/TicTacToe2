@@ -4,8 +4,7 @@
  * Celular: tudo numa coluna. Deitado ou PC: você à esquerda, tabuleiro no centro, chefe à direita.
  */
 
-.battle,
-.run-page {
+.battle {
   height: 100%;
   max-width: 780px;
   margin: 0 auto;
@@ -480,13 +479,6 @@
   position: relative;
 }
 
-.battle .gold::before {
-  border-radius: 0;
-  clip-path: polygon(25% 0, 75% 0, 75% 12%, 88% 12%, 88% 25%, 100% 25%, 100% 75%, 88% 75%, 88% 88%, 75% 88%, 75% 100%, 25% 100%, 25% 88%, 12% 88%, 12% 75%, 0 75%, 0 25%, 12% 25%, 12% 12%, 25% 12%);
-  background: var(--px-gold);
-  box-shadow: inset -2px -2px 0 var(--px-gold2), inset 2px 2px 0 var(--px-glow);
-}
-
 .battle__good {
   color: var(--accent-preview-text);
   font-weight: 700;
@@ -675,12 +667,12 @@
 
 /* ——— Janelas: uma folha do caderno ——— */
 
-.battle .modal-backdrop {
+:is(.battle .modal-backdrop, .modal-backdrop:has(> .story)) {
   background: rgb(23 17 31 / 0.72);
   backdrop-filter: none;
 }
 
-.battle .modal-card {
+:is(.battle .modal-card, .modal-card.story) {
   color: var(--px-ink);
   border: calc(var(--u) * 3) solid var(--px-red2);
   border-radius: 0;
@@ -688,7 +680,7 @@
   box-shadow: calc(var(--u) * 2) calc(var(--u) * 3) 0 var(--px-night0);
 }
 
-.battle .modal-card__title {
+:is(.battle, .story) .modal-card__title {
   font-family: var(--font-pixel);
   font-size: calc(var(--u) * 8);
   font-weight: 400;
@@ -714,7 +706,7 @@
 }
 
 /* Escritas sem letra de pixel: título em corpo comum. */
-:is(:lang(zh), :lang(ko), :lang(ja), :lang(ru), :lang(am), :lang(ar), :lang(fa), :lang(he), :lang(hi)) .battle :is(.modal-card__title, .boss__line h2) {
+:is(:lang(zh), :lang(ko), :lang(ja), :lang(ru), :lang(am), :lang(ar), :lang(fa), :lang(he), :lang(hi)) :is(.battle, .story) :is(.modal-card__title, .boss__line h2) {
   font-size: calc(var(--u) * 4 + 8px);
   font-weight: 800;
 }

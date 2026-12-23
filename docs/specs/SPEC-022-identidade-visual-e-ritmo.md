@@ -3,7 +3,7 @@
 Fonte: pedido direto do dono (23/12/2026) · decisão: [ADR-019](../adr/ADR-019-identidade-pixel-art-luz-contra-tinta.md) ·
 telas: [`docs/arte/SPEC-022-identidade-visual.html`](../arte/SPEC-022-identidade-visual.html)
 
-Status (23/12/2026): **Aprovada**. Etapas 1 a 3 prontas (§4.1 e §4.2); da 4 em diante, o jogo ainda tem o visual antigo.
+Status (23/12/2026): **Aprovada**. Etapas 1 a 4 prontas (§4.1 a §4.3); da 5 em diante, o jogo ainda tem o visual antigo.
 
 ## 1. O que está errado hoje
 
@@ -170,6 +170,17 @@ A etapa 5 corre em paralelo com 1 a 4; a 6 usa um exemplo do contrato até ela c
 - Apanhar mostra uma moldura vermelha nas bordas; não há clarão em tela cheia.
 - Em tela baixa, a frase que diz onde jogar sai da vista (continua para leitor de tela) e o tabuleiro cresce.
 - No quadrante ampliado, o aviso de confirmar usa a largura toda da tela; em tela baixa, voltar e mini-mapa ficam aos lados.
+
+### 4.3 Etapa 4: como ficou
+
+- **Percurso**: o caderno aberto. Caderno, tinta e regras numa página; chefes na outra, ligados por uma linha tracejada, com a luta da vez iluminada. No celular, uma página depois da outra, com o botão sempre à vista.
+- **Loja** (`drawStall`): cartas são etiquetas de papel sobre a mesa e o preço é a faixa dourada. No celular, só o botão da próxima luta fica preso embaixo.
+- **Tipo da carta**: o cabeçalho colorido diz o tipo e, com mouse, foco ou toque, explica o que ele faz. É um botão separado da compra, então o toque nunca gasta ouro.
+- **Seus poderes**: efeito em 14 px, números em vermelho e cada técnica numa etiqueta com desenho.
+- **História**: cinco quadros desenhados na mesma folha de pixels do cenário (`story-art.ts`).
+- **Luz**: depois da sombra violeta, `Surface.glow` e `Surface.shaft` clareiam em pontilhado, sem sair da paleta. Abajur e sol são quentes; a lua é fria. Vale na entrada, na luta, na loja e na história.
+- **Dona Ana esperta**: olho aberto com a pupila no centro e o outro fechado por inteiro.
+- **Publicação sem tela em branco**: o `sw.js` não guarda nem reaproveita a página inicial no lugar de um arquivo; se um arquivo da entrada ainda não chegou, `index.html` espera por ele e recarrega, no máximo 3 vezes.
 
 ## 5. Como saber se deu certo
 

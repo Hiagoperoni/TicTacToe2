@@ -65,6 +65,8 @@
 
 /* Tudo que se lê no papel usa estas cores, no tema claro e no escuro. */
 .notebook,
+.run-page,
+.story,
 .battle :is(.modal-card, .tip, .callout),
 .battle__board[data-notebook] {
   --text-primary: var(--px-ink);
@@ -86,7 +88,10 @@
 }
 
 /* Painel de madeira escura: a mesma leitura de dia e de noite. */
-.battle {
+.battle,
+.run-top,
+.interest,
+.plaque {
   --text-primary: var(--px-paper);
   --text-secondary: var(--px-paper2);
   --bg-surface: var(--px-night2);
