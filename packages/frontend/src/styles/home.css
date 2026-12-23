@@ -201,12 +201,20 @@
   align-items: center;
   gap: 8px;
   min-height: 92px;
-  background:
-    radial-gradient(circle at 50% 120%, var(--px-glow) 0 45%, transparent 45%),
-    repeating-conic-gradient(from 0deg at 50% 100%, var(--px-gold) 0 9deg, color-mix(in srgb, var(--px-gold) 70%, var(--px-glow)) 0 18deg);
+  position: relative;
+  overflow: hidden;
+  background: var(--px-gold);
+}
+
+/* Tinta derramada: o texto fica sobre ela, os retratos sobre a folha. */
+.menu-hero__art {
+  position: absolute;
+  inset: 0;
+  image-rendering: pixelated;
 }
 
 .menu-hero .pixel-sprite {
+  position: relative;
   border-radius: 0;
   background: none;
   box-shadow: none;
@@ -217,12 +225,16 @@
 }
 
 .menu-hero__text {
+  position: relative;
+  padding: 4px 8px;
+  color: var(--px-paper);
   display: grid;
   justify-items: center;
   gap: 4px;
 }
 
 .menu-hero .menu-item__title {
+  color: var(--px-gold);
   font-size: calc(var(--u) * 8 + 4px);
   line-height: 1.1;
 }
@@ -232,6 +244,53 @@
   background: var(--px-red2);
   color: var(--px-white);
   font-size: 14px;
+}
+
+/* Porta trancada: apagada, com cadeado; "Em breve" cobre o botão ao mouse, ao foco e ao toque. */
+.menu-item.menu-item--locked {
+  position: relative;
+  overflow: hidden;
+  cursor: not-allowed;
+  --face: var(--px-paper2);
+  --edge: var(--px-paper3);
+}
+
+.menu-item--locked > .menu-item__art { filter: grayscale(1); opacity: 0.6; }
+
+.pixel-sprite.menu-item__lock {
+  flex: none;
+  width: 32px;
+  height: 32px;
+  border-radius: 0;
+  background: none;
+  box-shadow: none;
+}
+
+.menu-item--small > .menu-item__lock {
+  align-self: end;
+  width: 16px;
+  height: 16px;
+  margin-inline-start: -22px;
+}
+
+/* No botão pequeno o cadeado prende o próprio desenho e não tira espaço do nome. */
+.menu-item--small.menu-item--locked > span:not(.menu-item__soon) { order: 1; }
+
+.menu-item__soon {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-content: center;
+  padding: 4px;
+  background: var(--px-night1);
+  color: var(--px-gold);
+  opacity: 0;
+}
+
+.menu-item--locked:is(:focus-visible, [data-told='true']) > .menu-item__soon { opacity: 1; }
+
+@media (hover: hover) {
+  .menu-item--locked:hover > .menu-item__soon { opacity: 1; }
 }
 
 .menu-item--classic { --face: var(--px-sky); --edge: var(--px-sky2); }

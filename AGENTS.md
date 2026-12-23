@@ -40,7 +40,7 @@ packages/shared/      Domínio + Application — ZERO dependências externas
   src/progress/       páginas lidas, o que se abre e união entre aparelhos (SPEC-018)
   src/contracts/      tipos/Zod compartilhados (criados por SPECs)
   tests/              espelho de src/: domain/ e ai/
-  scripts/            benchmark e simuladores de equilíbrio (simulate-map, -items, -notebooks)
+  scripts/            benchmark e simuladores de equilíbrio (simulate-map, -items, -notebooks, -combo)
 packages/frontend/    Presentation — roda no navegador
   src/worker/         Web Worker: estado → jogada (já existe)
   src/locales/        um JSON por língua; `pt-BR.json` é a fonte (SPEC-016)
@@ -136,7 +136,7 @@ tsconfig.json         paths @ttt/shared/* · include de packages/*
 - [ ] **Passo 18 — SPEC-022 identidade em pixel art e ritmo** (ADR-019) — etapas 1 a 4 (entrada, nome "The Last Cross"/"O Último X", luta, percurso, loja e história) prontas; faltam 5 a 7
 - [ ] Atos 2 e 3, fogueira e saco de peças — depois da SPEC-015
 - [x] **Passo 19 — SPEC-023 mapa em ilhas, lacaios e lojas variadas** (ADR-020) — falta o dono jogar 3 runs (§7)
-- [ ] Controle de combo forte demais na loja — depois do mapa; anotado no mesmo arquivo, §4
+- [x] **Passo 20 — SPEC-024 controle de combo na loja** — falta o dono jogar 3 campanhas (§7)
 - [ ] Depois do jogo pronto: 3 DLCs (a 1ª, Elementos) e modo impossível contra IA — só anotado em `docs/specs/base/09-ideias-para-depois.md`
 - [ ] Pie Rule, relógio Fischer e variantes (bases 01/03/05)
 - [ ] Economia F2P e pagamentos (bases 04, 06) — após multiplayer

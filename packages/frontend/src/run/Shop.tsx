@@ -1,5 +1,6 @@
 /** Loja (SPEC-015 I10–I11): saldo e juros em cima, cartas no meio, seus poderes embaixo. */
 
+import { useEffect, useMemo } from 'react';
 import { SHEET_IDS, TECHNIQUE_IDS, type RunState } from '@ttt/shared/contracts';
 import { slotsUsed } from '@ttt/shared/battle';
 import { runEngine as engine } from '@ttt/shared/run';
@@ -37,6 +38,11 @@ export function Shop({ run, onAct, onBack, onFeedback }: ShopProps) {
   };
   const techniques = TECHNIQUE_IDS.filter((id) => loadout.techniques[id].uses > 0);
   const learned = SHEET_IDS.filter((id) => sheets[id] > 0);
+  // Vale o combo de quando as cartas foram sorteadas: comprar não muda o que já está à venda.
+  const sharp = useMemo(() => engine.combo(run).sharp, [run.rerolls]);
+  useEffect(() => {
+    if (sharp) announce(t('shop.combo'));
+  }, [sharp]);
   const screen = useScreenFocus<HTMLElement>();
   useKeepFocus(screen, run);
   /** `say` recebe a run já mudada: o aviso sai com o saldo novo. */
@@ -68,6 +74,13 @@ export function Shop({ run, onAct, onBack, onFeedback }: ShopProps) {
         </span>
         <p>{interest.now > 0 ? t('shop.interestNow', { n: interest.now }) : t('shop.interestNone')} {interest.toNext === null ? t('shop.interestMax') : t('shop.interestNext', { n: interest.toNext })}</p>
       </div>
+
+      {sharp ? (
+        <div className="interest" data-testid="shop-combo">
+          <ItemIcon id="apontador" />
+          <p>{t('shop.combo')}</p>
+        </div>
+      ) : null}
 
       <div className="run-line">
         <h3 className="plaque">{t('shop.offers')}</h3>

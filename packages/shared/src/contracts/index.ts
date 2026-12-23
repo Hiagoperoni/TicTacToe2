@@ -64,7 +64,7 @@ export type {
 export { RunStateSchema } from './run';
 export { SUPPLY_IDS } from './supplies';
 export type { SupplyId } from './supplies';
-export type { BuyCheck, Income, InterestInfo, RunEngine, RunRules, RunSetup, StartOptions, RunState, ShopCard, ShopOffer } from './run';
+export type { BuyCheck, Income, ComboInfo, InterestInfo, RunEngine, RunRules, RunSetup, StartOptions, RunState, ShopCard, ShopOffer } from './run';
 export { INKS, INK_FROM_SIX, NOTEBOOK_IDS, ProgressSchema } from './progress';
 export type { Ink, NotebookId, NotebookRecord, Progress, ProgressEngine, Unlock, UnlockStep } from './progress';
 export type { AiRequest, AiResponse, AiPort } from './ai-worker';

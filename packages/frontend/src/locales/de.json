@@ -65,6 +65,7 @@
   "home.skins": "Skins/Designs",
   "home.tagline": "Dona Anas Heft",
   "home.classic": "Klassisches Spiel",
+  "home.soon": "Demnächst",
   "home.subtitle": "Jeder Zug schickt deinen Gegner ins nächste Feld.",
   "home.mode": "Spielmodus",
   "home.vsAi": "Gegen KI",
@@ -598,6 +599,7 @@
   "reward.go": "Zurück zur Karte",
   "reward.items": "Relikte",
   "shop.title": "Laden",
+  "shop.combo": "Geschärfte Combo! Du schlägst schon hart zu, also bringt der Laden andere Ideen.",
   "shop.interestNow": "Behältst du das, bekommst du +{n} Zinsen, wenn du den Boss besiegst.",
   "shop.interestNone": "Behältst du das, bekommst du noch keine Zinsen.",
   "shop.interestNext": {

@@ -65,6 +65,8 @@ Cada loja oferece **duas** destas opções, em combinações que variam:
 
 ## 4. Tirar a inocência do jogo: controle de combo
 
+Virou a [SPEC-024](../SPEC-024-controle-de-combo.md).
+
 Contadores e verificadores medem se o combo do jogador está forte demais. Conforme o desempenho,
 a loja pode oferecer habilidades menos boas, para ninguém ficar extremamente forte e vencer todos os chefes com facilidade.
 Vem **depois do mapa**, porque as lojas novas mudam esse equilíbrio.

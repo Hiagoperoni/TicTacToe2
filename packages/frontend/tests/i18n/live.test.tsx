@@ -20,7 +20,7 @@ const html = document.documentElement;
 
 describe('SPEC-016 I6–I7: troca de língua', () => {
   it('no meio da luta muda os textos e mantém a jogada', async () => {
-    render(<App ai={new FakeAi()} />);
+    render(<App locked={[]} ai={new FakeAi()} />);
     fireEvent.click(at('campaign-card'));
     fireEvent.click(at('path-go'));
     fireEvent.click(at('path-go'));
@@ -34,7 +34,7 @@ describe('SPEC-016 I6–I7: troca de língua', () => {
   });
 
   it('pelos Ajustes: grava, espelha a tela e deixa tabuleiro e contas como estão', async () => {
-    render(<App ai={new FakeAi()} />);
+    render(<App locked={[]} ai={new FakeAi()} />);
     fireEvent.click(at('open-settings'));
     expect(screen.queryByTestId('language-review')).toBeNull();
     choose('ar');

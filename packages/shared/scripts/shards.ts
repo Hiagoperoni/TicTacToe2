@@ -4,7 +4,8 @@ import { fork } from 'node:child_process';
 import { availableParallelism } from 'node:os';
 import { fileURLToPath } from 'node:url';
 
-const MAX_SHARDS = 12;
+/** `SHARDS=5` no ambiente poupa memória. */
+const MAX_SHARDS = Number(process.env.SHARDS ?? 12);
 
 /** `jobs` só roda no processo principal; nos outros, a função não volta. */
 export async function inShards<Job, Done>(script: string, jobs: () => readonly Job[], play: (job: Job) => Done): Promise<readonly Done[]> {
