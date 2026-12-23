@@ -27,7 +27,7 @@ describe('SPEC-020 I3: acabamento na loja', () => {
     expect(() => battleEngine.start(after.loadout, 1)).not.toThrow();
   });
   it('Folha de Ouro e Bilhete rendem ouro por vitória', () => {
-    const run = withRelics({ ...engine.start(1), fight: 2 }, { id: 'bilhete', level: 2, finish: 'folhadeouro' });
+    const run = withRelics({ ...engine.start(1), fight: 2, gold: 0 }, { id: 'bilhete', level: 2, finish: 'folhadeouro' });
     const paid = engine.settle(run, ended(run));
     expect([paid.lastIncome, paid.gold]).toEqual([{ interest: 0, prize: 6, flawless: 2, items: 7 }, 15]);
   });

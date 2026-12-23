@@ -12,9 +12,12 @@ import type { RunState } from './run';
 export const NOTEBOOK_IDS = ['velho', 'receitas', 'contas', 'caligrafia', 'rascunho', 'capadura', 'rasgado'] as const;
 export type NotebookId = (typeof NOTEBOOK_IDS)[number];
 
-/** Dificuldade: cada tinta soma a sua regra às anteriores. */
-export const INKS = [1, 2, 3, 4, 5, 6] as const;
+/** Dificuldade: cada tinta soma o seu peso e o seu prêmio aos das anteriores. */
+export const INKS = [1, 2, 3, 4] as const;
 export type Ink = (typeof INKS)[number];
+
+/** Até a SPEC-020 eram seis (Verde e Roxa saíram): índice = tinta antiga, 0 = nenhuma. */
+export const INK_FROM_SIX = [0, 1, 2, 2, 2, 3, 4] as const;
 
 export interface NotebookRecord {
   /** Maior tinta vencida; 0 = nenhuma. */
@@ -24,8 +27,8 @@ export interface NotebookRecord {
 }
 
 export interface Progress {
-  readonly version: 2; // 2 desde a SPEC-019; a 1 é convertida ao ler
-  /** Lutas vencidas em todas as runs. Nunca diminui. */
+  readonly version: 3; // 3 desde a SPEC-021; a 1 e a 2 são convertidas ao ler
+  /** Lutas vencidas em todas as runs, mais o prêmio das tintas. Nunca diminui. */
   readonly pagesRead: number;
   readonly notebooks: Readonly<Partial<Record<NotebookId, NotebookRecord>>>;
   /** Inimigos já vencidos: vencer um abre o par dele. */
@@ -73,10 +76,15 @@ const base = {
   pagesRead: count,
   notebooks: z.partialRecord(z.enum(NOTEBOOK_IDS), z.object({ bestInk: z.union([z.literal(0), z.literal(INKS)]), bestPage: count })),
 };
+const old = {
+  pagesRead: count,
+  notebooks: z.partialRecord(z.enum(NOTEBOOK_IDS), z.object({ bestInk: count.max(6).transform((i) => INK_FROM_SIX[i]!), bestPage: count })),
+};
 const enemies = z.array(z.enum(ENEMY_IDS));
 
-/** Aceita também a versão 1 (SPEC-018), que não registrava inimigos. */
+/** Aceita também a 2 (seis tintas) e a 1 (SPEC-018), que não registrava inimigos. */
 export const ProgressSchema: z.ZodType<Progress> = z.union([
-  z.object({ version: z.literal(2), ...base, beaten: enemies, met: enemies }),
-  z.object({ version: z.literal(1), ...base }).transform((old) => ({ ...old, version: 2 as const, beaten: [], met: [] })),
+  z.object({ version: z.literal(3), ...base, beaten: enemies, met: enemies }),
+  z.object({ version: z.literal(2), ...old, beaten: enemies, met: enemies }).transform((p) => ({ ...p, version: 3 as const })),
+  z.object({ version: z.literal(1), ...old }).transform((p) => ({ ...p, version: 3 as const, beaten: [], met: [] })),
 ]);

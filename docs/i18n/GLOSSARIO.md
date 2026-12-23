@@ -170,28 +170,28 @@ técnica ou inimigo, inclua a coluna aqui e o texto nas 20 línguas no mesmo PR.
 
 ## Tintas
 
-| Língua | `ink.1.name` | `ink.2.name` | `ink.3.name` | `ink.4.name` | `ink.5.name` | `ink.6.name` |
-| :- | :- | :- | :- | :- | :- | :- |
-| `pt-BR` | Grafite | Azul | Verde | Roxa | Vermelha | Nanquim |
-| `en` | Graphite | Blue | Green | Purple | Red | India |
-| `fr` | Graphite | Bleue | Verte | Violette | Rouge | De Chine |
-| `es` | Grafito | Azul | Verde | Morada | Roja | China |
-| `zh-Hans` | 石墨 | 蓝色 | 绿色 | 紫色 | 红色 | 墨黑 |
-| `ko` | 흑연 | 파랑 | 초록 | 보라 | 빨강 | 먹 |
-| `ja` | 鉛筆 | 青 | 緑 | 紫 | 赤 | 墨 |
-| `ru` | Графит | Синие | Зелёные | Лиловые | Красные | Тушь |
-| `sw` | Grafiti | Buluu | Kijani | Zambarau | Nyekundu | Wino Mweusi |
-| `ha` | Fensir | Shuɗi | Kore | Shunayya | Ja | Baƙi |
-| `am` | እርሳስ | ሰማያዊ | አረንጓዴ | ሐምራዊ | ቀይ | ጥቁር |
-| `ar` | الرصاص | الأزرق | الأخضر | البنفسجي | الأحمر | الأسود |
-| `fa` | گرافیت | آبی | سبز | بنفش | قرمز | مشکی |
-| `tr` | Grafit | Mavi | Yeşil | Mor | Kırmızı | Çini |
-| `he` | גרפיט | כחולה | ירוקה | סגולה | אדומה | שחורה |
-| `de` | Graphit | Blau | Grün | Violett | Rot | Tusche |
-| `it` | Grafite | Blu | Verde | Viola | Rosso | Di China |
-| `hi` | ग्रेफ़ाइट | नीली | हरी | बैंगनी | लाल | काली |
-| `id` | Grafit | Biru | Hijau | Ungu | Merah | Hitam |
-| `vi` | Than Chì | Xanh Lam | Xanh Lục | Tím | Đỏ | Mực Tàu |
+| Língua | `ink.1.name` | `ink.2.name` | `ink.3.name` | `ink.4.name` |
+| :- | :- | :- | :- | :- |
+| `pt-BR` | Grafite | Azul | Vermelha | Nanquim |
+| `en` | Graphite | Blue | Red | India |
+| `fr` | Graphite | Bleue | Rouge | De Chine |
+| `es` | Grafito | Azul | Roja | China |
+| `zh-Hans` | 石墨 | 蓝色 | 红色 | 墨黑 |
+| `ko` | 흑연 | 파랑 | 빨강 | 먹 |
+| `ja` | 鉛筆 | 青 | 赤 | 墨 |
+| `ru` | Графит | Синие | Красные | Тушь |
+| `sw` | Grafiti | Buluu | Nyekundu | Wino Mweusi |
+| `ha` | Fensir | Shuɗi | Ja | Baƙi |
+| `am` | እርሳስ | ሰማያዊ | ቀይ | ጥቁር |
+| `ar` | الرصاص | الأزرق | الأحمر | الأسود |
+| `fa` | گرافیت | آبی | قرمز | مشکی |
+| `tr` | Grafit | Mavi | Kırmızı | Çini |
+| `he` | גרפיט | כחולה | אדומה | שחורה |
+| `de` | Graphit | Blau | Rot | Tusche |
+| `it` | Grafite | Blu | Rosso | Di China |
+| `hi` | ग्रेफ़ाइट | नीली | लाल | काली |
+| `id` | Grafit | Biru | Merah | Hitam |
+| `vi` | Than Chì | Xanh Lam | Đỏ | Mực Tàu |
 
 ## Inimigos novos (SPEC-019)
 

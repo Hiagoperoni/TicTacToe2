@@ -21,7 +21,7 @@ describe('SPEC-018 I5: páginas em branco', () => {
 
   it('vida cresce 35% por página; a tinta soma', () => {
     expect([1, 2, 3].map((n) => engine.battleConfig(page(n)).bossLife)).toEqual([810, 1094, 1476]);
-    expect(engine.battleConfig({ ...page(1), ink: 2 }).bossLife).toBe(931);
+    expect(engine.battleConfig({ ...page(1), ink: 2 }).bossLife).toBe(1013);
   });
 
   it('mesma semente, mesma sequência; nunca o Aprendiz nem o mesmo duas vezes seguidas', () => {

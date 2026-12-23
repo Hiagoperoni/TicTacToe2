@@ -48,7 +48,17 @@ describe('SPEC-020 I7: loja', () => {
     expect(text('shop')).toContain('Relíquias 1 de 3');
     expect(screen.getByTestId('shop-relics').children).toHaveLength(4);
     expect(text('shop-relics')).toMatch(/Papel Vegetal: A relíquia não ocupa espaço.*Régua II\+35 de Força|Régua IIFechou com trinca reta: \+35 de ForçaVerniz: \+10 de Força em todo golpe/);
-    expect(text('shop-supplies')).toBe('Para a próxima luta: Café, Cola');
+    expect(text('shop-supplies')).toBe('Para a próxima lutaCafé: +1 de vidaCola: começa com 2 Velhas guardadas');
+  });
+});
+
+describe('SPEC-021 I7: materiais na luta', () => {
+  it('cada material comprado aparece no painel e explica o que faz', () => {
+    render(<BattleScreen enemy="aprendiz" loadout={LOADOUT} supplies={['cola', 'rascunho']} gold={3} result={null} seed={1} ai={manualAi().ai} inputMode="direct" pace={0} onBack={vi.fn()} onEnd={vi.fn()} />);
+    fireEvent.focus(screen.getByTestId('my-rascunho'));
+    expect(text('tip')).toBe('Folha de Rascunhoo inimigo começa com 15% a menos de vidaMaterial: vale só nesta luta.');
+    fireEvent.click(screen.getByTestId('battle-help-open'));
+    expect(text('battle-help')).toContain('Cola: começa com 2 Velhas guardadas');
   });
 });
 

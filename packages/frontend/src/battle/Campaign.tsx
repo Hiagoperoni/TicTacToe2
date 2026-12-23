@@ -133,6 +133,7 @@ export function CampaignLayer({ ai, inputMode, pace, synth, haptics, onClose }: 
           stageName={pageOf(run.fight) > 0 ? t('run.page', { n: pageOf(run.fight) }) : t('run.step', { fight: run.fight, total: FIGHT_COUNT })}
           loadout={run.loadout}
           config={runEngine.battleConfig(run)}
+          supplies={run.supplies}
           gold={run.gold}
           seed={runEngine.battleSeed(run)}
           ai={ai}

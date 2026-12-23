@@ -4,7 +4,7 @@ import { progressEngine as engine } from '@ttt/shared/progress';
 import { runEngine } from '@ttt/shared/run';
 import { ended } from '../run/helpers';
 
-const pages = (pagesRead: number, notebooks: Progress['notebooks'] = {}): Progress => ({ version: 2, pagesRead, notebooks, beaten: [], met: [] });
+const pages = (pagesRead: number, notebooks: Progress['notebooks'] = {}): Progress => ({ version: 3, pagesRead, notebooks, beaten: [], met: [] });
 const names = (p: Progress) => engine.unlocked(p).map((u) => u.id);
 
 /** Acerta uma luta e registra. */
@@ -16,6 +16,10 @@ function play(p: Progress, fight: number, notebook: NotebookId = 'velho', ink: I
 describe('SPEC-018 I6: páginas lidas', () => {
   it('luta vencida soma 1, na campanha e fora dela; derrota não soma nem tira', () => {
     expect([play(pages(7), 1), play(pages(7), 5), play(pages(7), 9), play(pages(7), 2, 'velho', 1, 'lost')].map((p) => p.pagesRead)).toEqual([8, 8, 8, 7]);
+  });
+  it('SPEC-021 I3: vencer a campanha com tinta rende páginas a mais, só na quinta luta', () => {
+    const p = engine.empty;
+    expect([play(p, 5, 'velho', 2), play(p, 5, 'velho', 3), play(p, 5, 'velho', 4), play(p, 4, 'velho', 4), play(p, 6, 'velho', 4)].map((x) => x.pagesRead)).toEqual([4, 7, 11, 1, 1]);
   });
   it('só conta luta recém-acertada: loja, virar a página e reabrir não somam', () => {
     const run = { ...runEngine.start(1), fight: 5 };
@@ -55,7 +59,7 @@ describe('SPEC-018 I4: tintas', () => {
     expect(engine.topInk(play(p, 5, 'contas', 2), 'contas')).toBe(3);
   });
   it('não passa da última nem pula tinta', () => {
-    expect(engine.topInk(pages(5, { velho: { bestInk: 6, bestPage: 0 } }), 'velho')).toBe(6);
+    expect(engine.topInk(pages(5, { velho: { bestInk: 4, bestPage: 0 } }), 'velho')).toBe(4);
     expect(play(engine.empty, 5, 'velho', 4).notebooks.velho!.bestInk).toBe(1);
   });
   it('recorde de páginas em branco por caderno', () => {
@@ -74,7 +78,7 @@ describe('SPEC-018 I8: juntar aparelhos', () => {
   });
   it('formato salvo: ida e volta; recusa o inválido', () => {
     expect(ProgressSchema.parse(JSON.parse(JSON.stringify(a)))).toEqual(a);
-    for (const bad of [null, {}, { ...a, version: 3 }, { ...a, beaten: ['ninguem'] }, { ...a, pagesRead: -1 }, pages(1, { velho: { bestInk: 9 as Ink, bestPage: 0 } })]) expect(ProgressSchema.safeParse(bad).success).toBe(false);
+    for (const bad of [null, {}, { ...a, version: 4 }, { ...a, beaten: ['ninguem'] }, { ...a, pagesRead: -1 }, pages(1, { velho: { bestInk: 9 as Ink, bestPage: 0 } })]) expect(ProgressSchema.safeParse(bad).success).toBe(false);
   });
 });
 
@@ -106,8 +110,11 @@ describe('SPEC-019 I6: inimigos abertos', () => {
     expect(engine.enemies(beaten(...ENEMY_IDS))).toEqual(ENEMY_IDS);
   });
 
-  it('a versão 1 é convertida sem perder nada', () => {
-    const notebooks = { velho: { bestInk: 3, bestPage: 4 } };
-    expect(ProgressSchema.parse({ version: 1, pagesRead: 40, notebooks })).toEqual({ version: 2, pagesRead: 40, notebooks, beaten: [], met: [] });
+  it('SPEC-021 I4: as versões 1 e 2 são convertidas; seis tintas viram quatro', () => {
+    const with6 = (bestInk: number) => ({ velho: { bestInk, bestPage: 4 } });
+    const v2 = { version: 2, pagesRead: 40, beaten: ['moinho'], met: [] };
+    expect(ProgressSchema.parse({ version: 1, pagesRead: 40, notebooks: with6(3) })).toEqual({ version: 3, pagesRead: 40, notebooks: with6(2), beaten: [], met: [] });
+    expect([0, 1, 2, 3, 4, 5, 6].map((i) => ProgressSchema.parse({ ...v2, notebooks: with6(i) }).notebooks.velho!.bestInk)).toEqual([0, 1, 2, 2, 2, 3, 4]);
+    expect(ProgressSchema.safeParse({ ...v2, notebooks: with6(7) }).success).toBe(false);
   });
 });

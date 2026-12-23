@@ -56,6 +56,9 @@ export interface StartOptions extends Partial<RunSetup> {
 export interface RunRules {
   readonly playerLife: number;
   readonly relicSlots: number;
+  /** Ouro e relíquias de nível 1 que já se tem no começo. */
+  readonly startGold: number;
+  readonly startRelics: readonly RelicId[];
   /** Técnicas que já se tem no começo, com 1 uso cada. */
   readonly startTechniques: readonly TechniqueId[];
   /** A loja vende usos de técnica. */
@@ -67,6 +70,14 @@ export interface RunRules {
   readonly flawless: number;
   /** Trocar cartas não encarece. */
   readonly flatReroll: boolean;
+  /** A primeira troca de cada loja é grátis. */
+  readonly freeReroll: boolean;
+  /** Cartas à venda em cada loja. */
+  readonly shopSize: number;
+  /** Preço único de todo material; `null` = o de tabela. */
+  readonly supplyPrice: number | null;
+  /** Somado ao preço de cada melhoria. */
+  readonly upgradeExtra: number;
   readonly canSell: boolean;
   readonly chainMult: boolean;
   readonly force: Readonly<Record<HitKind, number>>;
@@ -76,10 +87,12 @@ export interface RunRules {
   readonly strikeSooner: number;
   /** Níveis a mais no pensamento dos inimigos. */
   readonly smarter: number;
+  /** Páginas lidas a mais ao vencer a campanha. */
+  readonly pageBonus: number;
 }
 
 export interface RunState extends RunSetup {
-  readonly version: 4; // do salvamento: 4 desde a SPEC-019, que trouxe o caminho sorteado
+  readonly version: 5; // do salvamento: 5 desde a SPEC-021, com quatro tintas
   readonly seed: number;
   /** Os inimigos da campanha, na ordem, fixados no começo. */
   readonly path: readonly EnemyId[];
@@ -146,7 +159,7 @@ const card = z.discriminatedUnion('kind', [
 ]);
 
 export const RunStateSchema: z.ZodType<RunState> = z.object({
-  version: z.literal(4),
+  version: z.literal(5),
   notebook: z.enum(NOTEBOOK_IDS),
   ink: z.literal(INKS),
   relicPool: z.array(relicId),

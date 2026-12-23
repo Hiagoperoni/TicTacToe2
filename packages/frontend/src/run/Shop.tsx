@@ -3,7 +3,7 @@
 import { TECHNIQUE_IDS, type RunState } from '@ttt/shared/contracts';
 import { slotsUsed } from '@ttt/shared/battle';
 import { enemyAt, runEngine as engine } from '@ttt/shared/run';
-import { relicLines, relicName } from '../i18n/names';
+import { relicLines, relicName, supplyText } from '../i18n/names';
 import { useT } from '../i18n/use-i18n';
 import { announce } from '../a11y/announcer';
 import { useKeepFocus, useScreenFocus } from '../a11y/focus';
@@ -66,7 +66,7 @@ export function Shop({ run, onAct, onBack, onFeedback }: ShopProps) {
       <div className="run-line">
         <h3>{t('shop.offers')}</h3>
         <button type="button" className="secondary-btn" data-testid="reroll" disabled={gold < engine.rerollPrice(run)} onClick={() => act('change', engine.reroll, (r) => t('say.rerolled', { gold: r.gold }))}>
-          {t('shop.reroll', { price: engine.rerollPrice(run) })}
+          {engine.rerollPrice(run) === 0 ? t('shop.rerollFree') : t('shop.reroll', { price: engine.rerollPrice(run) })}
         </button>
       </div>
       {offers.length === 0 ? <p className="run-note">{t('shop.none')}</p> : null}
@@ -113,7 +113,16 @@ export function Shop({ run, onAct, onBack, onFeedback }: ShopProps) {
           : techniques.map((id) => `${techniqueName(t, id, loadout.techniques[id].sharp)}: ${t('shop.uses', { n: loadout.techniques[id].uses })}`).join(' · ')}
       </p>
 
-      {supplies.length === 0 ? null : <p className="run-note" data-testid="shop-supplies">{t('shop.supplies', { list: supplies.map((id) => t(`supply.${id}.name`)).join(', ') })}</p>}
+      {supplies.length === 0 ? null : (
+        <section className="shop-supplies" data-testid="shop-supplies">
+          <h3>{t('shop.supplies')}</h3>
+          <ul>
+            {supplies.map((id) => (
+              <li key={id}><ItemIcon id={id} /><span><strong>{t(`supply.${id}.name`)}:</strong> {supplyText(t, id)}</span></li>
+            ))}
+          </ul>
+        </section>
+      )}
 
       <footer className="shop-next">
         <p><strong>{t('shop.next', { enemy: t(`enemy.${next}.name`) })}</strong> {t(`enemy.${next}.text`)}</p>

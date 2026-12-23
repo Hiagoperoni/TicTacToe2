@@ -23,6 +23,8 @@ mesmo a perdida. Todo número é ponto de partida (§5.2).
 
 ### 2.1 Cadernos
 
+> Emendado pela [SPEC-021](SPEC-021-tintas-com-premio-e-cadernos-ricos.md) §2.2: cada caderno tem mais pontos.
+
 Antes da run, o jogador escolhe um caderno. Cada um muda **como** se joga: sempre uma
 vantagem e um preço.
 
@@ -37,6 +39,8 @@ vantagem e um preço.
 | **Rasgado** | a Execução tem o dobro de Força | 2 tabuleiros por luta em vez de 3 |
 
 ### 2.2 Tintas
+
+> Substituído pela [SPEC-021](SPEC-021-tintas-com-premio-e-cadernos-ricos.md) §2.1: são quatro, cada uma com prêmio.
 
 A dificuldade é a tinta. Vencer com um caderno abre a tinta seguinte **naquele caderno**.
 Cada tinta soma a sua regra às anteriores.
