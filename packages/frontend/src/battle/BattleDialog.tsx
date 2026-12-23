@@ -1,7 +1,7 @@
 /** Pausas da luta (SPEC-014 I14): troca de tabuleiro e fim, com a conta do último golpe. */
 
 import type { ReactNode } from 'react';
-import type { BattleEvent } from '@ttt/shared/contracts';
+import type { BattleEvent, StrikeKind } from '@ttt/shared/contracts';
 import { quadrantName } from '../i18n/names';
 import type { Translate } from '../i18n/types';
 import { Dialog } from '../a11y/Dialog';
@@ -23,6 +23,9 @@ export function bossNews(t: Translate, events: readonly BattleEvent[], enemy: st
     return [];
   });
 }
+
+/** Os golpes da SPEC-019 dividem uma frase: o nome do golpe já está no aviso do placar. */
+const fasterKey = (kind: Exclude<StrikeKind, 'none'>) => (kind === 'nibble' || kind === 'redirect' || kind === 'erase' ? 'interlude.faster.any' : (`interlude.faster.${kind}` as const));
 
 export interface BattleDialogProps {
   readonly session: BattleSession;
@@ -67,7 +70,7 @@ export function BattleDialog({ session, enemy, result }: BattleDialogProps) {
           </>
         ) : (
           <>
-            <p>{t('interlude.text', { enemy })} {before !== undefined && before.strikeEvery !== now.strikeEvery && now.strike !== 'none' ? t(`interlude.faster.${now.strike}`, { n: now.strikeEvery }) : t('interlude.same')}</p>
+            <p>{t('interlude.text', { enemy })} {before !== undefined && before.strikeEvery !== now.strikeEvery && now.strike !== 'none' ? t(fasterKey(now.strike), { n: now.strikeEvery }) : t('interlude.same')}</p>
             <button type="button" className="primary-btn" data-testid="interlude-go" autoFocus onClick={session.resume}>{t('interlude.go')}</button>
           </>
         )}

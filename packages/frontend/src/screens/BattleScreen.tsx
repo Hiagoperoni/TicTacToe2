@@ -30,10 +30,14 @@ import { announce } from '../a11y/announcer';
 import { focusLost, focusPlay, useScreenFocus } from '../a11y/focus';
 import { ENEMY_SPRITES } from '../characters/enemies';
 import { enemyPose, heroPose } from '../characters/poses';
+import { PixelSprite } from '../characters/PixelSprite';
+import { ENVELOPE } from '../items/envelope';
+import { ITEM_ART } from '../items/ItemIcon';
 import { useT } from '../i18n/use-i18n';
 import { Line } from '../story/Line';
 import { Board } from '../ui/board';
 import { FxCanvas } from '../ui/fx-canvas';
+import type { Threat } from '../ui/quadrant';
 
 export type BattleFeedback = 'move' | 'combo' | 'hit' | 'hurt' | 'strike' | 'technique' | 'invalid' | 'won' | 'lost';
 
@@ -120,6 +124,7 @@ export function BattleScreen({ enemy, stageName, loadout, config, gold, seed, ai
   const lost = boss.reduce((n, e) => n + (e.type === 'playerHit' ? e.amount : 0), 0);
   const stolen = boss.reduce((n, e) => n + (e.type === 'goldStolen' ? e.amount : 0), 0);
   const velha = battle.events.find((e) => e.type === 'velha');
+  const blocked = boss.find((e) => e.type === 'blocked');
   /** A Borracha fere também no lance do chefe, que não passa pela sequência do golpe. */
   const erased = hitsIn(boss);
   const big = frame !== null && frame.hit.damage >= battle.config.bossLife * BIG_HIT;
@@ -127,6 +132,13 @@ export function BattleScreen({ enemy, stageName, loadout, config, gold, seed, ai
   const mood = frame?.landed === true && big ? 'big' : playing ? undefined : lost > 0 ? 'hurt' : boss.some((e) => e.type === 'strike') ? 'strike' : undefined;
   /** Tabuleiro à mostra: o encerrado fica até o jogador continuar. */
   const shownBoard = battle.boardNumber - (session.closing === null ? 0 : 1);
+
+  /** Traça marca a peça; Carteiro e Autor, o quadrante com o desenho do que vão fazer. */
+  const threat: Threat | null =
+    targets.length === 0 ? null
+    : plan?.id === 'nibble' ? plan
+    : plan?.id === 'redirect' || plan?.id === 'erase' ? { board: plan.board, icon: <PixelSprite sprite={plan.id === 'redirect' ? ENVELOPE : ITEM_ART.borracha} pose="item" /> }
+    : null;
 
   const pick = (board: number) => setPicking((p) => (p === null ? p : pickBoard(p, board)));
   /** Mirando, qualquer toque no tabuleiro escolhe o quadrante em vez de jogar. */
@@ -157,6 +169,7 @@ export function BattleScreen({ enemy, stageName, loadout, config, gold, seed, ai
         data-testid="battle-board"
         data-strike={targets[0]}
         data-strike-b={targets[1]}
+        data-strike-kind={targets.length > 0 ? plan?.id : undefined}
         data-velha={velha === undefined ? undefined : 'true'}
         data-soon={battle.strikeIn === 1 ? 'true' : undefined}
         data-aiming={picking === null ? undefined : 'true'}
@@ -170,6 +183,7 @@ export function BattleScreen({ enemy, stageName, loadout, config, gold, seed, ai
           inputMode={picking === null ? inputMode : 'direct'}
           disabled={!myTurn}
           lastMove={picking === null ? session.lastMove : null}
+          threat={threat}
           hintMode={myTurn && picking === null ? 'play' : 'none'}
           onPlay={session.play}
           onInvalidMove={() => onFeedback?.('invalid')}
@@ -216,10 +230,11 @@ export function BattleScreen({ enemy, stageName, loadout, config, gold, seed, ai
                 <p key={text} className="battle__bad">{text}</p>
               ))}
               {velha !== undefined && !playing ? <p className="battle__good">{t('battle.velhaGot', { n: velha.gained })}</p> : null}
+              {blocked !== undefined ? <p className="battle__good">{t('battle.blocked', { n: blocked.amount })}</p> : null}
               {erased.map((hit) => (
                 <p key="borracha" className="battle__good">{t('relic.borracha.name')}: {t('battle.damage', { n: hit.damage })}</p>
               ))}
-              {hits.length === 0 && news.length === 0 && velha === undefined && erased.length === 0 ? <p>{used !== undefined ? t('battle.used', { technique: t(`technique.${used.use.id}.name`) }) : myTurn ? t('battle.turn') : playing ? t('battle.skip') : t('battle.thinking', { enemy: name })}</p> : null}
+              {hits.length === 0 && news.length === 0 && velha === undefined && blocked === undefined && erased.length === 0 ? <p>{used !== undefined ? t('battle.used', { technique: t(`technique.${used.use.id}.name`) }) : myTurn ? t('battle.turn') : playing ? t('battle.skip') : t('battle.thinking', { enemy: name })}</p> : null}
             </div>
             <TechniqueBar battle={battle} owned={owned} enabled={myTurn} onChoose={(id) => setPicking({ id, boards: [] })} />
           </>

@@ -15,6 +15,8 @@ export interface CellProps {
   readonly finalized: boolean;
   /** Jogada legal nesta célula agora (SPEC-007 R7.9). */
   readonly playable?: boolean;
+  /** O inimigo anunciou que vai comer esta peça (SPEC-019). */
+  readonly marked?: boolean;
   readonly disabled: boolean;
   /** Única célula do tabuleiro no Tab; as setas andam pelas outras. */
   readonly tabbable?: boolean;
@@ -46,6 +48,7 @@ export function Cell({
   isLastMove,
   finalized,
   playable = true,
+  marked = false,
   disabled,
   tabbable = false,
   onPress,
@@ -83,6 +86,7 @@ export function Cell({
       data-selected={selected ? 'true' : 'false'}
       data-last-move={isLastMove ? 'true' : 'false'}
       data-playable={playable ? 'true' : 'false'}
+      data-marked={marked ? 'true' : undefined}
       tabIndex={tabbable ? 0 : -1}
       aria-disabled={blocked || !playable ? 'true' : undefined}
       aria-label={label}

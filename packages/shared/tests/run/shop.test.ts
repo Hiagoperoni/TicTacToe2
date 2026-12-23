@@ -8,11 +8,11 @@ const offer = (run: RunState, card: ShopCard, price: number): RunState => ({ ...
 const kinds = (run: RunState) => run.offers.map((o) => o.card.kind);
 
 describe('SPEC-015 I6: sorteio', () => {
-  it('primeira loja: 2 relíquias e 2 técnicas, também depois de trocar', () => {
+  it('primeira loja: 2 relíquias, 2 técnicas e mais uma carta, também depois de trocar', () => {
     for (let seed = 1; seed <= 30; seed++) {
       const run = shopAfter(1, {}, seed);
-      expect(kinds(run)).toEqual(['relic', 'relic', 'technique', 'technique']);
-      expect(kinds(engine.reroll(run))).toEqual(['relic', 'relic', 'technique', 'technique']);
+      expect(kinds(run).slice(0, 4)).toEqual(['relic', 'relic', 'technique', 'technique']);
+      expect(kinds(engine.reroll(run)).slice(0, 4)).toEqual(['relic', 'relic', 'technique', 'technique']);
     }
   });
 
@@ -31,7 +31,7 @@ describe('SPEC-015 I6: sorteio', () => {
       const { offers } = shopAfter(3, { loadout }, seed);
       const names = offers.map(({ card }) => `${card.kind}:${card.id}`);
       expect(names.filter((n) => useless.has(n))).toEqual([]);
-      expect([names.length, new Set(names).size]).toEqual([4, 4]);
+      expect([names.length, new Set(names).size]).toEqual([5, 5]);
       expect(offers[0]!.card).toEqual({ kind: 'upgrade', id: 'brasa', to: 3 });
     }
   });

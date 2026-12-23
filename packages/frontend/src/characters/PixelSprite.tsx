@@ -16,7 +16,7 @@ function runsOf(rows: readonly string[]): { readonly x: number; readonly y: numb
 
 function PixelSpriteView<Pose extends string>({ sprite, pose, className = '' }: PixelSpriteProps<Pose>) {
   return (
-    <svg className={`pixel-sprite ${className}`} viewBox="0 0 24 24" shapeRendering="crispEdges" aria-hidden="true" data-pose={pose}>
+    <svg className={`pixel-sprite ${className}`} viewBox={`0 0 ${sprite.poses[pose].length} ${sprite.poses[pose].length}`} shapeRendering="crispEdges" aria-hidden="true" data-pose={pose}>
       {/* O grupo deixa o CSS mover o desenho inteiro com um nó só. */}
       <g>
         {runsOf(sprite.poses[pose]).map(({ x, y, width, color }) => (

@@ -27,7 +27,7 @@ describe('SPEC-014 I12: placar', () => {
   it('vidas, tabuleiro, corrente, relíquias em ordem e golpe anunciado', () => {
     view(engineAt({ 4: PAIR }, {}, 4));
     expect([text('boss-life'), at('player-life').dataset.life, text('board-number'), text('chain')]).toEqual(['600', '4', 'Tabuleiro 1 de 3', 'Corrente 0']);
-    expect(text('relics')).toBe('EsquadroCantoneiraBrasa');
+    expect(Array.from(at('relics').querySelectorAll('button'), (b) => b.getAttribute('aria-label'))).toEqual(['Esquadro', 'Cantoneira', 'Brasa']);
     expect(text('strike')).toBe('Inverte em 4 turnos · alvo: central');
     expect(at('battle-board').dataset.strike).toBe('4');
   });
@@ -46,7 +46,7 @@ describe('SPEC-015 I10 e I12: ouro, inimigo e poderes na luta', () => {
   it('mostra o ouro e só as técnicas que o jogador tem', () => {
     const loadout = { relics: [{ id: 'brasa', level: 2 }], techniques: { ...simpleLoadout([], 0).techniques, swap: { uses: 1, sharp: true } } } as const;
     view(engineAt({}, {}, 4), 0, loadout);
-    expect([text('gold'), text('my-brasa')]).toEqual(['7', 'Brasa II']);
+    expect([text('gold'), at('my-brasa').getAttribute('aria-label')]).toEqual(['7', 'Brasa II']);
     expect(document.querySelectorAll('[data-testid^="technique-"]')).toHaveLength(1);
     fireEvent.mouseEnter(at('technique-swap').closest('.tip-host')!);
     expect(text('tip')).toContain('+3 Mult');

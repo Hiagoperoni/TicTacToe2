@@ -9,8 +9,8 @@ const beforeO = { x: { 0: TIED.x }, o: { 0: TIED.o & ~mask(6) }, active: 0, play
 describe('SPEC-018 I9: Borracha', () => {
   it('empatar causa dano fixo e as Velhas continuam guardadas', () => {
     const b = engine.playMove(fightAt(beforeX, { bossLife: 100 }, ['borracha']), { board: 0, cell: 8 });
-    expect([b.bossLife, b.velha, b.events.map((e) => e.type)]).toEqual([75, 3, ['velha', 'bossHit']]);
-    expect(b.events[1]).toMatchObject({ hit: { kind: 'tie', board: 0, damage: 25 } });
+    expect([b.bossLife, b.velha, b.events.map((e) => e.type)]).toEqual([60, 3, ['velha', 'bossHit']]);
+    expect(b.events[1]).toMatchObject({ hit: { kind: 'tie', board: 0, damage: 40 } });
   });
   it('vale também no lance do inimigo, e pode vencer a luta', () => {
     const b = engine.bossMove(fightAt(beforeO, { bossLife: 20 }, ['borracha']), { board: 0, cell: 6 });

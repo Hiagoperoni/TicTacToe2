@@ -52,7 +52,7 @@ describe('SPEC-015 I10–I11: loja', () => {
     fireEvent.click(screen.getByLabelText('Mover Brasa para antes'));
     expect(at('shop-relics').textContent).toMatch(/Brasa.*Esquadro/);
     fireEvent.click(at('reroll'));
-    expect([at('gold').textContent, at('reroll').textContent, screen.getAllByTestId(/^offer-/).length]).toEqual(['7', 'Trocar cartas · 2', 4]);
+    expect([at('gold').textContent, at('reroll').textContent, screen.getAllByTestId(/^offer-/).length]).toEqual(['7', 'Trocar cartas · 2', 5]);
     expect(at('shop').textContent).toContain('Próxima luta: O Agiota');
   });
 

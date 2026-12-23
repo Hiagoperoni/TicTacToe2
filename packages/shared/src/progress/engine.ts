@@ -3,8 +3,8 @@
  * aumenta as opções; o poder inicial é sempre o mesmo (ADR-015 §7).
  */
 
-import { FIGHT_COUNT, INKS, NOTEBOOK_IDS, type Ink, type NotebookId, type NotebookRecord, type Progress, type ProgressEngine, type RunState, type Unlock } from '../contracts';
-import { FIRST_RELICS, pageOf } from '../run';
+import { ENEMY_IDS, FIGHT_COUNT, INKS, NOTEBOOK_IDS, type EnemyId, type Ink, type NotebookId, type NotebookRecord, type Progress, type ProgressEngine, type RunState, type Unlock } from '../contracts';
+import { CAMPAIGN, FIRST_ENEMIES, FIRST_RELICS, pageOf, runEngine } from '../run';
 
 interface Rung {
   readonly at: number;
@@ -19,13 +19,16 @@ export const LADDER: readonly Rung[] = [
   relic(3, 'miolo'),
   notebook(6, 'receitas'),
   relic(10, 'clipe'),
+  relic(13, 'elastico'),
   notebook(15, 'contas'),
   relic(20, 'margem'),
   notebook(26, 'caligrafia'),
+  relic(30, 'carimbo'),
   relic(33, 'cofrinho'),
   notebook(41, 'rascunho'),
   relic(50, 'borracha'),
   notebook(60, 'capadura'),
+  relic(64, 'grampeador'),
   relic(72, 'ultimafolha'),
   notebook(85, 'rasgado'),
 ];
@@ -41,7 +44,16 @@ function ladder(p: Progress): readonly Rung[] {
   return LADDER.map((r) => (r.unlock.kind === 'notebook' ? { ...r, at: [0, ...steps][n++]! } : r));
 }
 
-const unlocked = (p: Progress): readonly Unlock[] => ladder(p).filter((r) => r.at <= p.pagesRead).map((r) => r.unlock);
+/** Sem repetir e sempre na mesma ordem: juntar aparelhos não depende de quem veio antes. */
+const union = (...lists: readonly (readonly EnemyId[])[]): readonly EnemyId[] => ENEMY_IDS.filter((id) => lists.some((list) => list.includes(id)));
+
+/** Vencer o primeiro inimigo de uma luta abre o segundo. */
+const rivals = (p: Progress): readonly EnemyId[] => CAMPAIGN.flatMap(([first, rival]) => (rival !== undefined && p.beaten.includes(first) ? [rival] : []));
+
+const unlocked = (p: Progress): readonly Unlock[] => [
+  ...ladder(p).filter((r) => r.at <= p.pagesRead).map((r) => r.unlock),
+  ...rivals(p).map((id) => ({ kind: 'enemy', id }) as const),
+];
 
 function record(p: Progress, before: RunState, after: RunState): Progress {
   const won = before.stage === 'fight' && after.fight === before.fight && (after.stage === 'shop' || after.stage === 'turn');
@@ -51,7 +63,7 @@ function record(p: Progress, before: RunState, after: RunState): Progress {
   const bestInk = after.fight === FIGHT_COUNT ? (Math.max(old.bestInk, Math.min(after.ink, old.bestInk + 1)) as Ink) : old.bestInk;
   const bestPage = Math.max(old.bestPage, pageOf(after.fight));
   const changed = bestInk !== old.bestInk || bestPage !== old.bestPage;
-  return { ...p, pagesRead: p.pagesRead + 1, notebooks: changed ? { ...p.notebooks, [after.notebook]: { bestInk, bestPage } } : p.notebooks };
+  return { ...p, pagesRead: p.pagesRead + 1, beaten: union(p.beaten, [runEngine.enemy(before)]), notebooks: changed ? { ...p.notebooks, [after.notebook]: { bestInk, bestPage } } : p.notebooks };
 }
 
 function merge(a: Progress, b: Progress): Progress {
@@ -61,11 +73,11 @@ function merge(a: Progress, b: Progress): Progress {
     const [x, y] = [recordOf(a, id), recordOf(b, id)];
     notebooks[id] = { bestInk: Math.max(x.bestInk, y.bestInk) as Ink | 0, bestPage: Math.max(x.bestPage, y.bestPage) };
   }
-  return { version: 1, pagesRead: Math.max(a.pagesRead, b.pagesRead), notebooks };
+  return { version: 2, pagesRead: Math.max(a.pagesRead, b.pagesRead), notebooks, beaten: union(a.beaten, b.beaten), met: union(a.met, b.met) };
 }
 
 export const progressEngine: ProgressEngine = {
-  empty: { version: 1, pagesRead: 0, notebooks: {} },
+  empty: { version: 2, pagesRead: 0, notebooks: {}, beaten: [], met: [] },
   unlocked,
   pending: (p) =>
     ladder(p)
@@ -74,6 +86,9 @@ export const progressEngine: ProgressEngine = {
       .sort((a, b) => a.missing - b.missing),
   relicPool: (p) => [...FIRST_RELICS, ...unlocked(p).flatMap((u) => (u.kind === 'relic' ? [u.id] : []))],
   notebooks: (p) => ['velho', ...unlocked(p).flatMap((u) => (u.kind === 'notebook' ? [u.id] : []))],
+  enemies: (p) => [...FIRST_ENEMIES, ...rivals(p)],
+  fresh: (p) => rivals(p).filter((id) => !p.met.includes(id)),
+  begin: (p, run) => ({ ...p, met: union(p.met, run.path) }),
   topInk: (p, id) => Math.min(INKS.length, recordOf(p, id).bestInk + 1) as Ink,
   record,
   merge,

@@ -10,7 +10,7 @@ import { progressEngine } from '@ttt/shared/progress';
 import { runEngine } from '@ttt/shared/run';
 import type { Choice } from './NotebookPicker';
 import { fightGains, type Gains } from './gains';
-import { loadProgress, rememberNotebook, saveProgress } from './progress-storage';
+import { loadProgress, rememberNotebook, saveProgress, setupOf } from './progress-storage';
 import { loadRun, saveRun } from './run-storage';
 
 export interface RunSession {
@@ -49,9 +49,12 @@ export function useRun(): RunSession {
     settled,
     progress,
     gains: fightGains(before, progress, now),
-    start: (seed, { notebook, ink }) => {
-      rememberNotebook(notebook);
-      commit(runEngine.start(seed, { notebook, ink, relicPool: progressEngine.relicPool(progress), notebookPool: progressEngine.notebooks(progress) }));
+    start: (seed, choice) => {
+      rememberNotebook(choice.notebook);
+      const next = runEngine.start(seed, setupOf(progress, choice));
+      const seen = saveProgress(progressEngine.begin(progress, next));
+      setProgress({ before: seen, progress: seen });
+      commit(next);
     },
     finishFight: (battle) => {
       if (run === null || settled !== null) return;

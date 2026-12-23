@@ -27,7 +27,7 @@ import { handleGridKeyDown, tabStopOf } from './keyboard-nav';
 import { MiniMap } from './mini-map';
 import { SkinFrame } from '../skins/skin-frame';
 import { useTilt } from './motion/use-tilt';
-import { Quadrant } from './quadrant';
+import { Quadrant, type Threat } from './quadrant';
 import { WinLine } from './win-line';
 
 export interface BoardProps {
@@ -35,6 +35,8 @@ export interface BoardProps {
   readonly inputMode?: MobileInputMode;
   readonly disabled?: boolean;
   readonly lastMove?: Move | null;
+  /** O que o inimigo anunciou (SPEC-019). */
+  readonly threat?: Threat | null;
   readonly onPlay: (move: Move) => void;
   readonly onSelect?: (move: Move) => void;
   readonly onZoom?: (board: number) => void;
@@ -57,6 +59,7 @@ export function Board({
   inputMode = 'direct',
   disabled = false,
   lastMove,
+  threat = null,
   onPlay,
   onSelect,
   onZoom,
@@ -158,6 +161,7 @@ export function Board({
           selectedCell={selectedMove !== null && selectedMove.board === zoomedBoard ? selectedMove.cell : null}
           tabCell={tabStop.cell}
           lastMove={lastMove}
+          threat={threat?.board === zoomedBoard ? threat : null}
           onCellPress={handlePress}
           onCellHover={setHovered}
         />
@@ -195,6 +199,7 @@ export function Board({
               selectedCell={selectedMove !== null && selectedMove.board === board ? selectedMove.cell : null}
               tabCell={tabStop.board === board ? tabStop.cell : null}
               lastMove={lastMove}
+              threat={threat?.board === board ? threat : null}
               onCellPress={handlePress}
               onCellHover={setHovered}
             />
