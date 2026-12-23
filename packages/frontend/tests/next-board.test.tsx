@@ -6,7 +6,7 @@ import { Board } from '../src/ui/board';
 
 afterEach(cleanup);
 const cell = (board: number, c: number) => document.querySelector(`.ttt-cell[data-board="${board}"][data-cell="${c}"]`)!;
-const marks = () => Array.from(screen.getByTestId('next-board').children, (i) => i.textContent || '.').join('');
+const marks = () => Array.from(screen.getByTestId('next-board').children, (i) => i.getAttribute('data-mark') ?? '.').join('');
 
 describe('prévia do quadrante do adversário, sem sair da ampliação', () => {
   it('mostra as peças do quadrante de destino e troca com a casa escolhida', () => {

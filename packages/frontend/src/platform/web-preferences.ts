@@ -15,6 +15,8 @@ import {
 } from '@ttt/shared/contracts';
 
 const PREFS_KEY = 'ttt2:prefs:v1';
+/** Sobe quando as skins são refeitas: quem escolheu antes volta uma vez à Clássica (SPEC-025 §2.1). */
+const SKIN_ERA = 2;
 const STATS_KEY = 'ttt2:stats:v1';
 
 function systemThemeFallback(): ThemeId {
@@ -48,7 +50,7 @@ function safeWriteJson(key: string, value: unknown): void {
 export function createWebPreferences(): PreferencesPort {
   return {
     loadPreferences: () => {
-      const saved = safeReadJson<UserPreferences>(PREFS_KEY);
+      const saved = safeReadJson<UserPreferences & { readonly skinEra: number }>(PREFS_KEY);
       const fallbackTheme = systemThemeFallback();
       if (saved === null) return { ...DEFAULT_PREFERENCES, theme: fallbackTheme };
       return {
@@ -66,14 +68,14 @@ export function createWebPreferences(): PreferencesPort {
           saved.defaultDifficulty === 'mestre'
             ? saved.defaultDifficulty
             : DEFAULT_PREFERENCES.defaultDifficulty,
-        skin: isSkinId(saved.skin) ? saved.skin : DEFAULT_PREFERENCES.skin,
+        skin: saved.skinEra === SKIN_ERA && isSkinId(saved.skin) ? saved.skin : DEFAULT_PREFERENCES.skin,
         pieceColors: parsePieceColors(saved.pieceColors),
         language: isLanguageChoice(saved.language) ? saved.language : DEFAULT_PREFERENCES.language,
         reducedMotion: saved.reducedMotion === 'on' || saved.reducedMotion === 'off' ? saved.reducedMotion : DEFAULT_PREFERENCES.reducedMotion,
         hitPace: saved.hitPace === 'slow' ? 'slow' : DEFAULT_PREFERENCES.hitPace,
       };
     },
-    savePreferences: (prefs) => safeWriteJson(PREFS_KEY, prefs),
+    savePreferences: (prefs) => safeWriteJson(PREFS_KEY, { ...prefs, skinEra: SKIN_ERA }),
     loadStats: () => {
       const saved = safeReadJson<LocalStats>(STATS_KEY);
       if (saved === null) return DEFAULT_STATS;

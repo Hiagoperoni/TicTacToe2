@@ -32,7 +32,7 @@ describe('SPEC-018 I7: fim de run', () => {
   });
   it('vitória garante a tinta nova e oferece encerrar ou virar a página', () => {
     const on = view({ ...versus('espelho'), stage: 'turn' }, { pagesRead: 5, notebooks: { velho: { bestInk: 1, bestPage: 0 } } }, 2);
-    expect(text('run-won')).toContain('Você venceu a campanha!');
+    expect(text('run-won')).toContain('Você venceu a história!');
     expect(text('pages-read')).not.toContain('Você já abriu tudo');
     expect(text('pages-read')).toMatch(/\+5.*Abriu: Caderno de Receitas.*Nova tinta: Azul/);
     click('run-turn');
@@ -45,7 +45,7 @@ describe('SPEC-018 I7: fim de run', () => {
   });
   it('cair nas páginas em branco não tira a vitória e mostra o recorde', () => {
     view({ ...placed(START, 5, 2), stage: 'lost', relicPool: RELIC_IDS, notebookPool: NOTEBOOK_IDS }, { pagesRead: 100, notebooks: { velho: { bestInk: 1, bestPage: 4 } } });
-    expect(text('run-lost')).toContain('Você venceu a campanha. Páginas em branco vencidas: 2.');
+    expect(text('run-lost')).toContain('Você venceu a história. Páginas em branco vencidas: 2.');
     expect(text('run-lost')).toContain('Recorde de páginas em branco: 4');
     expect(text('pages-read')).toContain('Você já abriu tudo.');
     cleanup();
