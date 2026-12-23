@@ -65,6 +65,7 @@
   "home.skins": "Fatu/Jigogi",
   "home.tagline": "Littafin Dona Ana",
   "home.classic": "Wasan gargajiya",
+  "home.soon": "Nan ba da jimawa ba",
   "home.subtitle": "Kowane matakinka yana tura abokin hamayya zuwa allo na gaba.",
   "home.mode": "Yanayin wasa",
   "home.vsAi": "Da AI",
@@ -598,6 +599,7 @@
   "reward.go": "Koma taswira",
   "reward.items": "Kayan tarihi",
   "shop.title": "Shago",
+  "shop.combo": "Haɗinka ya kaifafa! Ka riga kana bugu da ƙarfi, don haka shagon ya kawo wasu dabaru.",
   "shop.interestNow": "Idan ka ajiye wannan, za ka sami ribar +{n} idan ka doke shugaban.",
   "shop.interestNone": "Idan ka ajiye wannan, ba za ka sami riba ba tukuna.",
   "shop.interestNext": {

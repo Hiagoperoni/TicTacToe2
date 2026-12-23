@@ -66,6 +66,15 @@ export const RUN_CONFIG = {
   minStrikeEvery: 2,
 } as const;
 
+/** Combo afiado (SPEC-024 §2.2), por etapa. Calibrar com scripts/simulate-combo.ts. */
+export const COMBO = {
+  sharpAt: [1.4, 2.2, 3.5],
+  /** Quanto uma carta ainda pode aumentar a força de um combo afiado. */
+  maxGain: 0.1,
+  /** Cartas entre as quais cada banca sorteia, no mínimo. */
+  stallMin: 3,
+} as const;
+
 /** Preço conforme a força (SPEC-020 §2.4). Calibrar com scripts/simulate-items.ts. */
 export const RELIC_PRICE: Readonly<Record<RelicId, number>> = {
   esquadro: 5, cantoneira: 5, emboscada: 5, brasa: 5, cicatriz: 5, miolo: 5, clipe: 5, margem: 5, cofrinho: 5, borracha: 5, ultimafolha: 5,

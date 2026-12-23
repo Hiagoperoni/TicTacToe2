@@ -12,6 +12,7 @@ import { createSynth } from './audio/synth';
 import { CampaignCard, useCampaignRoute } from './battle/Campaign';
 import { createPlatform } from './platform/create-platform';
 import { applyMotion } from './platform/motion';
+import { LOCKED_MODES, type LockableMode } from './home/LockedItem';
 import { GameScreen } from './screens/GameScreen';
 import { HomeScreen, type HomePage } from './screens/HomeScreen';
 import { OnlineFlow } from './online/OnlineFlow';
@@ -35,6 +36,7 @@ export interface AppProps {
   readonly ai?: AiPort;
   readonly preferences?: PreferencesPort;
   readonly haptics?: HapticsPort;
+  readonly locked?: readonly LockableMode[];
 }
 
 export function App(props: AppProps = {}) {
@@ -223,6 +225,7 @@ export function App(props: AppProps = {}) {
       {screen === 'home' ? (
         <HomeScreen
           mode={special ?? setupMode}
+          locked={props.locked ?? LOCKED_MODES}
           campaign={<CampaignCard onOpen={campaign.open} />}
           daily={<DailyCard puzzle={puzzles.daily} status={puzzles.dailyStatus} streak={puzzles.streak} onPlay={puzzles.openDaily} />}
           puzzles={<TrainingPanel level={puzzles.level} progress={puzzles.progress} onLevel={puzzles.setLevel} onTrain={puzzles.openTraining} />}

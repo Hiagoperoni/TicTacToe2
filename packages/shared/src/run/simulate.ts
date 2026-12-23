@@ -6,14 +6,16 @@
 import type { Branch, EnemyId, FoeRank, RunState, ShopCard, StartOptions } from '../contracts';
 import { SIM_DEFAULTS, simulateFight, type SimOptions, type SimPolicy } from '../battle/simulate';
 import { RUN_CONFIG } from './config';
+import { comboPower } from './combo';
 import { runEngine as engine } from './engine';
 import { fightsAhead, nodeOf, pageOf } from './map';
+import { takeCard } from './take-card';
 
 /**
  * `saver` mantém uma reserva para render juros; `spender` compra tudo o que pode; os dois
- * preferem relíquias. `technician` põe as técnicas na frente.
+ * preferem relíquias. `technician` põe as técnicas na frente. `expert` só pensa no combo.
  */
-export type Buyer = 'spender' | 'saver' | 'technician';
+export type Buyer = 'spender' | 'saver' | 'technician' | 'expert';
 /** No desvio: sempre lacaio, sempre loja, ou loja só para quem tem ouro ou está ferido. */
 export type Route = 'minion' | 'shop' | 'mixed';
 export type Risk = 'calm' | 'dangerous' | 'any';
@@ -46,7 +48,37 @@ type Order = Readonly<Record<ShopCard['kind'], number>>;
 const RELICS_FIRST: Order = { heal: 0, relic: 1, upgrade: 2, sheet: 3, finish: 4, technique: 5, sharpen: 6, supply: 7 };
 const TECHNIQUES_FIRST: Order = { heal: 0, technique: 1, sharpen: 2, relic: 3, sheet: 4, upgrade: 5, finish: 6, supply: 7 };
 
+/** Ganho de força por ouro abaixo do qual o especialista não compra, e quanto uma troca precisa render. */
+const EXPERT = { minGain: 0.004, swap: 1.1 } as const;
+
+/** Compra o que mais aumenta a força por ouro e troca a relíquia fraca por uma melhor. */
+function expertShop(start: RunState): RunState {
+  let run = start;
+  for (;;) {
+    const now = comboPower(run);
+    const wish = run.offers
+      .map(({ card, price }, i) => ({ i, gain: card.kind === 'heal' ? Infinity : (comboPower(takeCard(run, card)) / now - 1) / price }))
+      .filter(({ i, gain }) => gain > EXPERT.minGain && engine.canBuy(run, i) === 'ok')
+      .sort((a, b) => b.gain - a.gain)[0];
+    if (wish !== undefined) {
+      run = engine.buy(run, wish.i);
+      continue;
+    }
+    const swap = !engine.rules(run).canSell ? undefined : run.offers
+      .flatMap(({ card, price }, i) => (card.kind !== 'relic' || engine.canBuy(run, i) !== 'slots' ? [] : run.loadout.relics.map((relic) => {
+        const sold = engine.sell(run, relic.id);
+        return { i, sold, gain: sold.gold < price || engine.canBuy(sold, i) !== 'ok' ? 0 : comboPower(takeCard(sold, card)) / now };
+      })))
+      .filter(({ gain }) => gain > EXPERT.swap)
+      .sort((a, b) => b.gain - a.gain)[0];
+    if (swap !== undefined) run = engine.buy(swap.sold, swap.i);
+    else if (run.rerolls < MAX_REROLLS && run.gold - engine.rerollPrice(run) >= CHEAP - 1) run = engine.reroll(run);
+    else return engine.leaveShop(run);
+  }
+}
+
 export function shopFor(start: RunState, buyer: Buyer): RunState {
+  if (buyer === 'expert') return expertShop(start);
   let run = start;
   // Na última loja da campanha não há mais o que render.
   const last = run.place.stage === 2 && fightsAhead(run)[0]?.rank === 'boss';

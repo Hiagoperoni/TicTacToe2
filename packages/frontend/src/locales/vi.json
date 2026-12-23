@@ -64,6 +64,7 @@
   "home.skins": "Giao diện/Chủ đề",
   "home.tagline": "Cuốn sổ của Dona Ana",
   "home.classic": "Ván cờ cổ điển",
+  "home.soon": "Sắp ra mắt",
   "home.subtitle": "Mỗi nước đi của bạn đưa đối thủ đến bàn tiếp theo.",
   "home.mode": "Chế độ chơi",
   "home.vsAi": "Đấu với AI",
@@ -578,6 +579,7 @@
   "reward.go": "Về bản đồ",
   "reward.items": "Thánh tích",
   "shop.title": "Cửa hàng",
+  "shop.combo": "Combo sắc bén! Bạn đã đánh rất mạnh, nên cửa hàng mang đến những ý tưởng khác.",
   "shop.interestNow": "Giữ số vàng này, bạn được +{n} tiền lãi khi hạ trùm.",
   "shop.interestNone": "Giữ số vàng này, bạn chưa có tiền lãi.",
   "shop.interestNext": {

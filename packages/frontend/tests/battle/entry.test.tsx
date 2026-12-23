@@ -13,7 +13,7 @@ const text = (id: string) => screen.getByTestId(id).textContent;
 
 describe('SPEC-015 A3: campanha pela Home', () => {
   it('começa sem poderes contra o Aprendiz, joga, sai e pode continuar', async () => {
-    render(<App ai={new FakeAi()} />);
+    render(<App locked={[]} ai={new FakeAi()} />);
     click('campaign-card');
     click('path-go');
     // O primeiro ponto é um lacaio do Aprendiz; só há ele, e já vem marcado.
@@ -39,7 +39,7 @@ describe('SPEC-015 A3: campanha pela Home', () => {
   it('retoma na loja, compra, volta ao mapa e entra na luta com o poder, gravando cada passo', () => {
     const run = shopping({ gold: 10, stalls: ['novelty'], offers: [offer({ kind: 'relic', id: 'brasa' }, 5)] });
     saveRun(run);
-    render(<App ai={new FakeAi()} />);
+    render(<App locked={[]} ai={new FakeAi()} />);
     click('campaign-card');
     click('path-go');
     click('offer-0');
@@ -53,7 +53,7 @@ describe('SPEC-015 A3: campanha pela Home', () => {
   });
 
   it('abandonar pede confirmação', () => {
-    render(<App ai={new FakeAi()} />);
+    render(<App locked={[]} ai={new FakeAi()} />);
     click('campaign-card');
     click('path-go');
     click('path-abandon');

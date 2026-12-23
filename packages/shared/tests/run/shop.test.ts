@@ -36,8 +36,9 @@ describe('SPEC-023 I5: sorteio', () => {
     const sheets = { ...NO_SHEETS, straight: 3, velhaMax: 3, chainStart: 1 } as const;
     const useless = new Set(['relic:esquadro', 'relic:brasa', 'technique:invert', 'sharpen:invert', 'sharpen:swap', 'upgrade:esquadro', 'sheet:straight', 'sheet:velhaMax', 'sheet:chainStart', 'heal:']);
     let leveled = 0;
+    // Página em branco: lá a loja não reage ao combo (SPEC-024).
     for (let seed = 1; seed <= 150; seed++) {
-      const { offers } = shopAt({ loadout, sheets }, { stage: 1, step: 1 }, seed);
+      const { offers } = shopAt({ loadout, sheets }, { stage: 3, step: 1 }, seed);
       const names = offers.map(({ card }) => `${card.kind}:${'id' in card ? card.id : ''}`);
       expect(names.filter((n) => useless.has(n))).toEqual([]);
       expect(new Set(names).size).toBe(names.length);

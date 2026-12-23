@@ -13,7 +13,7 @@ const click = (id: string) => fireEvent.click(screen.getByTestId(id));
 const text = (id: string) => screen.getByTestId(id).textContent;
 const intro = () => screen.queryByTestId('story-intro');
 const open = () => {
-  render(<App ai={new FakeAi()} />);
+  render(<App locked={[]} ai={new FakeAi()} />);
   click('campaign-card');
 };
 

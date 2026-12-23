@@ -64,6 +64,7 @@
   "home.skins": "스킨/테마",
   "home.tagline": "도나 아나의 공책",
   "home.classic": "클래식 게임",
+  "home.soon": "곧 공개",
   "home.subtitle": "내가 둔 수가 상대의 다음 판을 정합니다.",
   "home.mode": "게임 모드",
   "home.vsAi": "AI와 대결",
@@ -578,6 +579,7 @@
   "reward.go": "지도로 돌아가기",
   "reward.items": "유물",
   "shop.title": "상점",
+  "shop.combo": "콤보가 날카로워요! 이미 강하게 때리니 상점이 다른 아이디어를 가져왔어요.",
   "shop.interestNow": "이대로 두면 보스를 이길 때 이자 +{n}을 받습니다.",
   "shop.interestNone": "이대로 두면 아직 이자를 받지 못합니다.",
   "shop.interestNext": {

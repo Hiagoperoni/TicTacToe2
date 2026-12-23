@@ -65,6 +65,7 @@
   "home.skins": "Ngozi/Mandhari",
   "home.tagline": "Daftari la Dona Ana",
   "home.classic": "Mchezo wa asili",
+  "home.soon": "Inakuja hivi karibuni",
   "home.subtitle": "Kila hatua yako humpeleka mpinzani kwenye bao linalofuata.",
   "home.mode": "Aina ya mchezo",
   "home.vsAi": "Dhidi ya AI",
@@ -598,6 +599,7 @@
   "reward.go": "Rudi kwenye ramani",
   "reward.items": "Masalio",
   "shop.title": "Duka",
+  "shop.combo": "Kombo yako ni kali! Tayari unapiga kwa nguvu, kwa hiyo duka limeleta mawazo mengine.",
   "shop.interestNow": "Ukiiweka hii, utapata riba ya +{n} ukimshinda mkubwa.",
   "shop.interestNone": "Ukiiweka hii, bado hupati riba.",
   "shop.interestNext": {

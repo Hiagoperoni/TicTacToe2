@@ -401,6 +401,11 @@
   line-height: 1.35;
 }
 
+/* Aviso de combo afiado (SPEC-024): o apontador ao lado da frase. */
+.interest > .item-icon {
+  flex: none;
+}
+
 .interest__pips {
   display: flex;
   flex: none;

@@ -55,7 +55,7 @@ describe('SPEC-016 I8: só com teclado', () => {
 
   it('uma compra, da Home até a próxima luta', () => {
     saveRun(shopping({ gold: 12, stalls: ['novelty'], offers: [offer({ kind: 'relic', id: 'brasa' }, 5)] }));
-    render(<App ai={new FakeAi()} />);
+    render(<App locked={[]} ai={new FakeAi()} />);
     tabTo('campaign-card');
     press('Enter');
     // A Home, por baixo, sai do caminho do Tab.
@@ -85,7 +85,7 @@ describe('SPEC-016 I8: só com teclado', () => {
   });
 
   it('diálogo prende o Tab, fecha com Esc e devolve o foco', () => {
-    render(<App ai={new FakeAi()} />);
+    render(<App locked={[]} ai={new FakeAi()} />);
     tabTo('open-settings');
     press('Enter');
     const dialog = screen.getByTestId('settings-modal');
@@ -100,7 +100,7 @@ describe('SPEC-016 I8: só com teclado', () => {
   it('setas atravessam quadrante encerrado e param na borda', () => {
     const run = runEngine.start(1);
     saveRun(run);
-    render(<App ai={new FakeAi()} />);
+    render(<App locked={[]} ai={new FakeAi()} />);
     tabTo('open-classic');
     press('Enter');
     tabTo('start-game');

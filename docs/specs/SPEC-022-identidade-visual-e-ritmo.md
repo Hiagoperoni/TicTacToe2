@@ -120,6 +120,24 @@ Cor nunca informa sozinha: X e O têm formas próprias e golpe tem texto (ADR-01
 - "Ultimate Tic-Tac-Toe" continua como nome da regra do modo clássico.
 - Antes da loja: pesquisar registro de marca dos dois nomes. A busca de 23/12/2026 só cobriu jogos chamados "The Last Cross". Na Steam, o nome fica restrito depois da revisão da página.
 
+### 2.9 Cor das peças e cartaz da campanha
+
+Pedido do dono em 23/12/2026.
+
+- **Sua peça tem a cor da tinta** escolhida na campanha: Grafite, Azul, Vermelha ou Nanquim, igual à gota da escolha.
+- **Cada chefe tem a sua cor.** Lacaios e minibosses, que são borrões, usam todos o mesmo marrom.
+- Vale em todas as skins, cada uma no seu material. Só na campanha: clássico, online e puzzles seguem as cores de "Skins/Temas".
+- Essas cores ficam fora da paleta do cenário (exceção à §2.2), porque precisam de 3:1 no papel e de distância entre si. A forma (X e O) continua dizendo de quem é a peça.
+- **Cartaz**: tinta derramada sobre a folha, com X e O respingados, no lugar do sol, que brigava com a lua no modo escuro.
+
+### 2.10 Modos trancados
+
+Pedido do dono em 23/12/2026: Jogo clássico, Desafio do dia, Online e Puzzles ficam fechados até ganharem o layout novo.
+
+- Continuam no menu, apagados e com cadeado. "Em breve" aparece ao passar o mouse, ao receber foco e ao toque, e o leitor de tela anuncia.
+- A lista é `LOCKED_MODES`, em `home/LockedItem.tsx`: para abrir um modo, basta tirá-lo dela.
+- Links já compartilhados (convite, replay e puzzle) continuam abrindo.
+
 ## 3. Contratos
 
 ```ts

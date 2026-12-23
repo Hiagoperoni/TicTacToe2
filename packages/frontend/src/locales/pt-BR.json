@@ -66,6 +66,7 @@
   "home.skins": "Skins/Temas",
   "home.tagline": "O caderno de Dona Ana",
   "home.classic": "Jogo clássico",
+  "home.soon": "Em breve",
   "home.subtitle": "Cada jogada envia seu oponente para o próximo quadrante.",
   "home.mode": "Modo de jogo",
   "home.vsAi": "Contra IA",
@@ -601,6 +602,7 @@
   "reward.go": "Voltar ao mapa",
   "reward.items": "Relíquias",
   "shop.title": "Loja",
+  "shop.combo": "Combo afiado! Você já bate forte, então a loja traz outras ideias.",
   "shop.interestNow": "Guardando isto, você ganha +{n} de juros ao vencer o chefe.",
   "shop.interestNone": "Guardando isto, você ainda não ganha juros.",
   "shop.interestNext": {

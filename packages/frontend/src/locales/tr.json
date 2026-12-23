@@ -65,6 +65,7 @@
   "home.skins": "Görünümler/Temalar",
   "home.tagline": "Dona Ana'nın defteri",
   "home.classic": "Klasik oyun",
+  "home.soon": "Yakında",
   "home.subtitle": "Her hamle rakibini bir sonraki bölgeye gönderir.",
   "home.mode": "Oyun modu",
   "home.vsAi": "YZ'ye karşı",
@@ -598,6 +599,7 @@
   "reward.go": "Haritaya dön",
   "reward.items": "Kutsal eşyalar",
   "shop.title": "Dükkân",
+  "shop.combo": "Kombon keskin! Zaten sert vuruyorsun, bu yüzden dükkân başka fikirler getirdi.",
   "shop.interestNow": "Bunu saklarsan patronu yenince +{n} faiz kazanırsın.",
   "shop.interestNone": "Bunu saklarsan henüz faiz kazanmazsın.",
   "shop.interestNext": {

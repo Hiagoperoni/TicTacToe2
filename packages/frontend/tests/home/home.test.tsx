@@ -15,7 +15,7 @@ const page = () => document.querySelector('.notebook__page--menu')!.getAttribute
 
 describe('SPEC-022 etapa 2: entrada', () => {
   it('a campanha é a primeira ação e abre em um toque', () => {
-    render(<App ai={new FakeAi()} />);
+    render(<App locked={[]} ai={new FakeAi()} />);
     expect(document.querySelector('.notebook button')!.getAttribute('data-testid')).toBe('campaign-card');
     // Título à vista mesmo com campanha salva, e o clássico logo depois.
     expect(Array.from(document.querySelectorAll('.notebook button'), (b) => b.getAttribute('data-testid')).slice(0, 3)).toEqual(['campaign-card', 'open-classic', 'daily-card']);
@@ -25,7 +25,7 @@ describe('SPEC-022 etapa 2: entrada', () => {
   });
 
   it.each([['classic', 'start-game'], ['online', 'online-quick'], ['puzzles', 'puzzle-train']])('%s abre a própria página e volta com o foco no lugar', (id, action) => {
-    render(<App ai={new FakeAi()} />);
+    render(<App locked={[]} ai={new FakeAi()} />);
     click(`open-${id}`);
     expect(page()).toBe(id);
     expect(document.activeElement!.tagName).toBe('H2');
@@ -36,7 +36,7 @@ describe('SPEC-022 etapa 2: entrada', () => {
   });
 
   it('trocar o tipo de partida clássica não tira o foco do botão', () => {
-    render(<App ai={new FakeAi()} />);
+    render(<App locked={[]} ai={new FakeAi()} />);
     click('open-classic');
     screen.getByTestId('mode-local-2p').focus();
     click('mode-local-2p');
@@ -45,7 +45,7 @@ describe('SPEC-022 etapa 2: entrada', () => {
   });
 
   it('depois de uma partida clássica, volta à mesma página', () => {
-    render(<App ai={new FakeAi()} />);
+    render(<App locked={[]} ai={new FakeAi()} />);
     click('open-classic');
     click('start-game');
     click('back-home');
@@ -53,9 +53,27 @@ describe('SPEC-022 etapa 2: entrada', () => {
   });
 });
 
+describe('SPEC-022 §2.10: modos trancados', () => {
+  it.each([['classic', 'Jogo clássico'], ['daily', 'Desafio do dia'], ['online', 'Online'], ['puzzles', 'Puzzles']])('%s mostra o cadeado, avisa "Em breve" e não abre', (id, name) => {
+    render(<App ai={new FakeAi()} />);
+    const door = screen.getByTestId(`locked-${id}`);
+    expect(screen.queryByTestId(id === 'daily' ? 'daily-card' : `open-${id}`)).toBeNull();
+    expect([door.getAttribute('aria-disabled'), door.tabIndex, door.textContent]).toEqual(['true', 0, `${name}, Em breve`]);
+    expect([door.querySelector('.menu-item__lock') !== null, door.dataset['told']]).toEqual([true, 'false']);
+    fireEvent.click(door);
+    expect([page(), door.dataset['told']]).toEqual(['menu', 'true']);
+    expect(screen.getByTestId('announcer').textContent).toContain(`${name}: Em breve`);
+  });
+
+  it('a campanha, as skins e os ajustes continuam abertos', () => {
+    render(<App ai={new FakeAi()} />);
+    for (const id of ['campaign-card', 'open-skins', 'open-settings', 'open-tutorial']) expect(screen.getByTestId(id).getAttribute('aria-disabled')).toBeNull();
+  });
+});
+
 describe('SPEC-022 §2.8: nome', () => {
   it('"O Último X" em português e "The Last Cross" nas outras, no título e na capa', async () => {
-    render(<App ai={new FakeAi()} />);
+    render(<App locked={[]} ai={new FakeAi()} />);
     expect([document.title, document.querySelector('h1 .ttt-visually-hidden')!.textContent]).toEqual(['O Último X', 'O Último X']);
     expect(document.querySelector('.logo__last')).toBeNull();
     await act(async () => void (await setLanguage('ja')));

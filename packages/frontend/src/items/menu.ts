@@ -30,6 +30,8 @@ export const MENU_ART = {
   skins: art('koOlLpS', (g) => g.line(13, 1, 7, 7, 'O', 2).line(12, 1, 6, 7, 'o').rect(5, 8, 4, 2, 'S').rect(3, 9, 4, 4, 'l').rect(2, 12, 4, 2, 'L').rect(1, 14, 3, 1, 'p')),
   /** Engrenagem. */
   settings: art('kSsw', (g) => g.rect(6, 0, 4, 16, 'S').rect(0, 6, 16, 4, 'S').rect(2, 2, 3, 3, 'S').rect(11, 2, 3, 3, 'S').rect(2, 11, 3, 3, 'S').rect(11, 11, 3, 3, 'S').rect(3, 3, 10, 10, 'S').rect(4, 3, 8, 1, 's').rect(3, 4, 1, 7, 's').rect(6, 6, 4, 4, 'k').rect(6, 0, 4, 1, 'w')),
+  /** Cadeado fechado. */
+  lock: art('kSsgG', (g) => g.rect(4, 1, 8, 7, 'k').rect(5, 2, 6, 6, 's').rect(7, 4, 2, 4, 'k').rect(2, 7, 12, 8, 'k').rect(3, 8, 10, 6, 'g').rect(3, 12, 10, 2, 'G').rect(7, 9, 2, 4, 'k')),
   /** Interrogação num balão. */
   tutorial: art('kwn', (g) => g.rect(1, 0, 14, 12, 'k').rect(2, 1, 12, 10, 'w').rect(4, 12, 3, 2, 'k').rect(4, 11, 2, 2, 'w').rect(6, 2, 4, 2, 'n').rect(9, 3, 2, 3, 'n').rect(7, 5, 3, 2, 'n').rect(7, 8, 2, 2, 'n')),
 } as const;

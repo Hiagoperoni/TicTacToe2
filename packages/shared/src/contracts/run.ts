@@ -127,6 +127,14 @@ export interface InterestInfo {
   readonly toNext: number | null;
 }
 
+/** Força do combo (SPEC-024). */
+export interface ComboInfo {
+  /** Golpe médio de agora dividido pelo do começo; 1 = sem combo. */
+  readonly power: number;
+  /** Passou do limite da etapa: a loja varia as cartas. */
+  readonly sharp: boolean;
+}
+
 /** Ação ilegal lança RangeError, como no motor da luta. */
 export interface RunEngine {
   readonly start: (seed: number, setup?: StartOptions) => RunState;
@@ -154,6 +162,7 @@ export interface RunEngine {
   /** Depois do último chefe: encerra a run. */
   readonly finish: (run: RunState) => RunState;
   readonly interest: (run: RunState) => InterestInfo;
+  readonly combo: (run: RunState) => ComboInfo;
 }
 
 const count = z.number().int().min(0);

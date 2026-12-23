@@ -3,7 +3,7 @@
 import { STAGE_COUNT, type BattleState, type Branch, type RelicId, type RunEngine, type RunState } from '../contracts';
 import { NO_SHEETS, techniquesWith } from '../battle';
 import { battleConfig, fightOf } from './battle-config';
-
+import { combo } from './combo';
 import { incomeOf, interest, totalIncome } from './economy';
 import { FIRST_ENEMIES, drawMap, enterStage, islandOf, nextPlace, nodeOf, placeKey, stepOf } from './map';
 import { rulesOf } from './notebooks';
@@ -109,4 +109,5 @@ export const runEngine: RunEngine = {
   turnPage: (run) => advance(atTurn(run)),
   finish: (run) => ({ ...atTurn(run), stage: 'won' }),
   interest: (run) => interest(run.gold, rulesOf(run).interestMax),
+  combo,
 };

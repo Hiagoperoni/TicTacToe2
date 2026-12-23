@@ -6,10 +6,12 @@
 import type { BuyCheck, RelicId, RunRules, RunState, ShopCard, ShopOffer, StallId } from '../contracts';
 import { createRng, type Rng } from '../ai/rng';
 import { slotsUsed } from '../battle';
+import { mildCards } from './combo';
 import { FINISH_PRICE, RELIC_PRICE, RUN_CONFIG as C, SHEET_PRICE, SUPPLY_PRICE } from './config';
 import { placeKey } from './map';
 import { rulesOf } from './notebooks';
 import { canHeal, stallCards } from './stalls';
+import { takeCard } from './take-card';
 
 type Kind = ShopCard['kind'];
 const PLACE_STRIDE = 104_729;
@@ -38,8 +40,8 @@ const FIXED: Readonly<Partial<Record<StallId, readonly Kind[]>>> = { novelty: ['
 const keyOf = (card: ShopCard): string => `${card.kind}:${'id' in card ? card.id : ''}`;
 
 /** `taken`: o que a outra banca já mostra, pois material pode estar nas duas. */
-function drawStall(run: RunState, stall: StallId, size: number, rng: Rng, taken: readonly ShopCard[]): readonly ShopCard[] {
-  let pool = stallCards(run, stall).filter((c) => !taken.some((t) => keyOf(t) === keyOf(c)));
+function drawStall(run: RunState, stall: StallId, all: readonly ShopCard[], size: number, rng: Rng, taken: readonly ShopCard[]): readonly ShopCard[] {
+  let pool = all.filter((c) => !taken.some((t) => keyOf(t) === keyOf(c)));
   const cards: ShopCard[] = [];
   // A primeira loja apresenta os dois tipos de poder.
   const fixed = run.place.stage === 0 && stall === 'novelty' ? (['relic', 'technique'] as const) : (FIXED[stall] ?? []);
@@ -61,15 +63,16 @@ function drawStall(run: RunState, stall: StallId, size: number, rng: Rng, taken:
 export function drawOffers(run: RunState): readonly ShopOffer[] {
   const rng = createRng(run.seed + placeKey(run.place, run.place.branch ?? 0) * PLACE_STRIDE + run.rerolls * REROLL_STRIDE);
   const rules = rulesOf(run);
+  const pools = run.stalls.map((stall) => mildCards(run, stallCards(run, stall)));
   // Banca pequena deixa as suas vagas para a outra.
-  const room = run.stalls.map((stall) => stallCards(run, stall).length);
+  const room = pools.map((cards) => cards.length);
   const half = Math.ceil(rules.shopSize / 2);
   const [first = 0, second = 0] = room;
   const top = Math.min(first, Math.max(half, rules.shopSize - second), C.stallMax);
   const sizes = [top, Math.min(second, rules.shopSize - top, C.stallMax)];
   const offers: ShopOffer[] = [];
   run.stalls.forEach((stall, i) => {
-    const cards = drawStall(run, stall, sizes[i]!, rng, offers.map((o) => o.card));
+    const cards = drawStall(run, stall, pools[i]!, sizes[i]!, rng, offers.map((o) => o.card));
     offers.push(...cards.map((card) => ({ card, price: priceOf(card, rules), sold: false, stall })));
   });
   return offers;
@@ -96,22 +99,11 @@ export function buy(run: RunState, index: number): RunState {
   const check = canBuy(run, index);
   if (check !== 'ok') throw new RangeError(`compra ilegal: ${check}`);
   const { card, price } = run.offers[index]!;
-  const { relics, techniques } = run.loadout;
   const offers = run.offers.map((o, i) => (i === index ? { ...o, sold: true } : o));
-  const next: RunState = { ...run, gold: run.gold - price, offers };
-  if (card.kind === 'heal') return { ...next, life: run.life + 1, healed: true };
-  if (card.kind === 'sheet') return { ...next, sheets: { ...run.sheets, [card.id]: card.to } };
-  if (card.kind === 'supply') return { ...next, supplies: [...run.supplies, card.id] };
-  if (card.kind === 'relic' || card.kind === 'upgrade' || card.kind === 'finish') {
-    const target = card.kind === 'finish' ? card.relic : card.id;
-    const spent = { ...run.spent, [target]: (run.spent[target] ?? 0) + price };
-    const changed = card.kind === 'upgrade' ? { level: card.to } : card.kind === 'finish' ? { finish: card.id } : {};
-    const bought = card.kind === 'relic' ? [...relics, { id: card.id, level: 1 as const }] : relics.map((r) => (r.id === target ? { ...r, ...changed } : r));
-    return { ...next, spent, loadout: { techniques, relics: bought } };
-  }
-  const old = techniques[card.id];
-  const changed = card.kind === 'technique' ? { ...old, uses: old.uses + 1 } : { ...old, sharp: true };
-  return { ...next, loadout: { relics, techniques: { ...techniques, [card.id]: changed } } };
+  const next: RunState = { ...takeCard(run, card), gold: run.gold - price, offers };
+  if (card.kind !== 'relic' && card.kind !== 'upgrade' && card.kind !== 'finish') return next;
+  const target = card.kind === 'finish' ? card.relic : card.id;
+  return { ...next, spent: { ...run.spent, [target]: (run.spent[target] ?? 0) + price } };
 }
 
 export const sellPrice = (run: RunState, id: RelicId): number => Math.floor((run.spent[id] ?? 0) / 2);

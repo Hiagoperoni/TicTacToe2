@@ -65,6 +65,7 @@
   "home.skins": "Skin/Temi",
   "home.tagline": "Il quaderno di Dona Ana",
   "home.classic": "Partita classica",
+  "home.soon": "Prossimamente",
   "home.subtitle": "Ogni mossa manda l'avversario nel riquadro successivo.",
   "home.mode": "Modalità di gioco",
   "home.vsAi": "Contro l'IA",
@@ -598,6 +599,7 @@
   "reward.go": "Torna alla mappa",
   "reward.items": "Reliquie",
   "shop.title": "Negozio",
+  "shop.combo": "Combo affilata! Colpisci già forte, quindi il negozio porta altre idee.",
   "shop.interestNow": "Se lo tieni, guadagni +{n} di interessi battendo il boss.",
   "shop.interestNone": "Se lo tieni, non guadagni ancora interessi.",
   "shop.interestNext": {

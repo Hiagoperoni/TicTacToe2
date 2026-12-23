@@ -66,6 +66,7 @@
   "home.skins": "מראות/ערכות",
   "home.tagline": "המחברת של דונה אנה",
   "home.classic": "משחק קלאסי",
+  "home.soon": "בקרוב",
   "home.subtitle": "כל מהלך שולח את היריב ללוח הבא.",
   "home.mode": "מצב משחק",
   "home.vsAi": "נגד המחשב",
@@ -618,6 +619,7 @@
   "reward.go": "חזרה למפה",
   "reward.items": "שרידים",
   "shop.title": "חנות",
+  "shop.combo": "הקומבו מושחז! המכות כבר חזקות, אז החנות מביאה רעיונות אחרים.",
   "shop.interestNow": "שמירת הסכום הזה תיתן +{n} ריבית בניצחון על הבוס.",
   "shop.interestNone": "הסכום הזה עדיין לא נותן ריבית.",
   "shop.interestNext": {

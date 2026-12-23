@@ -10,6 +10,7 @@ import { HERO } from '../characters/hero';
 import { PixelSprite } from '../characters/PixelSprite';
 import { Layer } from '../a11y/Layer';
 import { useT } from '../i18n/use-i18n';
+import { PosterArt } from '../pixel/PosterArt';
 import { MapScreen } from '../run/MapScreen';
 import { Reward } from '../run/Reward';
 import { RunEnd } from '../run/RunEnd';
@@ -43,6 +44,7 @@ export function CampaignCard({ onOpen }: { readonly onOpen: () => void }) {
     saved === null ? t('run.text') : saved.stage === 'turn' ? t('run.won') : page > 0 ? t('run.pageSaved', { n: page, gold: saved.gold }) : t('run.saved', { stage: saved.place.stage + 1, total: STAGE_COUNT, gold: saved.gold });
   return (
     <button type="button" className="menu-item menu-item--gold menu-hero" data-testid="campaign-card" onClick={onOpen}>
+      <PosterArt />
       <PixelSprite sprite={HERO} pose="happy" />
       <span className="menu-hero__text">
         <strong className="menu-item__title">{t('run.title')}</strong>
@@ -144,6 +146,7 @@ export function CampaignLayer({ ai, inputMode, pace, synth, haptics, onClose }: 
           key={`${run.seed}-${run.place.stage}-${run.place.island}-${run.place.trail.length}`}
           enemy={node.enemy}
           rank={node.rank}
+          ink={run.ink}
           stageName={pageOf(run) > 0 ? t('run.page', { n: pageOf(run) }) : t('run.step', { stage: run.place.stage + 1, total: STAGE_COUNT })}
           loadout={run.loadout}
           config={runEngine.battleConfig(run)}
