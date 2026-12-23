@@ -1,10 +1,18 @@
-/** Run e loja (SPEC-015): percurso, renda, cartas e poderes. Só tokens (Claro/Escuro). */
+/** Campanha na mesa de Dona Ana (SPEC-015 · SPEC-022 etapa 4): percurso no caderno, loja sobre a madeira. */
 
 .run-page {
+  --pad-bottom: max(12px, env(safe-area-inset-bottom));
+  position: relative;
+  box-sizing: border-box;
   display: flex;
   flex-direction: column;
-  gap: 10px;
-  overflow-y: auto;
+  gap: 12px;
+  height: 100%;
+  max-width: 780px;
+  margin: 0 auto;
+  padding: max(10px, env(safe-area-inset-top)) max(10px, env(safe-area-inset-right)) var(--pad-bottom) max(10px, env(safe-area-inset-left));
+  overflow: hidden auto;
+  color: var(--text-primary);
 }
 
 .run-page > * {
@@ -13,42 +21,15 @@
 
 .run-page h3 {
   margin: 0;
-  font-size: 15px;
-  font-weight: 700;
+  font-family: var(--font-pixel);
+  font-size: 16px;
+  font-weight: 400;
+  line-height: 1.3;
+  text-transform: uppercase;
 }
 
 .run-page p {
   margin: 0;
-}
-
-.run-page button:disabled {
-  opacity: 0.5;
-}
-
-.run-top,
-.run-line {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-}
-
-.run-top h2 {
-  flex: 1 1 auto;
-  margin: 0;
-  font-size: 20px;
-  font-weight: 800;
-}
-
-.run-top .gold {
-  font-size: 22px;
-}
-
-.run-line {
-  justify-content: space-between;
-}
-
-.run-line .secondary-btn {
-  min-height: 44px;
 }
 
 .run-note {
@@ -57,43 +38,64 @@
   color: var(--text-secondary);
 }
 
-.run-rules,
-.shop-supplies {
-  display: flex;
-  flex-direction: column;
-  gap: 10px;
-  padding: 12px 14px;
-  border-radius: var(--radius-md);
-  background: var(--bg-surface);
-  box-shadow: inset 0 0 0 1px var(--line-micro);
-  font-size: 13px;
-  line-height: 1.45;
+/* ——— Topo e plaquinhas de madeira escura ——— */
+
+.run-top,
+.interest {
+  background: var(--px-night1);
+  color: var(--text-primary);
+  box-shadow:
+    inset 0 var(--u) 0 var(--px-night4),
+    0 var(--u) 0 var(--px-night0),
+    var(--u) calc(var(--u) * 2) 0 rgb(23 17 31 / 0.45);
 }
 
-.run-rules ul,
-.shop-supplies ul {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
-  gap: 10px 20px;
-  margin: 0;
-  padding: 0;
-  list-style: none;
-}
-
-.run-rules li,
-.shop-supplies li {
+.run-top,
+.run-line {
   display: flex;
   align-items: center;
-  gap: 10px;
+  gap: 12px;
 }
 
-.run-actions {
-  display: flex;
-  gap: 8px;
+.run-top {
+  padding: 7px 14px 9px 8px;
 }
 
-.run-actions > * {
-  flex: 1 1 0;
+[dir='rtl'] .run-top {
+  padding-inline: 8px 14px;
+}
+
+.run-top .icon-btn--square {
+  width: 44px;
+  height: 40px;
+  min-height: 40px;
+}
+
+.run-top h2 {
+  flex: 1 1 auto;
+  min-width: 0;
+  margin: 0;
+  font-family: var(--font-pixel);
+  font-size: calc(var(--u) * 8);
+  font-weight: 400;
+  line-height: 1.2;
+  text-transform: uppercase;
+  color: var(--px-glow);
+}
+
+.run-top .gold {
+  font-size: 22px;
+}
+
+.run-line {
+  flex-wrap: wrap;
+  justify-content: space-between;
+}
+
+.plaque {
+  padding: 5px 12px;
+  background: var(--px-night1);
+  color: var(--text-primary);
 }
 
 /* ——— Ouro ——— */
@@ -107,17 +109,18 @@
   font-variant-numeric: tabular-nums;
 }
 
+/* Moeda de pixel: canto cortado, luz em cima e sombra embaixo. */
 .gold::before {
   content: '';
   width: 0.8em;
   height: 0.8em;
-  border-radius: 50%;
-  background: var(--accent-preview);
-  box-shadow: inset 0 0 0 2px color-mix(in srgb, var(--bg-surface) 45%, transparent);
+  clip-path: polygon(25% 0, 75% 0, 75% 12%, 88% 12%, 88% 25%, 100% 25%, 100% 75%, 88% 75%, 88% 88%, 75% 88%, 75% 100%, 25% 100%, 25% 88%, 12% 88%, 12% 75%, 0 75%, 0 25%, 12% 25%, 12% 12%, 25% 12%);
+  background: var(--px-gold);
+  box-shadow: inset -2px -2px 0 var(--px-gold2), inset 2px 2px 0 var(--px-glow);
 }
 
 .gold b {
-  animation: number-pop var(--dur-standard) var(--ease-pop);
+  animation: number-pop 200ms steps(3);
 }
 
 .me__empty {
@@ -125,31 +128,146 @@
   color: var(--text-secondary);
 }
 
-/* ——— Percurso ——— */
+/* ——— Caderno do percurso ——— */
 
-.path {
+.run-book {
+  flex: 1 0 auto;
+  align-content: start;
+  margin: calc(var(--u) * 1) calc(var(--u) * 3) calc(var(--u) * 5) 0;
+}
+
+[dir='rtl'] .run-book {
+  margin-inline: 0 calc(var(--u) * 3);
+}
+
+.run-book > .notebook__page {
   display: flex;
   flex-direction: column;
+  gap: 12px;
+  padding: 14px 12px 14px 24px;
+}
+
+[dir='rtl'] .run-book > .notebook__page {
+  padding: 14px 24px 14px 12px;
+}
+
+/* A letra miúda fica sobre papel liso: a pauta não corta a leitura. */
+.run-rules,
+.nb__card,
+.pages,
+.path__step {
+  background: var(--px-paper);
+}
+
+.run-rules {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  font-size: 13px;
+  line-height: 1.4;
+}
+
+.run-rules ul,
+.shop-supplies ul {
+  display: grid;
   gap: 8px;
   margin: 0;
   padding: 0;
   list-style: none;
 }
 
-.path__step {
-  display: grid;
-  grid-template-columns: 48px 1fr auto;
+.run-rules li,
+.shop-supplies li {
+  display: flex;
   align-items: center;
-  gap: 12px;
-  padding: 10px 12px;
-  border-radius: var(--radius-md);
-  background: var(--bg-surface);
-  box-shadow: inset 0 0 0 1px var(--line-micro);
+  gap: 10px;
+}
+
+.run-page .text-btn {
+  align-self: start;
+}
+
+.text-btn {
+  align-self: center;
+  min-height: 44px;
+  padding: 0 4px;
+  border: 0;
+  background: none;
+  color: var(--accent-active-text);
+  font: inherit;
+  font-weight: 700;
+  text-decoration: underline;
+  cursor: pointer;
+}
+
+.run-actions {
+  position: sticky;
+  bottom: calc(var(--pad-bottom) * -1);
+  z-index: 2;
+  display: flex;
+  gap: 14px;
+  margin-top: auto;
+  padding: 8px 4px 12px 0;
+  background: var(--px-paper);
+}
+
+.run-actions > * {
+  flex: 1 1 0;
+  min-width: 0;
+}
+
+.run-actions > .primary-btn {
+  flex: 1 0 auto;
+  max-width: 100%;
+}
+
+.run-page .primary-btn {
+  font-family: var(--font-pixel);
+  font-size: calc(var(--u) * 8);
+  font-weight: 400;
+  line-height: 1.2;
+  text-transform: uppercase;
+  overflow-wrap: anywhere;
+}
+
+/* ——— Percurso: retratos ligados por uma linha tracejada ——— */
+
+.path {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.path__step {
+  position: relative;
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 2px 14px;
+  padding: 6px;
   font-size: 13px;
+  line-height: 1.35;
+}
+
+.path__step:not(:last-child)::after {
+  content: '';
+  position: absolute;
+  z-index: 1;
+  top: calc(50% + 31px);
+  inset-inline-start: 31px;
+  height: calc(100% - 46px);
+  min-height: 12px;
+  border-inline-start: 4px dotted var(--px-night4);
 }
 
 .path__step strong {
-  font-size: 15px;
+  font-family: var(--font-pixel);
+  font-size: 16px;
+  font-weight: 400;
+  text-transform: uppercase;
 }
 
 .path__step small,
@@ -157,40 +275,67 @@
   color: var(--text-secondary);
 }
 
+.path__step small {
+  white-space: nowrap;
+}
+
 .path__who {
   position: relative;
 }
 
+.path__step .pixel-sprite,
+.pixel-sprite.shop-next__face {
+  box-sizing: content-box;
+  width: 48px;
+  height: 48px;
+  border: 3px solid var(--px-white);
+  border-radius: 0;
+  background: linear-gradient(var(--mood) 0 55%, color-mix(in srgb, var(--mood) 45%, var(--px-night2)) 0);
+  box-shadow: 0 0 0 1px var(--px-paper3), 3px 4px 0 var(--px-paper3);
+}
+
 .path__number {
   position: absolute;
-  inset-block-end: -6px;
-  inset-inline-start: -8px;
+  inset-block-end: -4px;
+  inset-inline-end: -8px;
   display: grid;
   place-items: center;
-  min-width: 24px;
-  min-height: 24px;
-  border-radius: 50%;
-  background: var(--bg-elevated);
-  box-shadow: 0 0 0 2px var(--bg-surface);
+  min-width: 22px;
+  min-height: 22px;
+  background: var(--px-ink);
+  color: var(--px-white);
   font-size: 13px;
 }
 
 .path__state {
+  padding: 3px 8px;
+  background: var(--px-paper1);
+  font-size: 12px;
   font-weight: 700;
-  color: var(--accent-active-text);
 }
 
+.path__state--new {
+  background: var(--px-lilac2);
+  color: var(--px-white);
+}
+
+/* A luta da vez está na luz. */
 .path__step--now {
-  box-shadow: inset 0 0 0 2px var(--mark-o);
+  background: var(--px-white);
+  box-shadow: 0 0 0 var(--u) var(--px-glow), 0 0 0 calc(var(--u) * 2) var(--px-gold2);
 }
 
-.path__step--now .path__state {
-  color: var(--mark-o-text);
+.path__step--now .path__state:not(.path__state--new) {
+  background: var(--px-gold);
 }
 
-.path__step--done .path__number {
-  background: linear-gradient(var(--accent-active-soft), var(--accent-active-soft)), var(--bg-surface);
-  color: var(--accent-active-text);
+.path__step--done .pixel-sprite {
+  filter: grayscale(0.8);
+}
+
+.path__step--done .path__state {
+  background: var(--px-navy);
+  color: var(--px-white);
 }
 
 /* ——— Renda ——— */
@@ -247,11 +392,9 @@
   display: flex;
   align-items: center;
   gap: 12px;
-  padding: 10px 12px;
-  border-radius: var(--radius-md);
-  background: var(--accent-preview-soft);
+  padding: 9px 12px 10px;
   font-size: 13px;
-  line-height: 1.4;
+  line-height: 1.35;
 }
 
 .interest__pips {
@@ -265,86 +408,180 @@
 .interest__pips i {
   width: 12px;
   height: 12px;
-  border-radius: 50%;
-  box-shadow: inset 0 0 0 2px var(--accent-preview);
+  box-shadow: inset 0 0 0 2px var(--px-gold2);
 }
 
 .interest__pips i.on {
-  background: var(--accent-preview);
+  background: var(--px-gold);
+  box-shadow: inset -2px -2px 0 var(--px-gold2), inset 2px 2px 0 var(--px-glow);
 }
 
 .shop-cards {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
-  gap: 8px;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 14px 12px;
+  padding: 0 calc(var(--u) * 2) calc(var(--u) * 2) 0;
 }
 
 .shop-card {
-  min-width: 0;
-  overflow-wrap: anywhere;
-  --kind: var(--mark-x);
+  --band: var(--px-sky);
   display: flex;
   flex-direction: column;
-  align-items: stretch;
-  gap: 4px;
-  min-height: 148px;
-  padding: 10px 12px;
-  border-radius: var(--radius-md);
-  background: var(--bg-surface);
-  box-shadow: inset 0 0 0 1px var(--line-micro), inset 0 4px 0 var(--kind);
-  text-align: start;
+  position: relative;
+  min-width: 0;
+  padding: calc(var(--u) * 1.5);
+  overflow-wrap: anywhere;
+  background: var(--px-paper);
+  color: var(--px-ink);
+  box-shadow: 0 calc(var(--u) * 1.5) 0 var(--px-paper2), calc(var(--u) * 2) calc(var(--u) * 3) 0 rgb(23 17 31 / 0.5);
+  text-align: center;
   font-size: 13px;
   line-height: 1.35;
-  animation: callout-in var(--dur-standard) var(--ease-pop) backwards;
-  transition: transform var(--dur-quick) var(--ease-signature);
+  animation: callout-in 200ms steps(3) backwards;
 }
 
-.shop-card:hover:not(:disabled) {
-  transform: translateY(-3px);
-  box-shadow: inset 0 0 0 2px var(--kind), inset 0 4px 0 var(--kind);
+.shop-card:not(.shop-card--off):has(.shop-card__buy:hover) {
+  background: var(--px-white);
+  transform: translateY(calc(var(--u) * -1));
 }
 
-.shop-card--technique {
-  --kind: var(--accent-active);
+.shop-card:not(.shop-card--off):has(.shop-card__buy:active) {
+  transform: translateY(var(--u));
 }
 
-.shop-card--upgrade {
-  --kind: var(--accent-preview);
+.shop-card--technique { --band: var(--px-margin); }
+.shop-card--upgrade { --band: var(--px-glow); }
+.shop-card--sharpen { --band: var(--px-blush); }
+.shop-card--finish { --band: var(--px-pink); }
+.shop-card--supply { --band: var(--px-paper2); }
+
+.shop-card__head {
+  display: grid;
+  gap: 5px;
 }
 
-.shop-card--sharpen {
-  --kind: var(--mark-o);
+/* Faixa da cor do tipo, com a borda de baixo pontilhada. */
+.shop-card__art {
+  display: grid;
+  place-items: center;
+  padding: 2px 0 9px;
+  background:
+    repeating-conic-gradient(var(--px-paper) 0 25%, transparent 0 50%) 0 100% / calc(var(--u) * 2) calc(var(--u) * 2) repeat-x,
+    var(--band);
+}
+
+.shop-card .item-icon {
+  width: 48px;
+  height: 48px;
 }
 
 .shop-card strong {
+  font-family: var(--font-pixel);
   font-size: 16px;
+  font-weight: 400;
+  line-height: 1.2;
+  text-transform: uppercase;
 }
 
-.shop-card__kind,
+.shop-card__buy {
+  flex: 1 1 auto;
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 5px;
+  min-width: 0;
+  padding: 0;
+  color: inherit;
+  text-align: center;
+  font-size: 14px;
+  line-height: 1.35;
+}
+
+/* O tipo é o cabeçalho colorido da carta; tocar, focar ou passar o mouse explica. */
+.shop-card__type {
+  display: grid;
+}
+
+.shop-card__kind {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  min-height: 44px;
+  padding: 4px 6px;
+  background: var(--band);
+  color: var(--px-ink);
+  font-size: 14px;
+  font-weight: 800;
+  line-height: 1.15;
+}
+
+.shop-card__kind i {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 18px;
+  height: 18px;
+  background: var(--px-ink);
+  color: var(--px-white);
+  font-size: 13px;
+  font-style: normal;
+}
+
+.shop-card__kind i::before {
+  content: '?';
+}
+
+.shop-card:has(.tip) {
+  z-index: 3;
+}
+
+.shop-card .tip {
+  top: calc(var(--u) * 1.5 + 48px);
+  bottom: auto;
+  width: auto;
+  max-width: none;
+  margin: 0 4px;
+  text-align: start;
+  font-size: 14px;
+}
+
 .shop-card s {
   color: var(--text-secondary);
+}
+
+.shop-card__text {
+  display: block;
+  padding: 0 4px;
 }
 
 .shop-card__text::first-letter {
   text-transform: uppercase;
 }
 
-.shop-card__text {
-  display: block;
-}
-
+/* O preço é a etiqueta dourada: ouro é o que se toca ou se ganha. */
 .shop-card__foot {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  justify-content: space-between;
+  justify-content: center;
   gap: 2px 8px;
+  min-height: 34px;
   margin-top: auto;
-  padding-top: 6px;
+  padding: 4px 6px;
+  background: var(--px-gold);
+  box-shadow: inset 0 var(--u) 0 var(--px-glow), inset 0 calc(var(--u) * -1) 0 var(--px-gold2);
 }
 
 .shop-card__foot .gold {
+  color: var(--px-ink);
   font-size: 18px;
+}
+
+.shop-card__foot .gold::before {
+  background: var(--px-glow);
+  box-shadow: inset -2px -2px 0 var(--px-gold2), inset 2px 2px 0 var(--px-white);
+  outline: 1px solid var(--px-brown);
 }
 
 .shop-card__foot em {
@@ -353,13 +590,33 @@
   font-weight: 700;
 }
 
-/* Carta cara demais continua legível: é o que se está juntando ouro para comprar. */
-.run-page button.shop-card:disabled {
-  opacity: 0.75;
+/* Cara demais continua legível: é o que se está juntando ouro para comprar. */
+.shop-card--off {
+  background: var(--px-paper1);
 }
 
-.run-page button.shop-card--sold:disabled {
-  opacity: 0.4;
+.shop-card--off .shop-card__foot {
+  background: var(--px-paper2);
+  box-shadow: none;
+}
+
+.shop-card.shop-card--sold {
+  background: var(--px-paper2);
+}
+
+.shop-card--sold .shop-card__art {
+  background: none;
+  opacity: 0.45;
+}
+
+.shop-bag {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin-right: calc(var(--u) * 2);
+  padding: 12px;
+  background: var(--px-paper1);
+  box-shadow: 0 calc(var(--u) * 1.5) 0 var(--px-paper3), calc(var(--u) * 2) calc(var(--u) * 3) 0 rgb(23 17 31 / 0.5);
 }
 
 .shop-relics {
@@ -373,31 +630,81 @@
 
 .shop-relics[data-slots='4'],
 .shop-relics[data-slots='5'] {
-  grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+  grid-template-columns: repeat(auto-fit, minmax(130px, 1fr));
 }
 
 .shop-relic {
   display: flex;
   flex-direction: column;
   gap: 3px;
-  min-height: 72px;
-  padding: 8px;
+  min-height: 60px;
+  padding: 8px 6px 4px;
   overflow-wrap: anywhere;
-  border-radius: var(--radius-md);
-  background: var(--bg-surface);
-  box-shadow: inset 0 0 0 1px var(--line-micro);
-  font-size: 12px;
-  line-height: 1.3;
+  background: var(--px-paper);
+  box-shadow: inset 0 0 0 1px var(--px-paper3);
+  font-size: 14px;
+  font-weight: 600;
+  line-height: 1.35;
   text-align: center;
 }
 
 .shop-relic strong {
-  font-size: 14px;
+  font-family: var(--font-pixel);
+  font-size: 16px;
+  font-weight: 400;
+  line-height: 1.2;
+  text-transform: uppercase;
+}
+
+.num {
+  color: var(--px-red2);
+  font-weight: 800;
+}
+
+.shop-bag__slots {
+  font-size: 15px;
+  font-weight: 600;
+}
+
+/* Cada técnica é uma etiqueta: desenho, nome e quantas vezes dá para usar. */
+.shop-techniques {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  font-size: 15px;
+  font-weight: 600;
+  line-height: 1.3;
+}
+
+.shop-techniques__item {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 5px 10px 5px 6px;
+  background: var(--px-paper);
+  box-shadow: inset 0 0 0 1px var(--px-paper3);
+}
+
+.shop-techniques .item-icon {
+  flex: none;
+  width: 32px;
+  height: 32px;
+}
+
+.shop-relic .item-icon {
+  width: 32px;
+  height: 32px;
+  align-self: center;
+  margin-bottom: 4px;
 }
 
 .shop-relic--empty {
   justify-content: center;
+  padding-bottom: 8px;
   background: none;
+  box-shadow: none;
+  outline: 2px dashed var(--px-paper3);
+  outline-offset: -2px;
   color: var(--text-secondary);
 }
 
@@ -411,34 +718,187 @@
 .shop-relic__actions button {
   min-width: 44px;
   min-height: 44px;
+  color: var(--px-navy);
   font-size: 12px;
   font-weight: 700;
 }
 
-.shop-next {
-  --edge: max(12px, env(safe-area-inset-bottom));
-  position: sticky;
-  bottom: calc(-1 * var(--edge));
-  z-index: 2;
-  margin-bottom: calc(-1 * var(--edge));
-  padding-bottom: var(--edge);
-  display: flex;
-  flex-direction: column;
-  gap: 8px;
-  padding-top: 8px;
-  background: var(--bg-canvas);
-  font-size: 13px;
+.shop-relic__actions button:disabled {
+  color: var(--px-paper3);
 }
 
-.text-btn {
-  align-self: center;
-  min-height: 44px;
-  padding: 0 16px;
-  border: 0;
-  background: none;
-  color: var(--accent-active-text);
-  font: inherit;
-  font-weight: 700;
-  text-decoration: underline;
-  cursor: pointer;
+.shop-supplies {
+  display: grid;
+  gap: 6px;
+  font-size: 15px;
+  line-height: 1.4;
+}
+
+/* No celular só o botão fica preso embaixo: as cartas ganham a tela. */
+.shop-next {
+  display: contents;
+  font-size: 13px;
+  line-height: 1.35;
+}
+
+.shop-next__who {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  margin-right: calc(var(--u) * 2);
+  padding: 10px 12px;
+  background: var(--px-paper);
+  color: var(--px-ink);
+  box-shadow: 0 calc(var(--u) * 1.5) 0 var(--px-paper3), calc(var(--u) * 2) calc(var(--u) * 3) 0 rgb(23 17 31 / 0.5);
+}
+
+.pixel-sprite.shop-next__face {
+  flex: none;
+}
+
+.shop-next .primary-btn {
+  position: sticky;
+  bottom: 0;
+  z-index: 2;
+  margin-top: auto;
+  margin-right: calc(var(--u) * 2);
+}
+
+/* No celular são duas colunas: a quinta carta deita na linha inteira. E cada relíquia vira uma linha. */
+@media (max-width: 699.98px) {
+  .shop-card__kind {
+    gap: 5px;
+    padding-inline: 2px;
+    font-size: 13px;
+  }
+
+  .shop-bag .shop-relics {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .shop-bag .shop-relic:not(.shop-relic--empty) {
+    display: grid;
+    grid-template-columns: 40px minmax(0, 1fr);
+    column-gap: 10px;
+    padding: 8px 8px 2px;
+    text-align: start;
+  }
+
+  .shop-bag .shop-relic > * {
+    grid-column: 2;
+  }
+
+  .shop-bag .shop-relic > .item-icon {
+    grid-column: 1;
+    grid-row: 1 / span 3;
+    align-self: start;
+    width: 40px;
+    height: 40px;
+  }
+
+  .shop-bag .shop-relic--empty {
+    min-height: 44px;
+    padding: 8px;
+  }
+
+  .shop-bag .shop-relic__actions {
+    justify-content: flex-start;
+  }
+
+  .shop-card:last-child:nth-child(odd) {
+    grid-column: 1 / -1;
+  }
+
+  .shop-card:last-child:nth-child(odd) .shop-card__head {
+    grid-template-columns: 96px minmax(0, 1fr);
+    align-items: center;
+  }
+}
+
+/* ——— PC e telas deitadas ——— */
+
+@media (min-width: 700px) {
+  .run-page {
+    max-width: 1100px;
+    padding-inline: max(16px, env(safe-area-inset-left)) max(16px, env(safe-area-inset-right));
+  }
+
+  .run-book {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    align-content: stretch;
+  }
+
+  .run-book > .run-book__setup {
+    padding: 20px 28px 16px 34px;
+    box-shadow: inset calc(var(--u) * -4) 0 0 var(--px-paper1), inset calc(var(--u) * -5) 0 0 var(--px-paper2);
+  }
+
+  .run-book > .run-book__path {
+    padding: 20px 20px 10px 24px;
+    border-inline-start: var(--u) solid var(--px-brown2);
+    background: repeating-linear-gradient(transparent 0 calc(var(--u) * 11), var(--px-rule) 0 calc(var(--u) * 12)), var(--px-paper);
+  }
+
+  [dir='rtl'] .run-book > .run-book__setup {
+    padding: 20px 34px 16px 28px;
+    box-shadow: inset calc(var(--u) * 4) 0 0 var(--px-paper1), inset calc(var(--u) * 5) 0 0 var(--px-paper2);
+  }
+
+  .shop-cards {
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+    gap: 16px;
+  }
+
+  .run-page--shop {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 300px;
+    align-content: start;
+  }
+
+  .run-page--shop > :not(.shop-bag, .shop-next, .attic) {
+    grid-column: 1 / -1;
+  }
+
+  .shop-next {
+    position: sticky;
+    bottom: 6px;
+    display: flex;
+    flex-direction: column;
+    gap: 18px;
+    align-self: start;
+  }
+
+  .shop-next .primary-btn {
+    position: static;
+    margin-top: 0;
+  }
+}
+
+/* Celular deitado: o resumo do próximo chefe não cobre as cartas. */
+@media (min-width: 700px) and (max-height: 599.98px) {
+  .shop-next {
+    position: static;
+  }
+}
+
+/* PC: a letra cresce com o pixel. */
+@media (min-width: 1100px) and (min-height: 700px) {
+  .run-page {
+    gap: 16px;
+    padding-top: 18px;
+  }
+
+  .shop-relics:not([data-slots='4'], [data-slots='5']) .shop-relic__actions {
+    flex-wrap: nowrap;
+  }
+
+  .shop-card .item-icon {
+    width: 56px;
+    height: 56px;
+  }
+}
+
+:is(:lang(zh), :lang(ko), :lang(ja), :lang(ru), :lang(am), :lang(ar), :lang(fa), :lang(he), :lang(hi)) .run-page :is(h2, h3, .primary-btn, .path__step strong, .shop-card strong, .shop-relic strong) {
+  font-size: 16px;
+  font-weight: 800;
 }

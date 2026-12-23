@@ -1,6 +1,6 @@
 /** Folha de pixels: guarda índices da paleta, então nenhuma cor de fora entra no desenho. */
 
-import { COLORS, RGB, SHADES, type Color } from './palette';
+import { COLORS, LIT, RGB, SHADES, type Color, type Tone } from './palette';
 
 const INDEX = Object.fromEntries(COLORS.map((name, i) => [name, i])) as Readonly<Record<Color, number>>;
 /** Pontilhado ordenado 4×4. */
@@ -43,6 +43,29 @@ export class Surface {
         const at = y * this.width + x;
         this.pixels[at] = SHADES[Math.min(4, step)]![this.pixels[at]!]!;
       }
+    }
+  }
+
+  private lift(x: number, y: number, tone: Tone, level: number): void {
+    if (level <= 0 || x < 0 || y < 0 || x >= this.width || y >= this.height) return;
+    const step = Math.floor(level) + ((level % 1) * 16 > bayer(x, y) ? 1 : 0);
+    const at = y * this.width + x;
+    this.pixels[at] = LIT[tone][Math.min(3, step)]![this.pixels[at]!]!;
+  }
+
+  /** Halo pontilhado em volta de uma luz: até `power` níveis no centro, sumindo na borda. */
+  glow({ x, y, radius }: Lamp, tone: Tone, power = 3): void {
+    for (let j = -radius; j <= radius; j++) {
+      for (let i = -radius; i <= radius; i++) this.lift(x + i, y + j, tone, power * (1 - Math.hypot(i, j) / radius));
+    }
+  }
+
+  /** Faixa de luz que entra pela janela: desce `length` linhas, andando `slant` por linha. */
+  shaft(x: number, y: number, width: number, slant: number, length: number, tone: Tone, power = 1.4): void {
+    for (let j = 0; j < length; j++) {
+      const wide = Math.round(width * (1 + j / length));
+      const left = Math.round(x + slant * j - (wide - width) / 2);
+      for (let i = 0; i < wide; i++) this.lift(left + i, y + j, tone, power * (1 - j / length));
     }
   }
 
