@@ -29,6 +29,8 @@ Detectar se o jogador está usando uma IA para jogar por ele. Quando isso aconte
 
 ## 3. Mapa da campanha em ilhas
 
+> Virou a [SPEC-023](../SPEC-023-mapa-em-ilhas.md), que responde o que estava "a resolver".
+
 Vem **depois de fechar a identidade visual** (SPEC-022, etapas 4 a 7) e **antes** do item 4.
 Referência do dono: Shogun Showdown.
 

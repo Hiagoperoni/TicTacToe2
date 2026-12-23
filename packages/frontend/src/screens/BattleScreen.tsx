@@ -13,6 +13,7 @@ import {
   type BattleLoadout,
   type BattleState,
   type EnemyId,
+  type FoeRank,
   type MobileInputMode,
   type SupplyId,
 } from '@ttt/shared/contracts';
@@ -29,13 +30,15 @@ import { useBattle } from '../battle/use-battle';
 import { useBattleAnnouncements } from '../battle/use-battle-announcements';
 import { announce } from '../a11y/announcer';
 import { focusLost, focusPlay, useScreenFocus } from '../a11y/focus';
-import { ENEMY_SPRITES } from '../characters/enemies';
+import { FOE_SPRITES } from '../characters/blots';
 import { enemyPose, heroPose } from '../characters/poses';
 import { PixelSprite } from '../characters/PixelSprite';
 import { ENVELOPE } from '../items/envelope';
 import { ITEM_ART } from '../items/ItemIcon';
+import { foeAbout, foeName } from '../i18n/names';
 import { useT } from '../i18n/use-i18n';
 import { AtticScene } from '../pixel/AtticScene';
+import { PageLight } from '../pixel/PageLight';
 import { SkinScope, useSkin } from '../skins/skin-context';
 import { Line } from '../story/Line';
 import { Board } from '../ui/board';
@@ -46,7 +49,9 @@ export type BattleFeedback = 'move' | 'combo' | 'hit' | 'hurt' | 'strike' | 'tec
 
 export interface BattleScreenProps {
   readonly enemy: EnemyId;
-  /** "Luta 2 de 5", à mostra até o primeiro lance. */
+  /** Lacaio e miniboss são borrões do chefe da ilha (SPEC-023 §2.3). */
+  readonly rank?: FoeRank;
+  /** "Etapa 2 de 3", à mostra até o primeiro lance. */
   readonly stageName?: string;
   readonly loadout: BattleLoadout;
   readonly config?: BattleConfig;
@@ -69,7 +74,7 @@ export interface BattleScreenProps {
 /** Fração da vida do chefe que faz um golpe ser dos grandes. */
 const BIG_HIT = 0.35;
 
-export function BattleScreen({ enemy, stageName, loadout, config, supplies = [], gold, seed, ai, inputMode, onBack, onEnd, result, onFeedback, engine = battleEngine, pace }: BattleScreenProps) {
+export function BattleScreen({ enemy, rank = 'boss', stageName, loadout, config, supplies = [], gold, seed, ai, inputMode, onBack, onEnd, result, onFeedback, engine = battleEngine, pace }: BattleScreenProps) {
   const t = useT();
   const skin = useSkin();
   const session = useBattle({ loadout, config, purse: gold, seed, ai, engine, pace });
@@ -80,8 +85,8 @@ export function BattleScreen({ enemy, stageName, loadout, config, supplies = [],
   const [help, setHelp] = useState(false);
   const [picking, setPicking] = useState<Picking | null>(null);
 
-  const name = t(`enemy.${enemy}.name`);
-  const line = t(`story.before.${enemy}`);
+  const name = foeName(t, enemy, rank);
+  const line = t(`story.before.${rank === 'boss' ? enemy : rank}`);
   const owned = TECHNIQUE_IDS.filter((id) => loadout.techniques[id].uses > 0);
 
   useEffect(() => announce(line), []);
@@ -168,7 +173,7 @@ export function BattleScreen({ enemy, stageName, loadout, config, supplies = [],
   return (
     <section ref={screen} tabIndex={-1} data-screen className="battle px-ui" data-enemy={enemy} data-moment={mood} data-testid="battle-screen" aria-label={name}>
       <AtticScene scene="desk" />
-      <BossBar battle={battle} enemy={name} about={t(`enemy.${enemy}.text`)} sprite={ENEMY_SPRITES[enemy]} pose={enemyPose(moment, frame?.landed === true)} plan={plan} life={session.shownBossLife} boardNumber={shownBoard} frame={frame} onBack={onBack} onHelp={() => setHelp(true)} />
+      <BossBar battle={battle} enemy={name} about={foeAbout(t, enemy, rank)} sprite={FOE_SPRITES[rank][enemy]} pose={enemyPose(moment, frame?.landed === true)} plan={plan} life={session.shownBossLife} boardNumber={shownBoard} frame={frame} onBack={onBack} onHelp={() => setHelp(true)} />
 
       <div
         ref={stage}
@@ -199,6 +204,7 @@ export function BattleScreen({ enemy, stageName, loadout, config, supplies = [],
             onInvalidMove={() => onFeedback?.('invalid')}
           />
         </SkinScope>
+        {skin === 'classic' ? <PageLight key={shownBoard} scene="desk" on=".ttt-board__grid" bleed={6} /> : null}
         <FxCanvas
           burstKey={frame?.landed === true ? session.mineStep * 10_000 + frame.dealt : 0}
           boardIndex={frame?.hit.board ?? null}
@@ -252,7 +258,7 @@ export function BattleScreen({ enemy, stageName, loadout, config, supplies = [],
         )}
       </div>
 
-      {help ? <BattleHelp battle={battle} enemy={enemy} supplies={supplies} owned={owned} onClose={() => setHelp(false)} /> : null}
+      {help ? <BattleHelp battle={battle} enemy={enemy} rank={rank} supplies={supplies} owned={owned} onClose={() => setHelp(false)} /> : null}
       <BattleDialog session={session} enemy={name} result={result} />
     </section>
   );

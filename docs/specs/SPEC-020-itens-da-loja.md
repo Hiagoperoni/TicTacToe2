@@ -37,7 +37,7 @@ Agem sozinhas a campanha toda. As 11 atuais ficam e ganham desenho; três mudara
 | :- | :- | :- | :- |
 | Régua | fechou com reta: +20 / 35 / 55 de Força | par do Esquadro | começo |
 | Lupa | +5 / 9 / 14 de Força por casa vazia no quadrante que fechou | fechar depressa | começo |
-| Fita Adesiva | segura 3 / 4 / 5 de dano por luta | defesa | começo |
+| Fita Adesiva | segura 1 / 2 / 3 de dano por luta, a partir da etapa 2 (era 3 / 4 / 5; SPEC-023 §9.3) | defesa | começo |
 | Bilhete Premiado | +3 / 5 / 7 de ouro por vitória | economia | começo |
 | Elástico | +2 / 3 / 5 Mult por técnica já usada na luta | técnicas | 13 páginas |
 | Carimbo | fechou do mesmo jeito que no golpe anterior: +2 / 3 / 5 Mult | repetição, o avesso da Professora | 30 páginas |

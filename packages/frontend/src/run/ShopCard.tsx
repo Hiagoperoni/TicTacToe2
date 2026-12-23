@@ -33,7 +33,7 @@ export function ShopCardView({ offer, check, gold, uses, index, onBuy }: ShopCar
       </Tip>
       <button type="button" className="shop-card__buy" data-testid={`offer-${index}`} data-check={check} disabled={check !== 'ok'} onClick={onBuy}>
         <span className="shop-card__head">
-          <span className="shop-card__art"><ItemIcon id={card.id} /></span>
+          <span className="shop-card__art"><ItemIcon id={card.kind === 'heal' ? 'heal' : card.id} /></span>
           <strong>{name}</strong>
         </span>
         {before !== undefined ? <s>{before}</s> : null}

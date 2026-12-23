@@ -5,7 +5,7 @@ import { COLORS, LIT, RGB, SHADES, type Color, type Tone } from './palette';
 const INDEX = Object.fromEntries(COLORS.map((name, i) => [name, i])) as Readonly<Record<Color, number>>;
 /** Pontilhado ordenado 4×4. */
 const BAYER = [0, 8, 2, 10, 12, 4, 14, 6, 3, 11, 1, 9, 15, 7, 13, 5];
-const bayer = (x: number, y: number): number => BAYER[(y & 3) * 4 + (x & 3)]!;
+export const bayer = (x: number, y: number): number => BAYER[(y & 3) * 4 + (x & 3)]!;
 
 export interface Lamp {
   readonly x: number;
@@ -46,7 +46,8 @@ export class Surface {
     }
   }
 
-  private lift(x: number, y: number, tone: Tone, level: number): void {
+  /** Clareia um ponto; frações de nível viram pontilhado. */
+  lift(x: number, y: number, tone: Tone, level: number): void {
     if (level <= 0 || x < 0 || y < 0 || x >= this.width || y >= this.height) return;
     const step = Math.floor(level) + ((level % 1) * 16 > bayer(x, y) ? 1 : 0);
     const at = y * this.width + x;

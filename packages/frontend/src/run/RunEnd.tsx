@@ -1,6 +1,6 @@
 /** Fim da campanha ou das páginas em branco (SPEC-018 I7): o que valeu e o próximo passo. */
 
-import { FIGHT_COUNT, type Ink, type Progress, type RunState } from '@ttt/shared/contracts';
+import { STAGE_COUNT, type Ink, type Progress, type RunState } from '@ttt/shared/contracts';
 import { pageOf, runEngine } from '@ttt/shared/run';
 import { useT } from '../i18n/use-i18n';
 import { Line } from '../story/Line';
@@ -21,12 +21,12 @@ export interface RunEndProps {
 export function RunEnd({ settled, progress, ink, onTurn, onNewRun, onHome }: RunEndProps) {
   const t = useT();
   const won = settled.stage === 'turn';
-  const page = pageOf(settled.fight);
+  const page = pageOf(settled);
   const best = progress.notebooks[settled.notebook]?.bestPage ?? 0;
   return (
     <div className="reward" data-testid={won ? 'run-won' : 'run-lost'}>
       <Line text={won ? t(`story.after.${runEngine.enemy(settled)}`) : t('story.lost')} />
-      <p>{won ? <strong>{t('run.won')}</strong> : page > 0 ? t('run.lostPage', { n: page - 1 }) : t('run.lost', { fight: settled.fight, total: FIGHT_COUNT })}</p>
+      <p>{won ? <strong>{t('run.won')}</strong> : page > 0 ? t('run.lostPage', { n: page - 1 }) : t('run.lost', { stage: settled.place.stage + 1, total: STAGE_COUNT })}</p>
       {best > 0 && page > 0 ? <p>{t('notebook.best', { n: best })}</p> : null}
       <PagesRead progress={progress} gains={runGains(progress, settled, ink)} />
       {won ? <p>{t('run.turnText')}</p> : null}

@@ -2,22 +2,21 @@
 import { readFileSync } from 'node:fs';
 import { act, cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { FINISH_IDS, RELIC_IDS, SUPPLY_IDS, TECHNIQUE_IDS, type BattleState, type OwnedRelic, type RunState, type ShopCard } from '@ttt/shared/contracts';
-import { runEngine } from '@ttt/shared/run';
+import { FINISH_IDS, RELIC_IDS, SHEET_IDS, SUPPLY_IDS, TECHNIQUE_IDS, type BattleState, type OwnedRelic, type RunState } from '@ttt/shared/contracts';
 import { ENVELOPE } from '../../src/items/envelope';
 import { ITEM_ART } from '../../src/items/ItemIcon';
 import { Shop } from '../../src/run/Shop';
 import { BattleScreen } from '../../src/screens/BattleScreen';
+import { offer, shopping } from '../run/kit';
 import { LOADOUT, PAIR, engineAt, manualAi } from '../battle/kit';
 
 afterEach(cleanup);
 const css = readFileSync('packages/frontend/src/styles/characters.css', 'utf8');
 const text = (id: string) => screen.getByTestId(id).textContent;
-const offer = (card: ShopCard) => ({ card, price: 3, sold: false });
 
 describe('SPEC-020 I6: desenhos', () => {
   it('todo item tem um desenho próprio', () => {
-    expect(new Set(Object.keys(ITEM_ART))).toEqual(new Set([...RELIC_IDS, ...FINISH_IDS, ...SUPPLY_IDS, ...TECHNIQUE_IDS]));
+    expect(new Set(Object.keys(ITEM_ART))).toEqual(new Set([...RELIC_IDS, ...FINISH_IDS, ...SUPPLY_IDS, ...TECHNIQUE_IDS, ...SHEET_IDS, 'heal']));
     expect(new Set(Object.values(ITEM_ART).map((s) => s.poses.item.join('\n'))).size).toBe(Object.keys(ITEM_ART).length);
   });
 
@@ -32,7 +31,7 @@ describe('SPEC-020 I6: desenhos', () => {
 describe('SPEC-020 I7: loja', () => {
   const relics: OwnedRelic[] = [{ id: 'esquadro', level: 1, finish: 'vegetal' }, { id: 'regua', level: 2, finish: 'verniz' }];
   const open = (patch: Partial<RunState>) => {
-    const run = { ...runEngine.start(1), stage: 'shop' as const, fight: 2, gold: 9, ...patch };
+    const run = { ...shopping(), gold: 9, stalls: ['novelty' as const], ...patch };
     render(<Shop run={{ ...run, loadout: { ...run.loadout, relics } }} onAct={vi.fn()} onBack={vi.fn()} />);
   };
 
@@ -72,7 +71,7 @@ describe('SPEC-020 I8: luta', () => {
   it('a relíquia é um botão com desenho, nome para o leitor de tela e dica com o acabamento', () => {
     fight([{ id: 'fita', level: 2, finish: 'verniz' }]);
     const button = screen.getByTestId('my-fita');
-    expect([button.getAttribute('aria-label'), button.querySelectorAll('.pixel-sprite').length, text('shield')]).toEqual(['Fita Adesiva II', 2, '4']);
+    expect([button.getAttribute('aria-label'), button.querySelectorAll('.pixel-sprite').length, text('shield')]).toEqual(['Fita Adesiva II', 2, '2']);
     fireEvent.mouseEnter(button.closest('.tip-host')!);
     expect(text('tip')).toContain('Verniz: +10 de Força em todo golpe');
   });
@@ -90,5 +89,5 @@ it('SPEC-020 I8: o dano que a Fita segurou é boa notícia', async () => {
   fireEvent.click(document.querySelector('.ttt-cell[data-board="4"][data-cell="8"]')!);
   await waitFor(() => expect(ai.request).toHaveBeenCalled());
   await act(async () => ai.reply({ board: 8, cell: 2 }));
-  expect([document.querySelector('.battle__good')?.textContent, screen.getByTestId('player-life').dataset.life, text('shield')]).toEqual(['A Fita Adesiva segurou 1 de dano', '4', '2']);
+  expect([document.querySelector('.battle__good')?.textContent, screen.getByTestId('player-life').dataset.life, text('shield')]).toEqual(['A Fita Adesiva segurou 1 de dano', '4', '0']);
 });

@@ -1,17 +1,19 @@
 import { describe, expect, it } from 'vitest';
-import { FINISH_IDS, RELIC_IDS, RunStateSchema, SUPPLY_IDS, type FinishId, type OwnedRelic, type RunState, type ShopCard, type SupplyId } from '@ttt/shared/contracts';
+import { ENEMY_IDS, FINISH_IDS, RELIC_IDS, RunStateSchema, SHEET_IDS, SUPPLY_IDS, type FinishId, type OwnedRelic, type RunState, type ShopCard, type SupplyId } from '@ttt/shared/contracts';
 import { battleEngine } from '@ttt/shared/battle';
-import { FINISH_PRICE, RELIC_PRICE, SUPPLY_PRICE, runEngine as engine } from '@ttt/shared/run';
+import { FINISH_PRICE, RELIC_PRICE, SHEET_PRICE, SUPPLY_PRICE, runEngine as engine } from '@ttt/shared/run';
 import { fightAt, mask } from '../battle/helpers';
-import { ended, shopAfter } from './helpers';
+import { atBoss, ended, placed, shopAt } from './helpers';
 
-const offering = (run: RunState, ...cards: ShopCard[]): RunState => ({ ...run, offers: cards.map((card) => ({ card, price: 4, sold: false })) });
+const offering = (run: RunState, ...cards: ShopCard[]): RunState => ({ ...run, offers: cards.map((card) => ({ card, price: 4, sold: false, stall: 'novelty' })) });
 const withRelics = (run: RunState, ...relics: OwnedRelic[]): RunState => ({ ...run, loadout: { ...run.loadout, relics } });
 const finish = (id: FinishId): ShopCard => ({ kind: 'finish', id, relic: 'esquadro' });
-const next = (supply: SupplyId, fight = 1) => engine.leaveShop(engine.buy(offering(shopAfter(fight), { kind: 'supply', id: supply }), 0));
+/** Compra o material antes do chefe de um golpe por turnos e entra na luta. */
+const SEED = Array.from({ length: 50 }, (_, s) => s).find((s) => engine.start(s).map[1]!.islands[0].boss === 'moinho')!;
+const next = (supply: SupplyId) => engine.choose(engine.leaveShop(engine.buy(offering(shopAt({}, { stage: 1, step: 3 }, SEED), { kind: 'supply', id: supply }), 0)), 0);
 
 describe('SPEC-020 I3: acabamento na loja', () => {
-  const shop = withRelics(shopAfter(2), { id: 'esquadro', level: 2 });
+  const shop = withRelics(shopAt(), { id: 'esquadro', level: 2 });
   it('vai na relíquia da carta, conta na revenda e só cabe um', () => {
     const b = engine.buy(offering(shop, finish('verniz'), finish('purpurina')), 0);
     expect(b.loadout.relics).toEqual([{ id: 'esquadro', level: 2, finish: 'verniz' }]);
@@ -27,17 +29,17 @@ describe('SPEC-020 I3: acabamento na loja', () => {
     expect(() => battleEngine.start(after.loadout, 1)).not.toThrow();
   });
   it('Folha de Ouro e Bilhete rendem ouro por vitória', () => {
-    const run = withRelics({ ...engine.start(1), fight: 2, gold: 0 }, { id: 'bilhete', level: 2, finish: 'folhadeouro' });
+    const run = withRelics({ ...placed(engine.start(1), { stage: 1, step: 2 }), gold: 0 }, { id: 'bilhete', level: 2, finish: 'folhadeouro' });
     const paid = engine.settle(run, ended(run));
-    expect([paid.lastIncome, paid.gold]).toEqual([{ interest: 0, prize: 6, flawless: 2, items: 7 }, 15]);
+    expect([paid.lastIncome, paid.gold]).toEqual([{ interest: 0, prize: engine.view(placed(engine.start(1), { stage: 1, step: 2, branch: null })).choices.map((c) => (c.kind === 'fight' ? c.prize : 0))[0], flawless: 2, items: 7 }, paid.lastIncome!.prize + 9]);
   });
 });
 
 describe('SPEC-020 I4: materiais', () => {
-  const base = engine.battleConfig({ ...engine.start(1), fight: 2 });
+  const base = engine.battleConfig(atBoss(engine.start(SEED), 1));
   it('cada um muda só o que promete', () => {
     const config = (id: SupplyId) => engine.battleConfig(next(id));
-    expect(config('cafe')).toEqual({ ...base, playerLife: 5 });
+    expect(config('cafe')).toEqual({ ...base, playerLife: 5, startLife: 5 });
     expect(config('cola')).toEqual({ ...base, boons: { ...base.boons, velha: 2 } });
     expect(config('apontador')).toEqual({ ...base, boons: { ...base.boons, firstHit: 2 } });
     expect(config('mataborrao')).toEqual({ ...base, boons: { ...base.boons, strikeDelay: 5 } });
@@ -55,32 +57,42 @@ describe('SPEC-020 I4: materiais', () => {
   it('vale uma luta: fica se ela recomeçar, some ao vencer', () => {
     const run = next('cafe');
     expect(RunStateSchema.parse(JSON.parse(JSON.stringify(run))).supplies).toEqual(['cafe']);
-    expect(engine.settle(run, ended(run)).supplies).toEqual([]);
+    const boss = { ...atBoss(engine.start(SEED), 1), supplies: ['cafe' as const] };
+    expect(engine.settle(boss, ended(boss)).supplies).toEqual([]);
   });
 });
 
-describe('SPEC-020 I5: nenhuma carta inútil', () => {
-  it('em 600 lojas, tudo o que aparece serve; todo item aparece', () => {
+describe('SPEC-020 I5 · SPEC-023 I5: nenhuma carta inútil', () => {
+  it('em 600 lojas, duas bancas diferentes e nenhuma vazia; tudo o que aparece serve; todo item aparece', () => {
     const seen = new Set<string>();
+    const spots = [{ stage: 0, step: 1 }, { stage: 0, step: 3 }, { stage: 1, step: 1 }, { stage: 1, step: 3 }, { stage: 1, step: 5 }, { stage: 2, step: 1 }, { stage: 2, step: 4 }, { stage: 3, step: 0 }];
     for (let seed = 1; seed <= 600; seed++) {
-      const fight = 1 + (seed % 4);
-      const run = shopAfter(fight, { relicPool: RELIC_IDS }, seed);
-      const stocked: RunState = { ...withRelics(run, { id: RELIC_IDS[seed % RELIC_IDS.length]!, level: 1 }), rerolls: 0 };
-      const { offers, loadout } = engine.reroll({ ...stocked, supplies: ['cafe'] });
-      expect(offers).toHaveLength(5);
-      for (const [i, { card, price }] of offers.entries()) {
-        seen.add(card.id);
+      const first = seed % spots.length === 0;
+      const relics: readonly OwnedRelic[] = first ? [] : [{ id: RELIC_IDS[seed % RELIC_IDS.length]!, level: 1 }];
+      const patch: Partial<RunState> = { supplies: ['cafe'], life: seed % 3 === 0 ? 4 : 2, loadout: { relics, techniques: { invert: { uses: 1, sharp: false }, rotate: { uses: 0, sharp: false }, swap: { uses: 2, sharp: true } } } };
+      const run = engine.reroll(shopAt(patch, spots[seed % spots.length], seed, { relicPool: RELIC_IDS, enemyPool: ENEMY_IDS }));
+      expect(new Set(run.stalls).size).toBe(2);
+      expect(new Set(run.offers.map((o) => o.stall))).toEqual(new Set(run.stalls));
+      expect(new Set(run.offers.map(({ card }) => JSON.stringify(card))).size).toBe(run.offers.length);
+      for (const [i, { card, price }] of run.offers.entries()) {
+        seen.add('id' in card ? card.id : card.kind);
         expect(price).toBeGreaterThan(0);
-        expect(engine.canBuy({ ...stocked, offers }, i)).toBe('ok');
-        if (card.kind === 'finish') expect(card.relic).toBe(loadout.relics[0]!.id);
+        expect(engine.canBuy(run, i)).toBe('ok');
+        if (card.kind === 'finish') expect(card.relic).toBe(relics[0]!.id);
         if (card.kind === 'supply') expect(card.id).not.toBe('cafe');
-        // Agiota não tem golpe por turnos: o Mata-borrão não ajuda contra ele.
-        if (card.id === 'mataborrao') expect(fight + 1).not.toBe(3);
+        if (card.kind === 'heal') expect([run.life, run.place.trail.length < 5]).toEqual([2, true]);
       }
     }
-    for (const id of [...RELIC_IDS, ...FINISH_IDS, ...SUPPLY_IDS.filter((s) => s !== 'cafe')]) expect(seen).toContain(id);
+    for (const id of [...RELIC_IDS, ...FINISH_IDS, ...SHEET_IDS, 'heal', ...SUPPLY_IDS.filter((x) => x !== 'cafe')]) expect(seen).toContain(id);
+  });
+  it('o Mata-borrão só aparece antes de um golpe por turnos', () => {
+    for (let seed = 1; seed <= 300; seed++) {
+      const run = shopAt({ life: 1 }, { stage: 1, step: 3 }, seed, { enemyPool: ENEMY_IDS });
+      const strikes = !['agiota', 'professora'].includes(engine.enemy(run));
+      if (run.offers.some((o) => o.card.kind === 'supply' && o.card.id === 'mataborrao')) expect(strikes).toBe(true);
+    }
   });
   it('todo item tem preço', () => {
-    for (const price of [...Object.values(RELIC_PRICE), ...Object.values(FINISH_PRICE), ...Object.values(SUPPLY_PRICE)]) expect(price).toBeGreaterThan(1);
+    for (const price of [...Object.values(RELIC_PRICE), ...Object.values(FINISH_PRICE), ...Object.values(SUPPLY_PRICE), ...Object.values(SHEET_PRICE).flat()]) expect(price).toBeGreaterThan(1);
   });
 });

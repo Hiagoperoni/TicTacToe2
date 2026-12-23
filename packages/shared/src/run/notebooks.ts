@@ -40,7 +40,7 @@ export const NOTEBOOKS: Readonly<Record<NotebookId, Partial<RunRules>>> = {
   contas: { interestMax: 10, prizeBonus: -1, startGold: 5 },
   caligrafia: { force: { ...FORCE, diagonal: FORCE.diagonal * 2, straight: FORCE.straight / 2 }, startRelics: ['esquadro'], bossLifeFactor: 1.15 },
   rascunho: { flatReroll: true, shopSize: 6, canSell: false, upgradeExtra: 1 },
-  capadura: { playerLife: 5, startRelics: ['fita'], chainMult: false, bossLifeFactor: 1.15 },
+  capadura: { playerLife: 5, startRelics: ['fita'], chainMult: false, bossLifeFactor: 1.05 },
   rasgado: { force: { ...FORCE, execution: FORCE.execution * 2 }, relicSlots: BATTLE_CONFIG.relicSlots + 1, boards: 2 },
 };
 

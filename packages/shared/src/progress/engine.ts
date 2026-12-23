@@ -3,8 +3,8 @@
  * aumenta as opções; o poder inicial é sempre o mesmo (ADR-015 §7).
  */
 
-import { ENEMY_IDS, FIGHT_COUNT, INKS, NOTEBOOK_IDS, type EnemyId, type Ink, type NotebookId, type NotebookRecord, type Progress, type ProgressEngine, type RunState, type Unlock } from '../contracts';
-import { CAMPAIGN, FIRST_ENEMIES, FIRST_RELICS, pageOf, runEngine } from '../run';
+import { ENEMY_IDS, INKS, NOTEBOOK_IDS, type EnemyId, type Ink, type NotebookId, type NotebookRecord, type Progress, type ProgressEngine, type RunState, type Unlock } from '../contracts';
+import { FIRST_ENEMIES, FIRST_RELICS, RIVALS, nodeOf, pageOf, runEngine } from '../run';
 
 interface Rung {
   readonly at: number;
@@ -47,8 +47,8 @@ function ladder(p: Progress): readonly Rung[] {
 /** Sem repetir e sempre na mesma ordem: juntar aparelhos não depende de quem veio antes. */
 const union = (...lists: readonly (readonly EnemyId[])[]): readonly EnemyId[] => ENEMY_IDS.filter((id) => lists.some((list) => list.includes(id)));
 
-/** Vencer o primeiro inimigo de uma luta abre o segundo. */
-const rivals = (p: Progress): readonly EnemyId[] => CAMPAIGN.flatMap(([first, rival]) => (rival !== undefined && p.beaten.includes(first) ? [rival] : []));
+/** Vencer um chefe abre o par dele. */
+const rivals = (p: Progress): readonly EnemyId[] => RIVALS.flatMap(([first, rival]) => (p.beaten.includes(first) ? [rival] : []));
 
 const unlocked = (p: Progress): readonly Unlock[] => [
   ...ladder(p).filter((r) => r.at <= p.pagesRead).map((r) => r.unlock),
@@ -56,15 +56,19 @@ const unlocked = (p: Progress): readonly Unlock[] => [
 ];
 
 function record(p: Progress, before: RunState, after: RunState): Progress {
-  const won = before.stage === 'fight' && after.fight === before.fight && (after.stage === 'shop' || after.stage === 'turn');
-  if (!won) return p;
+  const node = nodeOf(before);
+  const won = before.stage === 'fight' && (after.stage === 'map' || after.stage === 'turn');
+  // Lacaio não lê página: a campanha continua valendo cinco (SPEC-023 §2.3).
+  if (!won || node?.kind !== 'fight' || node.rank === 'minion') return p;
+  const boss = node.rank === 'boss';
+  const crowned = boss && after.stage === 'turn';
   const old = recordOf(p, after.notebook);
   // Uma tinta de cada vez: vencer abre só a seguinte.
-  const bestInk = after.fight === FIGHT_COUNT ? (Math.max(old.bestInk, Math.min(after.ink, old.bestInk + 1)) as Ink) : old.bestInk;
-  const bestPage = Math.max(old.bestPage, pageOf(after.fight));
+  const bestInk = crowned ? (Math.max(old.bestInk, Math.min(after.ink, old.bestInk + 1)) as Ink) : old.bestInk;
+  const bestPage = boss ? Math.max(old.bestPage, pageOf(before)) : old.bestPage;
   const changed = bestInk !== old.bestInk || bestPage !== old.bestPage;
-  const bonus = after.fight === FIGHT_COUNT ? runEngine.rules(after).pageBonus : 0;
-  return { ...p, pagesRead: p.pagesRead + 1 + bonus, beaten: union(p.beaten, [runEngine.enemy(before)]), notebooks: changed ? { ...p.notebooks, [after.notebook]: { bestInk, bestPage } } : p.notebooks };
+  const bonus = crowned ? runEngine.rules(after).pageBonus : 0;
+  return { ...p, pagesRead: p.pagesRead + 1 + bonus, beaten: boss ? union(p.beaten, [node.enemy]) : p.beaten, notebooks: changed ? { ...p.notebooks, [after.notebook]: { bestInk, bestPage } } : p.notebooks };
 }
 
 function merge(a: Progress, b: Progress): Progress {
@@ -89,7 +93,7 @@ export const progressEngine: ProgressEngine = {
   notebooks: (p) => ['velho', ...unlocked(p).flatMap((u) => (u.kind === 'notebook' ? [u.id] : []))],
   enemies: (p) => [...FIRST_ENEMIES, ...rivals(p)],
   fresh: (p) => rivals(p).filter((id) => !p.met.includes(id)),
-  begin: (p, run) => ({ ...p, met: union(p.met, run.path) }),
+  begin: (p, run) => ({ ...p, met: union(p.met, run.map.flatMap((s) => s.islands.map((i) => i.boss))) }),
   topInk: (p, id) => Math.min(INKS.length, recordOf(p, id).bestInk + 1) as Ink,
   record,
   merge,

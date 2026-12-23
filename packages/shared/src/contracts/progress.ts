@@ -28,12 +28,12 @@ export interface NotebookRecord {
 
 export interface Progress {
   readonly version: 3; // 3 desde a SPEC-021; a 1 e a 2 são convertidas ao ler
-  /** Lutas vencidas em todas as runs, mais o prêmio das tintas. Nunca diminui. */
+  /** Minibosses e chefes vencidos em todas as runs, mais o prêmio das tintas. Nunca diminui. */
   readonly pagesRead: number;
   readonly notebooks: Readonly<Partial<Record<NotebookId, NotebookRecord>>>;
-  /** Inimigos já vencidos: vencer um abre o par dele. */
+  /** Chefes já vencidos: vencer um abre o par dele. */
   readonly beaten: readonly EnemyId[];
-  /** Inimigos que já estiveram no caminho de uma campanha. */
+  /** Chefes que já estiveram no mapa de uma campanha. */
   readonly met: readonly EnemyId[];
 }
 

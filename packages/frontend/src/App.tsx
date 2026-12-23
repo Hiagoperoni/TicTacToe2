@@ -223,7 +223,8 @@ export function App(props: AppProps = {}) {
       {screen === 'home' ? (
         <HomeScreen
           mode={special ?? setupMode}
-          featured={<><CampaignCard onOpen={campaign.open} /><DailyCard puzzle={puzzles.daily} status={puzzles.dailyStatus} streak={puzzles.streak} onPlay={puzzles.openDaily} /></>}
+          campaign={<CampaignCard onOpen={campaign.open} />}
+          daily={<DailyCard puzzle={puzzles.daily} status={puzzles.dailyStatus} streak={puzzles.streak} onPlay={puzzles.openDaily} />}
           puzzles={<TrainingPanel level={puzzles.level} progress={puzzles.progress} onLevel={puzzles.setLevel} onTrain={puzzles.openTraining} />}
           timeControl={timeControl}
           onTimeControlChange={setTimeControl}

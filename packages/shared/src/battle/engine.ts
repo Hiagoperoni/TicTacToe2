@@ -66,12 +66,15 @@ function loseQuadrant(b: BattleState): BattleState {
 /** Devolve a vez ao chefe, para o segundo lance seguido. */
 const bossAgain = ({ x, o, activeBoard, moveCount }: GameState): GameState => stateFromBoards({ x: Array.from(x), o: Array.from(o), activeBoard, moveCount, player: 2 });
 
+/** Corrente de um turno sem fechar: zera, menos o elo da Corrente firme, que espera o primeiro quadrante. */
+const heldChain = (b: BattleState): number => (b.lastKind === null ? b.config.startChain : 0);
+
 function nextBoard(b: BattleState): BattleState {
   const phase = b.config.phases[b.boardNumber];
   if (phase === undefined) return end(b, 'lost', 'boards');
   const boardNumber = b.boardNumber + 1;
   return emit(
-    { ...b, boardNumber, game: openingState(b.seed, boardNumber, b.config.openingPieces), chain: 0, closed: [], envelope: null, rushing: false, strikeIn: phase.strikeEvery },
+    { ...b, boardNumber, game: openingState(b.seed, boardNumber, b.config.openingPieces, b.config.headStart), chain: heldChain(b), closed: [], envelope: null, rushing: false, strikeIn: phase.strikeEvery },
     { type: 'nextBoard', boardNumber },
   );
 }
@@ -126,11 +129,11 @@ export const battleEngine: BattleEngine = {
       config,
       seed,
       relics: [...relics],
-      game: openingState(seed, 1, config.openingPieces),
+      game: openingState(seed, 1, config.openingPieces, config.headStart),
       boardNumber: 1,
-      playerLife: config.playerLife,
+      playerLife: Math.min(config.playerLife, config.startLife),
       bossLife: config.bossLife,
-      chain: 0,
+      chain: config.startChain,
       velha: Math.min(config.velha.max, config.boons.velha),
       purse,
       lastTechnique: null,
@@ -154,7 +157,7 @@ export const battleEngine: BattleEngine = {
     const b = begin(battle, 1);
     const game = applyMove(b.game, move);
     const closed = game.macroX !== b.game.macroX;
-    let next: BattleState = { ...b, game, chain: closed ? b.chain + 1 : 0, closed: trackClosed(b.closed, game), techniqueUsedThisTurn: false };
+    let next: BattleState = { ...b, game, chain: closed ? b.chain + 1 : heldChain(b), closed: trackClosed(b.closed, game), techniqueUsedThisTurn: false };
     next = settleTie(next, b.game, move);
     if (closed) next = hitBoss(next, closureOf(game, move));
     next = { ...next, sharpened: false };

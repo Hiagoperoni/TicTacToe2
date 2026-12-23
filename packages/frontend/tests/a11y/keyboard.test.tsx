@@ -7,6 +7,7 @@ import { App } from '../../src/App';
 import { FakeAi } from '../../src/mocks/fake-ai';
 import { loadRun, saveRun } from '../../src/run/run-storage';
 import { BattleScreen } from '../../src/screens/BattleScreen';
+import { offer, shopping } from '../run/kit';
 import { press, tabTo, walkTo } from './keyboard';
 
 beforeEach(() => localStorage.clear());
@@ -53,8 +54,7 @@ describe('SPEC-016 I8: só com teclado', () => {
   }, 60_000);
 
   it('uma compra, da Home até a próxima luta', () => {
-    const start = runEngine.start(3);
-    saveRun({ ...start, stage: 'shop', gold: 12, offers: [{ card: { kind: 'relic', id: 'brasa' }, price: 5, sold: false }] });
+    saveRun(shopping({ gold: 12, stalls: ['novelty'], offers: [offer({ kind: 'relic', id: 'brasa' }, 5)] }));
     render(<App ai={new FakeAi()} />);
     tabTo('campaign-card');
     press('Enter');
@@ -68,6 +68,13 @@ describe('SPEC-016 I8: só com teclado', () => {
     expect(loadRun()).toMatchObject({ gold: 7, loadout: { relics: [{ id: 'brasa' }] } });
     expect(focused()).toBe('shop');
     tabTo('leave-shop');
+    press('Enter');
+    expect(focused()).toBe('map');
+    // No mapa, as setas trocam de opção e Enter na escolhida segue em frente.
+    tabTo('choice-0');
+    press('ArrowRight');
+    press('ArrowRight');
+    if (screen.queryByTestId('choice-1') !== null) expect(document.querySelectorAll('[role="radio"][aria-checked="true"]')).toHaveLength(1);
     press('Enter');
     expect(focused()).toBe('battle-screen');
     tabTo('battle-back');

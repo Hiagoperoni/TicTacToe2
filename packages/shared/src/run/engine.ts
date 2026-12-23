@@ -1,65 +1,51 @@
-/** Motor da run (SPEC-015 §2.1 · SPEC-018): luta → contas → loja → próxima luta. Puro e por semente. */
+/** Motor da run (SPEC-015 §2.1 · SPEC-018 · SPEC-023): mapa → luta ou loja → mapa. Puro e por semente. */
 
-import { FIGHT_COUNT, type BattleConfig, type BattleState, type EnemyId, type RelicId, type RunEngine, type RunState } from '../contracts';
-import type { Difficulty } from '../ai/difficulty';
-import { BATTLE_CONFIG, techniquesWith } from '../battle';
-import { ENEMIES, RUN_CONFIG } from './config';
+import { STAGE_COUNT, type BattleState, type Branch, type RelicId, type RunEngine, type RunState } from '../contracts';
+import { NO_SHEETS, techniquesWith } from '../battle';
+import { battleConfig, fightOf } from './battle-config';
+
 import { incomeOf, interest, totalIncome } from './economy';
-import { enemyAt, lifeAt, soonerAt } from './endless';
-import { itemGold, withSupplies } from './items';
+import { FIRST_ENEMIES, drawMap, enterStage, islandOf, nextPlace, nodeOf, placeKey, stepOf } from './map';
 import { rulesOf } from './notebooks';
-import { FIRST_ENEMIES, drawPath } from './path';
 import { buy, canBuy, drawOffers, reroll, rerollPrice, sell, sellPrice } from './shop';
+import { drawStalls, lootOf } from './stalls';
+import { at, view } from './view';
 
 const BATTLE_STRIDE = 15_485_863;
-const LEVELS: readonly Difficulty[] = ['iniciante', 'casual', 'competitivo', 'mestre'];
 /** Abertas desde o começo; as outras vêm do progresso. */
 export const FIRST_RELICS: readonly RelicId[] = ['esquadro', 'cantoneira', 'emboscada', 'brasa', 'cicatriz', 'regua', 'lupa', 'fita', 'bilhete'];
 
-const enemy = (run: RunState): EnemyId => enemyAt(run, run.fight);
-const smarter = (level: Difficulty, by: number): Difficulty => LEVELS[Math.min(LEVELS.length - 1, LEVELS.indexOf(level) + by)]!;
-
-function battleConfig(run: RunState): BattleConfig {
-  const rules = rulesOf(run);
-  const id = enemy(run);
-  const { phases, greed = null, repeatDivisor = 1 } = ENEMIES[id];
-  const sooner = rules.strikeSooner + soonerAt(run.fight);
-  const { base } = BATTLE_CONFIG;
-  const config: BattleConfig = {
-    ...BATTLE_CONFIG,
-    playerLife: rules.playerLife,
-    relicSlots: rules.relicSlots,
-    chainMult: rules.chainMult,
-    base: {
-      straight: { ...base.straight, force: rules.force.straight },
-      diagonal: { ...base.diagonal, force: rules.force.diagonal },
-      double: { ...base.double, force: rules.force.double },
-      execution: { ...base.execution, force: rules.force.execution },
-    },
-    bossLife: Math.round(lifeAt(id, run.fight) * rules.bossLifeFactor),
-    greed,
-    // Sem golpe por turnos para adiantar, a Professora corta mais.
-    repeatDivisor: repeatDivisor > 1 && sooner > 0 ? repeatDivisor + 1 : repeatDivisor,
-    phases: phases.slice(0, rules.boards).map((p) => ({
-      strike: p.strike,
-      strikeEvery: p.strike === 'none' ? p.strikeEvery : Math.max(RUN_CONFIG.minStrikeEvery, p.strikeEvery - sooner),
-      difficulty: smarter(p.difficulty, rules.smarter),
-    })),
-  };
-  return withSupplies(config, run.supplies);
+/** De volta ao mapa, um passo adiante; ilha ou página nova devolve a vida. */
+function advance(run: RunState): RunState {
+  const place = nextPlace(run);
+  const fresh = place.stage !== run.place.stage;
+  const next: RunState = { ...run, place, stage: 'map', stalls: [], offers: [], rerolls: 0 };
+  return fresh ? { ...next, life: rulesOf(run).playerLife, healed: false } : next;
 }
 
-const openShop = (run: RunState): RunState => {
-  const next: RunState = { ...run, stage: 'shop', rerolls: 0 };
-  return { ...next, offers: drawOffers(next) };
-};
+function choose(run: RunState, choice: Branch): RunState {
+  if (run.stage !== 'map') throw new RangeError('não se está no mapa');
+  if (run.place.island === null) {
+    const inside: RunState = { ...run, place: { ...run.place, island: choice } };
+    if (islandOf(inside) === null) throw new RangeError('ilha inexistente');
+    return inside;
+  }
+  if (stepOf(run)[choice] === undefined) throw new RangeError('opção inexistente');
+  const next = at(run, choice);
+  if (nodeOf(next)!.kind === 'fight') return { ...next, stage: 'fight' };
+  const shop: RunState = { ...next, stage: 'shop', rerolls: 0, stalls: drawStalls(next) };
+  return { ...shop, offers: drawOffers(shop) };
+}
 
 function settle(run: RunState, battle: BattleState): RunState {
   if (run.stage !== 'fight' || battle.status === 'fighting') throw new RangeError('a luta ainda não terminou');
   if (battle.status === 'lost') return { ...run, stage: 'lost' };
-  const lastIncome = incomeOf(battle.purse, run.fight, battle.playerLife === battle.config.playerLife, rulesOf(run), ENEMIES[enemy(run)].interestFactor, itemGold(run.loadout.relics));
-  const paid: RunState = { ...run, gold: battle.purse + totalIncome(lastIncome), lastIncome, supplies: [] };
-  return run.fight === FIGHT_COUNT ? { ...paid, stage: 'turn' } : openShop(paid);
+  const node = fightOf(run);
+  const lastIncome = incomeOf(run, node, battle.purse, battle.playerLife === battle.config.startLife);
+  const loot = lootOf(run);
+  // O Café empresta vida só para a luta: a run nunca sai dela com mais do que entrou.
+  const paid: RunState = { ...run, gold: battle.purse + totalIncome(lastIncome), lastIncome, supplies: loot === null ? [] : [loot], life: Math.min(run.life, battle.playerLife) };
+  return node.rank === 'boss' && run.place.stage === STAGE_COUNT - 1 ? { ...paid, stage: 'turn' } : advance(paid);
 }
 
 const atTurn = (run: RunState): RunState => {
@@ -71,26 +57,38 @@ export const runEngine: RunEngine = {
   start(seed, { fresh = [], ...setup } = {}) {
     const chosen = { notebook: 'velho', ink: 1, relicPool: FIRST_RELICS, notebookPool: ['velho'], enemyPool: FIRST_ENEMIES, ...setup } as const;
     const rules = rulesOf(chosen);
+    const map = drawMap(seed, chosen.enemyPool, fresh);
     return {
-      version: 5,
+      version: 6,
       ...chosen,
       seed,
-      path: drawPath(seed, chosen.enemyPool, fresh),
-      fight: 1,
-      stage: 'fight',
+      map,
+      place: enterStage({ seed, map, enemyPool: chosen.enemyPool, place: { stage: 0, island: null, trail: [], branch: null } }, 0),
+      stage: 'map',
       gold: rules.startGold,
+      life: rules.playerLife,
+      healed: false,
+      sheets: NO_SHEETS,
       loadout: { relics: rules.startRelics.map((id) => ({ id, level: 1 })), techniques: { ...techniquesWith(0), ...Object.fromEntries(rules.startTechniques.map((id) => [id, { uses: 1, sharp: false }])) } },
       supplies: [],
       spent: {},
+      stalls: [],
       offers: [],
       rerolls: 0,
       lastIncome: null,
     };
   },
   rules: rulesOf,
-  enemy,
+  view,
+  choose,
+  enemy(run) {
+    const node = nodeOf(run);
+    const enemy = node?.kind === 'fight' ? node.enemy : islandOf(run)?.boss;
+    if (enemy === undefined) throw new RangeError('nenhuma ilha escolhida');
+    return enemy;
+  },
   battleConfig,
-  battleSeed: (run) => run.seed + run.fight * BATTLE_STRIDE,
+  battleSeed: (run) => run.seed + placeKey(run.place, run.place.branch ?? 0) * BATTLE_STRIDE,
   settle,
   canBuy,
   buy,
@@ -106,9 +104,9 @@ export const runEngine: RunEngine = {
   reroll,
   leaveShop(run) {
     if (run.stage !== 'shop') throw new RangeError('não há loja aberta');
-    return { ...run, fight: run.fight + 1, stage: 'fight', offers: [], rerolls: 0 };
+    return advance(run);
   },
-  turnPage: (run) => openShop(atTurn(run)),
+  turnPage: (run) => advance(atTurn(run)),
   finish: (run) => ({ ...atTurn(run), stage: 'won' }),
   interest: (run) => interest(run.gold, rulesOf(run).interestMax),
 };

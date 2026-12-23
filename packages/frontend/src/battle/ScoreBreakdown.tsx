@@ -1,10 +1,11 @@
 /** De onde veio o dano (SPEC-014 I13): o que cada passo somou, em ordem, e o total. */
 
-import { FINISH_IDS, type FinishId, type RelicId, type ScoredHit, type ScoreStep } from '@ttt/shared/contracts';
+import { FINISH_IDS, SHEET_IDS, type FinishId, type RelicId, type SheetId, type ScoredHit, type ScoreStep } from '@ttt/shared/contracts';
 import type { Translate } from '../i18n/types';
 import { useT } from '../i18n/use-i18n';
 import { gainOf } from './sequence';
 
+const isSheet = (id: FinishId | RelicId | SheetId): id is SheetId => (SHEET_IDS as readonly string[]).includes(id);
 const isFinish = (id: FinishId | RelicId): id is FinishId => (FINISH_IDS as readonly string[]).includes(id);
 
 export function stepName(t: Translate, step: ScoreStep, hit: ScoredHit): string {
@@ -14,6 +15,7 @@ export function stepName(t: Translate, step: ScoreStep, hit: ScoredHit): string 
   if (step.source === 'velha') return t('battle.velha');
   if (step.source === 'chain') return t('battle.chain');
   if (step.source === 'apontador') return t('supply.apontador.name');
+  if (isSheet(step.source)) return t(`sheet.${step.source}.name`);
   return isFinish(step.source) ? t(`finish.${step.source}.name`) : t(`relic.${step.source}.name`);
 }
 
