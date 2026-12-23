@@ -1,9 +1,11 @@
 /** "Como funciona" (SPEC-014 I18): a conta, as suas relíquias e as técnicas. */
 
+import { useState, type CSSProperties } from 'react';
 import { SHEET_IDS, type BattleState, type EnemyId, type FoeRank, type HitKind, type SupplyId, type TechniqueId } from '@ttt/shared/contracts';
 import { foeAbout, foeName, relicLines, relicName, sheetName, sheetText, supplyText } from '../i18n/names';
 import { Dialog } from '../a11y/Dialog';
 import { ItemIcon } from '../items/ItemIcon';
+import { TrainingCard } from '../lessons/TrainingCard';
 import { useT } from '../i18n/use-i18n';
 
 export interface BattleHelpProps {
@@ -13,17 +15,22 @@ export interface BattleHelpProps {
   readonly supplies: readonly SupplyId[];
   /** Técnicas que o jogador tem, mesmo já usadas. */
   readonly owned: readonly TechniqueId[];
+  /** Cores das peças, para o treino. */
+  readonly style?: CSSProperties;
   readonly onClose: () => void;
 }
 
-export function BattleHelp({ battle, enemy, rank, supplies, owned, onClose }: BattleHelpProps) {
+export function BattleHelp({ battle, enemy, rank, supplies, owned, style, onClose }: BattleHelpProps) {
   const t = useT();
+  const [training, setTraining] = useState(false);
   const sheets = SHEET_IDS.filter((id) => battle.config.sheets[id] > 0);
   const base = (kind: HitKind) => `${battle.config.base[kind].force}×${battle.config.base[kind].mult}`;
+  if (training) return <TrainingCard style={style} onDone={onClose} />;
   return (
     <Dialog labelledBy="battle-help-title" testId="battle-help" onClose={onClose}>
       <div className="modal-card battle-help">
         <h2 id="battle-help-title" className="modal-card__title">{t('help.title')}</h2>
+        <button type="button" className="secondary-btn" data-testid="battle-help-training" onClick={() => setTraining(true)}>{t('lesson.route.replay')}</button>
         <h3>{foeName(t, enemy, rank)}</h3>
         {foeAbout(t, enemy, rank).map((line) => <p key={line}>{line}</p>)}
         <h3>{t('help.damage')}</h3>
