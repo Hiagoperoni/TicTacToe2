@@ -423,6 +423,7 @@
   "battle.turn": "Tocca a te: chiudi riquadri per infliggere danni",
   "battle.skip": "Tocca il tabellone per saltare",
   "battle.thinking": "{enemy} sta giocando…",
+  "battle.piece": "{who}: {mark}",
   "battle.gold": "{n} oro",
   "battle.used": "Hai usato {technique}. Ora gioca il tuo pezzo.",
   "battle.struck.rotate": "{enemy} ha ruotato il riquadro {quadrant}",

@@ -423,6 +423,7 @@
   "battle.turn": "Sıra sende: hasar vermek için bölge kapat",
   "battle.skip": "Geçmek için tahtaya dokun",
   "battle.thinking": "{enemy} oynuyor…",
+  "battle.piece": "{who}: {mark}",
   "battle.gold": "{n} altın",
   "battle.used": "{technique} kullandın. Şimdi taşını koy.",
   "battle.struck.rotate": "{enemy} şu bölgeyi döndürdü: {quadrant}",

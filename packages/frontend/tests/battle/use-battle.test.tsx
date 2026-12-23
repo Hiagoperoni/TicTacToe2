@@ -1,7 +1,7 @@
 // @vitest-environment jsdom
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { act, cleanup, renderHook } from '@testing-library/react';
-import { useBattle } from '../../src/battle/use-battle';
+import { FOE_MS, useBattle } from '../../src/battle/use-battle';
 import { SEQUENCE_MS } from '../../src/battle/sequence';
 import { LOADOUT, PAIR, TOP, engineAt, manualAi } from './kit';
 
@@ -10,6 +10,8 @@ afterEach(() => {
   cleanup();
   vi.useRealTimers();
 });
+/** Do pensar até a peça ficar à mostra. */
+const SCENE = FOE_MS.think + FOE_MS.go + FOE_MS.show;
 const tick = (ms = 0) => act(() => vi.advanceTimersByTimeAsync(ms));
 
 function setup(engine = engineAt({ 4: PAIR }, {}, 4)) {
@@ -29,7 +31,7 @@ describe('SPEC-014 I14: sessão da luta', () => {
     await tick(SEQUENCE_MS.land);
     expect(ai.request.mock.calls[0]![0]).toMatchObject({ difficulty: 'casual', state: { player: 2, activeBoard: 2 } });
     ai.reply({ board: 2, cell: 0 });
-    await tick();
+    await tick(SCENE);
     expect([s().myTurn, s().lastMove]).toEqual([true, { board: 2, cell: 0 }]);
   });
 
@@ -53,7 +55,7 @@ describe('SPEC-014 I14: sessão da luta', () => {
     await tick();
     expect(ai.request).toHaveBeenCalledTimes(2);
     ai.reply({ board: 2, cell: 0 });
-    await tick();
+    await tick(SCENE);
     expect([s().aiError, s().myTurn]).toEqual([false, true]);
   });
 
@@ -74,5 +76,46 @@ describe('SPEC-014 I14: sessão da luta', () => {
     act(() => s().skip());
     act(() => s().resume());
     expect(s().myTurn).toBe(true);
+  });
+});
+
+describe('SPEC-022 §2.11: a cena do lance do inimigo', () => {
+  const MOVE = { board: 2, cell: 0 };
+  async function answered() {
+    const all = setup(engineAt({}, {}, 4));
+    act(() => all.s().play({ board: 4, cell: 2 }));
+    await tick();
+    all.ai.reply(MOVE);
+    await tick();
+    return all;
+  }
+
+  it('pensa, mira a casa, mostra a peça e só então devolve a vez', async () => {
+    const { s } = await answered();
+    expect([s().foe, s().myTurn]).toEqual([null, false]);
+    await tick(FOE_MS.think);
+    expect(s().foe).toMatchObject({ move: MOVE, landed: false });
+    await tick(FOE_MS.go);
+    expect(s().foe).toMatchObject({ move: MOVE, landed: true });
+    expect([s().foe!.game.o[2], s().myTurn, s().step]).toEqual([1, false, 1]);
+    await tick(FOE_MS.show);
+    expect([s().foe, s().myTurn, s().lastMove, s().step]).toEqual([null, true, MOVE, 2]);
+  });
+
+  it('tocar pula a cena inteira', async () => {
+    const { s } = await answered();
+    await tick(FOE_MS.think + 50);
+    act(() => s().skip());
+    await tick();
+    expect([s().foe, s().myTurn, s().lastMove]).toEqual([null, true, MOVE]);
+  });
+
+  it('sair no meio da cena não aplica o lance', async () => {
+    const { s, unmount } = await answered();
+    await tick(FOE_MS.think);
+    const { step } = s();
+    unmount();
+    await tick(5_000);
+    expect(s().step).toBe(step);
   });
 });

@@ -423,6 +423,7 @@
   "battle.turn": "Du bist dran: Schließe Felder, um Schaden zu machen",
   "battle.skip": "Tippe aufs Brett zum Überspringen",
   "battle.thinking": "{enemy} spielt…",
+  "battle.piece": "{who}: {mark}",
   "battle.gold": "{n} Gold",
   "battle.used": "{technique} eingesetzt. Setze jetzt deinen Stein.",
   "battle.struck.rotate": "{enemy} hat das Feld {quadrant} gedreht",

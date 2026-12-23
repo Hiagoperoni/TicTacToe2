@@ -423,6 +423,7 @@
   "battle.turn": "Tu turno: cierra cuadrantes para hacer daño",
   "battle.skip": "Toca el tablero para saltar",
   "battle.thinking": "{enemy} está jugando…",
+  "battle.piece": "{who}: {mark}",
   "battle.gold": "{n} de oro",
   "battle.used": "Usaste {technique}. Ahora pon tu ficha.",
   "battle.struck.rotate": "{enemy} giró el cuadrante {quadrant}",

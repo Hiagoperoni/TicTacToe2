@@ -138,6 +138,16 @@ Pedido do dono em 23/12/2026: Jogo clássico, Desafio do dia, Online e Puzzles f
 - A lista é `LOCKED_MODES`, em `home/LockedItem.tsx`: para abrir um modo, basta tirá-lo dela.
 - Links já compartilhados (convite, replay e puzzle) continuam abrindo.
 
+### 2.11 De quem é cada peça e o lance do inimigo
+
+Pedido do dono em 23/12/2026: faltava dizer quem é X e quem é O, e o lance do inimigo passava rápido demais.
+
+- **Etiquetas**: no canto de cada retrato, a peça daquele lado, na mesma cor e material do tabuleiro. Acende em dourado na vez de cada um. O recado de abertura também diz "Você: X · O Agiota: O".
+- **Cena**: o inimigo pensa (0,45 s), sai do retrato e pula até a casa já marcada (0,7 s), a peça cai com som e fica à mostra (0,55 s). Só então vêm golpes, dano e a vez do jogador. A volta ao retrato não segura ninguém. Tempos em `FOE_MS`, multiplicados pelo ritmo escolhido nos Ajustes.
+- **Jeito de cada chefe**: o Moinho gira, o Espelho se inverte, o Apressado se estica, a Traça, o Carteiro e o Autor se inclinam; borrões e os demais só pulam.
+- **Tocar no tabuleiro** pula a cena. Com movimento reduzido não há salto: ficam a espera, a casa marcada e a peça.
+- O Apressado mostra os dois lances, um de cada vez.
+
 ## 3. Contratos
 
 ```ts

@@ -408,6 +408,7 @@
   "battle.turn": "あなたの番：盤を取ってダメージを与えよう",
   "battle.skip": "盤をタップしてスキップ",
   "battle.thinking": "{enemy}が打っています…",
+  "battle.piece": "{who}：{mark}",
   "battle.gold": "{n}ゴールド",
   "battle.used": "{technique}を使いました。次は駒を置いてください。",
   "battle.struck.rotate": "{enemy}が{quadrant}の盤を回した",

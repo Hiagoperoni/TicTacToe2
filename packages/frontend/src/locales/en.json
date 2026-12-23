@@ -423,6 +423,7 @@
   "battle.turn": "Your turn: close boards to deal damage",
   "battle.skip": "Tap the board to skip",
   "battle.thinking": "{enemy} is playing…",
+  "battle.piece": "{who}: {mark}",
   "battle.gold": "{n} gold",
   "battle.used": "You used {technique}. Now play your piece.",
   "battle.struck.rotate": "{enemy} rotated the {quadrant} board",

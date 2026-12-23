@@ -408,6 +408,7 @@
   "battle.turn": "Lượt của bạn: chốt bàn để gây sát thương",
   "battle.skip": "Chạm vào bàn cờ để bỏ qua",
   "battle.thinking": "{enemy} đang đánh…",
+  "battle.piece": "{who}: {mark}",
   "battle.gold": "{n} vàng",
   "battle.used": "Bạn đã dùng {technique}. Giờ hãy đặt quân.",
   "battle.struck.rotate": "{enemy} đã xoay bàn {quadrant}",

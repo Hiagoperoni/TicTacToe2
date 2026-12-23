@@ -453,6 +453,7 @@
   "battle.turn": "Ваш ход: закрывайте поля, чтобы наносить урон",
   "battle.skip": "Нажмите на поле, чтобы пропустить",
   "battle.thinking": "{enemy}: идёт ход…",
+  "battle.piece": "{who}: {mark}",
   "battle.gold": "Золото: {n}",
   "battle.used": "Применено: {technique}. Теперь поставьте фигуру.",
   "battle.struck.rotate": "{enemy}: повёрнуто поле {quadrant}",

@@ -423,6 +423,7 @@
   "battle.turn": "ተራህ ነው፦ ጉዳት ለማድረስ ሰሌዳዎችን ዝጋ",
   "battle.skip": "ለመዝለል ሰሌዳውን ንካ",
   "battle.thinking": "{enemy} እየተጫወተ ነው…",
+  "battle.piece": "{who}: {mark}",
   "battle.gold": "{n} ወርቅ",
   "battle.used": "{technique} ተጠቅመሃል። አሁን ጠጠርህን አስቀምጥ።",
   "battle.struck.rotate": "{enemy} የ{quadrant} ሰሌዳን አዞረ",

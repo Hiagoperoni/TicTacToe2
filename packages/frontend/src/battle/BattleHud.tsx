@@ -1,5 +1,6 @@
 /** Placar da luta (SPEC-014 I12): vidas, golpe anunciado, corrente e relíquias em ordem. */
 
+import type { ReactNode } from 'react';
 import type { BattleState, StrikePlan, SupplyId } from '@ttt/shared/contracts';
 import { relicLines, relicName, supplyText } from '../i18n/names';
 import type { EnemyPose, HeroPose, Sprite } from '../characters/types';
@@ -28,11 +29,13 @@ export interface BossBarProps {
   readonly life: number;
   readonly boardNumber: number;
   readonly frame: HitFrame | null;
+  /** Peça deste lado, no canto do retrato. */
+  readonly piece?: ReactNode;
   readonly onBack: () => void;
   readonly onHelp: () => void;
 }
 
-export function BossBar({ battle, enemy, about, sprite, pose, plan, life, boardNumber, frame, onBack, onHelp }: BossBarProps) {
+export function BossBar({ battle, enemy, about, sprite, pose, plan, life, boardNumber, frame, piece, onBack, onHelp }: BossBarProps) {
   const t = useT();
   const { config, strikeIn } = battle;
   const phase = config.phases[battle.boardNumber - 1]!;
@@ -47,6 +50,7 @@ export function BossBar({ battle, enemy, about, sprite, pose, plan, life, boardN
       </button>
       <div className="boss">
         <PixelSprite sprite={sprite} pose={pose} className="boss__face" />
+        {piece}
         <div className="boss__line">
           <h2>{enemy}</h2>
           <span data-testid="board-number">{t('battle.board', { n: boardNumber, total: config.phases.length })}</span>
@@ -78,12 +82,14 @@ export interface PlayerBarProps {
   readonly supplies: readonly SupplyId[];
   readonly pose: HeroPose;
   readonly frame: HitFrame | null;
+  /** Peça deste lado, no canto do retrato. */
+  readonly piece?: ReactNode;
   /** Vida e ouro perdidos na última jogada do chefe. */
   readonly lost: number;
   readonly stolen: number;
 }
 
-export function PlayerBar({ battle, supplies, pose, frame, lost, stolen }: PlayerBarProps) {
+export function PlayerBar({ battle, supplies, pose, frame, lost, stolen, piece }: PlayerBarProps) {
   const t = useT();
   /** Quem está agindo na conta agora: a relíquia (ou a corrente) acende. */
   const { playerLife, config, chain, relics, shield } = battle;
@@ -94,6 +100,7 @@ export function PlayerBar({ battle, supplies, pose, frame, lost, stolen }: Playe
   return (
     <div className="me">
       <PixelSprite sprite={HERO} pose={pose} className="me__face" />
+      {piece}
       <div className="me__line tip-row">
         <span className="me__life" role="img" aria-label={t('battle.playerLife', { now: playerLife, max: config.playerLife })} data-testid="player-life" data-life={playerLife}>
           {Array.from({ length: config.playerLife }, (_, i) => (

@@ -423,6 +423,7 @@
   "battle.turn": "نوبت تو: صفحه‌ها را ببند تا آسیب بزنی",
   "battle.skip": "برای رد شدن صفحه را لمس کن",
   "battle.thinking": "{enemy} بازی می‌کند…",
+  "battle.piece": "{who}: {mark}",
   "battle.gold": "{n} طلا",
   "battle.used": "از {technique} استفاده کردی. حالا مهره‌ات را بگذار.",
   "battle.struck.rotate": "{enemy} صفحهٔ {quadrant} را چرخاند",

@@ -408,6 +408,7 @@
   "battle.turn": "내 차례: 판을 닫아 피해를 주세요",
   "battle.skip": "판을 눌러 건너뛰기",
   "battle.thinking": "{enemy} 차례 진행 중…",
+  "battle.piece": "{who}: {mark}",
   "battle.gold": "골드 {n}",
   "battle.used": "‘{technique}’ 기술을 썼습니다. 이제 말을 두세요.",
   "battle.struck.rotate": "{enemy}: {quadrant} 판을 돌렸습니다",

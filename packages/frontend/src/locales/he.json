@@ -438,6 +438,7 @@
   "battle.turn": "תורך: סגירת לוחות גורמת נזק",
   "battle.skip": "נגיעה בלוח כדי לדלג",
   "battle.thinking": "התור של {enemy}…",
+  "battle.piece": "{who}: {mark}",
   "battle.gold": "{n} זהב",
   "battle.used": "השתמשת ב{technique}. עכשיו מניחים כלי.",
   "battle.struck.rotate": "{enemy}: לוח {quadrant} סובב",

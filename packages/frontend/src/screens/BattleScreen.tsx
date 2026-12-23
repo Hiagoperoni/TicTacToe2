@@ -22,6 +22,8 @@ import { animateTechnique } from '../battle/animate';
 import { BattleDialog, bossNews } from '../battle/BattleDialog';
 import { BattleHelp } from '../battle/BattleHelp';
 import { BossBar, PlayerBar } from '../battle/BattleHud';
+import { FoeActor } from '../battle/FoeActor';
+import { PieceBadge } from '../battle/PieceBadge';
 import { HitCallout } from '../battle/HitCallout';
 import { ScoreBreakdown } from '../battle/ScoreBreakdown';
 import { hitsIn } from '../battle/sequence';
@@ -82,7 +84,8 @@ export function BattleScreen({ enemy, rank = 'boss', ink = 1, stageName, loadout
   const t = useT();
   const skin = useSkin();
   const session = useBattle({ loadout, config, purse: gold, seed, ai, engine, pace });
-  const { battle, myTurn, mine, boss, step, frame } = session;
+  const { battle, myTurn, mine, boss, step, frame, foe } = session;
+  const colors = battleColors(skin, ink, enemy, rank);
   const playing = frame !== null;
   const stage = useRef<HTMLDivElement>(null);
   const screen = useScreenFocus<HTMLElement>();
@@ -112,9 +115,14 @@ export function BattleScreen({ enemy, rank = 'boss', ink = 1, stageName, loadout
       if (pace === 0) onFeedback?.('hit'); // senão, o som já tocou quando o dano chegou
     }
     else if (has('strike')) onFeedback?.('strike');
-    else onFeedback?.(has('techniqueUsed') ? 'technique' : 'move');
+    else if (has('techniqueUsed')) onFeedback?.('technique');
+    else if (step === session.mineStep || pace === 0) onFeedback?.('move'); // senão, o som já tocou quando a peça caiu
     // `step` identifica a ação; o resto é lido no momento dela.
   }, [step, playing]);
+
+  useEffect(() => {
+    if (foe?.landed === true) onFeedback?.('move');
+  }, [foe]);
 
   useEffect(() => {
     for (const e of battle.events) {
@@ -158,7 +166,7 @@ export function BattleScreen({ enemy, rank = 'boss', ink = 1, stageName, loadout
   const pick = (board: number) => setPicking((p) => (p === null ? p : pickBoard(p, board)));
   /** Mirando, qualquer toque no tabuleiro escolhe o quadrante em vez de jogar. */
   const aim = (event: MouseEvent<HTMLElement>) => {
-    if (playing) {
+    if (playing || foe !== null) {
       event.stopPropagation();
       session.skip();
       return;
@@ -177,7 +185,7 @@ export function BattleScreen({ enemy, rank = 'boss', ink = 1, stageName, loadout
   return (
     <section ref={screen} tabIndex={-1} data-screen className="battle px-ui" data-enemy={enemy} data-moment={mood} data-testid="battle-screen" aria-label={name}>
       <AtticScene scene="desk" />
-      <BossBar battle={battle} enemy={name} about={foeAbout(t, enemy, rank)} sprite={FOE_SPRITES[rank][enemy]} pose={enemyPose(moment, frame?.landed === true)} plan={plan} life={session.shownBossLife} boardNumber={shownBoard} frame={frame} onBack={onBack} onHelp={() => setHelp(true)} />
+      <BossBar battle={battle} enemy={name} about={foeAbout(t, enemy, rank)} sprite={FOE_SPRITES[rank][enemy]} pose={enemyPose(moment, frame?.landed === true)} plan={plan} life={session.shownBossLife} boardNumber={shownBoard} frame={frame} piece={<PieceBadge mark="O" name={name} colors={colors} turn={foe !== null || (!myTurn && !playing && !session.interlude)} />} onBack={onBack} onHelp={() => setHelp(true)} />
 
       <div
         ref={stage}
@@ -192,17 +200,17 @@ export function BattleScreen({ enemy, rank = 'boss', ink = 1, stageName, loadout
         data-aiming={picking === null ? undefined : 'true'}
         data-pick-a={picking?.boards[0]}
         data-pick-b={picking?.boards[1]}
-        style={battleColors(skin, ink, enemy, rank)}
+        style={colors}
         onClickCapture={aim}
       >
         {/* Sem skin escolhida, a luta é no papel do caderno, com peças de pixel. */}
         <SkinScope skin={skin === 'classic' ? 'pixel' : skin}>
           <Board
             key={shownBoard}
-            state={session.closing ?? preview ?? battle.game}
+            state={session.closing ?? preview ?? (foe?.landed === true ? foe.game : battle.game)}
             inputMode={picking === null ? inputMode : 'direct'}
             disabled={!myTurn}
-            lastMove={picking === null ? session.lastMove : null}
+            lastMove={picking !== null ? null : foe?.landed === true ? foe.move : session.lastMove}
             threat={threat}
             hintMode={myTurn && picking === null ? 'play' : 'none'}
             onPlay={session.play}
@@ -225,7 +233,8 @@ export function BattleScreen({ enemy, rank = 'boss', ink = 1, stageName, loadout
         ) : null}
       </div>
 
-      <PlayerBar key={lost > 0 ? step : 0} battle={battle} supplies={supplies} pose={heroPose(moment)} frame={frame} lost={lost} stolen={stolen} />
+      <PlayerBar key={lost > 0 ? step : 0} battle={battle} supplies={supplies} pose={heroPose(moment)} frame={frame} lost={lost} stolen={stolen} piece={<PieceBadge mark="X" name={t('common.you')} colors={colors} turn={myTurn} />} />
+      <FoeActor foe={foe} enemy={enemy} boss={rank === 'boss'} sprite={FOE_SPRITES[rank][enemy]} pace={pace ?? 1} />
       {frame !== null ? <HitCallout frame={frame} big={big} /> : null}
 
       <div className="battle__panel" data-testid="battle-panel">
@@ -246,6 +255,7 @@ export function BattleScreen({ enemy, rank = 'boss', ink = 1, stageName, loadout
           <>
             <div className="battle__news" data-testid="battle-news">
               {step === 0 && stageName !== undefined ? <p className="battle__stage" data-testid="battle-stage">{stageName}</p> : null}
+              {step === 0 ? <p className="battle__sides" data-testid="battle-sides">{t('battle.piece', { who: t('common.you'), mark: 'X' })} · {t('battle.piece', { who: name, mark: 'O' })}</p> : null}
               {step === 0 ? <Line text={line} /> : null}
               {hits.length > 0 ? <ScoreBreakdown key={battle.boardNumber * 1_000 + session.stats.damage} hits={hits} /> : null}
               {news.map((text) => (
