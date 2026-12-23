@@ -134,20 +134,6 @@
   box-shadow: 0 0 0 2px var(--accent-active-soft);
 }
 
-.player-clock__mark {
-  display: inline-grid;
-  width: 18px;
-  height: 18px;
-}
-
-.player-clock--x .player-clock__mark {
-  color: var(--mark-x);
-}
-
-.player-clock--o .player-clock__mark {
-  color: var(--mark-o);
-}
-
 .player-clock__name {
   display: inline-flex;
   align-items: center;

@@ -133,7 +133,7 @@ tsconfig.json         paths @ttt/shared/* · include de packages/*
 - [x] **Passo 15 — SPEC-019 quatro chefes novos e caminho sorteado** — falta o dono jogar 3 runs (§7)
 - [x] **Passo 16 — SPEC-020 itens da loja: 18 relíquias, 4 acabamentos e 5 materiais, com desenhos** — falta o dono aprovar desenhos e jogar
 - [x] **Passo 17 — SPEC-021 quatro tintas com prêmio, cadernos mais ricos e materiais à mostra na luta** — falta o dono jogar
-- [ ] **Passo 18 — SPEC-022 identidade em pixel art e ritmo** (ADR-019) — etapas 1 a 4 (entrada, nome "The Last Cross"/"O Último X", luta, percurso, loja e história) prontas; faltam 5 a 7
+- [ ] **Passo 18 — SPEC-022 identidade em pixel art e ritmo** (ADR-019) — etapas 1 a 4 (entrada, nome "The Last Cross"/"O Último X", luta, percurso, loja e história) e 7 (clássico, online, puzzles, replay e janelas) prontas; faltam 5 e 6
 - [ ] Atos 2 e 3, fogueira e saco de peças — depois da SPEC-015
 - [x] **Passo 19 — SPEC-023 mapa em ilhas, lacaios e lojas variadas** (ADR-020) — falta o dono jogar 3 runs (§7)
 - [x] **Passo 20 — SPEC-024 controle de combo na loja** — falta o dono jogar 3 campanhas (§7)

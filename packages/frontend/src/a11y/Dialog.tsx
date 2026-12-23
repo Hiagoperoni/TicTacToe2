@@ -48,7 +48,7 @@ export function Dialog({ labelledBy, testId, onClose, outcome, children }: Dialo
   }, [opener]);
 
   return (
-    <div ref={root} className="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby={labelledBy} tabIndex={-1} data-testid={testId} data-outcome={outcome}>
+    <div ref={root} className="modal-backdrop px-ui" role="dialog" aria-modal="true" aria-labelledby={labelledBy} tabIndex={-1} data-testid={testId} data-outcome={outcome}>
       {children}
     </div>
   );

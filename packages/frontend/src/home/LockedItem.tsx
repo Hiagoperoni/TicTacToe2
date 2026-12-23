@@ -12,7 +12,7 @@ import { useT } from '../i18n/use-i18n';
 
 export type LockableMode = 'classic' | 'daily' | 'online' | 'puzzles';
 /** Modos cuja tela ainda não ganhou a identidade nova. Para abrir um, tire-o daqui. */
-export const LOCKED_MODES: readonly LockableMode[] = ['classic', 'daily', 'online', 'puzzles'];
+export const LOCKED_MODES: readonly LockableMode[] = [];
 
 /** Tempo do aviso depois do toque. */
 const SHOWN_MS = 1800;

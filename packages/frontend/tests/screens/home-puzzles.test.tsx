@@ -6,8 +6,6 @@ import { DailyCard, TrainingPanel } from '../../src/puzzles/PuzzleHome';
 
 afterEach(cleanup);
 
-const DAILY = PUZZLE_PACK.find((p) => p.winIn === 3)!;
-
 describe('Desafio do dia e Treino na Home (SPEC-010 I10)', () => {
   it.each([
     ['new', 'Novo hoje'],
@@ -15,16 +13,16 @@ describe('Desafio do dia e Treino na Home (SPEC-010 I10)', () => {
     ['failed', 'Hoje não deu — volta amanhã'],
   ] as const)('card no estado %s', (status, text) => {
     const onPlay = vi.fn();
-    render(<DailyCard puzzle={DAILY} status={status} streak={0} onPlay={onPlay} />);
+    render(<DailyCard status={status} streak={0} onPlay={onPlay} />);
     expect(screen.getByTestId('daily-status').textContent).toBe(text);
-    expect(screen.getByTestId('daily-card').textContent).toContain('Difícil · vence em 3 lances');
+    expect(screen.getByTestId('daily-card').textContent).toContain('Desafio do dia');
     expect(screen.queryByTestId('daily-streak')).toBeNull();
     fireEvent.click(screen.getByTestId('daily-card'));
     expect(onPlay).toHaveBeenCalled();
   });
 
   it('mostra a sequência de dias', () => {
-    render(<DailyCard puzzle={DAILY} status="solved" streak={4} onPlay={vi.fn()} />);
+    render(<DailyCard status="solved" streak={4} onPlay={vi.fn()} />);
     expect(screen.getByTestId('daily-streak').textContent).toBe('Sequência: 4 dias');
   });
 

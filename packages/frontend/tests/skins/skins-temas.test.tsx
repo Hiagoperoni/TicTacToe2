@@ -113,7 +113,7 @@ describe('Skins/Temas (SPEC-013 A2)', () => {
     for (const skin of SKIN_IDS) {
       const card = getByTestId(`skin-${skin}`);
       expect(card.getAttribute('aria-checked')).toBe(skin === 'classic' ? 'true' : 'false');
-      expect(card.querySelector(`.skin-preview[data-skin="${skin}"] svg[data-mark-skin="${skin}"]`)).not.toBeNull();
+      expect(card.querySelector(`.skin-preview[data-skin="${skin}"] svg[data-mark-skin="${skin === 'classic' ? 'pixel' : skin}"]`)).not.toBeNull();
     }
     fireEvent.click(getByTestId('skin-paper'));
     expect(onUpdate).toHaveBeenCalledWith({ skin: 'paper' });

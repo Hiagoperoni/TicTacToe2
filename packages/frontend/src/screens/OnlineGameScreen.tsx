@@ -16,7 +16,8 @@ import { ROOM_CLIENT_CONFIG } from '../net/config';
 import { Board } from '../ui/board';
 import { chargedSide, liveClocks } from '../ui/clock-display';
 import { Icon } from '../ui/icons';
-import { Mark } from '../ui/marks';
+import { AtticScene } from '../pixel/AtticScene';
+import { PieceTile, Sheet, useSheet } from '../pixel/Sheet';
 import { PlayerClock } from '../ui/player-clock';
 
 export interface OnlineGameScreenProps {
@@ -76,28 +77,27 @@ export function OnlineGameScreen(props: OnlineGameScreenProps) {
   const back = () => (live && s.result === null ? setConfirming(true) : props.onBackHome());
 
   return (
-    <>
+    <section className="desk desk--online px-ui" data-testid="online-screen">
+      <AtticScene scene="desk" />
       <header className="game-hud" data-testid="online-hud">
         <button type="button" className="icon-btn icon-btn--square" data-testid="online-game-back" aria-label={t('common.menu')} onClick={back}>
           <Icon id="menu" />
         </button>
-        <div className="score-pill" role="img" aria-label={t('hud.score', { a: t('common.you'), aScore: bitCount(me === 1 ? s.state.macroX : s.state.macroO), b: opponentName, bScore: bitCount(me === 1 ? s.state.macroO : s.state.macroX) })}>
+        <div className="score-pill plank" role="img" aria-label={t('hud.score', { a: t('common.you'), aScore: bitCount(me === 1 ? s.state.macroX : s.state.macroO), b: opponentName, bScore: bitCount(me === 1 ? s.state.macroO : s.state.macroX) })}>
           <span className="score-pill__name">{t('common.you')}</span>
           <strong>{bitCount(me === 1 ? s.state.macroX : s.state.macroO)}</strong>
           <span aria-hidden="true">–</span>
           <strong>{bitCount(me === 1 ? s.state.macroO : s.state.macroX)}</strong>
           <span className="score-pill__name">{opponentName}</span>
         </div>
-        <span className="icon-btn--square" aria-hidden="true" />
       </header>
 
-      <PlayerClock testId="clock-opponent" player={them} name={opponentName} badge={opponent === 'bot' ? t('online.botBadge') : undefined} ms={ms(them)} active={active === them} />
+      <PlayerClock testId="clock-opponent" side="them" face={opponent === 'bot' ? 'computer' : undefined} player={them} name={opponentName} badge={opponent === 'bot' ? t('online.botBadge') : undefined} ms={ms(them)} active={active === them} />
 
+      <div className="desk__news plank">
       <div className="turn-banner" role="status" data-testid="online-turn">
         {live && s.result === null && s.myPlayer !== null ? (
-          <span className={`turn-banner__mark turn-banner__mark--${s.turn === 1 ? 'x' : 'o'}${s.turn !== s.myPlayer ? ' turn-banner__mark--thinking' : ''}`}>
-            <Mark id={s.turn === 1 ? 'X' : 'O'} />
-          </span>
+          <PieceTile mark={s.turn === 1 ? 'X' : 'O'} className={`turn-banner__mark${s.turn !== s.myPlayer ? ' turn-banner__mark--thinking' : ''}`} />
         ) : null}
         <span>{turnText(t, s, opponent)}</span>
       </div>
@@ -108,12 +108,13 @@ export function OnlineGameScreen(props: OnlineGameScreenProps) {
       {graceLeft !== null ? (
         <div className="online-banner" data-testid="banner-opponent-left">{t('online.opponentLeft', { seconds: graceLeft })}</div>
       ) : null}
+      </div>
 
-      <main ref={screen} tabIndex={-1} data-screen aria-label={t('skins.board')} className={`board-stage${props.shaking ? ' board-stage--shake' : ''}`}>
-        <Board state={s.state} inputMode={props.inputMode} disabled={!canPlay} lastMove={s.lastMove} onPlay={props.onPlay} onSelect={props.onSelect} onInvalidMove={props.onInvalidMove} />
+      <main ref={screen} tabIndex={-1} data-screen aria-label={t('skins.board')} className={`board-stage${props.shaking ? ' board-stage--shake' : ''}`} data-notebook={useSheet()}>
+        <Sheet><Board state={s.state} inputMode={props.inputMode} disabled={!canPlay} lastMove={s.lastMove} onPlay={props.onPlay} onSelect={props.onSelect} onInvalidMove={props.onInvalidMove} /></Sheet>
       </main>
 
-      <PlayerClock testId="clock-me" player={me} name={t('common.you')} ms={ms(me)} active={active === me} />
+      <PlayerClock testId="clock-me" side="me" face="me" player={me} name={t('common.you')} ms={ms(me)} active={active === me} />
 
       <nav className="game-actions">
         {confirming ? (
@@ -132,6 +133,6 @@ export function OnlineGameScreen(props: OnlineGameScreenProps) {
           </button>
         )}
       </nav>
-    </>
+    </section>
   );
 }

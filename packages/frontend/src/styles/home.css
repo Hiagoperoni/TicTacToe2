@@ -458,3 +458,16 @@
 .notebook .segmented__item--stacked small {
   opacity: 1;
 }
+
+/* ——— Online em destaque e o Desafio do dia na fileira pequena ——— */
+
+.menu-item--online { --face: var(--px-pink); --edge: var(--px-red2); }
+
+.menu-item--small.menu-item--daily {
+  display: grid;
+  grid-template-columns: auto minmax(0, auto);
+  gap: 0 10px;
+}
+
+.menu-item--daily > .menu-item__art { grid-row: 1 / span 2; }
+.menu-item--daily > .menu-item__meta { font-size: 12px; font-weight: 600; }
