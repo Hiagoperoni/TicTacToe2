@@ -39,7 +39,8 @@ export function ScoreBreakdown({ hits }: { readonly hits: readonly ScoredHit[] }
               </span>
             ))}
             <strong className="score__total">
-              <bdi dir="ltr">{hit.steps.length > 1 ? `${last.force}×${last.mult} = ` : '= '}</bdi>
+              {hit.steps.length > 1 ? <bdi dir="ltr">{`${last.force}×${last.mult}`}</bdi> : null}
+              {hit.steps.length > 1 ? ' = ' : '= '}
               {t('battle.damage', { n: hit.damage })}
             </strong>
           </p>
