@@ -32,7 +32,7 @@ export function cardText(t: Translate, card: ShopCard, uses = 0): CardText {
     case 'finish':
       return { name: t(`finish.${card.id}.name`), text: `${finishText(t, card.id)}. ${t('shop.finishOn', { relic: t(`relic.${card.relic}.name`) })}` };
     case 'supply':
-      return { name: t(`supply.${card.id}.name`), text: supplyText(t, card.id) };
+      return { name: t(`supply.${card.id}.name`), text: `${t('supply.when')} ${supplyText(t, card.id)}` };
     case 'sharpen':
       return { name: techniqueName(t, card.id, true), text: t('technique.sharpCard', { technique: techniqueName(t, card.id, false), n: SHARP_MULT }) };
   }

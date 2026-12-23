@@ -36,6 +36,10 @@ describe('SPEC-018 I7: fim de run', () => {
     click('run-finish');
     expect([on.onTurn.mock.calls.length, on.onNewRun.mock.calls.length]).toEqual([1, 1]);
   });
+  it('SPEC-021 I3: a vitória com tinta mostra as páginas a mais', () => {
+    view({ stage: 'turn', fight: 5, ink: 3 }, { pagesRead: 11 }, 4);
+    expect(text('pages-read')).toContain('+11Total: 11');
+  });
   it('cair nas páginas em branco não tira a vitória e mostra o recorde', () => {
     view({ stage: 'lost', fight: 8, relicPool: RELIC_IDS, notebookPool: NOTEBOOK_IDS }, { pagesRead: 100, notebooks: { velho: { bestInk: 1, bestPage: 4 } } });
     expect(text('run-lost')).toContain('Você venceu a campanha. Páginas em branco vencidas: 2.');

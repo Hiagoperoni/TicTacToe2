@@ -33,4 +33,5 @@ export const relicLines = (t: Translate, relic: OwnedRelic): string[] => [
 
 const SUPPLY_AMOUNT: Readonly<Record<SupplyId, number>> = { cafe: SUPPLIES.life, cola: SUPPLIES.velha, apontador: SUPPLIES.firstHit, mataborrao: SUPPLIES.strikeDelay, rascunho: SUPPLIES.draft };
 
+/** O efeito, sem dizer quando: na loja, `supply.when` vem antes. */
 export const supplyText = (t: Translate, id: SupplyId): string => t(`supply.${id}.text`, { n: SUPPLY_AMOUNT[id] });

@@ -63,7 +63,8 @@ function record(p: Progress, before: RunState, after: RunState): Progress {
   const bestInk = after.fight === FIGHT_COUNT ? (Math.max(old.bestInk, Math.min(after.ink, old.bestInk + 1)) as Ink) : old.bestInk;
   const bestPage = Math.max(old.bestPage, pageOf(after.fight));
   const changed = bestInk !== old.bestInk || bestPage !== old.bestPage;
-  return { ...p, pagesRead: p.pagesRead + 1, beaten: union(p.beaten, [runEngine.enemy(before)]), notebooks: changed ? { ...p.notebooks, [after.notebook]: { bestInk, bestPage } } : p.notebooks };
+  const bonus = after.fight === FIGHT_COUNT ? runEngine.rules(after).pageBonus : 0;
+  return { ...p, pagesRead: p.pagesRead + 1 + bonus, beaten: union(p.beaten, [runEngine.enemy(before)]), notebooks: changed ? { ...p.notebooks, [after.notebook]: { bestInk, bestPage } } : p.notebooks };
 }
 
 function merge(a: Progress, b: Progress): Progress {
@@ -73,11 +74,11 @@ function merge(a: Progress, b: Progress): Progress {
     const [x, y] = [recordOf(a, id), recordOf(b, id)];
     notebooks[id] = { bestInk: Math.max(x.bestInk, y.bestInk) as Ink | 0, bestPage: Math.max(x.bestPage, y.bestPage) };
   }
-  return { version: 2, pagesRead: Math.max(a.pagesRead, b.pagesRead), notebooks, beaten: union(a.beaten, b.beaten), met: union(a.met, b.met) };
+  return { version: 3, pagesRead: Math.max(a.pagesRead, b.pagesRead), notebooks, beaten: union(a.beaten, b.beaten), met: union(a.met, b.met) };
 }
 
 export const progressEngine: ProgressEngine = {
-  empty: { version: 2, pagesRead: 0, notebooks: {}, beaten: [], met: [] },
+  empty: { version: 3, pagesRead: 0, notebooks: {}, beaten: [], met: [] },
   unlocked,
   pending: (p) =>
     ladder(p)

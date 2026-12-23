@@ -1,7 +1,7 @@
 /** Placar da luta (SPEC-014 I12): vidas, golpe anunciado, corrente e relíquias em ordem. */
 
-import type { BattleState, StrikePlan } from '@ttt/shared/contracts';
-import { relicLines, relicName } from '../i18n/names';
+import type { BattleState, StrikePlan, SupplyId } from '@ttt/shared/contracts';
+import { relicLines, relicName, supplyText } from '../i18n/names';
 import type { EnemyPose, HeroPose, Sprite } from '../characters/types';
 import { HERO } from '../characters/hero';
 import { PixelSprite } from '../characters/PixelSprite';
@@ -63,6 +63,8 @@ export function BossBar({ battle, enemy, sprite, pose, plan, life, boardNumber, 
 
 export interface PlayerBarProps {
   readonly battle: BattleState;
+  /** Materiais comprados para esta luta. */
+  readonly supplies: readonly SupplyId[];
   readonly pose: HeroPose;
   readonly frame: HitFrame | null;
   /** Vida e ouro perdidos na última jogada do chefe. */
@@ -70,7 +72,7 @@ export interface PlayerBarProps {
   readonly stolen: number;
 }
 
-export function PlayerBar({ battle, pose, frame, lost, stolen }: PlayerBarProps) {
+export function PlayerBar({ battle, supplies, pose, frame, lost, stolen }: PlayerBarProps) {
   const t = useT();
   /** Quem está agindo na conta agora: a relíquia (ou a corrente) acende. */
   const { playerLife, config, chain, relics, shield } = battle;
@@ -98,7 +100,12 @@ export function PlayerBar({ battle, pose, frame, lost, stolen }: PlayerBarProps)
           {stolen > 0 ? <span className="me__loss" data-testid="gold-loss" dir="ltr" aria-hidden="true">−{stolen}</span> : null}
         </span>
         <span className="me__relics" data-testid="relics">
-          {relics.length === 0 ? <span className="me__empty">{t('battle.noRelics')}</span> : null}
+          {relics.length + supplies.length === 0 ? <span className="me__empty">{t('battle.noRelics')}</span> : null}
+          {supplies.map((id) => (
+            <Tip key={id} title={t(`supply.${id}.name`)} lines={[supplyText(t, id), t('battle.supplyOnce')]}>
+              <button type="button" className="me__supply" aria-label={t(`supply.${id}.name`)} data-testid={`my-${id}`}><ItemIcon id={id} /></button>
+            </Tip>
+          ))}
           {relics.map((relic) => (
             <Tip key={relic.id} title={relicName(t, relic)} lines={[...relicLines(t, relic), t('battle.relicAlways')]}>
               <button type="button" className={acting === relic.id || polishing === relic.id ? 'is-acting' : undefined} aria-label={relicName(t, relic)} data-testid={`my-${relic.id}`}>

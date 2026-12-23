@@ -5,9 +5,12 @@
 
 import { INKS, NOTEBOOK_IDS, type Ink, type NotebookId, type Progress } from '@ttt/shared/contracts';
 import { progressEngine as engine } from '@ttt/shared/progress';
+import { BASE_RULES, runEngine } from '@ttt/shared/run';
 import { radioKeys } from '../a11y/radio-keys';
 import { inkName } from '../i18n/names';
 import { useT } from '../i18n/use-i18n';
+import { Facts } from './Facts';
+import { factsOf } from './rule-facts';
 import { NotebookCover } from './NotebookCover';
 
 export interface Choice {
@@ -32,6 +35,9 @@ export function NotebookPicker({ progress, choice, onChoose }: NotebookPickerPro
   const missing = (id: NotebookId) => engine.pending(progress).find((s) => s.unlock.id === id)?.missing ?? 0;
   const lockText = (id: NotebookId) => (open.includes(id) ? null : t('notebook.missing', { n: missing(id) }));
   const locked = lockText(notebook);
+  /** As regras com a tinta pedida: só caderno e tinta importam aqui. */
+  const rules = (i: Ink) => runEngine.rules({ notebook, ink: i, relicPool: [], notebookPool: [], enemyPool: [] });
+  const book = factsOf(t, BASE_RULES, rules(1));
   const label = (...parts: readonly (string | null)[]) => parts.filter((p) => p !== null).join('. ');
   return (
     <div className="nb" data-testid="notebook-picker">
@@ -53,8 +59,8 @@ export function NotebookPicker({ progress, choice, onChoose }: NotebookPickerPro
       </div>
       <div className="nb__card" data-testid="notebook-card" aria-live="polite">
         <h3>{t(`notebook.${notebook}.name`)}</h3>
-        <p className="nb__good">{t(`notebook.${notebook}.good`)}</p>
-        <p className="nb__bad">{t(`notebook.${notebook}.bad`)}</p>
+        <Facts facts={book} />
+        {book.every((f) => f.good) ? <p className="nb__free">{t('fact.free')}</p> : null}
         <small>
           {locked ?? (record === undefined || record.bestInk === 0 ? t('notebook.unbeaten') : t('notebook.beaten', { ink: inkName(t, record.bestInk) }))}
           {record !== undefined && record.bestPage > 0 ? ` · ${t('notebook.best', { n: record.bestPage })}` : ''}
@@ -74,14 +80,16 @@ export function NotebookPicker({ progress, choice, onChoose }: NotebookPickerPro
             data-locked={i > top}
             onClick={() => onChoose({ notebook, ink: i })}
           >
-            <i aria-hidden="true" />
+            <i className="ink-drop" aria-hidden="true" />
             <span>{inkName(t, i)}</span>
           </button>
         ))}
       </div>
-      <p className="nb__ink" data-testid="ink-text" aria-live="polite">
-        {t(`ink.${ink}.text`)} {ink > 2 ? t('ink.adds') : ''} {ink > top ? <strong>{t('ink.locked', { ink: inkName(t, (ink - 1) as Ink) })}</strong> : null}
-      </p>
+      <div className="nb__card nb__card--ink" data-testid="ink-text" data-ink={ink} aria-live="polite">
+        <h3><i className="ink-drop" aria-hidden="true" />{inkName(t, ink)}</h3>
+        {ink === 1 ? <p className="nb__free">{t('fact.none')}</p> : <Facts facts={factsOf(t, rules(1), rules(ink))} />}
+        {ink > top ? <small className="nb__locked">{t('ink.locked', { ink: inkName(t, (ink - 1) as Ink) })}</small> : null}
+      </div>
     </div>
   );
 }

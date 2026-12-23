@@ -69,9 +69,9 @@ describe('SPEC-015 I5: compra e venda', () => {
 
   it('trocar cartas encarece na mesma loja e recomeça na próxima', () => {
     const run = engine.reroll(engine.reroll(shopAfter(2, { gold: 5 })));
-    expect([run.gold, engine.rerollPrice(run)]).toEqual([2, 3]);
-    expect(() => engine.reroll(run)).toThrow(RangeError);
-    expect(engine.rerollPrice(engine.leaveShop(run))).toBe(1);
+    expect([run.gold, engine.rerollPrice(run)]).toEqual([4, 2]);
+    expect(() => engine.reroll({ ...run, gold: 1 })).toThrow(RangeError);
+    expect(engine.rerollPrice(engine.leaveShop(run))).toBe(0);
   });
 
   it('a ordem das relíquias muda de graça', () => {

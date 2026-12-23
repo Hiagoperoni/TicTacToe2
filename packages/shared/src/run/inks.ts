@@ -1,16 +1,14 @@
-/** Tintas (SPEC-018 §2.2): a dificuldade. A tinta N aplica as regras de 1 a N. */
+/** Tintas (SPEC-021 §2.1): a dificuldade. A tinta N aplica as regras de 1 a N: peso e prêmio. */
 
-import type { Ink, RunRules } from '../contracts';
+import { INKS, type Ink, type RunRules } from '../contracts';
 
 export const INK_RULES: Readonly<Record<Ink, (rules: RunRules) => RunRules>> = {
   1: (r) => r,
-  2: (r) => ({ ...r, bossLifeFactor: r.bossLifeFactor * 1.15 }),
-  3: (r) => ({ ...r, flawless: 0 }),
-  4: (r) => ({ ...r, strikeSooner: r.strikeSooner + 1 }),
-  5: (r) => ({ ...r, playerLife: r.playerLife - 1 }),
-  6: (r) => ({ ...r, smarter: r.smarter + 1 }),
+  2: (r) => ({ ...r, bossLifeFactor: r.bossLifeFactor * 1.25, prizeBonus: r.prizeBonus + 1, pageBonus: 3 }),
+  3: (r) => ({ ...r, playerLife: r.playerLife - 1, shopSize: r.shopSize + 1, pageBonus: 6 }),
+  4: (r) => ({ ...r, smarter: r.smarter + 1, strikeSooner: r.strikeSooner + 1, relicSlots: r.relicSlots + 1, pageBonus: 10 }),
 };
 
 export function withInks(rules: RunRules, ink: Ink): RunRules {
-  return ([1, 2, 3, 4, 5, 6] as const).filter((i) => i <= ink).reduce((r, i) => INK_RULES[i](r), rules);
+  return INKS.filter((i) => i <= ink).reduce((r, i) => INK_RULES[i](r), rules);
 }

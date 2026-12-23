@@ -4,7 +4,7 @@
  * jogador pede. A página lida é somada junto, uma vez só.
  */
 
-import { useCallback, useState } from 'react';
+import { useCallback, useRef, useState } from 'react';
 import type { BattleState, Progress, RunState } from '@ttt/shared/contracts';
 import { progressEngine } from '@ttt/shared/progress';
 import { runEngine } from '@ttt/shared/run';
@@ -37,7 +37,11 @@ export function useRun(): RunSession {
     return { progress: saved, before: saved };
   });
 
+  /** A run mais nova: dois toques podem chegar antes de a tela se redesenhar. */
+  const latest = useRef(run);
+
   const commit = useCallback((next: RunState | null) => {
+    latest.current = next;
     saveRun(next);
     setSettled(null);
     setRun(next);
@@ -65,7 +69,13 @@ export function useRun(): RunSession {
     },
     advance: () => commit(settled),
     act: (action) => {
-      if (run !== null) commit(action(run));
+      if (latest.current === null) return;
+      try {
+        commit(action(latest.current));
+      } catch (error) {
+        // Toque repetido: na run mais nova, a ação já não vale.
+        if (!(error instanceof RangeError)) throw error;
+      }
     },
     turnPage: () => {
       if (now !== null) commit(runEngine.turnPage(now));

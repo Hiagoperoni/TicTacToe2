@@ -36,7 +36,7 @@ packages/shared/      Domínio + Application — ZERO dependências externas
   src/notation/       DAN, UTTT-FEN, PGN-UTTT, replay e link (SPEC-009)
   src/puzzles/        solver exato, pacote minerado e desafio do dia (SPEC-010)
   src/battle/         luta contra chefe: dano, relíquias, técnicas (SPEC-014)
-  src/run/            campanha: 5 lutas, ouro, juros, loja e itens (SPEC-015, SPEC-020)
+  src/run/            campanha: 5 lutas, ouro, juros, loja, itens, cadernos e tintas (SPEC-015, SPEC-018, SPEC-020, SPEC-021)
   src/progress/       páginas lidas, o que se abre e união entre aparelhos (SPEC-018)
   src/contracts/      tipos/Zod compartilhados (criados por SPECs)
   tests/              espelho de src/: domain/ e ai/
@@ -130,6 +130,7 @@ tsconfig.json         paths @ttt/shared/* · include de packages/*
 - [x] **Passo 14 — SPEC-018 cadernos, tintas, páginas em branco e ambiente da luta** — falta o dono jogar 3 cadernos (§7)
 - [x] **Passo 15 — SPEC-019 quatro chefes novos e caminho sorteado** — falta o dono jogar 3 runs (§7)
 - [x] **Passo 16 — SPEC-020 itens da loja: 18 relíquias, 4 acabamentos e 5 materiais, com desenhos** — falta o dono aprovar desenhos e jogar
+- [x] **Passo 17 — SPEC-021 quatro tintas com prêmio, cadernos mais ricos e materiais à mostra na luta** — falta o dono jogar
 - [ ] Atos 2 e 3, fogueira e saco de peças — depois da SPEC-015
 - [ ] Pie Rule, relógio Fischer e variantes (bases 01/03/05)
 - [ ] Economia F2P e pagamentos (bases 04, 06) — após multiplayer
