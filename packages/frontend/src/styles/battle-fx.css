@@ -3,28 +3,24 @@
  * movimento de cada peça. `motion.css` reduz tudo com `data-motion='reduce'`.
  */
 
-/* ——— Conta no meio do tabuleiro ——— */
-
-.callout,
-.boss-callout {
-  position: absolute;
-  z-index: 5;
-  pointer-events: none;
-  text-align: center;
-  border-radius: var(--radius-lg);
-  background: color-mix(in srgb, var(--bg-surface) 94%, transparent);
-  box-shadow: var(--shadow-modal), inset 0 0 0 2px var(--callout-line);
-}
+/* ——— A conta do golpe: fica no painel de recados, sem tapar o tabuleiro ——— */
 
 .callout {
-  --callout-line: var(--mark-x);
-  min-width: 230px;
-  padding: 12px 20px 14px;
-  animation: callout-in var(--dur-standard) var(--ease-pop) both;
-}
-
-.callout--execution {
-  --callout-line: var(--accent-preview);
+  grid-area: panel;
+  align-self: start;
+  z-index: 7;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  align-items: center;
+  gap: 2px 8px;
+  padding: calc(var(--u) * 2) calc(var(--u) * 3);
+  border: calc(var(--u) * 2) solid var(--px-ink);
+  background: var(--px-paper);
+  color: var(--px-ink);
+  text-align: center;
+  pointer-events: none;
+  animation: callout-in 200ms steps(3) both;
+  box-shadow: calc(var(--u) * 2) calc(var(--u) * 3) 0 rgb(23 17 31 / 0.55);
 }
 
 .callout p,
@@ -33,37 +29,42 @@
 }
 
 .callout__kind {
-  font-size: 15px;
+  font-size: 13px;
   font-weight: 700;
   color: var(--text-secondary);
 }
 
 .callout__sum {
+  grid-row: 2;
   display: flex;
   align-items: flex-start;
   justify-content: center;
-  gap: 12px;
-  font-variant-numeric: tabular-nums;
+  gap: 10px;
 }
 
 .callout__sum span {
   display: flex;
   flex-direction: column;
-  min-width: 64px;
+  min-width: 48px;
+}
+
+.callout__sum b,
+.callout__damage {
+  font-family: 'Last Cross Pixel', var(--font-sans);
+  font-size: calc(var(--u) * 16);
+  font-weight: 400;
+  line-height: 1.35;
 }
 
 .callout__sum b {
-  font-size: 44px;
-  font-weight: 800;
-  line-height: 1.1;
-  animation: number-pop var(--dur-standard) var(--ease-pop);
+  animation: number-pop 160ms steps(2);
 }
 
 .callout__sum i {
-  font-size: 28px;
+  font-size: 20px;
   font-style: normal;
-  line-height: 48px;
-  color: var(--text-secondary);
+  align-self: center;
+  padding-bottom: 14px;
 }
 
 .callout__sum small {
@@ -72,102 +73,169 @@
 }
 
 .callout__force {
-  color: var(--mark-x);
+  color: var(--px-navy);
 }
 
 .callout__mult {
-  color: var(--mark-o-text);
+  color: var(--px-red2);
 }
 
 .callout__steps {
-  display: flex;
-  flex-direction: column;
-  gap: 4px;
-  margin: 6px 0 0;
-  padding: 0;
+  display: contents;
   list-style: none;
-  font-size: 14px;
 }
 
+/* No celular, só o passo da vez; a conta inteira fica no painel depois do golpe. */
 .callout__steps li {
-  padding: 3px 10px;
-  border-radius: var(--radius-sm);
-  background: var(--bg-elevated);
-  animation: number-pop var(--dur-standard) var(--ease-pop);
+  grid-area: 1 / 2;
+  align-self: stretch;
+  padding: 1px 6px;
+  background: var(--px-paper1);
+  font-size: 13px;
+  line-height: 1.3;
+  animation: callout-in 160ms steps(2);
+}
+
+.callout__steps li:not(:last-child) {
+  display: none;
 }
 
 .callout__damage {
-  display: block;
-  margin-top: 8px;
-  font-size: 28px;
+  grid-area: 2 / 2;
+  align-self: stretch;
+  display: grid;
+  place-items: center;
+  padding: 4px;
+  background: var(--px-gold);
+  box-shadow: inset 0 var(--u) 0 var(--px-glow), inset 0 calc(var(--u) * -1) 0 var(--px-gold2);
+  font-size: calc(var(--u) * 8);
+  text-transform: uppercase;
+  overflow-wrap: anywhere;
+  animation: damage-in 240ms steps(3) both;
+}
+
+/* Golpe dos grandes e Execução: a tinta violeta entra na moldura. */
+.callout[data-big='true'],
+.callout--execution {
+  border-color: var(--px-lilac2);
+}
+
+.callout[data-big='true'] .callout__damage {
+  animation: damage-in 360ms steps(4) both;
+}
+
+:is(:lang(zh), :lang(ko), :lang(ja), :lang(ru), :lang(am), :lang(ar), :lang(fa), :lang(he), :lang(hi)) .callout__damage {
+  font-family: var(--font-sans);
   font-weight: 800;
-  color: var(--callout-line);
-  animation: damage-in var(--dur-slow) var(--ease-pop) both;
 }
 
 .boss-callout {
-  --callout-line: var(--danger);
+  position: absolute;
+  z-index: 5;
+  max-width: 92%;
   padding: 10px 16px;
+  border-inline-start: calc(var(--u) * 3) solid var(--px-lilac);
+  background: var(--px-ink);
+  color: var(--px-paper);
   font-size: 15px;
   font-weight: 700;
-  color: var(--danger);
+  text-align: center;
+  pointer-events: none;
   animation: notice 2s var(--ease-signature) both;
+}
+
+@media (min-width: 700px) and (orientation: landscape) {
+  .callout {
+    grid-area: news;
+    grid-template-columns: minmax(0, 1fr);
+    padding: calc(var(--u) * 3);
+  }
+
+  .callout__sum {
+    grid-row: auto;
+  }
+
+  .callout__steps {
+    display: grid;
+    gap: 4px;
+    margin: 0;
+    padding: 0;
+  }
+
+  .callout__steps li,
+  .callout__steps li:not(:last-child) {
+    display: block;
+    grid-area: auto;
+  }
+
+  .callout__damage {
+    grid-area: auto;
+  }
 }
 
 /* ——— Vida que cai ——— */
 
-.boss {
-  position: relative;
-}
-
-.boss__ghost {
-  position: absolute;
-  inset: 0;
-  background: var(--text-primary);
-  opacity: 0.24;
-  transform-origin: left;
-  transition: transform 700ms var(--ease-signature) 260ms;
-}
-
 .boss__bar--hit {
-  animation: board-shake 320ms var(--ease-signature);
+  animation: board-shake 240ms steps(4);
 }
 
 .boss__loss,
 .me__loss {
   position: absolute;
-  z-index: 6;
-  font-weight: 800;
-  color: var(--danger);
+  z-index: 8;
+  font-family: 'Last Cross Pixel', var(--font-sans);
+  font-size: calc(var(--u) * 16);
+  color: var(--px-white);
+  text-shadow: 2px 0 var(--px-ink), -2px 0 var(--px-ink), 0 2px var(--px-ink), 0 -2px var(--px-ink), 2px 2px var(--px-ink), -2px -2px var(--px-ink), 2px -2px var(--px-ink), -2px 2px var(--px-ink);
   pointer-events: none;
-  animation: loss-float 950ms var(--ease-signature) both;
+  animation: loss-float 950ms steps(8) both;
 }
 
 .boss__loss {
   inset-inline-end: 12px;
-  top: 14px;
-  font-size: 30px;
-  text-shadow: 0 0 6px var(--bg-surface), 0 0 2px var(--bg-surface);
-}
-
-.me__life {
-  position: relative;
+  top: 6px;
 }
 
 .me__loss {
   inset-inline-start: 100%;
-  bottom: 0;
-  font-size: 24px;
+  bottom: -6px;
+  color: var(--px-pink);
   animation-duration: 1.6s;
+}
+
+/* Quem apanha: moldura vermelha dura nas bordas, sem clarão na tela. */
+.battle::after {
+  content: '';
+  position: fixed;
+  inset: 0;
+  z-index: 4;
+  opacity: 0;
+  pointer-events: none;
+  box-shadow: inset 0 0 0 calc(var(--u) * 4) var(--px-red2);
+}
+
+.battle[data-moment='hurt']::after {
+  animation: hurt-frame 480ms steps(4);
+}
+
+.battle[data-moment='big'] .battle__board {
+  animation: board-shake 320ms steps(5);
+}
+
+@keyframes hurt-frame {
+  from {
+    opacity: 1;
+  }
 }
 
 /* ——— Quem está agindo na conta ——— */
 
 .me__relics .is-acting,
 .me__chain.is-acting {
-  background: var(--accent-active);
-  color: var(--bg-surface);
-  animation: acting 520ms var(--ease-pop);
+  --face: var(--px-gold);
+  background: var(--px-gold);
+  color: var(--px-ink);
+  animation: acting 400ms steps(4);
 }
 
 /* ——— Dicas ——— */
@@ -202,10 +270,10 @@
   flex-direction: column;
   gap: 3px;
   padding: 10px 14px;
-  border-radius: var(--radius-md);
-  background: var(--bg-surface);
-  color: var(--text-primary);
-  box-shadow: var(--shadow-modal), inset 0 0 0 1px var(--line-micro);
+  border: var(--u) solid var(--px-ink);
+  background: var(--px-paper);
+  color: var(--px-ink);
+  box-shadow: var(--u) calc(var(--u) * 2) 0 rgb(23 17 31 / 0.55);
   font-size: 13px;
   font-weight: 400;
   line-height: 1.4;
@@ -213,13 +281,19 @@
   pointer-events: none;
 }
 
-.tip strong {
-  font-size: 14px;
+/* Coluna estreita: a dica abre ao lado, onde há espaço. */
+@media (min-width: 700px) and (orientation: landscape) {
+  .battle .tip {
+    inset-inline: calc(100% + 12px) auto;
+    bottom: 0;
+    width: max-content;
+    max-width: 320px;
+    margin: 0;
+  }
 }
 
-.battle__help {
-  font-size: 18px;
-  font-weight: 800;
+.tip strong {
+  font-size: 14px;
 }
 
 .battle-help h3,
@@ -293,11 +367,6 @@
   40% {
     transform: translateY(-6px) scale(1.18);
   }
-}
-
-/* O aviso do golpe passa por baixo do botão de ajuda para caber numa linha a 375 px. */
-.boss__strike {
-  margin-inline-end: -56px;
 }
 
 .tip > span::first-letter {

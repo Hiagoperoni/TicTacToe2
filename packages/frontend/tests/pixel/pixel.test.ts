@@ -1,7 +1,7 @@
 import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import { LANGUAGES } from '../../src/i18n/languages';
-import { drawAttic } from '../../src/pixel/attic';
+import { drawAttic, drawDesk } from '../../src/pixel/attic';
 import { COLORS, PALETTE, SHADES, type Color } from '../../src/pixel/palette';
 import { Surface } from '../../src/pixel/surface';
 import { buildFont, pixelsOf } from '../../../../scripts/pixel-font.mjs';
@@ -38,6 +38,13 @@ describe('SPEC-022 §2.3: cenário', () => {
     expect(night.pixels).toHaveLength(width * height);
     expect(drawAttic(width, height, 'night').pixels).toEqual(night.pixels);
     expect(drawAttic(width, height, 'day').pixels).not.toEqual(night.pixels);
+  });
+
+  it.each([[188, 334], [406, 188], [427, 267], [640, 360]])('mesa %i×%i: preenche tudo, igual a cada vez, de dia e de noite', (width, height) => {
+    const night = drawDesk(width, height, 'night');
+    expect(night.pixels).toHaveLength(width * height);
+    expect(drawDesk(width, height, 'night').pixels).toEqual(night.pixels);
+    expect(drawDesk(width, height, 'day').pixels).not.toEqual(night.pixels);
   });
 
   it('desenhar fora da folha não estraga a linha vizinha', () => {

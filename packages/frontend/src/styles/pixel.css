@@ -63,14 +63,49 @@
 
 /* ——— Caderno: capa, folha pautada, margem e sombra dura ——— */
 
-.notebook {
+/* Tudo que se lê no papel usa estas cores, no tema claro e no escuro. */
+.notebook,
+.battle :is(.modal-card, .tip, .callout),
+.battle__board[data-notebook] {
   --text-primary: var(--px-ink);
   --text-secondary: var(--px-night4);
   --bg-surface: var(--px-paper);
   --bg-elevated: var(--px-paper1);
+  --line-micro: var(--px-paper3);
+  --mark-x: var(--px-navy);
+  --mark-o: var(--px-red2);
+  --mark-o-text: var(--px-red2);
+  --accent-active: var(--px-navy);
   --accent-active-text: var(--px-navy);
-  --accent-preview-text: var(--px-red2);
+  --accent-active-soft: rgb(95 168 216 / 0.3);
+  --accent-preview: var(--px-gold2);
+  --accent-preview-soft: rgb(240 184 60 / 0.4);
+  --accent-preview-text: var(--px-brown);
+  --danger: var(--px-red2);
   --focus-ring: 3px solid var(--px-navy);
+}
+
+/* Painel de madeira escura: a mesma leitura de dia e de noite. */
+.battle {
+  --text-primary: var(--px-paper);
+  --text-secondary: var(--px-paper2);
+  --bg-surface: var(--px-night2);
+  --bg-elevated: var(--px-night3);
+  --line-micro: var(--px-night5);
+  --mark-x: var(--px-sky);
+  --mark-o: var(--px-pink);
+  --mark-o-text: var(--px-pink);
+  --accent-active: var(--px-sky2);
+  --accent-active-text: var(--px-sky);
+  --accent-active-soft: rgb(95 168 216 / 0.3);
+  --accent-preview: var(--px-gold);
+  --accent-preview-soft: rgb(240 184 60 / 0.25);
+  --accent-preview-text: var(--px-gold);
+  --danger: var(--px-pink);
+  --focus-ring: 3px solid var(--px-glow);
+}
+
+.notebook {
   display: grid;
   color: var(--px-ink);
   background: var(--px-red2);
@@ -101,7 +136,7 @@
 
 .menu-item,
 .tag,
-.notebook :is(.primary-btn, .secondary-btn) {
+.px-ui :is(.primary-btn, .secondary-btn, .icon-btn) {
   --face: var(--px-paper);
   --edge: var(--px-paper2);
   --shine: var(--px-white);
@@ -122,13 +157,13 @@
   transition: none;
 }
 
-:is(.menu-item, .tag, .notebook :is(.primary-btn, .secondary-btn)):hover {
+:is(.menu-item, .tag, .px-ui :is(.primary-btn, .secondary-btn, .icon-btn)):hover {
   --face: var(--px-white);
   opacity: 1;
 }
 
 /* Apertar afunda a etiqueta na própria espessura. */
-:is(.menu-item, .tag, .notebook :is(.primary-btn, .secondary-btn)):active {
+:is(.menu-item, .tag, .px-ui :is(.primary-btn, .secondary-btn, .icon-btn)):active {
   transform: translateY(calc(var(--u) * 2));
   box-shadow:
     inset 0 var(--u) 0 var(--shine),
@@ -137,17 +172,18 @@
 }
 
 .menu-item--gold,
-.notebook .primary-btn {
+.px-ui .primary-btn {
   --face: var(--px-gold);
   --edge: var(--px-gold2);
   --shine: var(--px-glow);
 }
 
-:is(.menu-item--gold, .notebook .primary-btn):hover {
+:is(.menu-item--gold, .px-ui .primary-btn):hover {
   --face: var(--px-glow);
 }
 
 .menu-item--quiet,
+.px-ui .icon-btn,
 .tag {
   --face: var(--px-paper1);
   --edge: var(--px-paper3);

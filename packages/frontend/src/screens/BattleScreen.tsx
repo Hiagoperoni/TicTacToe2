@@ -35,6 +35,8 @@ import { PixelSprite } from '../characters/PixelSprite';
 import { ENVELOPE } from '../items/envelope';
 import { ITEM_ART } from '../items/ItemIcon';
 import { useT } from '../i18n/use-i18n';
+import { AtticScene } from '../pixel/AtticScene';
+import { SkinScope, useSkin } from '../skins/skin-context';
 import { Line } from '../story/Line';
 import { Board } from '../ui/board';
 import { FxCanvas } from '../ui/fx-canvas';
@@ -69,6 +71,7 @@ const BIG_HIT = 0.35;
 
 export function BattleScreen({ enemy, stageName, loadout, config, supplies = [], gold, seed, ai, inputMode, onBack, onEnd, result, onFeedback, engine = battleEngine, pace }: BattleScreenProps) {
   const t = useT();
+  const skin = useSkin();
   const session = useBattle({ loadout, config, purse: gold, seed, ai, engine, pace });
   const { battle, myTurn, mine, boss, step, frame } = session;
   const playing = frame !== null;
@@ -163,13 +166,15 @@ export function BattleScreen({ enemy, stageName, loadout, config, supplies = [],
   };
 
   return (
-    <section ref={screen} tabIndex={-1} data-screen className="battle" data-enemy={enemy} data-moment={mood} data-testid="battle-screen" aria-label={name}>
-      <BossBar battle={battle} enemy={name} sprite={ENEMY_SPRITES[enemy]} pose={enemyPose(moment, frame?.landed === true)} plan={plan} life={session.shownBossLife} boardNumber={shownBoard} frame={frame} onBack={onBack} onHelp={() => setHelp(true)} />
+    <section ref={screen} tabIndex={-1} data-screen className="battle px-ui" data-enemy={enemy} data-moment={mood} data-testid="battle-screen" aria-label={name}>
+      <AtticScene scene="desk" />
+      <BossBar battle={battle} enemy={name} about={t(`enemy.${enemy}.text`)} sprite={ENEMY_SPRITES[enemy]} pose={enemyPose(moment, frame?.landed === true)} plan={plan} life={session.shownBossLife} boardNumber={shownBoard} frame={frame} onBack={onBack} onHelp={() => setHelp(true)} />
 
       <div
         ref={stage}
         className={`board-stage battle__board${news.length > 0 ? ' board-stage--shake' : ''}`}
         data-testid="battle-board"
+        data-notebook={skin === 'classic' ? 'true' : undefined}
         data-strike={targets[0]}
         data-strike-b={targets[1]}
         data-strike-kind={targets.length > 0 ? plan?.id : undefined}
@@ -180,24 +185,26 @@ export function BattleScreen({ enemy, stageName, loadout, config, supplies = [],
         data-pick-b={picking?.boards[1]}
         onClickCapture={aim}
       >
-        <Board
-          key={shownBoard}
-          state={session.closing ?? preview ?? battle.game}
-          inputMode={picking === null ? inputMode : 'direct'}
-          disabled={!myTurn}
-          lastMove={picking === null ? session.lastMove : null}
-          threat={threat}
-          hintMode={myTurn && picking === null ? 'play' : 'none'}
-          onPlay={session.play}
-          onInvalidMove={() => onFeedback?.('invalid')}
-        />
+        {/* Sem skin escolhida, a luta é no papel do caderno, com peças de pixel. */}
+        <SkinScope skin={skin === 'classic' ? 'pixel' : skin}>
+          <Board
+            key={shownBoard}
+            state={session.closing ?? preview ?? battle.game}
+            inputMode={picking === null ? inputMode : 'direct'}
+            disabled={!myTurn}
+            lastMove={picking === null ? session.lastMove : null}
+            threat={threat}
+            hintMode={myTurn && picking === null ? 'play' : 'none'}
+            onPlay={session.play}
+            onInvalidMove={() => onFeedback?.('invalid')}
+          />
+        </SkinScope>
         <FxCanvas
           burstKey={frame?.landed === true ? session.mineStep * 10_000 + frame.dealt : 0}
           boardIndex={frame?.hit.board ?? null}
           color="var(--piece-x)"
           intensity={battle.status === 'won' || frame?.hit.kind === 'execution' ? 'victory' : 'quadrant'}
         />
-        {frame !== null ? <HitCallout frame={frame} big={big} /> : null}
         {!playing && news.length > 0 ? (
           <div key={step} className="boss-callout" aria-hidden="true">
             {news.map((text) => (
@@ -208,6 +215,7 @@ export function BattleScreen({ enemy, stageName, loadout, config, supplies = [],
       </div>
 
       <PlayerBar key={lost > 0 ? step : 0} battle={battle} supplies={supplies} pose={heroPose(moment)} frame={frame} lost={lost} stolen={stolen} />
+      {frame !== null ? <HitCallout frame={frame} big={big} /> : null}
 
       <div className="battle__panel" data-testid="battle-panel">
         {session.aiError ? (
