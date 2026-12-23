@@ -2,14 +2,17 @@
 
 import { useState } from 'react';
 import { FIGHT_COUNT, type Progress, type RunState } from '@ttt/shared/contracts';
-import { RUN_CONFIG, pageOf, runEngine as engine } from '@ttt/shared/run';
+import { BASE_RULES, RUN_CONFIG, pageOf, runEngine as engine } from '@ttt/shared/run';
 import { progressEngine } from '@ttt/shared/progress';
 import { ENEMY_SPRITES } from '../characters/enemies';
 import { PixelSprite } from '../characters/PixelSprite';
 import { inkName } from '../i18n/names';
 import { useT } from '../i18n/use-i18n';
 import { useScreenFocus } from '../a11y/focus';
+import { ItemIcon, type ItemId } from '../items/ItemIcon';
 import { Icon } from '../ui/icons';
+import { Facts } from './Facts';
+import { factsOf } from './rule-facts';
 import { Gold } from './Gold';
 import { NotebookPicker, canStart, type Choice } from './NotebookPicker';
 import { PagesRead } from './PagesRead';
@@ -46,18 +49,18 @@ export function RunPath({ run, seed, progress, onBack, onGo, onClose, onStory }:
   const fresh = progressEngine.fresh(progress);
   const rules = engine.rules(shown);
   const go = run === null ? t('run.start') : turning ? t('run.turn') : run.stage === 'shop' ? t('run.shop') : t('run.fight');
-  const notes =
+  const notes: readonly (readonly [ItemId, string])[] =
     run === null
       ? [
-          t('run.rule.fights', { n: FIGHT_COUNT }),
-          t('progress.rule'),
-          ...(rules.startTechniques.length === 0 ? [t('run.rule.powers')] : []),
-          t('run.rule.interest', { step: RUN_CONFIG.interestStep, max: rules.interestMax }),
-          t('run.rule.life'),
+          ['apontador', t('run.rule.fights', { n: FIGHT_COUNT })],
+          ['ultimafolha', t('progress.rule')],
+          ...(rules.startTechniques.length + rules.startRelics.length === 0 ? [['esquadro', t('run.rule.powers')] as const] : []),
+          ['cofrinho', t('run.rule.interest', { step: RUN_CONFIG.interestStep, max: rules.interestMax })],
+          ['cafe', t('run.rule.life')],
         ]
       : turning
-        ? [t('run.turnText')]
-        : [t('run.rule.restart')];
+        ? [['carimbo', t('run.turnText')]]
+        : [['borracha', t('run.rule.restart')]];
   return (
     <section ref={screen} tabIndex={-1} data-screen className="run-page" data-testid="run-path" aria-label={t('run.title')}>
       <header className="run-top">
@@ -71,9 +74,10 @@ export function RunPath({ run, seed, progress, onBack, onGo, onClose, onStory }:
       {run === null ? (
         <NotebookPicker progress={progress} choice={choice} onChoose={setChoice} />
       ) : (
-        <p className="run-note" data-testid="run-setup">
-          <strong>{t('run.setup', { notebook: t(`notebook.${run.notebook}.name`), ink: inkName(t, run.ink) })}</strong> {t(`notebook.${run.notebook}.good`)} {t(`notebook.${run.notebook}.bad`)}
-        </p>
+        <div className="nb__card" data-testid="run-setup">
+          <h3>{t('run.setup', { notebook: t(`notebook.${run.notebook}.name`), ink: inkName(t, run.ink) })}</h3>
+          <Facts facts={factsOf(t, BASE_RULES, rules)} />
+        </div>
       )}
 
       <ol className="path">
@@ -98,11 +102,14 @@ export function RunPath({ run, seed, progress, onBack, onGo, onClose, onStory }:
       </ol>
 
       {run === null ? <PagesRead progress={progress} /> : null}
-      <ul className="run-rules">
-        {notes.map((note) => (
-          <li key={note}>{note}</li>
-        ))}
-      </ul>
+      <section className="run-rules" data-testid="run-rules">
+        {run === null ? <h3>{t('run.rules')}</h3> : null}
+        <ul>
+          {notes.map(([icon, note]) => (
+            <li key={icon}><ItemIcon id={icon} />{note}</li>
+          ))}
+        </ul>
+      </section>
       <button type="button" className="text-btn" data-testid="story-replay" onClick={onStory}>{t('story.replay')}</button>
 
       <div className="run-actions">

@@ -6,6 +6,7 @@ import { battleEngine } from '@ttt/shared/battle';
 import { progressEngine } from '@ttt/shared/progress';
 import { runEngine } from '@ttt/shared/run';
 import { lastNotebook, loadProgress, rememberNotebook, saveProgress } from '../../src/run/progress-storage';
+import { loadRun } from '../../src/run/run-storage';
 import { useRun } from '../../src/run/use-run';
 
 const KEY = 'ttt2:progress:v1';
@@ -46,6 +47,26 @@ describe('SPEC-018 I6: progresso salvo', () => {
     act(() => again.current.act(runEngine.leaveShop));
     win(again);
     expect(loadProgress()).toMatchObject({ pagesRead: 6, notebooks: { velho: { bestInk: 1, bestPage: 1 } } });
+  });
+
+  it('SPEC-021 I6: dois toques antes de a tela redesenhar compram as duas cartas', () => {
+    const session = open();
+    act(() => session.current.start(5, { notebook: 'velho', ink: 1 }));
+    win(session);
+    act(() => session.current.advance());
+    const { act: shop, run } = session.current;
+    act(() => {
+      shop((r) => runEngine.buy(r, 2));
+      shop((r) => runEngine.buy(r, 3));
+      shop((r) => runEngine.buy(r, 3)); // repetido: já não vale
+    });
+    const uses = Object.values(session.current.run!.loadout.techniques).reduce((n, t) => n + t.uses, 0);
+    expect([uses, session.current.run!.gold]).toEqual([2, run!.gold - 10]);
+    act(() => {
+      session.current.act(runEngine.leaveShop);
+      session.current.act(runEngine.leaveShop);
+    });
+    expect([session.current.run!.fight, loadRun()]).toEqual([2, session.current.run]);
   });
 
   it('a run leva só o que estava aberto', () => {

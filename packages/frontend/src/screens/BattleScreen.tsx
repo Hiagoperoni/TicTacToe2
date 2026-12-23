@@ -14,6 +14,7 @@ import {
   type BattleState,
   type EnemyId,
   type MobileInputMode,
+  type SupplyId,
 } from '@ttt/shared/contracts';
 import { animateTechnique } from '../battle/animate';
 import { BattleDialog, bossNews } from '../battle/BattleDialog';
@@ -47,6 +48,8 @@ export interface BattleScreenProps {
   readonly stageName?: string;
   readonly loadout: BattleLoadout;
   readonly config?: BattleConfig;
+  /** Materiais desta luta: já estão na `config`; aqui, só para mostrar. */
+  readonly supplies?: readonly SupplyId[];
   readonly gold: number;
   readonly seed: number;
   readonly ai: AiPort;
@@ -64,7 +67,7 @@ export interface BattleScreenProps {
 /** Fração da vida do chefe que faz um golpe ser dos grandes. */
 const BIG_HIT = 0.35;
 
-export function BattleScreen({ enemy, stageName, loadout, config, gold, seed, ai, inputMode, onBack, onEnd, result, onFeedback, engine = battleEngine, pace }: BattleScreenProps) {
+export function BattleScreen({ enemy, stageName, loadout, config, supplies = [], gold, seed, ai, inputMode, onBack, onEnd, result, onFeedback, engine = battleEngine, pace }: BattleScreenProps) {
   const t = useT();
   const session = useBattle({ loadout, config, purse: gold, seed, ai, engine, pace });
   const { battle, myTurn, mine, boss, step, frame } = session;
@@ -204,7 +207,7 @@ export function BattleScreen({ enemy, stageName, loadout, config, gold, seed, ai
         ) : null}
       </div>
 
-      <PlayerBar key={lost > 0 ? step : 0} battle={battle} pose={heroPose(moment)} frame={frame} lost={lost} stolen={stolen} />
+      <PlayerBar key={lost > 0 ? step : 0} battle={battle} supplies={supplies} pose={heroPose(moment)} frame={frame} lost={lost} stolen={stolen} />
 
       <div className="battle__panel" data-testid="battle-panel">
         {session.aiError ? (
@@ -241,7 +244,7 @@ export function BattleScreen({ enemy, stageName, loadout, config, gold, seed, ai
         )}
       </div>
 
-      {help ? <BattleHelp battle={battle} enemy={enemy} owned={owned} onClose={() => setHelp(false)} /> : null}
+      {help ? <BattleHelp battle={battle} enemy={enemy} supplies={supplies} owned={owned} onClose={() => setHelp(false)} /> : null}
       <BattleDialog session={session} enemy={name} result={result} />
     </section>
   );

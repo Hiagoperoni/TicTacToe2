@@ -1,7 +1,8 @@
 /** O que uma luta, ou a run inteira, somou ao progresso (SPEC-018 I7). */
 
-import type { Ink, Progress, RunState, Unlock } from '@ttt/shared/contracts';
+import { FIGHT_COUNT, type Ink, type Progress, type RunState, type Unlock } from '@ttt/shared/contracts';
 import { progressEngine as engine } from '@ttt/shared/progress';
+import { runEngine } from '@ttt/shared/run';
 
 export interface Gains {
   readonly pages: number;
@@ -22,6 +23,8 @@ export function fightGains(before: Progress, after: Progress, run: RunState | nu
 
 /** A run guarda o que estava aberto quando começou. */
 export function runGains(progress: Progress, settled: RunState, ink: Ink | null): Gains {
+  const fights = settled.stage === 'lost' ? settled.fight - 1 : settled.fight;
+  const bonus = fights >= FIGHT_COUNT ? runEngine.rules(settled).pageBonus : 0;
   const old = new Set<string>([...settled.relicPool, ...settled.notebookPool, ...settled.enemyPool]);
-  return { pages: settled.stage === 'lost' ? settled.fight - 1 : settled.fight, opened: engine.unlocked(progress).filter((u) => !old.has(u.id)), ink };
+  return { pages: fights + bonus, opened: engine.unlocked(progress).filter((u) => !old.has(u.id)), ink };
 }

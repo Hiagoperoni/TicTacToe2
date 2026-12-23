@@ -1,7 +1,7 @@
 /** "Como funciona" (SPEC-014 I18): a conta, as suas relíquias e as técnicas. */
 
-import type { BattleState, EnemyId, HitKind, TechniqueId } from '@ttt/shared/contracts';
-import { relicLines, relicName } from '../i18n/names';
+import type { BattleState, EnemyId, HitKind, SupplyId, TechniqueId } from '@ttt/shared/contracts';
+import { relicLines, relicName, supplyText } from '../i18n/names';
 import { Dialog } from '../a11y/Dialog';
 import { ItemIcon } from '../items/ItemIcon';
 import { useT } from '../i18n/use-i18n';
@@ -9,12 +9,13 @@ import { useT } from '../i18n/use-i18n';
 export interface BattleHelpProps {
   readonly battle: BattleState;
   readonly enemy: EnemyId;
+  readonly supplies: readonly SupplyId[];
   /** Técnicas que o jogador tem, mesmo já usadas. */
   readonly owned: readonly TechniqueId[];
   readonly onClose: () => void;
 }
 
-export function BattleHelp({ battle, enemy, owned, onClose }: BattleHelpProps) {
+export function BattleHelp({ battle, enemy, supplies, owned, onClose }: BattleHelpProps) {
   const t = useT();
   const base = (kind: HitKind) => `${battle.config.base[kind].force}×${battle.config.base[kind].mult}`;
   return (
@@ -38,6 +39,13 @@ export function BattleHelp({ battle, enemy, owned, onClose }: BattleHelpProps) {
             <li key={relic.id}><ItemIcon id={relic.id} finish={relic.finish} /> <strong>{relicName(t, relic)}:</strong> {relicLines(t, relic).join('. ')}</li>
           ))}
         </ul>
+        {supplies.length === 0 ? null : (
+          <ul>
+            {supplies.map((id) => (
+              <li key={id}><ItemIcon id={id} /> <strong>{t(`supply.${id}.name`)}:</strong> {supplyText(t, id)}. {t('battle.supplyOnce')}</li>
+            ))}
+          </ul>
+        )}
         <h3>{t('help.techniques')}</h3>
         <ul>
           {owned.map((id) => (

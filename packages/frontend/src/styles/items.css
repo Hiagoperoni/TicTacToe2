@@ -109,6 +109,15 @@
   line-height: 1.1;
 }
 
+/* Material: borda tracejada, porque some no fim da luta. */
+.me__relics .me__supply {
+  min-width: 40px;
+  padding: 0 3px;
+  box-shadow: none;
+  outline: 1.5px dashed var(--line-micro);
+  outline-offset: -1.5px;
+}
+
 .me__level {
   inset-block-start: -4px;
   inset-inline-start: -4px;

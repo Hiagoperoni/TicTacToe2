@@ -70,15 +70,16 @@ const atTurn = (run: RunState): RunState => {
 export const runEngine: RunEngine = {
   start(seed, { fresh = [], ...setup } = {}) {
     const chosen = { notebook: 'velho', ink: 1, relicPool: FIRST_RELICS, notebookPool: ['velho'], enemyPool: FIRST_ENEMIES, ...setup } as const;
+    const rules = rulesOf(chosen);
     return {
-      version: 4,
+      version: 5,
       ...chosen,
       seed,
       path: drawPath(seed, chosen.enemyPool, fresh),
       fight: 1,
       stage: 'fight',
-      gold: 0,
-      loadout: { relics: [], techniques: { ...techniquesWith(0), ...Object.fromEntries(rulesOf(chosen).startTechniques.map((id) => [id, { uses: 1, sharp: false }])) } },
+      gold: rules.startGold,
+      loadout: { relics: rules.startRelics.map((id) => ({ id, level: 1 })), techniques: { ...techniquesWith(0), ...Object.fromEntries(rules.startTechniques.map((id) => [id, { uses: 1, sharp: false }])) } },
       supplies: [],
       spent: {},
       offers: [],
