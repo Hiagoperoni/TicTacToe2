@@ -423,6 +423,7 @@
   "battle.turn": "Zamu yako: funga bao ili kuleta madhara",
   "battle.skip": "Gusa bao ili kuruka",
   "battle.thinking": "{enemy} anacheza…",
+  "battle.piece": "{who}: {mark}",
   "battle.gold": "Dhahabu {n}",
   "battle.used": "Umetumia {technique}. Sasa weka kete yako.",
   "battle.struck.rotate": "{enemy}: bao la {quadrant} limezungushwa",

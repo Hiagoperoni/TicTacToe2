@@ -12,7 +12,21 @@ import { hitFrames, hitsIn, type HitFrame } from './sequence';
 /** Faixa de ids própria: a porta da IA é a mesma da partida local. */
 const REQUEST_BASE = 1_000_000;
 /** Pausa antes do segundo lance seguido, para se ver que foram dois. */
-export const RUSH_PAUSE_MS = 1100;
+export const RUSH_PAUSE_MS = 700;
+/**
+ * Lance do inimigo (SPEC-022 §2.11): pensa, pula até a casa, a peça aparece e fica à mostra um
+ * instante antes das consequências. `back` é só a volta ao retrato e não segura o jogador.
+ */
+export const FOE_MS = { think: 450, go: 700, show: 550, back: 700 } as const;
+
+/** Lance que o inimigo está fazendo agora. */
+export interface FoeMove {
+  readonly move: Move;
+  /** A peça já está no tabuleiro. */
+  readonly landed: boolean;
+  /** Tabuleiro com a peça, antes de golpes e trocas. */
+  readonly game: GameState;
+}
 
 export interface BattleStats {
   readonly moves: number;
@@ -58,6 +72,8 @@ export interface BattleSession extends View {
   readonly frame: HitFrame | null;
   /** Vida do chefe a exibir: só cai quando o dano chega. */
   readonly shownBossLife: number;
+  /** Lance do inimigo em cena; `null` = nenhum. */
+  readonly foe: FoeMove | null;
   readonly skip: () => void;
   readonly play: (move: Move) => void;
   readonly technique: (use: TechniqueUse) => void;
@@ -100,6 +116,9 @@ export function useBattle({ loadout, config, purse, seed, ai, engine = battleEng
     stats: { moves: 0, damage: 0, best: 0 },
   }));
   const [aiError, setAiError] = useState(false);
+  const [foe, setFoe] = useState<FoeMove | null>(null);
+  /** Adianta a espera da cena do inimigo. */
+  const hurry = useRef<(() => void) | null>(null);
   const requestId = useRef(REQUEST_BASE);
   const { battle } = view;
   const bossTurn = battle.status === 'fighting' && battle.game.player === 2;
@@ -120,7 +139,20 @@ export function useBattle({ loadout, config, purse, seed, ai, engine = battleEng
   useEffect(() => {
     if (!bossTurn || aiError || playing) return;
     let alive = true;
+    let timer: ReturnType<typeof setTimeout> | undefined;
+    let skipped = false;
+    const wait = (ms: number): Promise<void> =>
+      new Promise((resolve) => {
+        if (skipped || ms <= 0) return resolve();
+        timer = setTimeout(resolve, ms);
+        hurry.current = () => {
+          skipped = true;
+          clearTimeout(timer);
+          resolve();
+        };
+      });
     const ask = async (): Promise<void> => {
+      const asked = Date.now();
       try {
         const phase = battle.config.phases[battle.boardNumber - 1]!;
         const { move } = await ai.request({
@@ -132,15 +164,27 @@ export function useBattle({ loadout, config, purse, seed, ai, engine = battleEng
         if (!alive) return;
         if (move === null) throw new Error('IA sem lance');
         const next = engine.bossMove(battle, move);
-        setView((v) => advance(v, next, 'boss', move, applyMove(battle.game, move)));
+        const game = applyMove(battle.game, move);
+        if (pace > 0) {
+          await wait(FOE_MS.think * pace - (Date.now() - asked));
+          for (const landed of [false, true]) {
+            if (!alive) return;
+            if (!skipped) setFoe({ move, landed, game });
+            await wait((landed ? FOE_MS.show : FOE_MS.go) * pace);
+          }
+          if (!alive) return;
+          setFoe(null);
+        }
+        setView((v) => advance(v, next, 'boss', move, game));
       } catch {
         if (alive) setAiError(true);
       }
     };
-    const timer = battle.rushing ? setTimeout(() => void ask(), RUSH_PAUSE_MS * pace) : undefined;
-    if (!battle.rushing) void ask();
+    if (battle.rushing) timer = setTimeout(() => void ask(), RUSH_PAUSE_MS * pace);
+    else void ask();
     return () => {
       alive = false;
+      hurry.current = null;
       clearTimeout(timer);
     };
   }, [ai, aiError, battle, bossTurn, engine, pace, playing, seed]);
@@ -166,7 +210,8 @@ export function useBattle({ loadout, config, purse, seed, ai, engine = battleEng
     myTurn,
     frame,
     shownBossLife: frame === null ? battle.bossLife : Math.max(0, view.lifeBefore - frame.dealt),
-    skip: () => setCursor({ step: view.mineStep, at: frames.length }),
+    foe,
+    skip: () => (playing ? setCursor({ step: view.mineStep, at: frames.length }) : hurry.current?.()),
     play,
     technique,
     resume: useCallback(() => setView((v) => ({ ...v, interlude: false, closing: null, lastMove: null })), []),

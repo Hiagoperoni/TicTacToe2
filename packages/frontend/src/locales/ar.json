@@ -483,6 +483,7 @@
   "battle.turn": "دورك: أغلق الألواح لتُلحق الضرر",
   "battle.skip": "المس اللوح للتخطي",
   "battle.thinking": "جارٍ لعب {enemy}…",
+  "battle.piece": "{who}: {mark}",
   "battle.gold": "{n} ذهب",
   "battle.used": "استخدمت {technique}. ضع قطعتك الآن.",
   "battle.struck.rotate": "{enemy}: تم تدوير لوح {quadrant}",

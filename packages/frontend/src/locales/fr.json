@@ -423,6 +423,7 @@
   "battle.turn": "À vous : fermez des grilles pour infliger des dégâts",
   "battle.skip": "Touchez le plateau pour passer",
   "battle.thinking": "{enemy} joue…",
+  "battle.piece": "{who} : {mark}",
   "battle.gold": "{n} or",
   "battle.used": "Vous avez utilisé {technique}. Posez maintenant votre pièce.",
   "battle.struck.rotate": "{enemy} a tourné la grille {quadrant}",

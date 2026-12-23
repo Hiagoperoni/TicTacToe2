@@ -423,6 +423,7 @@
   "battle.turn": "आपकी बारी: नुक़सान पहुँचाने के लिए बोर्ड बंद करें",
   "battle.skip": "आगे बढ़ने के लिए बोर्ड छुएँ",
   "battle.thinking": "{enemy} की चाल जारी है…",
+  "battle.piece": "{who}: {mark}",
   "battle.gold": "{n} सोना",
   "battle.used": "आपने {technique} का इस्तेमाल किया। अब अपनी गोटी रखें।",
   "battle.struck.rotate": "{enemy} ने {quadrant} वाला बोर्ड घुमाया",
