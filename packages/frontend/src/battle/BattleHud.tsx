@@ -1,12 +1,13 @@
 /** Placar da luta (SPEC-014 I12): vidas, golpe anunciado, corrente e relíquias em ordem. */
 
-import type { BattleState, TechniqueUse } from '@ttt/shared/contracts';
-import { relicName, relicText } from '../i18n/names';
+import type { BattleState, StrikePlan } from '@ttt/shared/contracts';
+import { relicLines, relicName } from '../i18n/names';
 import type { EnemyPose, HeroPose, Sprite } from '../characters/types';
 import { HERO } from '../characters/hero';
 import { PixelSprite } from '../characters/PixelSprite';
 import { useT } from '../i18n/use-i18n';
 import { Gold } from '../run/Gold';
+import { ItemIcon } from '../items/ItemIcon';
 import { Icon } from '../ui/icons';
 import type { HitFrame } from './sequence';
 import { Tip } from './Tip';
@@ -19,7 +20,7 @@ export interface BossBarProps {
   readonly sprite: Sprite<EnemyPose>;
   readonly pose: EnemyPose;
   /** O que o golpe anunciado faria agora. */
-  readonly plan: TechniqueUse | null;
+  readonly plan: StrikePlan | null;
   /** Vida exibida e número do tabuleiro à mostra: seguem a animação, não o motor. */
   readonly life: number;
   readonly boardNumber: number;
@@ -72,8 +73,11 @@ export interface PlayerBarProps {
 export function PlayerBar({ battle, pose, frame, lost, stolen }: PlayerBarProps) {
   const t = useT();
   /** Quem está agindo na conta agora: a relíquia (ou a corrente) acende. */
-  const acting = frame === null || frame.landed ? null : frame.hit.steps[frame.shown - 1]!.source;
-  const { playerLife, config, chain, relics } = battle;
+  const { playerLife, config, chain, relics, shield } = battle;
+  const steps = frame === null || frame.landed ? [] : frame.hit.steps.slice(0, frame.shown).map((s) => s.source);
+  const acting = steps[steps.length - 1] ?? null;
+  /** O acabamento age uma vez por relíquia, na ordem delas: acende a da vez. */
+  const polishing = relics.filter((r) => r.finish === acting)[steps.filter((s) => s === acting).length - 1]?.id;
   return (
     <div className="me">
       <PixelSprite sprite={HERO} pose={pose} className="me__face" />
@@ -96,9 +100,11 @@ export function PlayerBar({ battle, pose, frame, lost, stolen }: PlayerBarProps)
         <span className="me__relics" data-testid="relics">
           {relics.length === 0 ? <span className="me__empty">{t('battle.noRelics')}</span> : null}
           {relics.map((relic) => (
-            <Tip key={relic.id} title={relicName(t, relic)} lines={[relicText(t, relic), t('battle.relicAlways')]}>
-              <button type="button" className={acting === relic.id ? 'is-acting' : undefined} data-testid={`my-${relic.id}`}>
-                {relicName(t, relic)}
+            <Tip key={relic.id} title={relicName(t, relic)} lines={[...relicLines(t, relic), t('battle.relicAlways')]}>
+              <button type="button" className={acting === relic.id || polishing === relic.id ? 'is-acting' : undefined} aria-label={relicName(t, relic)} data-testid={`my-${relic.id}`}>
+                <ItemIcon id={relic.id} finish={relic.finish} />
+                {relic.level > 1 ? <i className="me__level" aria-hidden="true">{'I'.repeat(relic.level)}</i> : null}
+                {relic.id === 'fita' ? <i className="me__shield" data-testid="shield" aria-hidden="true">{shield}</i> : null}
               </button>
             </Tip>
           ))}

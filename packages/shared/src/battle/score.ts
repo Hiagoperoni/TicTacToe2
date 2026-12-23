@@ -1,10 +1,10 @@
 /**
  * Conta do dano (SPEC-014 §2.2–2.3): base → corrente → Velha → técnica afiada → relíquias da
- * esquerda para a direita. Cada passo que muda a conta é registrado para a tela explicar o dano.
+ * esquerda para a direita, cada uma com o seu acabamento → Apontador → repetição (Professora). Cada passo que muda a conta é registrado para a tela explicar o dano.
  */
 
-import type { BattleConfig, HitKind, OwnedRelic, RelicId, ScoredHit, ScoreStep } from '../contracts/battle';
-import { COFRINHO_STEP, RELIC_LEVELS, SHARP_MULT } from './config';
+import type { BattleConfig, FinishId, HitKind, OwnedRelic, RelicId, ScoredHit, ScoreStep } from '../contracts/battle';
+import { COFRINHO_STEP, FINISHES, RELIC_LEVELS, SHARP_MULT } from './config';
 
 export interface HitContext {
   readonly kind: HitKind;
@@ -25,6 +25,16 @@ export interface HitContext {
   readonly purse: number;
   /** Fechou no turno em que usou uma técnica afiada. */
   readonly sharp: boolean;
+  /** Fechou do mesmo jeito que no golpe anterior. */
+  readonly repeated: boolean;
+  /** Primeiro quadrante fechado na luta. */
+  readonly first: boolean;
+  /** Casas vazias no quadrante que fechou. */
+  readonly empties: number;
+  /** Quadrantes do jogador fechados neste tabuleiro, com o deste golpe. */
+  readonly closed: number;
+  /** Técnicas já usadas na luta. */
+  readonly spent: number;
 }
 
 interface Tally {
@@ -50,6 +60,20 @@ const RELICS: Readonly<Record<RelicId, Effect>> = {
   cofrinho: (t, c, n) => ({ ...t, mult: t.mult + Math.floor(c.purse / COFRINHO_STEP) * n }),
   borracha: (t) => t, // age no empate: ver `tieHit`
   ultimafolha: (t, c, n) => (c.lifeLeft === 1 ? { ...t, mult: t.mult * n } : t),
+  regua: (t, c, n) => (c.kind === 'straight' ? { ...t, force: t.force + n } : t),
+  lupa: (t, c, n) => ({ ...t, force: t.force + c.empties * n }),
+  fita: (t) => t, // segura dano: ver o motor
+  bilhete: (t) => t, // rende ouro: ver a run
+  elastico: (t, c, n) => ({ ...t, mult: t.mult + c.spent * n }),
+  carimbo: (t, c, n) => (c.repeated ? { ...t, mult: t.mult + n } : t),
+  grampeador: (t, c, n) => (c.board !== null && c.closed >= 2 ? { ...t, mult: t.mult + n } : t),
+};
+
+const POLISH: Readonly<Record<FinishId, (t: Tally) => Tally>> = {
+  verniz: (t) => ({ ...t, force: t.force + FINISHES.verniz }),
+  purpurina: (t) => ({ ...t, mult: t.mult + FINISHES.purpurina }),
+  folhadeouro: (t) => t,
+  vegetal: (t) => t,
 };
 
 export function scoreHit(ctx: HitContext, relics: readonly OwnedRelic[], config: BattleConfig): ScoredHit {
@@ -63,7 +87,13 @@ export function scoreHit(ctx: HitContext, relics: readonly OwnedRelic[], config:
   if (config.chainMult) step('chain', { ...tally, mult: tally.mult + ctx.links });
   step('velha', { ...tally, mult: tally.mult + ctx.velha * config.velha.mult });
   if (ctx.sharp && ctx.kind !== 'execution') step('sharp', { ...tally, mult: tally.mult + SHARP_MULT });
-  for (const { id, level } of relics) step(id, RELICS[id](tally, ctx, RELIC_LEVELS[id][level]));
+  for (const { id, level, finish } of relics) {
+    step(id, RELICS[id](tally, ctx, RELIC_LEVELS[id][level]));
+    if (finish !== undefined) step(finish, POLISH[finish](tally));
+  }
+  if (ctx.first && ctx.kind !== 'execution') step('apontador', { ...tally, mult: tally.mult * config.boons.firstHit });
+  // Força para cima: a conta continua em números inteiros.
+  if (ctx.repeated && ctx.kind !== 'execution') step('repeat', { ...tally, force: Math.ceil(tally.force / config.repeatDivisor) });
   return { kind: ctx.kind, board: ctx.board, steps, damage: tally.force * tally.mult };
 }
 

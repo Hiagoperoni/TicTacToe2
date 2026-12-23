@@ -1,6 +1,7 @@
 /** Os inimigos da campanha, em 24×24 (SPEC-017 §2.5). */
 
 import { palette } from './palette';
+import { RIVAL_SPRITES } from './enemies-2';
 import type { EnemyPose, Sprite } from './types';
 
 const aprendiz: Sprite<EnemyPose> = {
@@ -293,4 +294,4 @@ const espelho: Sprite<EnemyPose> = {
   },
 };
 
-export const ENEMY_SPRITES = { aprendiz, moinho, agiota, apressado, espelho } as const;
+export const ENEMY_SPRITES = { aprendiz, moinho, agiota, apressado, espelho, ...RIVAL_SPRITES } as const;

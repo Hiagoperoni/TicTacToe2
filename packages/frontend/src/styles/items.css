@@ -1,0 +1,173 @@
+/* Itens da loja (SPEC-020 §2.6) e marcas dos inimigos novos (SPEC-019 §2.3). */
+
+.item-icon {
+  position: relative;
+  display: inline-block;
+  flex: none;
+  width: 32px;
+  height: 32px;
+  vertical-align: middle;
+}
+
+.item-icon > .pixel-sprite {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+/* O acabamento vira um selo no canto: 16 px é o desenho em tamanho real. */
+.item-icon > .item-icon__finish {
+  position: absolute;
+  inset-block-end: -5px;
+  inset-inline-end: -7px;
+  width: 16px;
+  height: 16px;
+}
+
+.item-icon--vegetal > .pixel-sprite:first-child {
+  opacity: 0.6;
+}
+
+/* ——— Loja ——— */
+
+.shop-card__head {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.shop-card__head > span:last-child {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+/* Cinco cartas lado a lado são estreitas: o nome vai para baixo do desenho. */
+@media (min-width: 481px) {
+  .shop-card__head {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 6px;
+  }
+}
+
+/* No celular são duas colunas: a quinta carta ocupa a linha inteira. */
+@media (max-width: 480px) {
+  .shop-card:last-child:nth-child(odd) {
+    grid-column: 1 / -1;
+    min-height: 0;
+  }
+}
+
+.shop-card .item-icon {
+  width: 48px;
+  height: 48px;
+}
+
+.shop-card--finish {
+  --kind: var(--px-pink);
+}
+
+.shop-card--supply {
+  --kind: var(--px-wood);
+}
+
+.shop-relic .item-icon {
+  width: 48px;
+  height: 48px;
+  align-self: center;
+  margin-bottom: 4px;
+}
+
+.shop-relic .item-icon__finish {
+  width: 24px;
+  height: 24px;
+}
+
+.shop-relic__actions [data-testid^='sell-'] {
+  flex: 1 0 100%;
+}
+
+/* ——— Luta ——— */
+
+.me__relics button {
+  display: grid;
+  place-items: center;
+  min-height: 36px;
+}
+
+.me__relics button i {
+  position: absolute;
+  padding: 1px 4px;
+  border-radius: 6px;
+  background: var(--bg-elevated);
+  box-shadow: 0 0 0 1px var(--line-micro);
+  color: var(--text-primary);
+  font-size: 11px;
+  font-style: normal;
+  font-weight: 800;
+  line-height: 1.1;
+}
+
+.me__level {
+  inset-block-start: -4px;
+  inset-inline-start: -4px;
+}
+
+.me__shield {
+  inset-block-end: -4px;
+  inset-inline-start: -4px;
+}
+
+.battle-help .item-icon {
+  width: 24px;
+  height: 24px;
+}
+
+.techniques .item-icon {
+  width: 24px;
+  height: 24px;
+}
+
+.techniques button {
+  column-gap: 6px;
+}
+
+/* ——— O que o inimigo vai fazer ——— */
+
+/* Traça: a peça marcada aparece com a borda mordida. */
+.ttt-cell[data-marked='true']::after {
+  content: '';
+  position: absolute;
+  inset: 4%;
+  border: 3px dotted var(--mark-o);
+  border-radius: 50%;
+  pointer-events: none;
+}
+
+.ttt-cell[data-marked='true'] .ttt-cell__glyph {
+  opacity: 0.65;
+}
+
+/* Carteiro e Autor: envelope ou borracha no canto do quadrante anunciado. */
+.ttt-quadrant__threat {
+  position: absolute;
+  z-index: 3;
+  top: 2px;
+  right: 2px;
+  width: clamp(22px, 26%, 36px);
+  aspect-ratio: 1;
+  pointer-events: none;
+}
+
+.ttt-quadrant__threat .pixel-sprite {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+.path__state--new {
+  padding: 2px 8px;
+  border-radius: var(--radius-sm);
+  background: var(--accent-active-soft);
+}

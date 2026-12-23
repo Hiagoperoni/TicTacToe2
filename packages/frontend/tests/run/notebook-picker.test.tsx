@@ -3,10 +3,11 @@ import { useState } from 'react';
 import { afterEach, describe, expect, it } from 'vitest';
 import { cleanup, fireEvent, render, screen } from '@testing-library/react';
 import type { Progress } from '@ttt/shared/contracts';
+import { progressEngine } from '@ttt/shared/progress';
 import { NotebookPicker, canStart, type Choice } from '../../src/run/NotebookPicker';
 
 afterEach(cleanup);
-const PROGRESS: Progress = { version: 1, pagesRead: 8, notebooks: { velho: { bestInk: 2, bestPage: 3 } } };
+const PROGRESS: Progress = { ...progressEngine.empty, pagesRead: 8, notebooks: { velho: { bestInk: 2, bestPage: 3 } } };
 const at = (id: string) => screen.getByTestId(id);
 
 function open(progress = PROGRESS) {

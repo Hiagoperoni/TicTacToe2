@@ -21,9 +21,9 @@ export function Reward({ settled, progress, gains, onShop }: RewardProps) {
   const enemy = runEngine.enemy(settled);
   const income = settled.lastIncome!;
   // O que sobrou da luta, depois do que o Agiota levou.
-  const kept = settled.gold - income.prize - income.flawless - income.interest;
+  const kept = settled.gold - income.prize - income.flawless - income.interest - income.items;
   const doubled = (ENEMIES[enemy].interestFactor ?? 1) > 1;
-  const rows = [[t('reward.prize'), income.prize], [t('reward.flawless'), income.flawless], [t(doubled ? 'reward.interestDouble' : 'reward.interest', { n: kept }), income.interest]] as const;
+  const rows = [[t('reward.prize'), income.prize], [t('reward.flawless'), income.flawless], [t(doubled ? 'reward.interestDouble' : 'reward.interest', { n: kept }), income.interest], ...(income.items > 0 ? [[t('reward.items'), income.items] as const] : [])] as const;
   return (
     <div className="reward" data-testid="reward">
       <Line text={t(`story.after.${enemy}`)} />

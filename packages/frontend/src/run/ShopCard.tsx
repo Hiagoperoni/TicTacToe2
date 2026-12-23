@@ -2,6 +2,7 @@
 
 import type { BuyCheck, ShopOffer } from '@ttt/shared/contracts';
 import { useT } from '../i18n/use-i18n';
+import { ItemIcon } from '../items/ItemIcon';
 import { cardText } from './card-text';
 
 export interface ShopCardProps {
@@ -28,8 +29,13 @@ export function ShopCardView({ offer, check, gold, uses, index, onBuy }: ShopCar
       disabled={check !== 'ok'}
       onClick={onBuy}
     >
-      <small className="shop-card__kind">{t(card.kind === 'sharpen' ? 'technique.sharp' : `shop.kind.${card.kind}`)}</small>
-      <strong>{name}</strong>
+      <span className="shop-card__head">
+        <ItemIcon id={card.id} />
+        <span>
+          <small className="shop-card__kind">{t(card.kind === 'sharpen' ? 'technique.sharp' : `shop.kind.${card.kind}`)}</small>
+          <strong>{name}</strong>
+        </span>
+      </span>
       {before !== undefined ? <s>{before}</s> : null}
       <span className="shop-card__text">{text}</span>
       <span className="shop-card__foot">

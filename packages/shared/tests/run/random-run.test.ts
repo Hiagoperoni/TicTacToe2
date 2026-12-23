@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { INKS, NOTEBOOK_IDS, RELIC_IDS, RunStateSchema, type RunState } from '@ttt/shared/contracts';
+import { ENEMY_IDS, INKS, NOTEBOOK_IDS, RELIC_IDS, RunStateSchema, type RunState } from '@ttt/shared/contracts';
 import { createRng } from '@ttt/shared/ai/rng';
 import { runEngine as engine } from '@ttt/shared/run';
 import { ended } from './helpers';
@@ -7,7 +7,7 @@ import { ended } from './helpers';
 /** As lutas em si já são sorteadas em battle/random-play; aqui varia a run em volta. */
 function randomRun(seed: number): RunState {
   const rng = createRng(seed);
-  const setup = { notebook: NOTEBOOK_IDS[rng.nextInt(NOTEBOOK_IDS.length)]!, ink: INKS[rng.nextInt(INKS.length)]!, relicPool: RELIC_IDS };
+  const setup = { notebook: NOTEBOOK_IDS[rng.nextInt(NOTEBOOK_IDS.length)]!, ink: INKS[rng.nextInt(INKS.length)]!, relicPool: RELIC_IDS, enemyPool: ENEMY_IDS };
   let run = engine.start(seed, setup);
   while (run.stage !== 'won' && run.stage !== 'lost') {
     if (run.stage === 'turn') {

@@ -1,15 +1,23 @@
 /** Run salva no aparelho (SPEC-015 §2.5, I9). Dado inválido ou de outra versão é ignorado. */
 
 import { RunStateSchema, type RunState } from '@ttt/shared/contracts';
+import { FIRST_ENEMIES } from '@ttt/shared/run';
 
 const KEY = 'ttt2:run:v1';
+
+/** A versão 3 (SPEC-018) só tinha o caminho original e nenhum material: segue de onde parou. */
+function upgrade(saved: unknown): unknown {
+  if (typeof saved !== 'object' || saved === null || !('version' in saved) || saved.version !== 3) return saved;
+  const lastIncome = 'lastIncome' in saved && typeof saved.lastIncome === 'object' && saved.lastIncome !== null ? { ...saved.lastIncome, items: 0 } : null;
+  return { ...saved, version: 4, path: FIRST_ENEMIES, enemyPool: FIRST_ENEMIES, supplies: [], lastIncome };
+}
 
 const isOver = ({ stage }: RunState): boolean => stage === 'won' || stage === 'lost';
 
 export function loadRun(): RunState | null {
   try {
     const raw = localStorage.getItem(KEY);
-    const parsed = raw === null ? null : RunStateSchema.safeParse(JSON.parse(raw));
+    const parsed = raw === null ? null : RunStateSchema.safeParse(upgrade(JSON.parse(raw)));
     if (parsed === null || !parsed.success) return null;
     return isOver(parsed.data) ? null : parsed.data;
   } catch {

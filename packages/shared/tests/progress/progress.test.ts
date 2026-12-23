@@ -1,10 +1,10 @@
 import { describe, expect, it } from 'vitest';
-import { ProgressSchema, type Ink, type NotebookId, type Progress, type RunState } from '@ttt/shared/contracts';
+import { ENEMY_IDS, ProgressSchema, type EnemyId, type Ink, type NotebookId, type Progress, type RunState } from '@ttt/shared/contracts';
 import { progressEngine as engine } from '@ttt/shared/progress';
 import { runEngine } from '@ttt/shared/run';
 import { ended } from '../run/helpers';
 
-const pages = (pagesRead: number, notebooks: Progress['notebooks'] = {}): Progress => ({ version: 1, pagesRead, notebooks });
+const pages = (pagesRead: number, notebooks: Progress['notebooks'] = {}): Progress => ({ version: 2, pagesRead, notebooks, beaten: [], met: [] });
 const names = (p: Progress) => engine.unlocked(p).map((u) => u.id);
 
 /** Acerta uma luta e registra. */
@@ -26,12 +26,12 @@ describe('SPEC-018 I6: páginas lidas', () => {
   });
   it('a escada da SPEC, do primeiro ao último', () => {
     expect([names(pages(2)), names(pages(3)), names(pages(6))]).toEqual([[], ['miolo'], ['miolo', 'receitas']]);
-    expect([names(pages(84)).length, names(pages(85)).length, engine.pending(pages(85))]).toEqual([11, 12, []]);
+    expect([names(pages(84)).length, names(pages(85)).length, engine.pending(pages(85))]).toEqual([14, 15, []]);
     expect(engine.pending(pages(4))[0]).toEqual({ unlock: { kind: 'notebook', id: 'receitas' }, missing: 2 });
   });
   it('a primeira vitória adianta um caderno; as relíquias não mudam', () => {
     const p = play(pages(4), 5);
-    expect([engine.notebooks(p), engine.relicPool(p).length]).toEqual([['velho', 'receitas'], 6]);
+    expect([engine.notebooks(p), engine.relicPool(p).length]).toEqual([['velho', 'receitas'], 10]);
     expect(engine.pending(p)[0]).toEqual({ unlock: { kind: 'notebook', id: 'contas' }, missing: 1 });
     expect(engine.notebooks(pages(60, p.notebooks))).toHaveLength(7);
   });
@@ -74,6 +74,40 @@ describe('SPEC-018 I8: juntar aparelhos', () => {
   });
   it('formato salvo: ida e volta; recusa o inválido', () => {
     expect(ProgressSchema.parse(JSON.parse(JSON.stringify(a)))).toEqual(a);
-    for (const bad of [null, {}, { ...a, version: 2 }, { ...a, pagesRead: -1 }, pages(1, { velho: { bestInk: 9 as Ink, bestPage: 0 } })]) expect(ProgressSchema.safeParse(bad).success).toBe(false);
+    for (const bad of [null, {}, { ...a, version: 3 }, { ...a, beaten: ['ninguem'] }, { ...a, pagesRead: -1 }, pages(1, { velho: { bestInk: 9 as Ink, bestPage: 0 } })]) expect(ProgressSchema.safeParse(bad).success).toBe(false);
+  });
+});
+
+describe('SPEC-019 I6: inimigos abertos', () => {
+  const beaten = (...ids: EnemyId[]): Progress => ({ ...engine.empty, beaten: ids });
+  const BASE = ['aprendiz', 'moinho', 'agiota', 'apressado', 'espelho'];
+
+  it('vencer o primeiro da luta abre o segundo, uma vez; perder não abre', () => {
+    expect([engine.enemies(engine.empty), engine.enemies(play(engine.empty, 2, 'velho', 1, 'lost'))]).toEqual([BASE, BASE]);
+    const once = play(engine.empty, 2);
+    expect([once.beaten, engine.enemies(once), names(once)]).toEqual([['moinho'], [...BASE, 'traca'], ['traca']]);
+    const twice = play(once, 2);
+    expect([twice.beaten, names(twice)]).toEqual([['moinho'], ['traca']]);
+    expect(engine.enemies(beaten('aprendiz'))).toEqual(BASE);
+  });
+
+  it('o recém-aberto deixa de ser novidade depois da primeira campanha com ele', () => {
+    const p = beaten('moinho', 'espelho');
+    expect(engine.fresh(p)).toEqual(['traca', 'autor']);
+    const run = runEngine.start(1, { enemyPool: engine.enemies(p), fresh: engine.fresh(p) });
+    expect(run.path).toEqual(['aprendiz', 'traca', 'agiota', 'apressado', 'autor']);
+    expect(engine.fresh(engine.begin(p, run))).toEqual([]);
+  });
+
+  it('juntar aparelhos soma os vencidos, sem depender da ordem', () => {
+    const [a, b] = [{ ...beaten('espelho', 'moinho'), met: ['traca'] as const }, beaten('agiota', 'moinho')];
+    expect(engine.merge(a, b)).toMatchObject({ beaten: ['moinho', 'agiota', 'espelho'], met: ['traca'] });
+    expect(engine.merge(b, a)).toEqual(engine.merge(a, b));
+    expect(engine.enemies(beaten(...ENEMY_IDS))).toEqual(ENEMY_IDS);
+  });
+
+  it('a versão 1 é convertida sem perder nada', () => {
+    const notebooks = { velho: { bestInk: 3, bestPage: 4 } };
+    expect(ProgressSchema.parse({ version: 1, pagesRead: 40, notebooks })).toEqual({ version: 2, pagesRead: 40, notebooks, beaten: [], met: [] });
   });
 });

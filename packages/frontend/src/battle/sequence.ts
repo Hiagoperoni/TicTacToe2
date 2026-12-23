@@ -38,7 +38,7 @@ export interface StepGain {
 }
 
 /** Relíquias que multiplicam em vez de somar. */
-const TIMES: ReadonlySet<ScoreStep['source']> = new Set(['cantoneira', 'miolo', 'ultimafolha']);
+const TIMES: ReadonlySet<ScoreStep['source']> = new Set(['cantoneira', 'miolo', 'ultimafolha', 'apontador']);
 
 export function gainOf(steps: readonly ScoreStep[], i: number): StepGain {
   const step = steps[i]!;

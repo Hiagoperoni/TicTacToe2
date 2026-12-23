@@ -1,6 +1,8 @@
 /** Run da campanha (SPEC-015 · SPEC-018): lutas em sequência, ouro, loja, cadernos e tintas. */
 
-export { ENEMIES, RUN_CONFIG } from './config';
+export { CAMPAIGN, ENEMIES, FINISH_PRICE, RELIC_PRICE, RUN_CONFIG, SUPPLY_PRICE } from './config';
 export { totalIncome } from './economy';
 export { enemyAt, pageOf } from './endless';
 export { FIRST_RELICS, runEngine } from './engine';
+export { SUPPLIES } from './items';
+export { FIRST_ENEMIES } from './path';

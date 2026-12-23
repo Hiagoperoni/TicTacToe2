@@ -5,6 +5,7 @@ import { quadrantName } from '../i18n/names';
 import type { Translate } from '../i18n/types';
 import { useT } from '../i18n/use-i18n';
 import { SHARP_MULT } from '@ttt/shared/battle';
+import { ItemIcon } from '../items/ItemIcon';
 import { Tip } from './Tip';
 
 export interface Picking {
@@ -58,6 +59,7 @@ export function TechniqueBar({ battle, owned, enabled, onChoose }: TechniqueBarP
             disabled={!enabled || uses === 0 || battle.techniqueUsedThisTurn}
             onClick={() => onChoose(id)}
           >
+            <ItemIcon id={id} />
             {t(`technique.${id}.name`)}
             <small>{uses > 0 ? t('technique.uses', { n: uses }) : t('technique.used')}</small>
           </button>

@@ -5,6 +5,7 @@
 
 import { z } from 'zod';
 import type { RelicId } from './battle';
+import { ENEMY_IDS, type EnemyId } from './enemies';
 import type { RunState } from './run';
 
 /** Na ordem em que se abrem. */
@@ -23,15 +24,20 @@ export interface NotebookRecord {
 }
 
 export interface Progress {
-  readonly version: 1;
+  readonly version: 2; // 2 desde a SPEC-019; a 1 é convertida ao ler
   /** Lutas vencidas em todas as runs. Nunca diminui. */
   readonly pagesRead: number;
   readonly notebooks: Readonly<Partial<Record<NotebookId, NotebookRecord>>>;
+  /** Inimigos já vencidos: vencer um abre o par dele. */
+  readonly beaten: readonly EnemyId[];
+  /** Inimigos que já estiveram no caminho de uma campanha. */
+  readonly met: readonly EnemyId[];
 }
 
 export type Unlock =
   | { readonly kind: 'relic'; readonly id: RelicId }
-  | { readonly kind: 'notebook'; readonly id: NotebookId };
+  | { readonly kind: 'notebook'; readonly id: NotebookId }
+  | { readonly kind: 'enemy'; readonly id: EnemyId };
 
 export interface UnlockStep {
   readonly unlock: Unlock;
@@ -47,6 +53,12 @@ export interface ProgressEngine {
   readonly pending: (progress: Progress) => readonly UnlockStep[];
   readonly relicPool: (progress: Progress) => readonly RelicId[];
   readonly notebooks: (progress: Progress) => readonly NotebookId[];
+  /** Inimigos que podem ser sorteados. */
+  readonly enemies: (progress: Progress) => readonly EnemyId[];
+  /** Abertos e ainda sem nenhuma campanha: vêm com certeza na próxima. */
+  readonly fresh: (progress: Progress) => readonly EnemyId[];
+  /** Chamado uma vez ao começar uma campanha. */
+  readonly begin: (progress: Progress, run: RunState) => Progress;
   /** Maior tinta disponível no caderno. */
   readonly topInk: (progress: Progress, notebook: NotebookId) => Ink;
   /** Chamado uma vez após cada `settle`; ignora o que não for uma luta recém-acertada. */
@@ -57,8 +69,14 @@ export interface ProgressEngine {
 
 const count = z.number().int().min(0);
 
-export const ProgressSchema: z.ZodType<Progress> = z.object({
-  version: z.literal(1),
+const base = {
   pagesRead: count,
   notebooks: z.partialRecord(z.enum(NOTEBOOK_IDS), z.object({ bestInk: z.union([z.literal(0), z.literal(INKS)]), bestPage: count })),
-});
+};
+const enemies = z.array(z.enum(ENEMY_IDS));
+
+/** Aceita também a versão 1 (SPEC-018), que não registrava inimigos. */
+export const ProgressSchema: z.ZodType<Progress> = z.union([
+  z.object({ version: z.literal(2), ...base, beaten: enemies, met: enemies }),
+  z.object({ version: z.literal(1), ...base }).transform((old) => ({ ...old, version: 2 as const, beaten: [], met: [] })),
+]);

@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import type { NotebookId, RunState } from '@ttt/shared/contracts';
 import { BATTLE_CONFIG, simpleLoadout } from '@ttt/shared/battle';
-import { ENEMIES, runEngine as engine } from '@ttt/shared/run';
+import { ENEMIES, FIRST_RELICS, runEngine as engine } from '@ttt/shared/run';
 import { ended, shopAfter } from './helpers';
 
 const start = (notebook: NotebookId) => engine.start(1, { notebook });
@@ -22,12 +22,12 @@ describe('SPEC-018 I1: cadernos', () => {
     expect(start('receitas').loadout).toEqual(simpleLoadout([], 1));
     expect(config('receitas')).toEqual({ ...VELHO, bossLife: 135 });
     const kinds = Array.from({ length: 60 }, (_, seed) => shopAfter(2, { notebook: 'receitas', loadout: simpleLoadout(['brasa'], 1) }, seed).offers.map((o) => o.card.kind)).flat();
-    expect(new Set(kinds)).toEqual(new Set(['relic', 'upgrade']));
+    expect(new Set(kinds)).toEqual(new Set(['relic', 'upgrade', 'finish', 'supply']));
   });
 
   it('Contas: juros até 10 e prêmio 1 menor', () => {
     const run: RunState = { ...start('contas'), fight: 2, gold: 80 };
-    expect(engine.settle(run, ended(run)).lastIncome).toEqual({ interest: 10, prize: 5, flawless: 2 });
+    expect(engine.settle(run, ended(run)).lastIncome).toEqual({ interest: 10, prize: 5, flawless: 2, items: 0 });
     expect([engine.interest({ ...run, gold: 27 }), engine.interest(run).toNext]).toEqual([{ now: 5, toNext: 3 }, null]);
     expect(config('contas')).toEqual(VELHO);
   });
@@ -58,7 +58,7 @@ describe('SPEC-018 I1: cadernos', () => {
 describe('SPEC-018 I9: relíquia fechada nunca aparece na loja', () => {
   it('só sorteia do que a run levou', () => {
     const relics = (patch: Partial<RunState>) => new Set(Array.from({ length: 60 }, (_, seed) => shopAfter(1, patch, seed).offers.flatMap((o) => (o.card.kind === 'relic' ? [o.card.id] : []))).flat());
-    expect(relics({})).toEqual(new Set(['esquadro', 'cantoneira', 'emboscada', 'brasa', 'cicatriz']));
+    expect(relics({})).toEqual(new Set(FIRST_RELICS));
     expect(relics({ relicPool: ['miolo', 'clipe'] })).toEqual(new Set(['miolo', 'clipe']));
   });
 });

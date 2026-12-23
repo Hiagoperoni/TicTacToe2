@@ -1,7 +1,7 @@
 /** Entrada da campanha (SPEC-015 §5.2 · SPEC-018 I2): escolha, lutas pela frente e próximo passo. */
 
 import { useState } from 'react';
-import { ENEMY_IDS, FIGHT_COUNT, type Progress, type RunState } from '@ttt/shared/contracts';
+import { FIGHT_COUNT, type Progress, type RunState } from '@ttt/shared/contracts';
 import { RUN_CONFIG, pageOf, runEngine as engine } from '@ttt/shared/run';
 import { progressEngine } from '@ttt/shared/progress';
 import { ENEMY_SPRITES } from '../characters/enemies';
@@ -13,11 +13,13 @@ import { Icon } from '../ui/icons';
 import { Gold } from './Gold';
 import { NotebookPicker, canStart, type Choice } from './NotebookPicker';
 import { PagesRead } from './PagesRead';
-import { lastNotebook } from './progress-storage';
+import { lastNotebook, setupOf } from './progress-storage';
 
 export interface RunPathProps {
   /** `null` = nenhuma run em curso. */
   readonly run: RunState | null;
+  /** Semente da próxima run: o caminho à mostra é o que ela terá. */
+  readonly seed: number;
   readonly progress: Progress;
   readonly onBack: () => void;
   readonly onGo: (choice: Choice) => void;
@@ -26,7 +28,7 @@ export interface RunPathProps {
   readonly onStory: () => void;
 }
 
-export function RunPath({ run, progress, onBack, onGo, onClose, onStory }: RunPathProps) {
+export function RunPath({ run, seed, progress, onBack, onGo, onClose, onStory }: RunPathProps) {
   const t = useT();
   const screen = useScreenFocus<HTMLElement>();
   const [sure, setSure] = useState(false);
@@ -35,12 +37,13 @@ export function RunPath({ run, progress, onBack, onGo, onClose, onStory }: RunPa
     return { notebook, ink: progressEngine.topInk(progress, notebook) };
   });
   // Sem run, o percurso mostra como ela seria com a escolha à vista.
-  const shown = run ?? engine.start(0, choice);
+  const shown = run ?? engine.start(seed, setupOf(progress, choice));
   const turning = shown.stage === 'turn';
   // Na loja e na virada, a luta da vez já foi vencida.
   const won = shown.fight - (shown.stage === 'fight' ? 1 : 0);
   const page = pageOf(won + 1);
-  const fights = page > 0 && !turning ? [won + 1] : ENEMY_IDS.map((_, i) => i + 1);
+  const fights = page > 0 && !turning ? [won + 1] : shown.path.map((_, i) => i + 1);
+  const fresh = progressEngine.fresh(progress);
   const rules = engine.rules(shown);
   const go = run === null ? t('run.start') : turning ? t('run.turn') : run.stage === 'shop' ? t('run.shop') : t('run.fight');
   const notes =
@@ -88,7 +91,7 @@ export function RunPath({ run, progress, onBack, onGo, onClose, onStory }: RunPa
                 <strong>{t(`enemy.${id}.name`)}</strong> <small>{t('run.life', { n: engine.battleConfig(at).bossLife })}</small>
                 <p>{t(`enemy.${id}.text`)}</p>
               </div>
-              {state === 'next' ? null : <span className="path__state">{t(`run.${state}`)}</span>}
+              {run === null && fresh.includes(id) ? <span className="path__state path__state--new">{t('run.new')}</span> : state === 'next' ? null : <span className="path__state">{t(`run.${state}`)}</span>}
             </li>
           );
         })}

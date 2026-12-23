@@ -2,6 +2,7 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { cleanup, fireEvent, render, screen } from '@testing-library/react';
 import { NOTEBOOK_IDS, RELIC_IDS, type Ink, type Progress, type RunState } from '@ttt/shared/contracts';
+import { progressEngine } from '@ttt/shared/progress';
 import { runEngine } from '@ttt/shared/run';
 import { RunEnd } from '../../src/run/RunEnd';
 
@@ -9,7 +10,7 @@ afterEach(cleanup);
 
 function view(patch: Partial<RunState>, progress: Partial<Progress>, ink: Ink | null = null) {
   const on = { onTurn: vi.fn(), onNewRun: vi.fn(), onHome: vi.fn() };
-  render(<RunEnd settled={{ ...runEngine.start(1), ...patch }} progress={{ version: 1, pagesRead: 0, notebooks: {}, ...progress }} ink={ink} {...on} />);
+  render(<RunEnd settled={{ ...runEngine.start(1), ...patch }} progress={{ ...progressEngine.empty, ...progress }} ink={ink} {...on} />);
   return on;
 }
 const text = (id: string) => screen.getByTestId(id).textContent;

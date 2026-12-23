@@ -22,6 +22,6 @@ export function fightGains(before: Progress, after: Progress, run: RunState | nu
 
 /** A run guarda o que estava aberto quando começou. */
 export function runGains(progress: Progress, settled: RunState, ink: Ink | null): Gains {
-  const old = new Set<string>([...settled.relicPool, ...settled.notebookPool]);
+  const old = new Set<string>([...settled.relicPool, ...settled.notebookPool, ...settled.enemyPool]);
   return { pages: settled.stage === 'lost' ? settled.fight - 1 : settled.fight, opened: engine.unlocked(progress).filter((u) => !old.has(u.id)), ink };
 }

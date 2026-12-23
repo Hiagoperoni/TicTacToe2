@@ -4,12 +4,16 @@ import { BATTLE_CONFIG, battleEngine as engine, simpleLoadout } from '@ttt/share
 import { createRng } from '@ttt/shared/ai/rng';
 import { applyMove, legalMoves, type Move } from '@ttt/shared/domain';
 
+/** Casas de um tabuleiro, com folga para o que a Traça e o Autor reabrem. */
+const MOVE_LIMIT = 1_500;
 const TECHNIQUE_CHANCE = 0.2;
 
 function randomFight(seed: number, check: (b: BattleState) => void, config: BattleConfig = BATTLE_CONFIG, onBoss?: (before: BattleState, move: Move, after: BattleState) => void): BattleState {
   const rng = createRng(seed);
   let b = engine.start(simpleLoadout(['brasa', 'cantoneira', 'cicatriz']), seed, config, seed % 12);
+  let turns = 0;
   while (b.status === 'fighting') {
+    if (++turns > MOVE_LIMIT) throw new Error(`luta sem fim na semente ${seed}`);
     if (b.game.player === 1 && rng.next() < TECHNIQUE_CHANCE) {
       const board = rng.nextInt(9);
       const use = ([{ id: 'invert', board }, { id: 'rotate', board }, { id: 'swap', a: board, b: rng.nextInt(9) }] as TechniqueUse[])[rng.nextInt(3)]!;
@@ -42,8 +46,8 @@ describe('SPEC-014 I9: lutas aleatórias', () => {
     expect([overlaps, negatives]).toEqual([0, 0]);
     expect(results).toEqual(new Set(['won', 'lost']));
   });
-  it.each<StrikeKind>(['rotate', 'invert', 'echo', 'rush'])('SPEC-017 I7: em 200 lutas, o golpe %s é o anunciado', (strike) => {
-    const config = { ...BATTLE_CONFIG, greed: { steal: 3, brokeDamage: 1 }, phases: BATTLE_CONFIG.phases.map((p) => ({ ...p, strike })) };
+  it.each<StrikeKind>(['rotate', 'invert', 'echo', 'rush', 'nibble', 'redirect', 'erase'])('SPEC-017 I7 · SPEC-019 I8: em 200 lutas, o golpe %s é o anunciado', (strike) => {
+    const config = { ...BATTLE_CONFIG, greed: { steal: 3, brokeDamage: 1 }, repeatDivisor: 2, phases: BATTLE_CONFIG.phases.map((p) => ({ ...p, strike })) };
     let strikes = 0;
     for (let seed = 1; seed <= 200; seed++) {
       const inRange = (b: BattleState) => {

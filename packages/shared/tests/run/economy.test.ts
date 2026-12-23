@@ -12,7 +12,7 @@ describe('SPEC-015 I3–I4: ouro e juros', () => {
   it('exemplo da SPEC: 11 guardados, sem perder vida (luta 2, prêmio 6)', () => {
     const run = at(2, 11);
     const next = engine.settle(run, ended(run));
-    expect([next.lastIncome, next.gold, next.stage]).toEqual([{ interest: 2, prize: 6, flawless: 2 }, 21, 'shop']);
+    expect([next.lastIncome, next.gold, next.stage]).toEqual([{ interest: 2, prize: 6, flawless: 2, items: 0 }, 21, 'shop']);
   });
 
   it('SPEC-017 I6: o Agiota paga juros em dobro, até 10, sobre o ouro que sobrou', () => {

@@ -18,18 +18,22 @@ const text = () => screen.getByTestId('reward').textContent;
 
 describe('SPEC-015 I10: renda', () => {
   it('mostra cada parcela e o saldo', () => {
-    const onShop = view({ gold: 21, lastIncome: { interest: 2, prize: 6, flawless: 2 } });
+    const onShop = view({ gold: 21, lastIncome: { interest: 2, prize: 6, flawless: 2, items: 0 } });
     expect(text()).toContain('Prêmio da vitória+6Sem perder vida+2Juros (11 guardados)+2Você tem agora21');
     fireEvent.click(screen.getByTestId('to-shop'));
     expect(screen.getByTestId('story-line').textContent).toContain('Ele girava');
     expect(onShop).toHaveBeenCalledTimes(1);
   });
   it('SPEC-017: contra o Agiota, juros em dobro sobre o que sobrou', () => {
-    view({ gold: 17, lastIncome: { interest: 2, prize: 7, flawless: 0 } }, 3);
+    view({ gold: 17, lastIncome: { interest: 2, prize: 7, flawless: 0, items: 0 } }, 3);
     expect(text()).toContain('Juros em dobro (8 guardados)+2');
   });
+  it('SPEC-020: o ouro das relíquias tem linha própria', () => {
+    view({ gold: 21, lastIncome: { interest: 2, prize: 6, flawless: 2, items: 3 } });
+    expect(text()).toContain('Juros (8 guardados)+2Relíquias+3Você tem agora21');
+  });
   it('SPEC-018: a página lida, o que abriu e o próximo', () => {
-    view({ gold: 8, lastIncome: { interest: 0, prize: 8, flawless: 0 } }, 1, { pages: 1, opened: [{ kind: 'relic', id: 'miolo' }], ink: null });
+    view({ gold: 8, lastIncome: { interest: 0, prize: 8, flawless: 0, items: 0 } }, 1, { pages: 1, opened: [{ kind: 'relic', id: 'miolo' }], ink: null });
     expect(text()).toContain('Páginas lidas+1Total: 3Abriu: MioloVale a partir da próxima campanha.Próximo: Caderno de Receitas · páginas que faltam: 3');
   });
 });
