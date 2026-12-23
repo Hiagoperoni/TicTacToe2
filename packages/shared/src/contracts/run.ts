@@ -7,7 +7,7 @@ import { z } from 'zod';
 import { RELIC_IDS, TECHNIQUE_IDS, type BattleConfig, type BattleLoadout, type BattleState, type RelicId, type TechniqueId } from './battle';
 
 /** Um inimigo por luta, na ordem. */
-export const ENEMY_IDS = ['aprendiz', 'sentinela', 'moinho', 'moinho2', 'espelho'] as const;
+export const ENEMY_IDS = ['aprendiz', 'moinho', 'agiota', 'apressado', 'espelho'] as const;
 export type EnemyId = (typeof ENEMY_IDS)[number];
 export const FIGHT_COUNT = ENEMY_IDS.length;
 
@@ -31,7 +31,7 @@ export interface Income {
 }
 
 export interface RunState {
-  readonly version: 1; // do salvamento
+  readonly version: 2; // do salvamento: 2 desde a SPEC-017, que trocou os inimigos
   readonly seed: number;
   readonly fight: number; // 1..FIGHT_COUNT
   readonly stage: 'fight' | 'shop' | 'won' | 'lost';
@@ -85,7 +85,7 @@ const card = z.discriminatedUnion('kind', [
 ]);
 
 export const RunStateSchema: z.ZodType<RunState> = z.object({
-  version: z.literal(1),
+  version: z.literal(2),
   seed: z.number().int(),
   fight: count.min(1).max(FIGHT_COUNT),
   stage: z.enum(['fight', 'shop', 'won', 'lost']),

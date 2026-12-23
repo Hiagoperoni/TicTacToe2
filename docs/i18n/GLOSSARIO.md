@@ -11,33 +11,37 @@ técnica ou inimigo, inclua a coluna aqui e o texto nas 20 línguas no mesmo PR.
 - **Mult** é o multiplicador: a palavra pode ser abreviada, mas sempre do mesmo jeito.
 - **Quadrante** é um dos 9 tabuleiros pequenos; **tabuleiro** é o conjunto dos 9.
 - **Dona Ana** (SPEC-017) não se traduz; em outra escrita, transcreve-se o som.
+- **O Campeão** e **o Bicho Ruim** (a figura do diabo) seguem sempre o termo de `story.intro.2` e `story.intro.3`.
+- As falas entre aspas sem autor são anotações do Campeão no caderno.
 - **Situação:** só o português foi escrito por falante nativo. As outras 19 estão em revisão;
   suaíli, hauçá e amárico são as primeiras a conferir.
 
 ## Luta
 
-| Língua | `battle.chain` |
-| :- | :- |
-| `pt-BR` | Corrente |
-| `en` | Chain |
-| `fr` | Chaîne |
-| `es` | Cadena |
-| `zh-Hans` | 连锁 |
-| `ko` | 연쇄 |
-| `ja` | 連鎖 |
-| `ru` | Цепь |
-| `sw` | Mnyororo |
-| `ha` | Sarƙa |
-| `am` | ሰንሰለት |
-| `ar` | السلسلة |
-| `fa` | زنجیره |
-| `tr` | Zincir |
-| `he` | שרשרת |
-| `de` | Kette |
-| `it` | Catena |
-| `hi` | कड़ी |
-| `id` | Rantai |
-| `vi` | Chuỗi |
+| Língua | `battle.chain` | `battle.velha` |
+| :- | :- | :- |
+| `pt-BR` | Corrente | Velha |
+| `en` | Chain | Cat's Game |
+| `fr` | Chaîne | Nulle |
+| `es` | Cadena | Tablas |
+| `zh-Hans` | 连锁 | 和棋 |
+| `ko` | 연쇄 | 무승부 |
+| `ja` | 連鎖 | 引き分け |
+| `ru` | Цепь | Ничья |
+| `sw` | Mnyororo | Sare |
+| `ha` | Sarƙa | Kunnen Doki |
+| `am` | ሰንሰለት | አቻ |
+| `ar` | السلسلة | التعادل |
+| `fa` | زنجیره | تساوی |
+| `tr` | Zincir | Berabere |
+| `he` | שרשרת | תיקו |
+| `de` | Kette | Remis |
+| `it` | Catena | Patta |
+| `hi` | कड़ी | बराबरी |
+| `id` | Rantai | Seri |
+| `vi` | Chuỗi | Hòa |
+
+"Deu Velha" é o empate do jogo da velha: use a palavra de empate da língua (em inglês, `Cat's Game`).
 
 ## Relíquias
 
@@ -91,25 +95,25 @@ técnica ou inimigo, inclua a coluna aqui e o texto nas 20 línguas no mesmo PR.
 
 ## Inimigos
 
-| Língua | `enemy.aprendiz.name` | `enemy.sentinela.name` | `enemy.moinho.name` | `enemy.moinho2.name` | `enemy.espelho.name` |
+| Língua | `enemy.aprendiz.name` | `enemy.moinho.name` | `enemy.agiota.name` | `enemy.apressado.name` | `enemy.espelho.name` |
 | :- | :- | :- | :- | :- | :- |
-| `pt-BR` | O Aprendiz | A Sentinela | O Moinho | O Moinho desperto | O Espelho |
-| `en` | The Apprentice | The Sentinel | The Mill | The Awakened Mill | The Mirror |
-| `fr` | L'Apprenti | La Sentinelle | Le Moulin | Le Moulin éveillé | Le Miroir |
-| `es` | El Aprendiz | La Centinela | El Molino | El Molino despierto | El Espejo |
-| `zh-Hans` | 学徒 | 哨兵 | 磨坊 | 觉醒的磨坊 | 镜子 |
-| `ko` | 견습생 | 파수꾼 | 풍차 | 깨어난 풍차 | 거울 |
-| `ja` | 見習い | 番人 | 風車 | 目覚めた風車 | 鏡 |
-| `ru` | Ученик | Страж | Мельница | Пробуждённая мельница | Зеркало |
-| `sw` | Mwanagenzi | Mlinzi | Kinu | Kinu Kilichoamka | Kioo |
-| `ha` | Mai Koyo | Mai Gadi | Injin Niƙa | Injin Niƙa da ya Farka | Madubi |
-| `am` | ተለማማጁ | ዘበኛው | ወፍጮው | የነቃው ወፍጮ | መስታወቱ |
-| `ar` | المتدرب | الحارس | الطاحونة | الطاحونة المستيقظة | المرآة |
-| `fa` | شاگرد | نگهبان | آسیاب | آسیاب بیدار | آینه |
-| `tr` | Çırak | Nöbetçi | Değirmen | Uyanmış Değirmen | Ayna |
-| `he` | השוליה | הזקיף | הטחנה | הטחנה שהתעוררה | המראה |
-| `de` | Der Lehrling | Der Wächter | Die Mühle | Die erwachte Mühle | Der Spiegel |
-| `it` | L'Apprendista | La Sentinella | Il Mulino | Il Mulino risvegliato | Lo Specchio |
-| `hi` | शागिर्द | पहरेदार | चक्की | जागी हुई चक्की | आईना |
-| `id` | Sang Murid | Sang Penjaga | Kincir | Kincir yang Bangkit | Cermin |
-| `vi` | Kẻ Học Việc | Lính Gác | Cối Xay | Cối Xay Thức Tỉnh | Tấm Gương |
+| `pt-BR` | O Aprendiz | O Moinho | O Agiota | O Apressado | O Espelho |
+| `en` | The Apprentice | The Mill | The Loan Shark | The Rusher | The Mirror |
+| `fr` | L'Apprenti | Le Moulin | L'Usurier | Le Pressé | Le Miroir |
+| `es` | El Aprendiz | El Molino | El Usurero | El Apurado | El Espejo |
+| `zh-Hans` | 学徒 | 磨坊 | 高利贷者 | 急性子 | 镜子 |
+| `ko` | 견습생 | 풍차 | 고리대금업자 | 성급한 자 | 거울 |
+| `ja` | 見習い | 風車 | 高利貸し | せっかち | 鏡 |
+| `ru` | Ученик | Мельница | Ростовщик | Торопыга | Зеркало |
+| `sw` | Mwanagenzi | Kinu | Mla Riba | Bw. Haraka | Kioo |
+| `ha` | Mai Koyo | Injin Niƙa | Mai Riba | Mai Sauri | Madubi |
+| `am` | ተለማማጁ | ወፍጮው | አራጣ አበዳሪው | ችኩሉ | መስታወቱ |
+| `ar` | المتدرب | الطاحونة | المرابي | المستعجل | المرآة |
+| `fa` | شاگرد | آسیاب | رباخوار | عجول | آینه |
+| `tr` | Çırak | Değirmen | Tefeci | Aceleci | Ayna |
+| `he` | השוליה | הטחנה | המלווה בריבית | הנמהר | המראה |
+| `de` | Der Lehrling | Die Mühle | Der Wucherer | Der Eilige | Der Spiegel |
+| `it` | L'Apprendista | Il Mulino | L'Usuraio | Il Frettoloso | Lo Specchio |
+| `hi` | शागिर्द | चक्की | सूदखोर | जल्दबाज़ | आईना |
+| `id` | Sang Murid | Kincir | Sang Rentenir | Si Buru-Buru | Cermin |
+| `vi` | Kẻ Học Việc | Cối Xay | Kẻ Cho Vay | Kẻ Vội Vàng | Tấm Gương |

@@ -29,6 +29,9 @@ function report(buyer: Buyer, rs: readonly RunReport[]): void {
     const passed = reached.filter((r) => r.won || r.fight > fight);
     console.log(`luta ${fight}: vitória ${pct(passed.length, reached.length)} de ${reached.length} | lances ${median(reached.map((r) => r.moves[fight - 1]!))}`);
   }
+  const wins = rs.flatMap((r) => r.velha.wins);
+  const all = (pick: (r: RunReport) => number): number => rs.reduce((t, r) => t + pick(r), 0);
+  console.log(`Velha: em ${pct(wins.filter(Boolean).length, wins.length)} das lutas vencidas | ${pct(all((r) => r.velha.damage), all((r) => r.velha.total))} do dano`);
   console.log(`maior golpe: mediana ${median(rs.map((r) => r.best))}, máximo ${Math.max(...rs.map((r) => r.best))}`);
 }
 

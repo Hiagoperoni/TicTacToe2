@@ -307,3 +307,15 @@
 .battle-help > * {
   flex: none;
 }
+
+/* ——— Deu Velha: a casa bloqueada pisca ——— */
+
+.battle__board[data-velha='true'] .ttt-cell--last {
+  animation: velha-block 640ms var(--ease-pop);
+}
+
+@keyframes velha-block {
+  50% {
+    background: var(--accent-preview);
+  }
+}

@@ -4,7 +4,7 @@ import { runEngine } from '@ttt/shared/run';
 
 /** Luta da vez já encerrada, com a vida pedida. */
 export function ended(run: RunState, status: 'won' | 'lost' = 'won', playerLife = 4): BattleState {
-  return { ...battleEngine.start(run.loadout, runEngine.battleSeed(run), runEngine.battleConfig(run)), status, playerLife };
+  return { ...battleEngine.start(run.loadout, runEngine.battleSeed(run), runEngine.battleConfig(run), run.gold), status, playerLife };
 }
 
 /** Loja depois da luta `fight`, com ouro e poderes à escolha. */

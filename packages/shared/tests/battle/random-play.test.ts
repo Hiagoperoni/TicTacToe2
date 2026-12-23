@@ -1,14 +1,14 @@
 import { describe, expect, it } from 'vitest';
-import type { BattleState, TechniqueUse } from '@ttt/shared/contracts';
-import { battleEngine as engine, simpleLoadout } from '@ttt/shared/battle';
+import type { BattleConfig, BattleState, StrikeKind, TechniqueUse } from '@ttt/shared/contracts';
+import { BATTLE_CONFIG, battleEngine as engine, simpleLoadout } from '@ttt/shared/battle';
 import { createRng } from '@ttt/shared/ai/rng';
-import { legalMoves } from '@ttt/shared/domain';
+import { applyMove, legalMoves, type Move } from '@ttt/shared/domain';
 
 const TECHNIQUE_CHANCE = 0.2;
 
-function randomFight(seed: number, check: (b: BattleState) => void): BattleState {
+function randomFight(seed: number, check: (b: BattleState) => void, config: BattleConfig = BATTLE_CONFIG, onBoss?: (before: BattleState, move: Move, after: BattleState) => void): BattleState {
   const rng = createRng(seed);
-  let b = engine.start(simpleLoadout(['brasa', 'cantoneira', 'cicatriz']), seed);
+  let b = engine.start(simpleLoadout(['brasa', 'cantoneira', 'cicatriz']), seed, config, seed % 12);
   while (b.status === 'fighting') {
     if (b.game.player === 1 && rng.next() < TECHNIQUE_CHANCE) {
       const board = rng.nextInt(9);
@@ -19,7 +19,9 @@ function randomFight(seed: number, check: (b: BattleState) => void): BattleState
     }
     const moves = legalMoves(b.game);
     const move = moves[rng.nextInt(moves.length)]!;
+    const before = b;
     b = b.game.player === 1 ? engine.playMove(b, move) : engine.bossMove(b, move);
+    if (before.game.player === 2) onBoss?.(before, move, b);
     check(b);
   }
   return b;
@@ -40,6 +42,24 @@ describe('SPEC-014 I9: lutas aleatórias', () => {
     expect([overlaps, negatives]).toEqual([0, 0]);
     expect(results).toEqual(new Set(['won', 'lost']));
   });
+  it.each<StrikeKind>(['rotate', 'invert', 'echo', 'rush'])('SPEC-017 I7: em 200 lutas, o golpe %s é o anunciado', (strike) => {
+    const config = { ...BATTLE_CONFIG, greed: { steal: 3, brokeDamage: 1 }, phases: BATTLE_CONFIG.phases.map((p) => ({ ...p, strike })) };
+    let strikes = 0;
+    for (let seed = 1; seed <= 200; seed++) {
+      const inRange = (b: BattleState) => {
+        if (b.purse < 0 || b.velha < 0 || b.velha > config.velha.max) throw new Error(`fora do limite na semente ${seed}`);
+      };
+      randomFight(seed, inRange, config, (before, move, after) => {
+        const event = after.events.find((e) => e.type === 'strike');
+        if (event?.type !== 'strike') return;
+        strikes++;
+        // O plano visto com o lance do chefe já na mesa.
+        expect(event.use).toEqual(engine.strikePlan({ ...before, game: applyMove(before.game, move) }));
+      });
+    }
+    expect(strikes).toBeGreaterThan(200);
+  });
+
   it('mesma sequência, mesmo resultado', () => {
     expect(randomFight(7, () => undefined)).toEqual(randomFight(7, () => undefined));
   });

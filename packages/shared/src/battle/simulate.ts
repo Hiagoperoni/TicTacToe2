@@ -14,6 +14,8 @@ export type SimPolicy = 'classic' | 'combo';
 
 export interface SimOptions {
   readonly config?: BattleConfig;
+  /** Ouro levado para a luta. */
+  readonly purse?: number;
   /** Iterações do jogador simulado por lance. */
   readonly playerIterations: number;
   /** Teto do chefe por nível: imita o que o relógio permite no jogo real. */
@@ -37,6 +39,9 @@ export interface FightReport {
   /** Maior golpe. */
   readonly best: number;
   readonly executionDamage: number;
+  /** Dano que não existiria sem a Velha. */
+  readonly velhaDamage: number;
+  readonly velhaGained: number;
   /** Quantas vezes cada passo entrou numa conta. */
   readonly sources: Readonly<Partial<Record<ScoreStep['source'], number>>>;
 }
@@ -58,11 +63,13 @@ function techniqueTargets(b: BattleState): TechniqueUse[] {
   return uses.filter((use) => engine.canUse(b, use));
 }
 
-/** Lance de maior dano imediato; `gain` 0 quando nenhum machuca o chefe. */
+/** Lance de maior dano imediato; sem dano, o que mais junta Velha. `gain` 0: nenhum serve. */
 function bestMove(b: BattleState): { readonly gain: number; readonly move: Move | null } {
   let best: { gain: number; move: Move | null } = { gain: 0, move: null };
   for (const move of legalMoves(b.game)) {
-    const gain = b.bossLife - engine.playMove(b, move).bossLife;
+    const after = engine.playMove(b, move);
+    // Bloquear vale menos que qualquer golpe, mas mais que um lance qualquer.
+    const gain = b.bossLife - after.bossLife || (after.velha - b.velha) / 10;
     if (gain > best.gain) best = { gain, move };
   }
   return best;
@@ -81,18 +88,26 @@ function comboPlan(b: BattleState): Plan {
   return best;
 }
 
+/** Quanto do dano veio do Mult da Velha, na proporção em que ela aumentou a conta. */
+function velhaShare(steps: readonly ScoreStep[], damage: number): number {
+  const at = steps.findIndex((s) => s.source === 'velha');
+  return at < 1 ? 0 : damage * (1 - steps[at - 1]!.mult / steps[at]!.mult);
+}
+
 export function simulateFight(loadout: BattleLoadout, policy: SimPolicy, seed: number, options: SimOptions = SIM_DEFAULTS): FightReport {
-  let b = engine.start(loadout, seed, options.config ?? BATTLE_CONFIG);
+  let b = engine.start(loadout, seed, options.config ?? BATTLE_CONFIG, options.purse);
   let ply = 0;
-  const tally = { playerMoves: 0, closures: 0, chained: 0, executions: 0, damage: 0, best: 0, executionDamage: 0 };
+  const tally = { playerMoves: 0, closures: 0, chained: 0, executions: 0, damage: 0, best: 0, executionDamage: 0, velhaDamage: 0, velhaGained: 0 };
   const sources: Partial<Record<ScoreStep['source'], number>> = {};
 
   const note = (next: BattleState): BattleState => {
     for (const event of next.events) {
+      if (event.type === 'velha') tally.velhaGained += event.gained;
       if (event.type !== 'bossHit') continue;
       const { hit } = event;
       tally.damage += hit.damage;
       tally.best = Math.max(tally.best, hit.damage);
+      tally.velhaDamage += velhaShare(hit.steps, hit.damage);
       if (hit.kind === 'execution') {
         tally.executions++;
         tally.executionDamage += hit.damage;
