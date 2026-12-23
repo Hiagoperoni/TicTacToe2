@@ -94,6 +94,8 @@ describe('SPEC-016 I8: só com teclado', () => {
     const run = runEngine.start(1);
     saveRun(run);
     render(<App ai={new FakeAi()} />);
+    tabTo('open-classic');
+    press('Enter');
     tabTo('start-game');
     press('Enter');
     const cells = document.querySelectorAll('.ttt-cell');

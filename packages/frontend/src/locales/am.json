@@ -1,4 +1,5 @@
 {
+  "app.name": "The Last Cross",
   "common.back": "ተመለስ",
   "common.menu": "ምናሌ",
   "common.close": "ዝጋ",
@@ -62,6 +63,8 @@
   "home.dark": "ጨለማ",
   "home.light": "ብሩህ",
   "home.skins": "መልኮች/ገጽታዎች",
+  "home.tagline": "የዶና አና ደብተር",
+  "home.classic": "ክላሲክ ጨዋታ",
   "home.subtitle": "እያንዳንዱ እርምጃህ ተቃዋሚውን ወደ ቀጣዩ ሰሌዳ ይልካል።",
   "home.mode": "የጨዋታ ዓይነት",
   "home.vsAi": "ከAI ጋር",
@@ -216,7 +219,6 @@
   "puzzles.solution": "መፍትሔውን እይ",
   "puzzles.next": "ቀጣይ እንቆቅልሽ",
   "puzzles.train": "ተለማመድ",
-  "puzzles.play": "ተጫወት",
   "puzzles.progress": "{done}/{total} ተፈትተዋል",
   "puzzles.streak": {
     "one": "ተከታታይ፦ {n} ቀን",

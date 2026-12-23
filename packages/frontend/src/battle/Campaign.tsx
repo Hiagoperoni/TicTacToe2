@@ -1,4 +1,4 @@
-/** Entrada da campanha (SPEC-014 A4 · SPEC-015 A3): cartão da Home, rota e camada da run. */
+/** Entrada da campanha (SPEC-014 A4 · SPEC-015 A3): ação principal da entrada, rota e camada da run. */
 
 import { useCallback, useState } from 'react';
 import { FIGHT_COUNT, type AiPort, type HapticEvent, type HapticsPort, type MobileInputMode } from '@ttt/shared/contracts';
@@ -38,12 +38,9 @@ export function CampaignCard({ onOpen }: { readonly onOpen: () => void }) {
   const text =
     saved === null ? t('run.text', { n: FIGHT_COUNT }) : saved.stage === 'turn' ? t('run.won') : pageOf(next) > 0 ? t('run.pageSaved', { n: pageOf(next), gold: saved.gold }) : saved.stage === 'shop' ? t('run.inShop', { fight: next, gold: saved.gold }) : t('run.saved', { fight: saved.fight, total: FIGHT_COUNT, gold: saved.gold });
   return (
-    <button type="button" className="daily-card campaign-card" data-testid="campaign-card" onClick={onOpen}>
-      <span className="daily-card__text">
-        <strong>{t('run.title')}</strong>
-      </span>
-      <span className="daily-card__meta">{text}</span>
-      <span className="daily-card__cta">{saved === null ? t('run.fight') : t('run.resume')}</span>
+    <button type="button" className="menu-item menu-item--gold" data-testid="campaign-card" onClick={onOpen}>
+      <strong className="menu-item__title">{saved === null ? t('run.title') : t('run.resume')}</strong>
+      <span className="menu-item__meta">{text}</span>
     </button>
   );
 }

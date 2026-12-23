@@ -1,4 +1,5 @@
 {
+  "app.name": "The Last Cross",
   "common.back": "वापस",
   "common.menu": "मेन्यू",
   "common.close": "बंद करें",
@@ -62,6 +63,8 @@
   "home.dark": "गहरी",
   "home.light": "हल्की",
   "home.skins": "स्किन/थीम",
+  "home.tagline": "दोना आना की कॉपी",
+  "home.classic": "क्लासिक खेल",
   "home.subtitle": "आपकी हर चाल विरोधी को अगले बोर्ड में भेजती है।",
   "home.mode": "खेल का तरीका",
   "home.vsAi": "AI के ख़िलाफ़",
@@ -216,7 +219,6 @@
   "puzzles.solution": "हल देखें",
   "puzzles.next": "अगली पहेली",
   "puzzles.train": "अभ्यास करें",
-  "puzzles.play": "खेलें",
   "puzzles.progress": "{done}/{total} हल हुईं",
   "puzzles.streak": {
     "one": "लगातार: {n} दिन",

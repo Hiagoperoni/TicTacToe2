@@ -1,0 +1,142 @@
+/** O sótão de Dona Ana (SPEC-022 §2.3): parede, janela, estante, mesa e abajur. */
+
+import type { Color } from './palette';
+import { Surface, type Lamp } from './surface';
+
+export type Light = 'day' | 'night';
+
+/** Sorteio fixo: o mesmo tamanho dá sempre o mesmo desenho. */
+function sequence(seed: number): () => number {
+  let state = seed;
+  return () => (state = (state * 16807) % 2147483647) / 2147483647;
+}
+
+interface Tones {
+  readonly wall: Color;
+  readonly seam: Color;
+  readonly knot: Color;
+  readonly desk: Color;
+  readonly groove: Color;
+}
+const TONES: Readonly<Record<Light, Tones>> = {
+  night: { wall: 'night5', seam: 'night3', knot: 'night4', desk: 'wood2', groove: 'brown' },
+  day: { wall: 'paper2', seam: 'paper3', knot: 'paper3', desk: 'wood', groove: 'wood2' },
+};
+
+function room(s: Surface, desk: number, { wall, seam, knot, desk: top, groove }: Tones): void {
+  const random = sequence(77);
+  const upTo = (n: number) => Math.floor(random() * n);
+  s.rect(0, 0, s.width, desk, wall);
+  for (let x = 0; x < s.width; x += 26) {
+    s.rect(x, 0, 1, desk, seam);
+    for (let k = 0; k < 5; k++) s.rect(x + 4 + upTo(14), upTo(desk), 3 + upTo(6), 1, knot);
+  }
+  s.rect(0, desk, s.width, s.height - desk, top);
+  s.rect(0, desk, s.width, 2, top === 'wood' ? 'paper1' : 'wood');
+  s.rect(0, desk + 2, s.width, 1, groove);
+  for (let y = desk + 18; y < s.height; y += 22) s.rect(0, y, s.width, 1, groove);
+  for (let k = 0; k < (s.width * (s.height - desk)) / 520; k++) s.rect(upTo(s.width), desk + 4 + upTo(s.height - desk), 5 + upTo(12), 1, groove);
+}
+
+function beam(s: Surface, from: number, to: number, low: number): void {
+  const step = Math.sign(to - from);
+  const length = Math.abs(to - from);
+  for (let i = 0; i <= length; i++) {
+    const x = from + step * i;
+    const y = Math.round(low - ((low + 8) * i) / length);
+    s.rect(x, y, 1, 11, 'brown');
+    s.rect(x, y, 1, 1, 'wood2');
+    s.rect(x, y + 9, 1, 2, 'brown3');
+  }
+}
+
+function roundWindow(s: Surface, cx: number, cy: number, r: number, light: Light): void {
+  const night = light === 'night';
+  for (let j = -r - 3; j <= r + 3; j++) {
+    for (let i = -r - 3; i <= r + 3; i++) {
+      const d = Math.hypot(i, j);
+      if (d < r) s.dot(cx + i, cy + j, night ? (j < -r / 4 ? 'navy2' : 'navy') : j < -r / 4 ? 'sky2' : 'sky');
+      else if (d < r + 3) s.dot(cx + i, cy + j, i + j < 0 ? 'wood2' : 'brown2');
+    }
+  }
+  for (let j = -7; j <= 7; j++) {
+    for (let i = -7; i <= 7; i++) {
+      const disc = Math.hypot(i, j) < 6.5;
+      if (disc && (!night || Math.hypot(i - 4, j + 2) > 5.5)) s.dot(cx - 3 + i, cy - 3 + j, 'glow');
+    }
+  }
+  if (night) for (const [x, y] of [[9, -9], [12, 3], [-12, 6], [2, 11]] as const) s.dot(cx + x, cy + y, 'white');
+  s.rect(cx - r, cy, r * 2, 1, 'brown2');
+  s.rect(cx, cy - r, 1, r * 2, 'brown2');
+}
+
+const BOOKS: readonly (readonly [Color, number, number])[] = [
+  ['red2', 12, 34], ['green', 13, 30], ['navy', 12, 36], ['gold', 13, 31], ['lilac2', 12, 33], ['night3', 12, 29], ['night3', 12, 34],
+];
+
+function shelf(s: Surface, x: number, y: number, books: number): void {
+  let at = x + 8;
+  for (const [color, width, height] of BOOKS.slice(0, books)) {
+    s.rect(at, y - height, width, height, color);
+    s.rect(at, y - height, 1, height, 'wood');
+    s.rect(at + width - 1, y - height, 1, height, 'brown3');
+    s.rect(at + 2, y - height + 4, width - 4, 3, 'paper1');
+    s.rect(at + 2, y - 5, width - 4, 1, 'gold');
+    at += width;
+  }
+  s.rect(x, y, at - x + 8, 3, 'wood2');
+  s.rect(x, y, at - x + 8, 1, 'wood');
+  s.rect(x, y + 3, at - x + 8, 2, 'brown3');
+}
+
+function lamp(s: Surface, x: number, y: number, height: number, on: boolean): void {
+  s.rect(x - 11, y + height - 4, 24, 4, 'green2');
+  s.rect(x - 9, y + height - 5, 20, 1, 'green');
+  s.rect(x, y + 12, 3, height - 16, 'gold2');
+  s.rect(x, y + 12, 1, height - 16, 'gold');
+  for (let j = 0; j < 14; j++) {
+    const half = 8 + j;
+    s.rect(x + 1 - half, y + j, half * 2 + 1, 1, j === 13 ? 'green2' : 'green');
+    s.rect(x + 3 - half, y + j, 3, 1, 'sky2');
+    s.rect(x + half - 3, y + j, 4, 1, 'green2');
+  }
+  s.rect(x - 14, y + 14, 31, 2, on ? 'glow' : 'silver2');
+  if (on) s.rect(x - 5, y + 16, 13, 2, 'white');
+}
+
+function cup(s: Surface, x: number, y: number): void {
+  s.rect(x, y, 14, 11, 'silver');
+  s.rect(x + 10, y, 4, 11, 'silver2');
+  s.rect(x + 1, y, 12, 2, 'brown');
+  s.rect(x + 14, y + 2, 4, 1, 'silver2');
+  s.rect(x + 17, y + 2, 1, 6, 'silver2');
+  s.rect(x + 14, y + 7, 4, 1, 'silver2');
+  s.rect(x - 2, y + 11, 20, 2, 'silver2');
+}
+
+export function drawAttic(width: number, height: number, light: Light): Surface {
+  const s = new Surface(width, height);
+  const wide = width >= 300;
+  const middle = Math.floor(width / 2);
+  const desk = wide ? Math.floor(height * 0.45) : Math.min(100, Math.floor(height * 0.26));
+  const lampX = wide ? Math.max(24, middle - 190) : 30;
+  const lampY = wide ? desk - 52 : Math.max(4, desk - 66);
+  const pane = wide ? { x: Math.min(width - 32, middle + 150), y: 42, r: 24 } : { x: width - 38, y: 46, r: 18 };
+  room(s, desk, TONES[light]);
+  beam(s, 0, Math.round(width * 0.3), wide ? 70 : 44);
+  beam(s, width - 1, Math.round(width * 0.7), wide ? 70 : 44);
+  roundWindow(s, pane.x, pane.y, pane.r, light);
+  shelf(s, wide ? middle - 80 : 58, wide ? 50 : 66, wide ? 7 : 4);
+  if (wide) cup(s, Math.max(14, lampX - 14), height - 48);
+  const lampHeight = wide ? 66 : 62;
+  lamp(s, lampX, lampY, lampHeight, light === 'night');
+  const glow: Lamp = { x: lampX + 20, y: lampY + 60, radius: wide ? 230 : 200 };
+  if (light === 'night') {
+    s.shade([glow, { x: pane.x, y: pane.y, radius: pane.r * 2.2 }], 3.5);
+    // A lâmpada é a própria luz: volta por cima da sombra.
+    lamp(s, lampX, lampY, lampHeight, true);
+  } else {
+    s.shade([{ x: pane.x, y: pane.y + 40, radius: width * 1.2 }], 1);
+  }
+  return s;
+}
