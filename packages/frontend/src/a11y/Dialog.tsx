@@ -10,10 +10,11 @@ export interface DialogProps {
   /** Sem ela, a janela só fecha pelos próprios botões. */
   readonly onClose?: () => void;
   readonly outcome?: string;
+  readonly className?: string;
   readonly children: ReactNode;
 }
 
-export function Dialog({ labelledBy, testId, onClose, outcome, children }: DialogProps) {
+export function Dialog({ labelledBy, testId, onClose, outcome, className, children }: DialogProps) {
   const root = useRef<HTMLDivElement>(null);
   // Lido no primeiro desenho, antes de um `autoFocus` de dentro mudar o foco.
   const [opener] = useState(() => document.activeElement);
@@ -48,7 +49,7 @@ export function Dialog({ labelledBy, testId, onClose, outcome, children }: Dialo
   }, [opener]);
 
   return (
-    <div ref={root} className="modal-backdrop px-ui" role="dialog" aria-modal="true" aria-labelledby={labelledBy} tabIndex={-1} data-testid={testId} data-outcome={outcome}>
+    <div ref={root} className={`modal-backdrop px-ui${className === undefined ? '' : ` ${className}`}`} role="dialog" aria-modal="true" aria-labelledby={labelledBy} tabIndex={-1} data-testid={testId} data-outcome={outcome}>
       {children}
     </div>
   );

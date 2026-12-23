@@ -38,6 +38,8 @@ import { enemyPose, heroPose } from '../characters/poses';
 import { PixelSprite } from '../characters/PixelSprite';
 import { ENVELOPE } from '../items/envelope';
 import { ITEM_ART } from '../items/ItemIcon';
+import { Coach } from '../lessons/Coach';
+import { battleLessons } from '../lessons/lessons';
 import { foeAbout, foeName } from '../i18n/names';
 import { useT } from '../i18n/use-i18n';
 import { AtticScene } from '../pixel/AtticScene';
@@ -272,6 +274,7 @@ export function BattleScreen({ enemy, rank = 'boss', ink = 1, stageName, loadout
         )}
       </div>
 
+      <Coach moment={`${battle.boardNumber}-${battle.game.moveCount}`} limit={step === 0 ? 2 : 1} lessons={myTurn && !help && picking === null ? battleLessons(session) : []} style={colors} />
       {help ? <BattleHelp battle={battle} enemy={enemy} rank={rank} supplies={supplies} owned={owned} onClose={() => setHelp(false)} /> : null}
       <BattleDialog session={session} enemy={name} result={result} />
     </section>

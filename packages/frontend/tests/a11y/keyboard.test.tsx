@@ -4,6 +4,8 @@ import { act, cleanup, render, screen, waitFor } from '@testing-library/react';
 import { simpleLoadout } from '@ttt/shared/battle';
 import { runEngine } from '@ttt/shared/run';
 import { App } from '../../src/App';
+import { saveLessons } from '../../src/lessons/lesson-book';
+import { LESSON_IDS } from '../../src/lessons/lessons';
 import { FakeAi } from '../../src/mocks/fake-ai';
 import { loadRun, saveRun } from '../../src/run/run-storage';
 import { BattleScreen } from '../../src/screens/BattleScreen';
@@ -54,6 +56,7 @@ describe('SPEC-016 I8: só com teclado', () => {
   }, 60_000);
 
   it('uma compra, da Home até a próxima luta', () => {
+    saveLessons(LESSON_IDS); // as lições têm o próprio teste de teclado
     saveRun(shopping({ gold: 12, stalls: ['novelty'], offers: [offer({ kind: 'relic', id: 'brasa' }, 5)] }));
     render(<App locked={[]} ai={new FakeAi()} />);
     tabTo('campaign-card');
