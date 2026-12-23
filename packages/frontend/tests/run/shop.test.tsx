@@ -53,7 +53,7 @@ describe('SPEC-015 I10–I11: loja', () => {
     expect(at('shop-relics').textContent).toMatch(/Brasa.*Esquadro/);
     fireEvent.click(at('reroll'));
     expect([at('gold').textContent, at('reroll').textContent, screen.getAllByTestId(/^offer-/).length]).toEqual(['7', 'Trocar cartas · 2', 4]);
-    expect(at('shop').textContent).toContain('Próxima luta: O Moinho');
+    expect(at('shop').textContent).toContain('Próxima luta: O Agiota');
   });
 
   it('na última loja avisa que guardar não rende', () => {

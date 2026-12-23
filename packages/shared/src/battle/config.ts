@@ -15,6 +15,8 @@ export const BATTLE_CONFIG: BattleConfig = {
     double: { force: 60, mult: 3 },
     execution: { force: 100, mult: 3 },
   },
+  velha: { max: 3, mult: 1 },
+  greed: null,
   phases: [
     { strike: 'invert', strikeEvery: 4, difficulty: 'casual' },
     { strike: 'invert', strikeEvery: 3, difficulty: 'competitivo' },

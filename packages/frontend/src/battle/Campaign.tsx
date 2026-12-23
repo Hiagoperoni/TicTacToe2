@@ -13,6 +13,8 @@ import { loadRun } from '../run/run-storage';
 import { Shop, type ShopFeedback } from '../run/Shop';
 import { useRun } from '../run/use-run';
 import { BattleScreen, type BattleFeedback } from '../screens/BattleScreen';
+import { Intro } from '../story/Intro';
+import { introSeen, markIntroSeen } from '../story/story-storage';
 import { randomSeed } from '../session/use-ai-port';
 
 export interface CampaignRoute {
@@ -73,6 +75,8 @@ export function CampaignLayer({ ai, inputMode, pace, synth, haptics, onClose }: 
   const { run, settled } = session;
   /** Fora do percurso: lutando ou na loja, conforme a run. */
   const [playing, setPlaying] = useState(false);
+  /** Só antes da primeira campanha: quem retoma uma run vai direto ao jogo. */
+  const [intro, setIntro] = useState(() => run === null && !introSeen());
 
   const feedback = useCallback(
     (event: BattleFeedback | ShopFeedback) => {
@@ -88,12 +92,19 @@ export function CampaignLayer({ ai, inputMode, pace, synth, haptics, onClose }: 
     if (run === null) newRun();
     setPlaying(true);
   };
+  const endIntro = () => {
+    markIntroSeen();
+    setIntro(false);
+  };
   const toPath = () => setPlaying(false);
 
   return (
     <Layer className="puzzle-layer">
       {run === null || !playing ? (
-        <RunPath run={run} onBack={onClose} onGo={go} onAbandon={session.abandon} />
+        <>
+          <RunPath run={run} onBack={onClose} onGo={go} onAbandon={session.abandon} onStory={() => setIntro(true)} />
+          {intro ? <Intro onDone={endIntro} /> : null}
+        </>
       ) : run.stage === 'shop' ? (
         <Shop run={run} onAct={session.act} onBack={toPath} onFeedback={feedback} />
       ) : (

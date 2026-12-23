@@ -18,6 +18,8 @@ export interface RunReport {
   readonly moves: readonly number[];
   readonly interest: number;
   readonly best: number;
+  /** Dano vindo da Velha, dano total e, por luta vencida, se ela entrou em algum golpe. */
+  readonly velha: { readonly damage: number; readonly total: number; readonly wins: readonly boolean[] };
 }
 
 const LAST_SHOP = RUN_CONFIG.prizes.length;
@@ -43,8 +45,12 @@ export function simulateRun(buyer: Buyer, seed: number, options: SimOptions = SI
   const moves: number[] = [];
   let interest = 0;
   let best = 0;
+  const velha = { damage: 0, total: 0, wins: [] as boolean[] };
   while (run.stage === 'fight') {
-    const report = simulateFight(run.loadout, 'combo', engine.battleSeed(run), { ...options, config: engine.battleConfig(run) });
+    const report = simulateFight(run.loadout, 'combo', engine.battleSeed(run), { ...options, config: engine.battleConfig(run), purse: run.gold });
+    velha.damage += report.velhaDamage;
+    velha.total += report.damage;
+    if (report.won) velha.wins.push(report.velhaDamage > 0);
     moves.push(report.playerMoves);
     best = Math.max(best, report.best);
     run = engine.settle(run, report.end);
@@ -52,5 +58,5 @@ export function simulateRun(buyer: Buyer, seed: number, options: SimOptions = SI
     interest += run.lastIncome?.interest ?? 0;
     run = shopFor(run, buyer);
   }
-  return { won: run.stage === 'won', fight: run.fight, moves, interest, best };
+  return { won: run.stage === 'won', fight: run.fight, moves, interest, best, velha };
 }

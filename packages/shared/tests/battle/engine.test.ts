@@ -37,7 +37,7 @@ describe('SPEC-014 I1: tipo do fechamento', () => {
   it('quadrante empatado não machuca ninguém', () => {
     const start = fightAt({ x: { 4: TIED.x & ~1 }, o: { 4: TIED.o }, active: 4 });
     const b = engine.playMove(start, { board: 4, cell: 0 });
-    expect([b.game.macroTied, types(b), b.bossLife]).toEqual([1 << 4, [], start.bossLife]);
+    expect([b.game.macroTied, types(b), b.bossLife]).toEqual([1 << 4, ['velha'], start.bossLife]);
   });
 
   it('quadrante do chefe tira vida do jogador e não do chefe', () => {
@@ -122,7 +122,7 @@ describe('SPEC-014 I6–I7: fim da luta e tabuleiros', () => {
     expect(() => engine.playMove(b, { board: 0, cell: 5 })).toThrow(RangeError);
     expect(() => engine.bossMove(b, { board: 3, cell: 5 })).toThrow(RangeError);
     expect(engine.canUse(b, { id: 'swap', a: 0, b: 5 })).toBe(false);
-    expect(engine.strikeTarget(b)).toBeNull();
+    expect(engine.strikePlan(b)).toBeNull();
   });
 
   it('jogador a zero perde, com vida nunca negativa', () => {
@@ -145,12 +145,12 @@ describe('SPEC-014 I6–I7: fim da luta e tabuleiros', () => {
   };
 
   it('travamento sem linha não executa e abre o próximo', () => {
-    expect(types(locked())).toEqual(['nextBoard']);
+    expect(types(locked())).toEqual(['velha', 'nextBoard']);
   });
   it('fim do último tabuleiro com o chefe vivo é derrota', () => {
     const b = locked({ boardNumber: BATTLE_CONFIG.phases.length });
     expect(b).toMatchObject({ status: 'lost', lossReason: 'boards' });
-    expect(types(b)).toEqual(['ended']);
+    expect(types(b)).toEqual(['velha', 'ended']);
   });
   it('vida e usos de técnica passam para o próximo tabuleiro', () => {
     const techniques = { ...techniquesWith(0), rotate: { uses: 1, sharp: true } };
@@ -163,13 +163,13 @@ describe('SPEC-014 I8: golpe na luta', () => {
 
   it('conta regressiva, golpe no alvo anunciado e recomeço', () => {
     const waiting = engine.bossMove(at(2), { board: 7, cell: 5 });
-    expect([waiting.strikeIn, types(waiting), engine.strikeTarget(waiting)]).toEqual([1, [], 3]);
+    expect([waiting.strikeIn, types(waiting), engine.strikePlan(waiting)]).toEqual([1, [], { id: 'invert', board: 3 }]);
     const b = engine.bossMove(at(1), { board: 7, cell: 5 });
-    expect(b.events).toEqual([{ type: 'strike', kind: 'invert', board: 3 }]);
+    expect(b.events).toEqual([{ type: 'strike', kind: 'invert', use: { id: 'invert', board: 3 } }]);
     expect([b.game.x[3], b.game.o[3], b.strikeIn]).toEqual([0, mask(0, 4), BATTLE_CONFIG.phases[0]!.strikeEvery]);
   });
   it('falha sem alvo', () => {
-    expect(engine.bossMove(at(1, {}), { board: 7, cell: 5 }).events).toEqual([{ type: 'strike', kind: 'invert', board: null }]);
+    expect(engine.bossMove(at(1, {}), { board: 7, cell: 5 }).events).toEqual([{ type: 'strike', kind: 'invert', use: null }]);
   });
   it('não ocorre quando a peça do chefe encerra o tabuleiro', () => {
     const b = engine.bossMove(
@@ -190,15 +190,15 @@ describe('SPEC-015 I2 e I8: golpe por inimigo e técnica afiada', () => {
 
   it('sem golpe, nada é anunciado nem acontece', () => {
     const b = at('none', mask(0, 4));
-    expect(engine.strikeTarget(b)).toBeNull();
+    expect(engine.strikePlan(b)).toBeNull();
     expect(engine.bossMove(b, { board: 7, cell: 5 }).events).toEqual([]);
   });
   it('girar move as peças do alvo anunciado; sem efeito, falha', () => {
     const b = at('rotate', mask(0, 1));
-    expect(engine.strikeTarget(b)).toBe(3);
+    expect(engine.strikePlan(b)).toEqual({ id: 'rotate', board: 3 });
     const after = engine.bossMove(b, { board: 7, cell: 5 });
-    expect([after.events, after.game.x[3]]).toEqual([[{ type: 'strike', kind: 'rotate', board: 3 }], mask(2, 5)]);
-    expect(engine.bossMove(at('rotate', mask(4)), { board: 7, cell: 5 }).events).toEqual([{ type: 'strike', kind: 'rotate', board: null }]);
+    expect([after.events, after.game.x[3]]).toEqual([[{ type: 'strike', kind: 'rotate', use: { id: 'rotate', board: 3 } }], mask(2, 5)]);
+    expect(engine.bossMove(at('rotate', mask(4)), { board: 7, cell: 5 }).events).toEqual([{ type: 'strike', kind: 'rotate', use: null }]);
   });
   it('afiada vale só no turno do uso', () => {
     const techniques = { ...techniquesWith(1), rotate: { uses: 1, sharp: true } };

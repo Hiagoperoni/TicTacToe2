@@ -8,6 +8,7 @@ import { gainOf } from './sequence';
 export function stepName(t: Translate, step: ScoreStep, hit: ScoredHit): string {
   if (step.source === 'base') return t(`battle.kind.${hit.kind}`);
   if (step.source === 'sharp') return t('technique.sharp');
+  if (step.source === 'velha') return t('battle.velha');
   return step.source === 'chain' ? t('battle.chain') : t(`relic.${step.source}.name`);
 }
 

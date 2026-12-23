@@ -14,14 +14,14 @@ function settle(run: RunState, battle: BattleState): RunState {
   if (run.stage !== 'fight' || battle.status === 'fighting') throw new RangeError('a luta ainda não terminou');
   if (battle.status === 'lost') return { ...run, stage: 'lost' };
   if (run.fight === FIGHT_COUNT) return { ...run, stage: 'won', lastIncome: null };
-  const lastIncome = incomeOf(run.gold, run.fight, battle.playerLife === battle.config.playerLife);
-  const next: RunState = { ...run, stage: 'shop', gold: run.gold + totalIncome(lastIncome), lastIncome, rerolls: 0 };
+  const lastIncome = incomeOf(battle.purse, run.fight, battle.playerLife === battle.config.playerLife, ENEMIES[enemy(run)].interestFactor);
+  const next: RunState = { ...run, stage: 'shop', gold: battle.purse + totalIncome(lastIncome), lastIncome, rerolls: 0 };
   return { ...next, offers: drawOffers(next) };
 }
 
 export const runEngine: RunEngine = {
   start: (seed) => ({
-    version: 1,
+    version: 2,
     seed,
     fight: 1,
     stage: 'fight',
@@ -33,7 +33,10 @@ export const runEngine: RunEngine = {
     lastIncome: null,
   }),
   enemy,
-  battleConfig: (run) => ({ ...BATTLE_CONFIG, bossLife: ENEMIES[enemy(run)].life, phases: ENEMIES[enemy(run)].phases }),
+  battleConfig(run) {
+    const { life, phases, greed = null } = ENEMIES[enemy(run)];
+    return { ...BATTLE_CONFIG, bossLife: life, phases, greed };
+  },
   battleSeed: (run) => run.seed + run.fight * BATTLE_STRIDE,
   settle,
   canBuy,

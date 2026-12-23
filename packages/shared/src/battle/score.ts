@@ -1,6 +1,6 @@
 /**
- * Conta do dano (SPEC-014 §2.2–2.3): base → corrente → técnica afiada → relíquias da esquerda para a
- * direita. Cada passo que muda a conta é registrado para a tela explicar o dano.
+ * Conta do dano (SPEC-014 §2.2–2.3): base → corrente → Velha → técnica afiada → relíquias da
+ * esquerda para a direita. Cada passo que muda a conta é registrado para a tela explicar o dano.
  */
 
 import type { BattleConfig, HitKind, OwnedRelic, RelicId, ScoredHit, ScoreStep } from '../contracts/battle';
@@ -15,6 +15,8 @@ export interface HitContext {
   readonly ambush: boolean;
   /** Elos com bônus: fechamentos seguidos além do primeiro. */
   readonly links: number;
+  /** Velhas guardadas, todas gastas neste golpe. */
+  readonly velha: number;
   readonly lifeLost: number;
   /** Fechou no turno em que usou uma técnica afiada. */
   readonly sharp: boolean;
@@ -46,6 +48,7 @@ export function scoreHit(ctx: HitContext, relics: readonly OwnedRelic[], config:
     steps.push({ source, force: next.force, mult: next.mult });
   };
   step('chain', { ...tally, mult: tally.mult + ctx.links });
+  step('velha', { ...tally, mult: tally.mult + ctx.velha * config.velha.mult });
   if (ctx.sharp && ctx.kind !== 'execution') step('sharp', { ...tally, mult: tally.mult + SHARP_MULT });
   for (const { id, level } of relics) step(id, RELICS[id](tally, ctx, RELIC_LEVELS[id][level]));
   return { kind: ctx.kind, board: ctx.board, steps, damage: tally.force * tally.mult };

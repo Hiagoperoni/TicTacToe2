@@ -3,6 +3,8 @@
 import { useState } from 'react';
 import { ENEMY_IDS, FIGHT_COUNT, type RunState } from '@ttt/shared/contracts';
 import { ENEMIES, RUN_CONFIG } from '@ttt/shared/run';
+import { ENEMY_SPRITES } from '../characters/enemies';
+import { PixelSprite } from '../characters/PixelSprite';
 import { useT } from '../i18n/use-i18n';
 import { useScreenFocus } from '../a11y/focus';
 import { Icon } from '../ui/icons';
@@ -14,9 +16,10 @@ export interface RunPathProps {
   readonly onBack: () => void;
   readonly onGo: () => void;
   readonly onAbandon: () => void;
+  readonly onStory: () => void;
 }
 
-export function RunPath({ run, onBack, onGo, onAbandon }: RunPathProps) {
+export function RunPath({ run, onBack, onGo, onAbandon, onStory }: RunPathProps) {
   const t = useT();
   const screen = useScreenFocus<HTMLElement>();
   const [sure, setSure] = useState(false);
@@ -47,7 +50,10 @@ export function RunPath({ run, onBack, onGo, onAbandon }: RunPathProps) {
           const state = i < won ? 'done' : i === won ? 'now' : 'next';
           return (
             <li key={id} className={`path__step path__step--${state}`} data-testid={`path-${i + 1}`} aria-current={state === 'now' ? 'step' : undefined}>
-              <b className="path__number">{i + 1}</b>
+              <span className="path__who">
+                <PixelSprite sprite={ENEMY_SPRITES[id]} pose={state === 'done' ? 'hit' : 'idle'} />
+                <b className="path__number">{i + 1}</b>
+              </span>
               <div>
                 <strong>{t(`enemy.${id}.name`)}</strong> <small>{t('run.life', { n: ENEMIES[id].life })}</small>
                 <p>{t(`enemy.${id}.text`)}</p>
@@ -63,6 +69,7 @@ export function RunPath({ run, onBack, onGo, onAbandon }: RunPathProps) {
           <li key={rule}>{rule}</li>
         ))}
       </ul>
+      <button type="button" className="text-btn" data-testid="story-replay" onClick={onStory}>{t('story.replay')}</button>
 
       <div className="run-actions">
         {run !== null ? (

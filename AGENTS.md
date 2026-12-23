@@ -44,6 +44,8 @@ packages/frontend/    Presentation — roda no navegador
   src/worker/         Web Worker: estado → jogada (já existe)
   src/locales/        um JSON por língua; `pt-BR.json` é a fonte (SPEC-016)
   src/i18n/           escolha, formato e troca de língua
+  src/characters/     Dona Ana e inimigos em pixel art (SPEC-017)
+  src/story/          abertura e falas (SPEC-017)
   src/a11y/           diálogo, camada, foco e avisos para leitor de tela
   src/                UI React/Canvas (nascem na SPEC-003)
 packages/backend/     Infrastructure — Durable Objects (ADR-009) + Supabase
@@ -122,7 +124,7 @@ tsconfig.json         paths @ttt/shared/* · include de packages/*
 - [x] **Passo 10 — SPEC-014 protótipo de luta da campanha roguelike** (ADR-015) — portão de diversão aprovado
 - [x] **Passo 11 — SPEC-015 run de 5 lutas com loja, ouro e juros** — falta o dono jogar 3 runs (§7)
 - [x] **Passo 12 — SPEC-016 idiomas (20) e acessibilidade** (ADR-017) — falta revisão nativa das traduções e ouvir com leitor de tela real
-- [ ] **Passo 13 — SPEC-017 Dona Ana, "Deu Velha" e três chefes** (ADR-016) — aprovada, a construir
+- [x] **Passo 13 — SPEC-017 Dona Ana, "Deu Velha" e três chefes** (ADR-016) — falta o dono jogar 3 runs (§7)
 - [ ] **Passo 14 — SPEC-018 cadernos, tintas e páginas em branco** — aguardando aprovação do dono
 - [ ] Atos 2 e 3, fogueira e saco de peças — depois da SPEC-015
 - [ ] Pie Rule, relógio Fischer e variantes (bases 01/03/05)

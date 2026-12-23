@@ -9,10 +9,17 @@ describe('SPEC-015 I3–I4: ouro e juros', () => {
     expect(engine.interest(gold)).toEqual({ now, toNext });
   });
 
-  it('exemplo da SPEC: 11 guardados, luta 3 sem perder vida', () => {
-    const run = at(3, 11);
+  it('exemplo da SPEC: 11 guardados, sem perder vida (luta 2, prêmio 6)', () => {
+    const run = at(2, 11);
     const next = engine.settle(run, ended(run));
-    expect([next.lastIncome, next.gold, next.stage]).toEqual([{ interest: 2, prize: 7, flawless: 2 }, 22, 'shop']);
+    expect([next.lastIncome, next.gold, next.stage]).toEqual([{ interest: 2, prize: 6, flawless: 2 }, 21, 'shop']);
+  });
+
+  it('SPEC-017 I6: o Agiota paga juros em dobro, até 10, sobre o ouro que sobrou', () => {
+    const settle = (purse: number) => engine.settle(at(3, 30), { ...ended(at(3, 30)), purse });
+    expect([settle(12).lastIncome!.interest, settle(12).gold]).toEqual([4, 12 + 4 + 7 + 2]);
+    expect(settle(60).lastIncome!.interest).toBe(10);
+    expect(engine.settle(at(4, 60), ended(at(4, 60))).lastIncome!.interest).toBe(5);
   });
 
   it('perder vida tira só o bônus; os prêmios seguem a luta', () => {

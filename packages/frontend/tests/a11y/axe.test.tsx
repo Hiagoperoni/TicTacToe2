@@ -37,6 +37,8 @@ describe('SPEC-016 I11: estrutura acessível', () => {
     click('back-home');
     click('campaign-card');
     expect(await violations()).toEqual([]);
+    click('story-skip');
+    expect(await violations()).toEqual([]);
     click('path-go');
     expect(await violations()).toEqual([]);
     click('battle-help-open');

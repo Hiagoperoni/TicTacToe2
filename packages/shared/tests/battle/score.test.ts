@@ -4,7 +4,7 @@ import { BATTLE_CONFIG, simpleLoadout } from '@ttt/shared/battle';
 import { scoreHit, type HitContext } from '@ttt/shared/battle/score';
 
 const ctx = (patch: Partial<HitContext> = {}): HitContext => ({
-  kind: 'straight', board: 1, hasDiagonal: false, ambush: false, links: 0, lifeLost: 0, sharp: false, ...patch,
+  kind: 'straight', board: 1, hasDiagonal: false, ambush: false, links: 0, velha: 0, lifeLost: 0, sharp: false, ...patch,
 });
 const diagonal = { kind: 'diagonal', hasDiagonal: true } as const;
 const damage = (c: HitContext, relics: readonly RelicId[] = []): number => scoreHit(c, simpleLoadout(relics).relics, BATTLE_CONFIG).damage;
@@ -21,6 +21,8 @@ describe('SPEC-014 I2: conta Força × Mult', () => {
     ['Cicatriz com 2 perdidos', ctx({ lifeLost: 2 }), ['cicatriz'], 50],
     ['Execução com um elo', ctx({ kind: 'execution', board: null, links: 1 }), [], 400],
     ['Emboscada', ctx({ ambush: true }), ['emboscada'], 90],
+    ['duas Velhas na reta (SPEC-017)', ctx({ velha: 2 }), [], 90],
+    ['corrente e Velha somam antes da Cantoneira', ctx({ links: 1, velha: 1, board: 0 }), ['cantoneira'], 180],
     ['dupla com diagonal e Esquadro', ctx({ kind: 'double', hasDiagonal: true }), ['esquadro'], 420],
   ])('%s', (_name, c, relics, expected) => expect(damage(c, relics)).toBe(expected));
 

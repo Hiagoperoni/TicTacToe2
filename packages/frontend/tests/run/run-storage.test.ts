@@ -17,7 +17,7 @@ describe('SPEC-015 I9: salvamento', () => {
     saveRun({ ...runEngine.start(7), stage: 'lost' });
     expect(localStorage.getItem(KEY)).toBeNull();
   });
-  it.each(['', '{', 'null', '{"version":2}', JSON.stringify({ ...runEngine.start(1), gold: 'muito' })])('ignora dado inválido: %s', (raw) => {
+  it.each(['', '{', 'null', '{"version":2}', JSON.stringify({ ...runEngine.start(1), version: 1 }), JSON.stringify({ ...runEngine.start(1), gold: 'muito' })])('ignora dado inválido: %s', (raw) => {
     localStorage.setItem(KEY, raw);
     expect(loadRun()).toBeNull();
   });
