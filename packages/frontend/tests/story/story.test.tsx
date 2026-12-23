@@ -60,8 +60,9 @@ describe('SPEC-017 I9: falas', () => {
     open();
     click('story-skip');
     click('path-go');
-    expect(text('story-line')).toContain('Primeira página');
-    expect(text('announcer')).toContain('Primeira página');
+    click('path-go');
+    expect(text('story-line')).toContain('Um pingo de tinta');
+    expect(text('announcer')).toContain('Um pingo de tinta');
     fireEvent.click(document.querySelector('.battle .ttt-cell[data-playable="true"]')!);
     expect(screen.queryByTestId('story-line')).toBeNull();
   });

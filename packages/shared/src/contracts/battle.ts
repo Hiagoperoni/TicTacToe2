@@ -17,6 +17,13 @@ export type FinishId = (typeof FINISH_IDS)[number];
 export const TECHNIQUE_IDS = ['invert', 'rotate', 'swap'] as const;
 export type TechniqueId = (typeof TECHNIQUE_IDS)[number];
 
+/** Folhas de exercício: valem a run inteira, sem ocupar espaço (SPEC-023 §2.6). */
+export const SHEET_IDS = ['straight', 'diagonal', 'double', 'execution', 'velhaMult', 'velhaMax', 'chainMult', 'chainStart'] as const;
+export type SheetId = (typeof SHEET_IDS)[number];
+/** 0 = ainda não comprada. */
+export type SheetLevel = 0 | 1 | 2 | 3;
+export type Sheets = Readonly<Record<SheetId, SheetLevel>>;
+
 export type RelicLevel = 1 | 2 | 3;
 export interface OwnedRelic {
   readonly id: RelicId;
@@ -57,7 +64,7 @@ export type HitKind = 'straight' | 'diagonal' | 'double' | 'execution';
 
 /** Um passo da conta, para a tela animar de onde veio o dano. */
 export interface ScoreStep {
-  readonly source: 'base' | 'chain' | 'velha' | 'sharp' | 'apontador' | 'repeat' | RelicId | FinishId;
+  readonly source: 'base' | 'chain' | 'velha' | 'sharp' | 'apontador' | 'repeat' | RelicId | FinishId | SheetId;
   readonly force: number; // valores acumulados DEPOIS deste passo
   readonly mult: number;
 }
@@ -106,16 +113,24 @@ export interface Boons {
 }
 
 export interface BattleConfig {
+  /** Vida máxima. */
   readonly playerLife: number;
+  /** Vida com que se entra: o dano acumula dentro da ilha (SPEC-023 §2.4). */
+  readonly startLife: number;
   readonly bossLife: number;
   readonly relicSlots: number;
   /** Peças de cada lado sorteadas em cada quadrante no início de todo tabuleiro (0 a 2). */
   readonly openingPieces: number;
+  /** Quantos quadrantes da abertura têm uma peça a mais do jogador. */
+  readonly headStart: number;
   readonly quadrantDamage: number;
   readonly lineDamage: number;
   readonly base: Readonly<Record<HitKind, { readonly force: number; readonly mult: number }>>;
   /** `false`: fechar em turnos seguidos não dá Mult. */
   readonly chainMult: boolean;
+  /** Elos que já valem até o primeiro quadrante fechado na luta. */
+  readonly startChain: number;
+  readonly sheets: Sheets;
   /** "Deu Velha": quantas se guardam e quanto Mult cada uma dá. */
   readonly velha: { readonly max: number; readonly mult: number };
   readonly greed: Greed | null;

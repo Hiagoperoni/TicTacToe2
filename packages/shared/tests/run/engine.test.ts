@@ -1,43 +1,51 @@
 import { describe, expect, it } from 'vitest';
-import { RunStateSchema } from '@ttt/shared/contracts';
+import { RunStateSchema, type EnemyId } from '@ttt/shared/contracts';
 import { battleEngine, techniquesWith } from '@ttt/shared/battle';
-import { ENEMIES, runEngine as engine } from '@ttt/shared/run';
-import { ended, shopAfter } from './helpers';
+import { FOES, FIRST_ENEMIES, convertRun, isConsistent, pageOf, runEngine as engine, type RunFive } from '@ttt/shared/run';
+import { ended, placed, shopAt } from './helpers';
 
 describe('SPEC-015 I1: começo', () => {
-  it('sem ouro, sem poderes, na luta 1', () => {
+  it('sem poderes, no mapa, com o primeiro lacaio à frente', () => {
     const run = engine.start(9);
-    expect(run).toMatchObject({ fight: 1, stage: 'fight', gold: 3, loadout: { relics: [], techniques: techniquesWith(0) } });
-    expect(battleEngine.start(run.loadout, engine.battleSeed(run), engine.battleConfig(run))).toMatchObject({ bossLife: ENEMIES.aprendiz.life, status: 'fighting' });
+    expect(run).toMatchObject({ stage: 'map', gold: 3, life: 4, healed: false, place: { stage: 0, island: 0, trail: [], branch: null }, loadout: { relics: [], techniques: techniquesWith(0) } });
+    const fight = engine.choose(run, 0);
+    expect(battleEngine.start(fight.loadout, engine.battleSeed(fight), engine.battleConfig(fight))).toMatchObject({ bossLife: FOES.minion.life[0], status: 'fighting' });
   });
-});
-
-describe('SPEC-015 §2.1: percurso', () => {
-  it('cinco inimigos na ordem, cada luta com outra semente, e vitória no fim', () => {
-    let run = engine.start(3);
-    const seen: string[] = [];
-    const seeds = new Set<number>();
-    while (run.stage === 'fight') {
-      seen.push(engine.enemy(run));
-      seeds.add(engine.battleSeed(run));
-      run = engine.settle(run, ended(run));
-      if (run.stage === 'shop') run = engine.leaveShop(run);
-    }
-    expect([seen, seeds.size, run.stage]).toEqual([['aprendiz', 'moinho', 'agiota', 'apressado', 'espelho'], 5, 'turn']);
-  });
-
   it('perder encerra; luta em curso não acerta contas', () => {
-    const run = engine.start(1);
+    const run = engine.choose(engine.start(1), 0);
     expect(engine.settle(run, ended(run, 'lost', 0)).stage).toBe('lost');
     expect(() => engine.settle(run, { ...ended(run), status: 'fighting' })).toThrow(RangeError);
-    expect(() => engine.leaveShop(run)).toThrow(RangeError);
   });
 });
 
-describe('SPEC-015 I9: formato salvo', () => {
+describe('SPEC-023 I9: formato salvo', () => {
   it('ida e volta em JSON; recusa o que é inválido', () => {
-    const run = shopAfter(2, { spent: { brasa: 5 } });
+    const run = shopAt({ spent: { brasa: 5 } });
     expect(RunStateSchema.parse(JSON.parse(JSON.stringify(run)))).toEqual(run);
-    for (const bad of [null, {}, { ...run, version: 4 }, { ...run, gold: -1 }, { ...run, fight: 0 }, { ...run, ink: 7 }, { ...run, notebook: 'novo' }]) expect(RunStateSchema.safeParse(bad).success).toBe(false);
+    for (const bad of [null, {}, { ...run, version: 5 }, { ...run, gold: -1 }, { ...run, map: [] }, { ...run, ink: 7 }, { ...run, sheets: {} }, { ...run, notebook: 'novo' }]) expect(RunStateSchema.safeParse(bad).success).toBe(false);
+  });
+  it('lugar que não existe no mapa é percebido', () => {
+    const run = placed(engine.start(1), { stage: 1, step: 1 });
+    expect(isConsistent(run)).toBe(true);
+    const at = (place: object) => ({ ...run, place: { ...run.place, ...place } });
+    for (const bad of [at({ trail: [1] }), at({ trail: [0, 0, 0, 0, 0, 0, 0] }), at({ stage: 0, island: 1 }), at({ branch: null }), at({ island: null }), { ...run, stage: 'shop' as const }]) expect(isConsistent(bad)).toBe(false);
+  });
+
+  const five = (fight: number, stage = 'fight'): RunFive => {
+    const { map: _map, place: _place, life: _life, healed: _healed, sheets: _sheets, stalls: _stalls, ...rest } = shopAt({ gold: 33, supplies: ['cola'] });
+    return { ...rest, version: 5, path: FIRST_ENEMIES, fight, stage };
+  };
+  it('a versão 5 segue na etapa equivalente, com ouro e itens', () => {
+    const opened = (fight: number, stage?: string) => {
+      const run = RunStateSchema.parse(convertRun(five(fight, stage)));
+      expect(isConsistent(run)).toBe(true);
+      expect(run).toMatchObject({ gold: 33, supplies: ['cola'], life: 4, stage: stage === 'turn' ? 'turn' : 'map' });
+      return run;
+    };
+    expect([1, 2, 3, 4, 5].map((n) => opened(n).place.stage)).toEqual([0, 1, 1, 2, 2]);
+    expect([1, 3, 4].map((n) => opened(n, 'shop').place.stage)).toEqual([1, 2, 2]);
+    expect([opened(8), opened(5, 'shop')].map(pageOf)).toEqual([3, 1]);
+    expect(engine.enemy(opened(5, 'turn'))).toBe<EnemyId>('espelho');
+    expect(engine.view(opened(2)).choices).toHaveLength(2);
   });
 });

@@ -1,7 +1,7 @@
 /** "Como funciona" (SPEC-014 I18): a conta, as suas relíquias e as técnicas. */
 
-import type { BattleState, EnemyId, HitKind, SupplyId, TechniqueId } from '@ttt/shared/contracts';
-import { relicLines, relicName, supplyText } from '../i18n/names';
+import { SHEET_IDS, type BattleState, type EnemyId, type FoeRank, type HitKind, type SupplyId, type TechniqueId } from '@ttt/shared/contracts';
+import { foeAbout, foeName, relicLines, relicName, sheetName, sheetText, supplyText } from '../i18n/names';
 import { Dialog } from '../a11y/Dialog';
 import { ItemIcon } from '../items/ItemIcon';
 import { useT } from '../i18n/use-i18n';
@@ -9,21 +9,23 @@ import { useT } from '../i18n/use-i18n';
 export interface BattleHelpProps {
   readonly battle: BattleState;
   readonly enemy: EnemyId;
+  readonly rank: FoeRank;
   readonly supplies: readonly SupplyId[];
   /** Técnicas que o jogador tem, mesmo já usadas. */
   readonly owned: readonly TechniqueId[];
   readonly onClose: () => void;
 }
 
-export function BattleHelp({ battle, enemy, supplies, owned, onClose }: BattleHelpProps) {
+export function BattleHelp({ battle, enemy, rank, supplies, owned, onClose }: BattleHelpProps) {
   const t = useT();
+  const sheets = SHEET_IDS.filter((id) => battle.config.sheets[id] > 0);
   const base = (kind: HitKind) => `${battle.config.base[kind].force}×${battle.config.base[kind].mult}`;
   return (
     <Dialog labelledBy="battle-help-title" testId="battle-help" onClose={onClose}>
       <div className="modal-card battle-help">
         <h2 id="battle-help-title" className="modal-card__title">{t('help.title')}</h2>
-        <h3>{t(`enemy.${enemy}.name`)}</h3>
-        <p>{t(`enemy.${enemy}.text`)}</p>
+        <h3>{foeName(t, enemy, rank)}</h3>
+        {foeAbout(t, enemy, rank).map((line) => <p key={line}>{line}</p>)}
         <h3>{t('help.damage')}</h3>
         <p>{t('help.formula')}</p>
         <ul>
@@ -45,6 +47,16 @@ export function BattleHelp({ battle, enemy, supplies, owned, onClose }: BattleHe
               <li key={id}><ItemIcon id={id} /> <strong>{t(`supply.${id}.name`)}:</strong> {supplyText(t, id)}. {t('battle.supplyOnce')}</li>
             ))}
           </ul>
+        )}
+        {sheets.length === 0 ? null : (
+          <>
+            <h3>{t('shop.sheets')}</h3>
+            <ul data-testid="help-sheets">
+              {sheets.map((id) => (
+                <li key={id}><ItemIcon id={id} /> <strong>{sheetName(t, id, battle.config.sheets[id])}:</strong> {sheetText(t, id, battle.config.sheets[id])}</li>
+              ))}
+            </ul>
+          </>
         )}
         <h3>{t('help.techniques')}</h3>
         <ul>

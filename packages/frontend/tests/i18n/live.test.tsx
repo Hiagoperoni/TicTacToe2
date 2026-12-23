@@ -23,12 +23,13 @@ describe('SPEC-016 I6–I7: troca de língua', () => {
     render(<App ai={new FakeAi()} />);
     fireEvent.click(at('campaign-card'));
     fireEvent.click(at('path-go'));
+    fireEvent.click(at('path-go'));
     fireEvent.click(document.querySelector('.battle .ttt-cell[data-playable="true"]')!);
     await waitFor(() => expect(document.querySelectorAll('.battle [data-last-move="true"]')).toHaveLength(1));
     const glyphs = () => document.querySelectorAll('.battle .ttt-cell__glyph--played').length;
     const before = glyphs();
     await act(async () => void (await setLanguage('de')));
-    expect(at('battle-screen').textContent).toContain('Der Lehrling');
+    expect(at('battle-screen').textContent).toContain('Der Klecks');
     expect([glyphs(), html.lang, html.dir]).toEqual([before, 'de', 'ltr']);
   });
 
@@ -42,6 +43,7 @@ describe('SPEC-016 I6–I7: troca de língua', () => {
     expect(JSON.parse(localStorage.getItem('ttt2:prefs:v1')!).language).toBe('ar');
     fireEvent.click(at('close-settings'));
     fireEvent.click(at('campaign-card'));
+    fireEvent.click(at('path-go'));
     fireEvent.click(at('path-go'));
     expect(document.querySelector('.battle .ttt-board')!.getAttribute('dir')).toBe('ltr');
     fireEvent.click(at('battle-help-open'));

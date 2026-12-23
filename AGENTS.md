@@ -26,7 +26,7 @@ Regra: nenhuma task é entregue com `typecheck` ou testes vermelhos.
 AGENTS.md             regras gerais do projeto (este arquivo)
 docs/prd/PRD.md       requisitos de produto (v1.0.0, aprovado)
 docs/tdd/TDD.md       desenho técnico (v1.1.0, aprovado)
-docs/adr/             decisões estruturais (ADR-001..019; ADR-007 não adotado, revogado pelo 009)
+docs/adr/             decisões estruturais (ADR-001..020; ADR-007 não adotado, revogado pelo 009)
 docs/specs/           SPEC-XXX contratos ativos (fonte da verdade p/ dev)
 docs/specs/base/      referências de produto de onde nascem as SPECs
 
@@ -36,11 +36,11 @@ packages/shared/      Domínio + Application — ZERO dependências externas
   src/notation/       DAN, UTTT-FEN, PGN-UTTT, replay e link (SPEC-009)
   src/puzzles/        solver exato, pacote minerado e desafio do dia (SPEC-010)
   src/battle/         luta contra chefe: dano, relíquias, técnicas (SPEC-014)
-  src/run/            campanha: 5 lutas, ouro, juros, loja, itens, cadernos e tintas (SPEC-015, SPEC-018, SPEC-020, SPEC-021)
+  src/run/            campanha: mapa em ilhas, ouro, juros, lojas, folhas, cadernos e tintas (SPEC-015, SPEC-018, SPEC-020, SPEC-021, SPEC-023)
   src/progress/       páginas lidas, o que se abre e união entre aparelhos (SPEC-018)
   src/contracts/      tipos/Zod compartilhados (criados por SPECs)
   tests/              espelho de src/: domain/ e ai/
-  scripts/            benchmark
+  scripts/            benchmark e simuladores de equilíbrio (simulate-map, -items, -notebooks)
 packages/frontend/    Presentation — roda no navegador
   src/worker/         Web Worker: estado → jogada (já existe)
   src/locales/        um JSON por língua; `pt-BR.json` é a fonte (SPEC-016)
@@ -135,7 +135,7 @@ tsconfig.json         paths @ttt/shared/* · include de packages/*
 - [x] **Passo 17 — SPEC-021 quatro tintas com prêmio, cadernos mais ricos e materiais à mostra na luta** — falta o dono jogar
 - [ ] **Passo 18 — SPEC-022 identidade em pixel art e ritmo** (ADR-019) — etapas 1 a 4 (entrada, nome "The Last Cross"/"O Último X", luta, percurso, loja e história) prontas; faltam 5 a 7
 - [ ] Atos 2 e 3, fogueira e saco de peças — depois da SPEC-015
-- [ ] Mapa da campanha em ilhas, com lacaios, minibosses e lojas variadas — depois da SPEC-022; anotado em `docs/specs/base/09-ideias-para-depois.md` §3
+- [x] **Passo 19 — SPEC-023 mapa em ilhas, lacaios e lojas variadas** (ADR-020) — falta o dono jogar 3 runs (§7)
 - [ ] Controle de combo forte demais na loja — depois do mapa; anotado no mesmo arquivo, §4
 - [ ] Depois do jogo pronto: 3 DLCs (a 1ª, Elementos) e modo impossível contra IA — só anotado em `docs/specs/base/09-ideias-para-depois.md`
 - [ ] Pie Rule, relógio Fischer e variantes (bases 01/03/05)

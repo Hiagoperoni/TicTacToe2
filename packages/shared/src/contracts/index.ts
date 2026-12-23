@@ -38,7 +38,7 @@ export { MATCH_TERMINATIONS, MatchTerminationSchema, endingFromOnline } from './
 export type { MatchEnding, MatchKind, MatchMeta, MatchRecord, MatchTermination } from './match-record';
 export { PUZZLE_LEVELS, isPuzzleLevel } from './puzzle';
 export type { Puzzle, PuzzleLevel, PuzzleRunState, PuzzleRunStatus } from './puzzle';
-export { FINISH_IDS, RELIC_IDS, TECHNIQUE_IDS } from './battle';
+export { FINISH_IDS, RELIC_IDS, SHEET_IDS, TECHNIQUE_IDS } from './battle';
 export type {
   BattleConfig,
   BattleLoadout,
@@ -54,14 +54,17 @@ export type {
   RelicId,
   RelicLevel,
   ScoredHit,
+  SheetId, SheetLevel, Sheets,
   ScoreStep,
   StrikeKind, StrikePlan,
   TechniqueId,
   TechniqueUse,
   Techniques,
 } from './battle';
-export { RunStateSchema, SUPPLY_IDS } from './run';
-export type { BuyCheck, Income, InterestInfo, RunEngine, RunRules, RunSetup, StartOptions, RunState, ShopCard, ShopOffer, SupplyId } from './run';
+export { RunStateSchema } from './run';
+export { SUPPLY_IDS } from './supplies';
+export type { SupplyId } from './supplies';
+export type { BuyCheck, Income, InterestInfo, RunEngine, RunRules, RunSetup, StartOptions, RunState, ShopCard, ShopOffer } from './run';
 export { INKS, INK_FROM_SIX, NOTEBOOK_IDS, ProgressSchema } from './progress';
 export type { Ink, NotebookId, NotebookRecord, Progress, ProgressEngine, Unlock, UnlockStep } from './progress';
 export type { AiRequest, AiResponse, AiPort } from './ai-worker';
@@ -89,5 +92,7 @@ export type {
 } from './preferences';
 export type { HapticEvent, HapticsPort } from './feedback';
 export { createLocalSession } from '../session/local-session';
-export { ENEMY_IDS, FIGHT_COUNT } from './enemies';
+export { ENEMY_IDS } from './enemies';
+export { FOE_RANKS, STAGE_COUNT, STALL_IDS } from './map';
+export type { Branch, FightNode, FoeRank, Island, IslandRisk, MapChoice, MapNode, MapPlace, MapStage, MapStep, MapView, StallId } from './map';
 export type { EnemyId } from './enemies';

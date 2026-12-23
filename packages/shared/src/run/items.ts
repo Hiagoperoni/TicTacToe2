@@ -7,7 +7,7 @@ import { FINISHES, RELIC_LEVELS } from '../battle';
 export const SUPPLIES = { life: 1, velha: 2, firstHit: 2, strikeDelay: 5, draft: 15 } as const;
 
 const EFFECTS: Readonly<Record<SupplyId, (c: BattleConfig) => BattleConfig>> = {
-  cafe: (c) => ({ ...c, playerLife: c.playerLife + SUPPLIES.life }),
+  cafe: (c) => ({ ...c, playerLife: c.playerLife + SUPPLIES.life, startLife: c.startLife + SUPPLIES.life }),
   cola: (c) => ({ ...c, boons: { ...c.boons, velha: SUPPLIES.velha } }),
   apontador: (c) => ({ ...c, boons: { ...c.boons, firstHit: SUPPLIES.firstHit } }),
   mataborrao: (c) => ({ ...c, boons: { ...c.boons, strikeDelay: SUPPLIES.strikeDelay } }),

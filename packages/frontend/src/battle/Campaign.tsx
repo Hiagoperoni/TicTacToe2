@@ -1,12 +1,16 @@
 /** Entrada da campanha (SPEC-014 A4 · SPEC-015 A3): ação principal da entrada, rota e camada da run. */
 
 import { useCallback, useState } from 'react';
-import { FIGHT_COUNT, type AiPort, type HapticEvent, type HapticsPort, type MobileInputMode } from '@ttt/shared/contracts';
-import { pageOf, runEngine } from '@ttt/shared/run';
+import { STAGE_COUNT, type AiPort, type Branch, type HapticEvent, type HapticsPort, type MobileInputMode } from '@ttt/shared/contracts';
+import { nodeOf, pageOf, runEngine } from '@ttt/shared/run';
 import type { SoundEvent } from '../audio/recipes';
 import type { SynthController } from '../audio/synth';
+import { ENEMY_SPRITES } from '../characters/enemies';
+import { HERO } from '../characters/hero';
+import { PixelSprite } from '../characters/PixelSprite';
 import { Layer } from '../a11y/Layer';
 import { useT } from '../i18n/use-i18n';
+import { MapScreen } from '../run/MapScreen';
 import { Reward } from '../run/Reward';
 import { RunEnd } from '../run/RunEnd';
 import { RunPath } from '../run/RunPath';
@@ -34,13 +38,18 @@ export function CampaignCard({ onOpen }: { readonly onOpen: () => void }) {
   const t = useT();
   // Lido a cada render: a Home é redesenhada quando a campanha fecha.
   const saved = loadRun();
-  const next = saved === null ? 1 : saved.fight + (saved.stage === 'fight' ? 0 : 1);
+  const page = saved === null ? 0 : pageOf(saved);
   const text =
-    saved === null ? t('run.text', { n: FIGHT_COUNT }) : saved.stage === 'turn' ? t('run.won') : pageOf(next) > 0 ? t('run.pageSaved', { n: pageOf(next), gold: saved.gold }) : saved.stage === 'shop' ? t('run.inShop', { fight: next, gold: saved.gold }) : t('run.saved', { fight: saved.fight, total: FIGHT_COUNT, gold: saved.gold });
+    saved === null ? t('run.text') : saved.stage === 'turn' ? t('run.won') : page > 0 ? t('run.pageSaved', { n: page, gold: saved.gold }) : t('run.saved', { stage: saved.place.stage + 1, total: STAGE_COUNT, gold: saved.gold });
   return (
-    <button type="button" className="menu-item menu-item--gold" data-testid="campaign-card" onClick={onOpen}>
-      <strong className="menu-item__title">{saved === null ? t('run.title') : t('run.resume')}</strong>
-      <span className="menu-item__meta">{text}</span>
+    <button type="button" className="menu-item menu-item--gold menu-hero" data-testid="campaign-card" onClick={onOpen}>
+      <PixelSprite sprite={HERO} pose="happy" />
+      <span className="menu-hero__text">
+        <strong className="menu-item__title">{t('run.title')}</strong>
+        <span className="menu-item__meta">{text}</span>
+        {saved === null ? null : <b className="menu-hero__go">{t('run.resume')}</b>}
+      </span>
+      <PixelSprite sprite={ENEMY_SPRITES[(saved === null ? null : runEngine.view(saved).boss) ?? 'autor']} pose="idle" />
     </button>
   );
 }
@@ -73,7 +82,7 @@ export function CampaignLayer({ ai, inputMode, pace, synth, haptics, onClose }: 
   const t = useT();
   const session = useRun();
   const { run, settled } = session;
-  /** Fora do percurso: lutando ou na loja, conforme a run. */
+  /** Fora do mapa: lutando ou na loja, conforme a run. */
   const [playing, setPlaying] = useState(false);
   /** Só antes da primeira campanha: quem retoma uma run vai direto ao jogo. */
   const [intro, setIntro] = useState(() => run === null && !introSeen());
@@ -86,48 +95,56 @@ export function CampaignLayer({ ai, inputMode, pace, synth, haptics, onClose }: 
     },
     [synth, haptics],
   );
-  /** Sorteada antes de começar, para o percurso mostrar quem vem. */
-  const [seed, setSeed] = useState(randomSeed);
-  const go = (choice: Choice) => {
+  /** Aplica a escolha do mapa e segue para a luta ou a loja, se for o caso. */
+  const choose = (choice: Branch) => {
     void synth.resume();
-    if (run === null) {
-      session.start(seed, choice);
-      setSeed(randomSeed());
-    }
-    else if (run.stage === 'turn') session.turnPage();
+    session.act((r) => runEngine.choose(r, choice));
+    setPlaying(true);
+  };
+  const start = (choice: Choice) => {
+    void synth.resume();
+    session.start(randomSeed(), choice);
+  };
+  const resume = () => {
+    void synth.resume();
+    if (run?.stage === 'turn') session.turnPage();
     setPlaying(true);
   };
   const endIntro = () => {
     markIntroSeen();
     setIntro(false);
   };
-  const toPath = () => setPlaying(false);
+  const toMap = () => setPlaying(false);
   /** Run encerrada: volta à escolha de caderno e tinta. */
   const newRun = () => {
     session.close();
-    toPath();
+    toMap();
   };
+  const node = run === null ? null : nodeOf(run);
   const result =
-    settled === null ? null : settled.stage === 'shop' ? (
-      <Reward settled={settled} progress={session.progress} gains={session.gains} onShop={session.advance} />
+    settled === null ? null : settled.stage === 'map' && run !== null ? (
+      <Reward fought={run} settled={settled} progress={session.progress} gains={session.gains} onMap={session.advance} />
     ) : (
       <RunEnd settled={settled} progress={session.progress} ink={session.gains.ink} onTurn={session.turnPage} onNewRun={newRun} onHome={onClose} />
     );
 
   return (
     <Layer className="puzzle-layer">
-      {run === null || !playing ? (
+      {run === null ? (
         <>
-          <RunPath run={run} seed={seed} progress={session.progress} onBack={onClose} onGo={go} onClose={session.close} onStory={() => setIntro(true)} />
+          <RunPath progress={session.progress} onBack={onClose} onStart={start} onStory={() => setIntro(true)} />
           {intro ? <Intro onDone={endIntro} /> : null}
         </>
-      ) : run.stage === 'shop' ? (
-        <Shop run={run} onAct={session.act} onBack={toPath} onFeedback={feedback} />
+      ) : !playing || node === null || run.stage === 'turn' ? (
+        <MapScreen run={run} onBack={onClose} onChoose={choose} onResume={resume} onClose={newRun} />
+      ) : node.kind === 'shop' ? (
+        <Shop run={run} onAct={session.act} onBack={toMap} onFeedback={feedback} />
       ) : (
         <BattleScreen
-          key={`${run.seed}-${run.fight}`}
-          enemy={runEngine.enemy(run)}
-          stageName={pageOf(run.fight) > 0 ? t('run.page', { n: pageOf(run.fight) }) : t('run.step', { fight: run.fight, total: FIGHT_COUNT })}
+          key={`${run.seed}-${run.place.stage}-${run.place.island}-${run.place.trail.length}`}
+          enemy={node.enemy}
+          rank={node.rank}
+          stageName={pageOf(run) > 0 ? t('run.page', { n: pageOf(run) }) : t('run.step', { stage: run.place.stage + 1, total: STAGE_COUNT })}
           loadout={run.loadout}
           config={runEngine.battleConfig(run)}
           supplies={run.supplies}
@@ -136,7 +153,7 @@ export function CampaignLayer({ ai, inputMode, pace, synth, haptics, onClose }: 
           ai={ai}
           inputMode={inputMode}
           pace={pace}
-          onBack={toPath}
+          onBack={toMap}
           onEnd={session.finishFight}
           result={result}
           onFeedback={feedback}

@@ -1,21 +1,19 @@
 // @vitest-environment jsdom
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { act, cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
-import type { BattleState, EnemyId } from '@ttt/shared/contracts';
+import type { BattleState } from '@ttt/shared/contracts';
 import { runEngine } from '@ttt/shared/run';
 import { BattleScreen } from '../../src/screens/BattleScreen';
 import { LOADOUT, PAIR, TOP, engineAt, manualAi } from './kit';
+import { versus } from '../run/kit';
 
 afterEach(cleanup);
 const text = (id: string) => screen.getByTestId(id).textContent;
 const cell = (board: number, c: number) => document.querySelector(`.ttt-cell[data-board="${board}"][data-cell="${c}"]`) as HTMLButtonElement;
-const NEW = { traca: 2, carteiro: 3, professora: 4, autor: 5 } as const;
 
-function fight(enemy: keyof typeof NEW, x: Record<number, number>, o: Record<number, number>, active: number, patch: Partial<BattleState> = {}) {
+function fight(enemy: 'traca' | 'carteiro' | 'professora' | 'autor', x: Record<number, number>, o: Record<number, number>, active: number, patch: Partial<BattleState> = {}) {
   const ai = manualAi();
-  const run = runEngine.start(1);
-  const at = NEW[enemy];
-  const config = runEngine.battleConfig({ ...run, fight: at, path: run.path.map((id, i): EnemyId => (i === at - 1 ? enemy : id)) });
+  const config = runEngine.battleConfig(versus(enemy));
   render(<BattleScreen enemy={enemy} loadout={LOADOUT} config={config} gold={7} result={null} seed={1} ai={ai.ai} inputMode="direct" engine={engineAt(x, o, active, patch)} pace={0} onBack={vi.fn()} onEnd={vi.fn()} />);
   return async (board: number, c: number) => {
     await waitFor(() => expect(ai.request).toHaveBeenCalledTimes(1));

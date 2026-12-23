@@ -25,6 +25,7 @@ import { GridLines } from './grid-lines';
 import { ghostBoardOf } from './highlights';
 import { handleGridKeyDown, tabStopOf } from './keyboard-nav';
 import { MiniMap } from './mini-map';
+import { NextBoard } from './next-board';
 import { SkinFrame } from '../skins/skin-frame';
 import { useTilt } from './motion/use-tilt';
 import { Quadrant, type Threat } from './quadrant';
@@ -145,6 +146,7 @@ export function Board({
           <button type="button" className="icon-btn" data-testid="board-back" onClick={handleBack}>
             <span className="back-arrow" aria-hidden="true">◀</span> {t('board.overview')}
           </button>
+          <NextBoard state={state} move={selectedMove} />
           <MiniMap
             state={state}
             focusBoard={zoomedBoard}

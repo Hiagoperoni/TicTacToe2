@@ -1,21 +1,21 @@
 /** Loja (SPEC-015 I10–I11): saldo e juros em cima, cartas no meio, seus poderes embaixo. */
 
-import { TECHNIQUE_IDS, type RunState } from '@ttt/shared/contracts';
+import { SHEET_IDS, TECHNIQUE_IDS, type RunState } from '@ttt/shared/contracts';
 import { slotsUsed } from '@ttt/shared/battle';
-import { enemyAt, runEngine as engine } from '@ttt/shared/run';
-import { relicLines, relicName, supplyText } from '../i18n/names';
+import { runEngine as engine } from '@ttt/shared/run';
+import { relicLines, relicName, sheetName, sheetText, supplyText } from '../i18n/names';
 import { useT } from '../i18n/use-i18n';
 import { announce } from '../a11y/announcer';
 import { useKeepFocus, useScreenFocus } from '../a11y/focus';
 import { cardText, techniqueName } from './card-text';
 import { ItemIcon } from '../items/ItemIcon';
-import { ENEMY_SPRITES } from '../characters/enemies';
-import { PixelSprite } from '../characters/PixelSprite';
 import { AtticScene } from '../pixel/AtticScene';
 import { Icon } from '../ui/icons';
 import { Gold } from './Gold';
+import { Life } from './Life';
 import { Numbers } from './Numbers';
 import { ShopCardView } from './ShopCard';
+import { Stall } from './Stall';
 
 export type ShopFeedback = 'buy' | 'change';
 
@@ -28,15 +28,15 @@ export interface ShopProps {
 
 export function Shop({ run, onAct, onBack, onFeedback }: ShopProps) {
   const t = useT();
-  const { gold, offers, loadout, supplies } = run;
-  const next = enemyAt(run, run.fight + 1);
+  const { gold, offers, loadout, sheets, stalls, supplies } = run;
   const interest = engine.interest(run);
-  const { canSell, interestMax, relicSlots } = engine.rules(run);
+  const { canSell, interestMax, playerLife, relicSlots } = engine.rules(run);
   const check = (i: number) => {
     const why = engine.canBuy(run, i);
     return why === 'slots' && !canSell ? 'full' : why;
   };
   const techniques = TECHNIQUE_IDS.filter((id) => loadout.techniques[id].uses > 0);
+  const learned = SHEET_IDS.filter((id) => sheets[id] > 0);
   const screen = useScreenFocus<HTMLElement>();
   useKeepFocus(screen, run);
   /** `say` recebe a run já mudada: o aviso sai com o saldo novo. */
@@ -56,6 +56,7 @@ export function Shop({ run, onAct, onBack, onFeedback }: ShopProps) {
           <Icon id="menu" />
         </button>
         <h2>{t('shop.title')}</h2>
+        <Life now={run.life} max={playerLife} />
         <Gold value={gold} />
       </header>
 
@@ -75,17 +76,23 @@ export function Shop({ run, onAct, onBack, onFeedback }: ShopProps) {
         </button>
       </div>
       {offers.length === 0 ? <p className="run-note plaque">{t('shop.none')}</p> : null}
-      <div className="shop-cards">
-        {offers.map((offer, i) => (
-          <ShopCardView
-            key={`${run.rerolls}-${offer.card.kind}-${offer.card.id}`}
-            offer={offer}
-            index={i}
-            gold={gold}
-            uses={offer.card.kind === 'technique' ? loadout.techniques[offer.card.id].uses - (offer.sold ? 1 : 0) : 0}
-            check={check(i)}
-            onBuy={() => act('buy', (r) => engine.buy(r, i), (r) => t('say.bought', { card: cardText(t, offer.card).name, gold: r.gold }))}
-          />
+      <div className="stalls">
+        {stalls.map((stall) => (
+          <Stall key={stall} id={stall}>
+            {offers.map((offer, i) =>
+              offer.stall !== stall ? null : (
+                <ShopCardView
+                  key={`${run.rerolls}-${i}`}
+                  offer={offer}
+                  index={i}
+                  gold={gold}
+                  uses={offer.card.kind === 'technique' ? loadout.techniques[offer.card.id].uses - (offer.sold ? 1 : 0) : 0}
+                  check={check(i)}
+                  onBuy={() => act('buy', (r) => engine.buy(r, i), (r) => t('say.bought', { card: cardText(t, offer.card).name, gold: r.gold }))}
+                />
+              ),
+            )}
+          </Stall>
         ))}
       </div>
 
@@ -124,6 +131,17 @@ export function Shop({ run, onAct, onBack, onFeedback }: ShopProps) {
               ))}
         </p>
 
+        {learned.length === 0 ? null : (
+          <section className="shop-supplies" data-testid="shop-sheets">
+            <h3>{t('shop.sheets')}</h3>
+            <ul>
+              {learned.map((id) => (
+                <li key={id}><ItemIcon id={id} /><span><strong>{sheetName(t, id, sheets[id])}:</strong> {sheetText(t, id, sheets[id])}</span></li>
+              ))}
+            </ul>
+          </section>
+        )}
+
         {supplies.length === 0 ? null : (
           <section className="shop-supplies" data-testid="shop-supplies">
             <h3>{t('shop.supplies')}</h3>
@@ -136,11 +154,7 @@ export function Shop({ run, onAct, onBack, onFeedback }: ShopProps) {
         )}
       </section>
 
-      <footer className="shop-next" data-enemy={next}>
-        <div className="shop-next__who">
-          <PixelSprite sprite={ENEMY_SPRITES[next]} pose="idle" className="shop-next__face" />
-          <p><strong>{t('shop.next', { enemy: t(`enemy.${next}.name`) })}</strong> {t(`enemy.${next}.text`)}</p>
-        </div>
+      <footer className="shop-next">
         <button type="button" className="primary-btn" data-testid="leave-shop" onClick={() => act('change', engine.leaveShop)}>{t('shop.go')}</button>
       </footer>
     </section>

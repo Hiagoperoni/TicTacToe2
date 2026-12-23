@@ -7,9 +7,12 @@ import { Fragment, useEffect, useRef, type KeyboardEvent, type ReactNode } from 
 import type { LocalStats, MatchMode, ThemeId } from '@ttt/shared/contracts';
 import { HERO } from '../characters/hero';
 import { PixelSprite } from '../characters/PixelSprite';
+import type { ItemSprite } from '../items/item';
+import { MENU_ART } from '../items/menu';
 import { MatchSetup, type MatchSetupProps } from '../home/MatchSetup';
 import { useT } from '../i18n/use-i18n';
 import { AtticScene } from '../pixel/AtticScene';
+import { PageLight } from '../pixel/PageLight';
 import { Logo } from '../pixel/Logo';
 
 /** Modo escolhido na entrada: partidas locais, o online (SPEC-008) ou os puzzles (SPEC-010). */
@@ -29,15 +32,19 @@ export interface HomeScreenProps extends Omit<MatchSetupProps, 'mode' | 'onModeC
   readonly onOpenSkins?: () => void;
   readonly onToggleTheme: () => void;
   readonly onToggleSound: () => void;
-  /** Campanha (SPEC-015) e Desafio do dia (SPEC-010), nesta ordem. */
-  readonly featured?: ReactNode;
+  /** Campanha (SPEC-015): a primeira opção. O clássico vem logo depois. */
+  readonly campaign?: ReactNode;
+  /** Desafio do dia (SPEC-010). */
+  readonly daily?: ReactNode;
 }
 
 type Section = 'classic' | 'online' | 'puzzles';
 const sectionOf = (mode: HomeMode): Section => (mode === 'online' || mode === 'puzzles' ? mode : 'classic');
 const FIRST_MODE = { classic: 'vs-ai', online: 'online', puzzles: 'puzzles' } as const;
 
-export function HomeScreen({ theme, soundEnabled, stats, onOpenTutorial, onOpenSettings, onOpenSkins, onToggleTheme, onToggleSound, featured, ...setup }: HomeScreenProps) {
+const Art = ({ sprite }: { readonly sprite: ItemSprite }) => <PixelSprite sprite={sprite} pose="item" className="menu-item__art" />;
+
+export function HomeScreen({ theme, soundEnabled, stats, onOpenTutorial, onOpenSettings, onOpenSkins, onToggleTheme, onToggleSound, campaign, daily, ...setup }: HomeScreenProps) {
   const t = useT();
   const { mode, onModeChange } = setup;
   const section = mode === 'menu' ? null : sectionOf(mode);
@@ -55,7 +62,8 @@ export function HomeScreen({ theme, soundEnabled, stats, onOpenTutorial, onOpenS
   const names: Readonly<Record<Section, string>> = { classic: t('home.classic'), online: t('online.mode'), puzzles: t('puzzles.mode') };
   const open = (id: Section, className: string) => (
     <button type="button" className={className} data-section={id} data-testid={`open-${id}`} onClick={() => onModeChange(FIRST_MODE[id])}>
-      {names[id]}
+      <Art sprite={MENU_ART[id]} />
+      <span>{names[id]}</span>
     </button>
   );
   const onKeyDown = (event: KeyboardEvent) => {
@@ -75,6 +83,7 @@ export function HomeScreen({ theme, soundEnabled, stats, onOpenTutorial, onOpenS
       </div>
 
       <div className="notebook px-ui">
+        <PageLight scene="attic" light={theme === 'light' ? 'day' : 'night'} />
         <div className="notebook__page notebook__page--cover">
           <Logo />
           <p className="home__tagline">{t('home.tagline')}</p>
@@ -85,8 +94,9 @@ export function HomeScreen({ theme, soundEnabled, stats, onOpenTutorial, onOpenS
         <div ref={page} className="notebook__page notebook__page--menu" data-page={section ?? 'menu'}>
           {mode === 'menu' || section === null ? (
             <>
-              {featured}
-              {open('classic', 'menu-item menu-item--single')}
+              {campaign}
+              {open('classic', 'menu-item menu-item--single menu-item--classic')}
+              {daily}
               <div className="home__row">
                 {open('online', 'menu-item menu-item--small')}
                 {open('puzzles', 'menu-item menu-item--small')}
@@ -94,12 +104,13 @@ export function HomeScreen({ theme, soundEnabled, stats, onOpenTutorial, onOpenS
               <div className="home__row">
                 {onOpenSkins === undefined ? null : (
                   <button type="button" className="menu-item menu-item--quiet" data-testid="open-skins" onClick={onOpenSkins}>
+                    <Art sprite={MENU_ART.skins} />
                     {/* Nome longo quebra depois da barra. */}
-                    {t('home.skins').split('/').map((word, i) => <Fragment key={word}>{i > 0 ? <>/<wbr /></> : null}{word}</Fragment>)}
+                    <span>{t('home.skins').split('/').map((word, i) => <Fragment key={word}>{i > 0 ? <>/<wbr /></> : null}{word}</Fragment>)}</span>
                   </button>
                 )}
-                <button type="button" className="menu-item menu-item--quiet" data-testid="open-settings" onClick={onOpenSettings}>{t('hud.settings')}</button>
-                <button type="button" className="menu-item menu-item--quiet" data-testid="open-tutorial" onClick={onOpenTutorial}>{t('home.tutorial')}</button>
+                <button type="button" className="menu-item menu-item--quiet" data-testid="open-settings" onClick={onOpenSettings}><Art sprite={MENU_ART.settings} /><span>{t('hud.settings')}</span></button>
+                <button type="button" className="menu-item menu-item--quiet" data-testid="open-tutorial" onClick={onOpenTutorial}><Art sprite={MENU_ART.tutorial} /><span>{t('home.tutorial')}</span></button>
               </div>
             </>
           ) : (

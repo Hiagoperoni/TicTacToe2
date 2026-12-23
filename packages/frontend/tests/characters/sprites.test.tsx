@@ -2,14 +2,14 @@
 import { readFileSync } from 'node:fs';
 import { cleanup, render } from '@testing-library/react';
 import { afterEach, describe, expect, it } from 'vitest';
-import { ENEMY_SPRITES } from '../../src/characters/enemies';
+import { FOE_SPRITES } from '../../src/characters/blots';
 import { HERO } from '../../src/characters/hero';
 import { PixelSprite } from '../../src/characters/PixelSprite';
 import type { Sprite } from '../../src/characters/types';
 
 afterEach(cleanup);
 const css = readFileSync('packages/frontend/src/styles/characters.css', 'utf8');
-const ALL: readonly (readonly [string, Sprite<string>])[] = [['ana', HERO], ...Object.entries(ENEMY_SPRITES)];
+const ALL: readonly (readonly [string, Sprite<string>])[] = [['ana', HERO], ...Object.entries(FOE_SPRITES).flatMap(([rank, all]) => Object.entries(all).map(([id, s]) => [`${id} (${rank})`, s] as const))];
 
 describe.each(ALL)('SPEC-017 I10: %s', (_, sprite) => {
   it('toda pose tem 24×24 e só usa cores da paleta, que existem no CSS', () => {
@@ -31,4 +31,9 @@ it('SPEC-017 §2.5: o desenho é decorativo e cobre exatamente os pixels da pose
   expect(container.querySelector('svg')!.getAttribute('aria-hidden')).toBe('true');
   const covered = Array.from(container.querySelectorAll('rect')).reduce((sum, r) => sum + Number(r.getAttribute('width')), 0);
   expect(covered).toBe(HERO.poses.clever.join('').replaceAll('.', '').length);
+});
+
+it('SPEC-023 A1: 9 lacaios e 9 minibosses, todos diferentes', () => {
+  const blots = [FOE_SPRITES.minion, FOE_SPRITES.elite].flatMap((all) => Object.values(all).map((s) => s.poses.idle.join()));
+  expect([blots.length, new Set(blots).size]).toEqual([18, 18]);
 });

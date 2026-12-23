@@ -28,11 +28,15 @@ function lab([r, g, b]: Rgb): Rgb {
 
 const LAB = RGB.map(lab);
 
-function nearest(color: Rgb): number {
+/** Tons de rosto: madeira ao sol não pode virar rosa. */
+const FACE: readonly Color[] = ['skin', 'skin2', 'blush', 'pink'];
+
+function nearest(color: Rgb, skip: readonly Color[] = []): number {
   const [l, a, b] = lab(color);
   let best = 0;
   let least = Infinity;
   LAB.forEach(([l2, a2, b2], i) => {
+    if (skip.includes(COLORS[i]!)) return;
     const distance = (l - l2) ** 2 + 2 * (a - a2) ** 2 + 2 * (b - b2) ** 2;
     if (distance < least) [best, least] = [i, distance];
   });
@@ -46,18 +50,18 @@ export const SHADES: readonly (readonly number[])[] = [0, 0.3, 0.52, 0.72, 0.88]
   RGB.map((color, i) => (t === 0 ? i : nearest(color.map((v, k) => v * (1 - t) + SHADOW[k]! * t) as unknown as Rgb))),
 );
 
-const LIGHT = { warm: [255, 176, 72], cool: [150, 205, 255] } as const satisfies Record<string, Rgb>;
-/** Abajur e sol são quentes; a lua é fria. A sombra, violeta, faz o contraste dos dois. */
+const LIGHT = { warm: [255, 176, 72], cool: [150, 205, 255], sun: [255, 238, 170] } as const satisfies Record<string, Rgb>;
+/** O abajur é quente, o sol é claro e dourado, a lua é fria. A sombra, violeta, faz o contraste dos três. */
 export type Tone = keyof typeof LIGHT;
 
 const brightness = ([r, g, b]: Rgb): number => 0.2126 * r + 0.7152 * g + 0.0722 * b;
-const lit = (light: Rgb) =>
+const lit = (light: Rgb, skip?: readonly Color[]) =>
   [0, 0.16, 0.32, 0.5].map((t) =>
     RGB.map((color, i) => {
-      const found = nearest(color.map((v, k) => v * (1 - t) + light[k]! * t) as unknown as Rgb);
+      const found = nearest(color.map((v, k) => v * (1 - t) + light[k]! * t) as unknown as Rgb, skip);
       return brightness(RGB[found]!) >= brightness(color) ? found : i;
     }),
   );
 
 /** `LIT[tom][nível][cor]`: a mesma cor sob a luz, sem nunca escurecer nem sair da paleta. */
-export const LIT: Readonly<Record<Tone, readonly (readonly number[])[]>> = { warm: lit(LIGHT.warm), cool: lit(LIGHT.cool) };
+export const LIT: Readonly<Record<Tone, readonly (readonly number[])[]>> = { warm: lit(LIGHT.warm), cool: lit(LIGHT.cool), sun: lit(LIGHT.sun, FACE) };

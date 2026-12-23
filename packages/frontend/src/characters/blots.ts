@@ -1,0 +1,69 @@
+/**
+ * Borrões (SPEC-023 §2.3): lacaio e miniboss são a mesma gota de tinta com um objeto do chefe.
+ * Por serem variações, saem de uma função só, em vez de dezoito desenhos soltos.
+ */
+
+import { ENEMY_IDS, type EnemyId, type FoeRank } from '@ttt/shared/contracts';
+import { ENEMY_SPRITES } from './enemies';
+import { Grid } from './grid';
+import { palette } from './palette';
+import type { EnemyPose, Sprite } from './types';
+
+type Rank = Exclude<FoeRank, 'boss'>;
+
+const SIZE = 24;
+const CX = 12;
+/** Raio da poça e centro dela: o miniboss enche o quadro. */
+const BODY = { minion: { r: 8, h: 6, cy: 15 }, elite: { r: 10, h: 8, cy: 14 } } as const;
+
+/** Objeto do chefe, no alto da gota; `t` é a linha do topo dela. */
+const PROPS: Readonly<Record<EnemyId, (g: Grid, t: number, r: number) => void>> = {
+  aprendiz: (g, t) => g.line(CX + 3, t + 2, CX + 8, t - 3, 'g', 2).rect(CX + 8, t - 5, 3, 3, 'p'),
+  moinho: (g, t) => g.rect(CX, t - 2, 1, 4, 'B').rect(CX - 4, t - 5, 4, 3, 'r').rect(CX + 1, t - 5, 4, 3, 'y').rect(CX + 1, t - 1, 4, 2, 'r').rect(CX - 4, t - 1, 4, 2, 'y'),
+  traca: (g, t) => g.line(CX - 3, t + 1, CX - 6, t - 4, 'o').line(CX + 3, t + 1, CX + 6, t - 4, 'o').rect(CX - 7, t - 5, 2, 2, 'o').rect(CX + 6, t - 5, 2, 2, 'o'),
+  agiota: (g, t) => g.rect(CX - 6, t, 13, 2, 'E').rect(CX - 4, t - 5, 9, 5, 'e').rect(CX - 4, t - 1, 9, 1, 'g'),
+  carteiro: (g, t) => g.rect(CX - 5, t - 3, 11, 4, 'n').rect(CX - 5, t, 14, 2, 'N').rect(CX - 1, t - 2, 3, 2, 'g'),
+  apressado: (g, t, r) => g.rect(CX - r - 3, t + 5, 3, 1, 'C').rect(CX - r - 4, t + 8, 3, 1, 'C').rect(CX - r - 3, t + 11, 3, 1, 'C').rect(CX - 1, t - 3, 3, 4, 'C').rect(CX + 2, t - 1, 2, 2, 'C'),
+  professora: (g, t) => {
+    g.rect(CX - 6, t - 4, 13, 2, 'o').rect(CX - 2, t - 2, 5, 3, 'r');
+    for (let i = 0; i < 13; i += 3) g.dot(CX - 6 + i, t - 4, 'B');
+  },
+  espelho: (g, t, r) => g.frame(CX - r - 1, t - 2, r * 2 + 3, 18, 'S').rect(CX - r - 1, t - 2, 5, 1, 'w'),
+  autor: (g, t) => g.line(CX + 1, t + 2, CX + 7, t - 5, 'S', 2).rect(CX + 5, t - 5, 4, 3, 'w'),
+};
+
+function body(g: Grid, rank: Rank, letter: string, [dx, dy]: readonly [number, number]): void {
+  const { r, h, cy } = BODY[rank];
+  for (let j = -h - 1; j <= h + 1; j++) for (let i = -r - 1; i <= r + 1; i++) if (Math.hypot(i / (r + 0.4), j / (h + 0.4)) <= 1) g.dot(CX + i + dx, cy + j + dy, letter);
+  // Poça e pingos.
+  g.rect(CX - r - 1 + dx, cy + h - 2 + dy, r * 2 + 3, 3, letter).rect(CX + r - 4 + dx, cy + h + dy, 3, 2, letter).rect(CX - r - 2 + dx, cy + h + dy, 2, 1, letter);
+}
+
+function blot(boss: EnemyId, rank: Rank, pose: EnemyPose): readonly string[] {
+  const g = new Grid(SIZE);
+  const { r, h, cy } = BODY[rank];
+  const big = rank === 'elite';
+  for (const side of [[1, 0], [-1, 0], [0, 1], [0, -1]] as const) body(g, rank, big ? 'p' : 'a', side);
+  body(g, rank, 'k', [0, 0]);
+  g.rect(CX - r + 3, cy - h + 3, 3, 1, 'l').rect(CX - r + 2, cy - h + 4, 1, 3, 'L');
+  const eye = big ? 4 : 3;
+  for (const x of [CX - eye, CX + eye - 1]) {
+    // Apanhando, os olhos viram um risco.
+    if (pose === 'hit') g.rect(x - 1, cy, 3, 1, 'y').dot(x, cy - 1, 'y');
+    else g.rect(x - 1, cy - 2, 3, 4, 'y').rect(x, cy - 1, 1, 2, 'R');
+  }
+  if (big) g.line(CX - 6, cy - 5, CX - 3, cy - 3, 'p').line(CX + 6, cy - 5, CX + 3, cy - 3, 'p');
+  if (pose === 'hit') g.rect(CX - 1, cy + 3, 3, 2, 'y');
+  else if (big) g.rect(CX - 3, cy + 4, 7, 1, 'y').dot(CX - 2, cy + 5, 'y').dot(CX + 2, cy + 5, 'y');
+  else g.rect(CX - 1, cy + 3, 3, 1, 'y');
+  PROPS[boss](g, cy - h, r);
+  return g.rows;
+}
+
+const INKS = palette('agkloprBCELNRSewyn');
+
+const drawn = (rank: Rank): Readonly<Record<EnemyId, Sprite<EnemyPose>>> =>
+  Object.fromEntries(ENEMY_IDS.map((id) => [id, { palette: INKS, poses: { idle: blot(id, rank, 'idle'), hit: blot(id, rank, 'hit') } }])) as Record<EnemyId, Sprite<EnemyPose>>;
+
+/** Quem aparece em cada ponto do mapa e na luta. */
+export const FOE_SPRITES: Readonly<Record<FoeRank, Readonly<Record<EnemyId, Sprite<EnemyPose>>>>> = { minion: drawn('minion'), elite: drawn('elite'), boss: ENEMY_SPRITES };

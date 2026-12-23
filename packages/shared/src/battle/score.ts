@@ -1,10 +1,11 @@
 /**
- * Conta do dano (SPEC-014 §2.2–2.3): base → corrente → Velha → técnica afiada → relíquias da
+ * Conta do dano (SPEC-014 §2.2–2.3): base → folha da jogada → corrente → Velha (cada uma com
+ * a sua folha) → técnica afiada → relíquias da
  * esquerda para a direita, cada uma com o seu acabamento → Apontador → repetição (Professora). Cada passo que muda a conta é registrado para a tela explicar o dano.
  */
 
-import type { BattleConfig, FinishId, HitKind, OwnedRelic, RelicId, ScoredHit, ScoreStep } from '../contracts/battle';
-import { COFRINHO_STEP, FINISHES, RELIC_LEVELS, SHARP_MULT } from './config';
+import type { BattleConfig, FinishId, HitKind, OwnedRelic, RelicId, ScoredHit, ScoreStep, SheetId } from '../contracts/battle';
+import { COFRINHO_STEP, FINISHES, RELIC_LEVELS, SHARP_MULT, SHEET_STEP } from './config';
 
 export interface HitContext {
   readonly kind: HitKind;
@@ -84,8 +85,15 @@ export function scoreHit(ctx: HitContext, relics: readonly OwnedRelic[], config:
     tally = next;
     steps.push({ source, force: next.force, mult: next.mult });
   };
-  if (config.chainMult) step('chain', { ...tally, mult: tally.mult + ctx.links });
+  /** Folha: soma ao Mult conforme o nível, tantas vezes quanto pedido. */
+  const sheet = (id: SheetId, times = 1): void => step(id, { ...tally, mult: tally.mult + times * config.sheets[id] * SHEET_STEP[id] });
+  sheet(ctx.kind);
+  if (config.chainMult) {
+    step('chain', { ...tally, mult: tally.mult + ctx.links });
+    sheet('chainMult', ctx.links);
+  }
   step('velha', { ...tally, mult: tally.mult + ctx.velha * config.velha.mult });
+  sheet('velhaMult', ctx.velha);
   if (ctx.sharp && ctx.kind !== 'execution') step('sharp', { ...tally, mult: tally.mult + SHARP_MULT });
   for (const { id, level, finish } of relics) {
     step(id, RELICS[id](tally, ctx, RELIC_LEVELS[id][level]));

@@ -3,9 +3,10 @@
 import { FIRST_ENEMIES } from '@ttt/shared/run';
 import { ENEMY_SPRITES } from '../characters/enemies';
 import { HERO } from '../characters/hero';
-import type { HeroPose, Sprite } from '../characters/types';
+import type { HeroPose } from '../characters/types';
 import { TONES, beam, room, roundWindow } from './attic';
 import type { Color } from './palette';
+import { stamp } from './stamp';
 import { Surface } from './surface';
 
 export const STORY_WIDTH = 200;
@@ -14,16 +15,6 @@ export const STORY_FRAMES = [1, 2, 3, 4, 5] as const;
 export type StoryFrame = (typeof STORY_FRAMES)[number];
 
 const MIDDLE = STORY_WIDTH / 2;
-
-/** Carimba um personagem; `scale` 2 para quem está em primeiro plano. */
-function stamp<Pose extends string>(s: Surface, sprite: Sprite<Pose>, pose: Pose, x: number, y: number, scale: number): void {
-  sprite.poses[pose].forEach((row, j) =>
-    Array.from(row).forEach((letter, i) => {
-      const token = sprite.palette[letter];
-      if (token !== undefined) s.rect(x + i * scale, y + j * scale, scale, scale, token.slice('var(--px-'.length, -1) as Color);
-    }),
-  );
-}
 
 const hero = (s: Surface, pose: HeroPose, x: number, y = STORY_HEIGHT - 48) => stamp(s, HERO, pose, x, y, 2);
 

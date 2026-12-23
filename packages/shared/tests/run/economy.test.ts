@@ -1,29 +1,40 @@
 import { describe, expect, it } from 'vitest';
+import type { RunState } from '@ttt/shared/contracts';
 import { runEngine as engine } from '@ttt/shared/run';
-import { ended } from './helpers';
+import { atBoss, ended, placed } from './helpers';
 
-const at = (fight: number, gold: number) => ({ ...engine.start(1), fight, gold });
+/** Chefe da segunda ilha, sem a ilha perigosa mudar nada no prêmio dele. */
+const boss = (gold: number, id = 'moinho'): RunState => {
+  for (let seed = 0; ; seed++) {
+    const run = engine.start(seed);
+    const island = run.map[1]!.islands.findIndex((i) => i.boss === id);
+    if (island >= 0) return { ...atBoss(run, 1, island as 0 | 1), gold };
+  }
+};
 
 describe('SPEC-015 I3–I4: ouro e juros', () => {
   it.each([[0, 0, 5], [4, 0, 1], [5, 1, 5], [9, 1, 1], [24, 4, 1], [25, 5, null], [80, 5, null]])('%i de ouro rende %i', (gold, now, toNext) => {
-    expect(engine.interest(at(1, gold))).toEqual({ now, toNext });
+    expect(engine.interest({ ...engine.start(1), gold })).toEqual({ now, toNext });
   });
 
-  it('exemplo da SPEC: 11 guardados, sem perder vida (luta 2, prêmio 6)', () => {
-    const run = at(2, 11);
-    const next = engine.settle(run, ended(run));
-    expect([next.lastIncome, next.gold, next.stage]).toEqual([{ interest: 2, prize: 6, flawless: 2, items: 0 }, 21, 'shop']);
+  it('chefe: 11 guardados, sem perder vida', () => {
+    const next = engine.settle(boss(11), ended(boss(11)));
+    expect([next.lastIncome, next.gold, next.stage]).toEqual([{ interest: 2, prize: 8, flawless: 2, items: 0 }, 23, 'map']);
+  });
+
+  it('SPEC-023 §2.3: lacaio e miniboss não pagam juros; lacaio não paga o bônus sem dano', () => {
+    const income = (step: number) => {
+      const run = { ...placed(engine.start(1), { stage: 2, step }), gold: 30 };
+      return engine.settle(run, ended(run)).lastIncome;
+    };
+    expect(income(0)).toEqual({ interest: 0, prize: 4, flawless: 0, items: 0 });
+    expect(income(3)).toEqual({ interest: 0, prize: 5, flawless: 2, items: 0 });
   });
 
   it('SPEC-017 I6: o Agiota paga juros em dobro, até 10, sobre o ouro que sobrou', () => {
-    const settle = (purse: number) => engine.settle(at(3, 30), { ...ended(at(3, 30)), purse });
-    expect([settle(12).lastIncome!.interest, settle(12).gold]).toEqual([4, 12 + 4 + 7 + 2]);
+    const settle = (purse: number) => engine.settle(boss(30, 'agiota'), { ...ended(boss(30, 'agiota')), purse });
+    expect([settle(12).lastIncome!.interest, settle(12).gold]).toEqual([4, 12 + 4 + 8 + 2]);
     expect(settle(60).lastIncome!.interest).toBe(10);
-    expect(engine.settle(at(4, 60), ended(at(4, 60))).lastIncome!.interest).toBe(5);
-  });
-
-  it('perder vida tira só o bônus; os prêmios seguem a luta', () => {
-    const totals = [1, 2, 3, 4].map((fight) => engine.settle(at(fight, 0), ended(at(fight, 0), 'won', 3)).gold);
-    expect(totals).toEqual([8, 6, 7, 8]);
+    expect(engine.settle(boss(60), ended(boss(60))).lastIncome!.interest).toBe(5);
   });
 });

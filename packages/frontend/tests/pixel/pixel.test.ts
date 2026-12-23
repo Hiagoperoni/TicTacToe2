@@ -29,7 +29,7 @@ describe('SPEC-022 §2.2: paleta', () => {
   });
 
   it('a luz nunca sai da paleta nem escurece', () => {
-    for (const tone of [LIT.warm, LIT.cool]) {
+    for (const tone of [LIT.warm, LIT.cool, LIT.sun]) {
       expect(tone.map((level) => level.length)).toEqual(Array(4).fill(COLORS.length));
       tone.forEach((level) => level.forEach((found, i) => expect(luminance(COLORS[found]!), COLORS[i]).toBeGreaterThanOrEqual(luminance(COLORS[i]!) - 0.02)));
     }

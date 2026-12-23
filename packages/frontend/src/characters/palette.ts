@@ -23,6 +23,9 @@ const COLORS = {
   e: 'green',
   E: 'green2',
   p: 'pink',
+  R: 'red2',
+  y: 'glow',
+  a: 'paper',
 } as const;
 
 /** Só as cores que o desenho usa. */

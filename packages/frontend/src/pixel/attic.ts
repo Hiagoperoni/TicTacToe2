@@ -1,9 +1,10 @@
 /** O sótão de Dona Ana (SPEC-022 §2.3): parede, janela, estante, mesa e abajur. */
 
-import type { Color } from './palette';
+import { beamAt, beamOf, paneOf, type Beam, type Light } from './lights';
+import type { Color, Tone } from './palette';
 import { Surface, type Lamp } from './surface';
 
-export type Light = 'day' | 'night';
+export type { Light };
 
 /** Sorteio fixo: o mesmo tamanho dá sempre o mesmo desenho. */
 function sequence(seed: number): () => number {
@@ -60,7 +61,7 @@ export function roundWindow(s: Surface, cx: number, cy: number, r: number, light
     }
   }
   // O céu clareia em volta do sol e da lua.
-  s.glow({ x: cx - 3, y: cy - 3, radius: r - 2 }, night ? 'cool' : 'warm');
+  s.glow({ x: cx - 3, y: cy - 3, radius: r - 2 }, night ? 'cool' : 'sun');
   for (let j = -7; j <= 7; j++) {
     for (let i = -7; i <= 7; i++) {
       const disc = Math.hypot(i, j) < 6.5;
@@ -116,6 +117,16 @@ function cup(s: Surface, x: number, y: number): void {
   s.rect(x - 2, y + 11, 20, 2, 'silver2');
 }
 
+/** Madeira clara ao sol pede mais luz para aparecer. */
+const POWER: Readonly<Record<Tone, number>> = { warm: 1.7, cool: 1.7, sun: 4.6 };
+
+/** O feixe da janela sobre a parede e a mesa: o mesmo que cai no caderno. */
+function shine(s: Surface, beam: Beam, tone: Tone): void {
+  for (let y = beam.y; y < s.height; y++) {
+    for (let x = 0; x < s.width; x++) s.lift(x, y, tone, beamAt(beam, x, y) * POWER[tone] * (1 - (0.4 * (y - beam.y)) / beam.length));
+  }
+}
+
 /** Abajur aceso, depois da sombra: halo quente na parede, poça de luz na mesa e a lâmpada por cima. */
 function lampLight(s: Surface, x: number, y: number, height: number): void {
   s.glow({ x: x + 1, y: y + 15, radius: 80 }, 'warm', 3.4);
@@ -141,7 +152,7 @@ export function drawDesk(width: number, height: number, light: Light): Surface {
   s.shade(lamps, night ? 3.4 : 1);
   if (night && wide) lampLight(s, lampX, desk - 50, 62);
   else if (night) s.glow({ x: Math.floor(width * 0.35), y: 0, radius: 90 }, 'warm', 2);
-  else s.shaft(Math.round(width * 0.8), 0, Math.round(width * 0.14), -0.7, height, 'warm');
+  shine(s, beamOf('desk', width, height), night ? 'cool' : 'sun');
   return s;
 }
 
@@ -162,7 +173,7 @@ export function drawStall(width: number, height: number, light: Light): Surface 
   s.shade([{ x: wide ? middle - 40 : middle, y: Math.floor(height * 0.45), radius: wide ? 250 : 240 }], night ? 3.3 : 1);
   if (night && wide) lampLight(s, lampX, desk - 52, 60);
   else if (night) s.glow({ x: middle, y: 0, radius: 90 }, 'warm', 2);
-  else s.shaft(Math.round(width * 0.8), 0, Math.round(width * 0.14), -0.7, height, 'warm');
+  shine(s, beamOf('stall', width, height), night ? 'cool' : 'sun');
   return s;
 }
 
@@ -173,25 +184,25 @@ export function drawAttic(width: number, height: number, light: Light): Surface 
   const desk = wide ? Math.floor(height * 0.45) : Math.min(100, Math.floor(height * 0.26));
   const lampX = wide ? Math.max(24, middle - 190) : 30;
   const lampY = wide ? desk - 52 : Math.max(4, desk - 66);
-  const pane = wide ? { x: Math.min(width - 32, middle + 150), y: 42, r: 24 } : { x: width - 38, y: 46, r: 18 };
+  const pane = paneOf(width);
   room(s, desk, TONES[light]);
   beam(s, 0, Math.round(width * 0.3), wide ? 70 : 44);
   beam(s, width - 1, Math.round(width * 0.7), wide ? 70 : 44);
-  roundWindow(s, pane.x, pane.y, pane.r, light);
+  roundWindow(s, pane.x, pane.y, pane.radius, light);
   shelf(s, wide ? middle - 80 : 58, wide ? 50 : 66, wide ? 7 : 4);
   if (wide) cup(s, Math.max(14, lampX - 14), height - 48);
   const lampHeight = wide ? 66 : 62;
   lamp(s, lampX, lampY, lampHeight, light === 'night');
   const glow: Lamp = { x: lampX + 20, y: lampY + 60, radius: wide ? 230 : 200 };
   if (light === 'night') {
-    s.shade([glow, { x: pane.x, y: pane.y, radius: pane.r * 2.2 }], 3.5);
-    s.glow({ x: pane.x, y: pane.y, radius: pane.r * 2 }, 'cool', 2);
-    s.shaft(pane.x - pane.r, pane.y + pane.r, pane.r * 2, -0.6, height - pane.y - pane.r, 'cool');
+    s.shade([glow, { x: pane.x, y: pane.y, radius: pane.radius * 2.2 }], 3.5);
+    s.glow({ x: pane.x, y: pane.y, radius: pane.radius * 2 }, 'cool', 2);
+    shine(s, beamOf('attic', width, height), 'cool');
     lampLight(s, lampX, lampY, lampHeight);
   } else {
     s.shade([{ x: pane.x, y: pane.y + 40, radius: width * 1.2 }], 1);
-    s.glow({ x: pane.x, y: pane.y, radius: pane.r * 2 }, 'warm', 2);
-    s.shaft(pane.x - pane.r, pane.y + pane.r, pane.r * 2, -0.6, height - pane.y - pane.r, 'warm');
+    s.glow({ x: pane.x, y: pane.y, radius: pane.radius * 2 }, 'warm', 2);
+    shine(s, beamOf('attic', width, height), 'sun');
   }
   return s;
 }

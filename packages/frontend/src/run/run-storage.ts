@@ -1,12 +1,19 @@
 /** Run salva no aparelho (SPEC-015 §2.5, I9). Dado inválido ou de outra versão é ignorado. */
 
 import { INK_FROM_SIX, RunStateSchema, type RunState } from '@ttt/shared/contracts';
-import { FIRST_ENEMIES } from '@ttt/shared/run';
+import { FIRST_ENEMIES, convertRun, isConsistent, type RunFive } from '@ttt/shared/run';
 
 const KEY = 'ttt2:run:v1';
 
-/** A versão 4 (SPEC-019) tinha seis tintas; a run segue na equivalente. */
+/** A versão 5 (SPEC-021) tinha cinco lutas em linha; a run segue na etapa equivalente do mapa. */
 function upgrade(saved: unknown): unknown {
+  const run = fromFour(saved);
+  // `convertRun` só lê; o que vier estragado cai no schema ou no `catch` de quem chama.
+  return typeof run === 'object' && run !== null && 'version' in run && run.version === 5 ? convertRun(run as RunFive) : run;
+}
+
+/** A versão 4 (SPEC-019) tinha seis tintas; a run segue na equivalente. */
+function fromFour(saved: unknown): unknown {
   const run = fromThree(saved);
   if (typeof run !== 'object' || run === null || !('version' in run) || run.version !== 4) return run;
   return { ...run, version: 5, ink: 'ink' in run ? INK_FROM_SIX[Number(run.ink)] : undefined };
@@ -26,7 +33,7 @@ export function loadRun(): RunState | null {
     const raw = localStorage.getItem(KEY);
     const parsed = raw === null ? null : RunStateSchema.safeParse(upgrade(JSON.parse(raw)));
     if (parsed === null || !parsed.success) return null;
-    return isOver(parsed.data) ? null : parsed.data;
+    return isOver(parsed.data) || !isConsistent(parsed.data) ? null : parsed.data;
   } catch {
     return null;
   }

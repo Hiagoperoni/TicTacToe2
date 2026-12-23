@@ -5,7 +5,9 @@ import { cleanup, fireEvent, render, screen } from '@testing-library/react';
 import { App } from '../../src/App';
 import { FakeAi } from '../../src/mocks/fake-ai';
 import { saveRun } from '../../src/run/run-storage';
+import { NO_SHEETS } from '@ttt/shared/battle';
 import { runEngine } from '@ttt/shared/run';
+import { offer, shopping } from '../run/kit';
 
 beforeEach(() => localStorage.clear());
 afterEach(cleanup);
@@ -43,14 +45,30 @@ describe('SPEC-016 I11: estrutura acessível', () => {
     click('story-skip');
     expect(await violations()).toEqual([]);
     click('path-go');
+    expect(screen.getByTestId('map')).toBeTruthy();
+    expect(await violations()).toEqual([]);
+    click('map-about');
+    expect(await violations()).toEqual([]);
+    click('map-boss-close');
+    click('path-go');
     expect(await violations()).toEqual([]);
     click('battle-help-open');
     expect(await violations()).toEqual([]);
   }, 30_000);
 
+  it('SPEC-023: a escolha da ilha', async () => {
+    const run = runEngine.start(3);
+    saveRun({ ...run, place: { ...run.place, stage: 1, island: null } });
+    render(<App ai={new FakeAi()} />);
+    click('campaign-card');
+    click('choice-0');
+    expect(screen.getByTestId('boss-card')).toBeTruthy();
+    expect(await violations()).toEqual([]);
+  }, 30_000);
+
   it('loja', async () => {
-    const start = runEngine.start(3);
-    saveRun({ ...start, stage: 'shop', gold: 12, offers: [{ card: { kind: 'relic', id: 'brasa' }, price: 5, sold: false }, { card: { kind: 'technique', id: 'swap' }, price: 20, sold: false }], loadout: { ...start.loadout, relics: [{ id: 'esquadro', level: 1 }] } });
+    const run = shopping({ gold: 12, stalls: ['novelty', 'care'], life: 2, sheets: { ...NO_SHEETS, double: 2 }, offers: [offer({ kind: 'relic', id: 'brasa' }, 5), offer({ kind: 'technique', id: 'swap' }, 20), offer({ kind: 'heal' }, 4, 'care')] });
+    saveRun({ ...run, loadout: { ...run.loadout, relics: [{ id: 'esquadro', level: 1 }] } });
     render(<App ai={new FakeAi()} />);
     click('campaign-card');
     click('path-go');

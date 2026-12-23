@@ -59,6 +59,8 @@ Cor nunca informa sozinha: X e O têm formas próprias e golpe tem texto (ADR-01
 
 - Três planos: sótão (escuro, pouco contraste), mesa (médio), papel (claro, maior contraste).
 - Luz sempre de cima, à esquerda. Sombra dura, para baixo e à direita. Transição por pontilhado, só no cenário.
+- O sol, a lua e o abajur também caem **sobre o caderno e o tabuleiro** (pedido do dono). O feixe é o mesmo da parede, com a cruz da janela no meio (`pixel/lights.ts`). No papel ele é cor lisa multiplicada, com pontos só na borda, e todo texto segue AA sob cada tinta.
+- Com destino obrigatório, a luz do tabuleiro recua para 35%: quem brilha é o quadrante liberado.
 - **O quadrante em que se pode jogar recebe a luz**; os outros ficam na penumbra.
 - Brilho branco só em lâmpada, borda de etiqueta e quadrante ativo.
 
@@ -173,7 +175,7 @@ A etapa 5 corre em paralelo com 1 a 4; a 6 usa um exemplo do contrato até ela c
 
 ### 4.3 Etapa 4: como ficou
 
-- **Percurso**: o caderno aberto. Caderno, tinta e regras numa página; chefes na outra, ligados por uma linha tracejada, com a luta da vez iluminada. No celular, uma página depois da outra, com o botão sempre à vista.
+- **Percurso**: o caderno aberto. Caderno, tinta e regras numa página; chefes na outra, ligados por uma linha tracejada, com a luta da vez iluminada. No celular, uma página depois da outra, com o botão sempre à vista. Substituído pelo mapa na SPEC-023.
 - **Loja** (`drawStall`): cartas são etiquetas de papel sobre a mesa e o preço é a faixa dourada. No celular, só o botão da próxima luta fica preso embaixo.
 - **Tipo da carta**: o cabeçalho colorido diz o tipo e, com mouse, foco ou toque, explica o que ele faz. É um botão separado da compra, então o toque nunca gasta ouro.
 - **Seus poderes**: efeito em 14 px, números em vermelho e cada técnica numa etiqueta com desenho.

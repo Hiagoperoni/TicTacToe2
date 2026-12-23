@@ -2,7 +2,7 @@
 
 import { SHARP_MULT } from '@ttt/shared/battle';
 import type { ShopCard, TechniqueId } from '@ttt/shared/contracts';
-import { finishText, relicName, relicText, supplyText } from '../i18n/names';
+import { finishText, relicName, relicText, sheetName, sheetText, supplyText } from '../i18n/names';
 import type { Translate } from '../i18n/types';
 
 export interface CardText {
@@ -33,6 +33,10 @@ export function cardText(t: Translate, card: ShopCard, uses = 0): CardText {
       return { name: t(`finish.${card.id}.name`), text: `${finishText(t, card.id)}. ${t('shop.finishOn', { relic: t(`relic.${card.relic}.name`) })}` };
     case 'supply':
       return { name: t(`supply.${card.id}.name`), text: `${t('supply.when')} ${supplyText(t, card.id)}` };
+    case 'sheet':
+      return { name: sheetName(t, card.id, card.to), text: sheetText(t, card.id, card.to), ...(card.to > 1 ? { before: sheetText(t, card.id, card.to - 1) } : {}) };
+    case 'heal':
+      return { name: t('heal.name'), text: t('heal.text') };
     case 'sharpen':
       return { name: techniqueName(t, card.id, true), text: t('technique.sharpCard', { technique: techniqueName(t, card.id, false), n: SHARP_MULT }) };
   }

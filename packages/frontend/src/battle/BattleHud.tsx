@@ -19,7 +19,7 @@ export interface BossBarProps {
   readonly battle: BattleState;
   readonly enemy: string;
   /** O que este chefe faz, para o botão ao lado da foto. */
-  readonly about: string;
+  readonly about: readonly string[];
   readonly sprite: Sprite<EnemyPose>;
   readonly pose: EnemyPose;
   /** O que o golpe anunciado faria agora. */
@@ -57,7 +57,7 @@ export function BossBar({ battle, enemy, about, sprite, pose, plan, life, boardN
           <b data-testid="boss-life">{life}</b>
         </div>
         {/* No celular em pé, o botão fica no lugar do aviso por extenso: conta os turnos e explica ao toque. */}
-        <Tip className="boss__info" title={enemy} lines={about === notice ? [about] : [about, notice]}>
+        <Tip className="boss__info" title={enemy} lines={about.includes(notice) ? about : [...about, notice]}>
           <button type="button" className={`boss__about${soon ? ' boss__about--soon' : ''}`} aria-label={notice} data-testid="boss-about">
             !{phase.strike !== 'none' && strikeIn > 0 ? <b>{strikeIn}</b> : null}
           </button>
