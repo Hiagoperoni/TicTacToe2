@@ -233,6 +233,8 @@
 .interest__pips {
   display: flex;
   flex: none;
+  flex-wrap: wrap;
+  max-width: 76px;
   gap: 4px;
 }
 
@@ -343,6 +345,10 @@
   margin: 0;
   padding: 0;
   list-style: none;
+}
+
+.shop-relics[data-slots='2'] {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
 }
 
 .shop-relic {

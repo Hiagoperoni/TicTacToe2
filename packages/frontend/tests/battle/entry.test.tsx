@@ -1,6 +1,8 @@
 // @vitest-environment jsdom
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
+import type { RunState } from '@ttt/shared/contracts';
+import { runEngine } from '@ttt/shared/run';
 import { App } from '../../src/App';
 import { FakeAi } from '../../src/mocks/fake-ai';
 import { loadRun, saveRun } from '../../src/run/run-storage';
@@ -17,6 +19,7 @@ describe('SPEC-015 A3: campanha pela Home', () => {
     expect(screen.getByTestId('path-1').getAttribute('aria-current')).toBe('step');
     click('path-go');
     expect(text('battle-screen')).toContain('O Aprendiz');
+    expect(text('battle-stage')).toBe('Luta 1 de 5');
     const free = Array.from(document.querySelectorAll<HTMLButtonElement>('.battle .ttt-cell[data-playable="true"]'));
     expect(free).toHaveLength(63);
     fireEvent.click(free[0]!);
@@ -29,11 +32,11 @@ describe('SPEC-015 A3: campanha pela Home', () => {
   });
 
   it('retoma na loja, compra, segue para a luta 2 com o poder e grava cada passo', () => {
-    const run = {
-      version: 2, seed: 5, fight: 1, stage: 'shop', gold: 10, spent: {}, rerolls: 0, lastIncome: { interest: 0, prize: 8, flawless: 2 },
+    const run: RunState = {
+      ...runEngine.start(5), fight: 1, stage: 'shop', gold: 10, spent: {}, rerolls: 0, lastIncome: { interest: 0, prize: 8, flawless: 2 },
       loadout: { relics: [], techniques: { invert: { uses: 0, sharp: false }, rotate: { uses: 0, sharp: false }, swap: { uses: 0, sharp: false } } },
       offers: [{ card: { kind: 'relic', id: 'brasa' }, price: 5, sold: false }],
-    } as const;
+    };
     saveRun(run);
     render(<App ai={new FakeAi()} />);
     click('campaign-card');

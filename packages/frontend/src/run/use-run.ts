@@ -1,48 +1,72 @@
 /**
- * Sessão da run (SPEC-015 A3): estado à mostra e gravação a cada passo. O resultado de
- * uma luta é gravado na hora em `settled`, mas a tela só avança quando o jogador pede.
+ * Sessão da run (SPEC-015 A3 · SPEC-018 A3): estado à mostra e gravação a cada passo. O
+ * resultado de uma luta é gravado na hora em `settled`, mas a tela só avança quando o
+ * jogador pede. A página lida é somada junto, uma vez só.
  */
 
 import { useCallback, useState } from 'react';
-import type { BattleState, RunState } from '@ttt/shared/contracts';
+import type { BattleState, Progress, RunState } from '@ttt/shared/contracts';
+import { progressEngine } from '@ttt/shared/progress';
 import { runEngine } from '@ttt/shared/run';
+import type { Choice } from './NotebookPicker';
+import { fightGains, type Gains } from './gains';
+import { loadProgress, rememberNotebook, saveProgress } from './progress-storage';
 import { loadRun, saveRun } from './run-storage';
 
 export interface RunSession {
   readonly run: RunState | null;
   readonly settled: RunState | null;
-  readonly start: (seed: number) => void;
+  readonly progress: Progress;
+  /** O que a última luta rendeu. */
+  readonly gains: Gains;
+  readonly start: (seed: number, choice: Choice) => void;
   readonly finishFight: (battle: BattleState) => void;
   readonly advance: () => void;
   /** Aplica uma ação da loja. */
   readonly act: (action: (run: RunState) => RunState) => void;
-  readonly abandon: () => void;
+  readonly turnPage: () => void;
+  /** Encerra a run, vencida ou abandonada. */
+  readonly close: () => void;
 }
 
 export function useRun(): RunSession {
   const [run, setRun] = useState<RunState | null>(loadRun);
   const [settled, setSettled] = useState<RunState | null>(null);
+  const [{ progress, before }, setProgress] = useState(() => {
+    const saved = loadProgress();
+    return { progress: saved, before: saved };
+  });
 
   const commit = useCallback((next: RunState | null) => {
     saveRun(next);
     setSettled(null);
     setRun(next);
   }, []);
+  const now = settled ?? run;
 
   return {
     run,
     settled,
-    start: (seed) => commit(runEngine.start(seed)),
+    progress,
+    gains: fightGains(before, progress, now),
+    start: (seed, { notebook, ink }) => {
+      rememberNotebook(notebook);
+      commit(runEngine.start(seed, { notebook, ink, relicPool: progressEngine.relicPool(progress), notebookPool: progressEngine.notebooks(progress) }));
+    },
     finishFight: (battle) => {
-      if (run === null) return;
+      if (run === null || settled !== null) return;
       const next = runEngine.settle(run, battle);
       saveRun(next);
       setSettled(next);
+      setProgress({ before: progress, progress: saveProgress(progressEngine.record(progress, run, next)) });
     },
     advance: () => commit(settled),
     act: (action) => {
       if (run !== null) commit(action(run));
     },
-    abandon: () => commit(null),
+    turnPage: () => {
+      if (now !== null) commit(runEngine.turnPage(now));
+    },
+    close: () => commit(null),
   };
 }

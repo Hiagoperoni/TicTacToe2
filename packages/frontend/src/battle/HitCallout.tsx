@@ -4,13 +4,13 @@ import { useT } from '../i18n/use-i18n';
 import { stepGain, stepName } from './ScoreBreakdown';
 import type { HitFrame } from './sequence';
 
-export function HitCallout({ frame }: { readonly frame: HitFrame }) {
+export function HitCallout({ frame, big }: { readonly frame: HitFrame; readonly big: boolean }) {
   const t = useT();
   const { hit, shown, landed } = frame;
   const now = hit.steps[shown - 1]!;
   return (
     // O texto acessível é a conta do painel, que aparece quando a sequência termina.
-    <div key={hit.kind} className={`callout callout--${hit.kind}`} data-testid="callout" data-landed={landed} aria-hidden="true">
+    <div key={hit.kind} className={`callout callout--${hit.kind}`} data-testid="callout" data-landed={landed} data-big={big} aria-hidden="true">
       <p className="callout__kind">{t(`battle.kind.${hit.kind}`)}</p>
       <p className="callout__sum" dir="ltr">
         <span>

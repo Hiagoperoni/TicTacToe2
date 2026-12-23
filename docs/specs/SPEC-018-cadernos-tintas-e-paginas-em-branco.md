@@ -4,7 +4,8 @@ Fonte: pedido direto do dono (22/12/2026) ·
 [ADR-015](../adr/ADR-015-campanha-roguelike-como-foco-do-produto.md) §7 ·
 emenda [SPEC-015](SPEC-015-run-com-loja-e-economia.md) e [SPEC-017](SPEC-017-dona-ana-e-chefes.md)
 
-Status (22/12/2026): **Aguardando aprovação do dono.** Começa depois da SPEC-017.
+Status (23/12/2026): **Implementada**, aprovada em 22/12/2026. Falta o dono jogar 3 cadernos
+(§7). O que mudou em relação ao aprovado está no §10.
 
 Objetivo: dar motivo para jogar de novo depois de vencer, e fazer toda run valer algo,
 mesmo a perdida. Todo número é ponto de partida (§5.2).
@@ -28,12 +29,12 @@ vantagem e um preço.
 | Caderno | Vantagem | Preço |
 | :- | :- | :- |
 | **Velho** | nenhuma | nenhum |
-| **de Receitas** | começa com 1 uso de cada técnica | 2 espaços de relíquia em vez de 3 |
-| **de Contas** | juros até +10 | os prêmios de luta pagam 2 a menos |
+| **de Receitas** | começa com 1 uso de cada técnica | inimigos com 50% a mais de vida, e a loja não vende técnicas |
+| **de Contas** | juros até +10 | os prêmios de luta pagam 1 a menos |
 | **de Caligrafia** | diagonal vale o dobro de Força | linha reta vale metade |
 | **de Rascunho** | trocar cartas custa sempre 1 | relíquia não pode ser vendida |
-| **de Capa Dura** | 6 vidas | a corrente não dá Mult |
-| **Rasgado** | a Execução causa o dobro | 2 tabuleiros por luta em vez de 3 |
+| **de Capa Dura** | 5 vidas | a corrente não dá Mult |
+| **Rasgado** | a Execução tem o dobro de Força | 2 tabuleiros por luta em vez de 3 |
 
 ### 2.2 Tintas
 
@@ -59,7 +60,7 @@ virar a página e seguir sem fim, com a mesma build.
 
 - A 5ª luta passa a pagar prêmio e a abrir a loja quando se escolhe seguir.
 - Cada luta nova sorteia, pela semente, um inimigo entre os de 2 a 5, sem repetir o anterior.
-- A vida é a do Espelho, com 35% a mais a cada página: 810, 1.094, 1.476…
+- A vida cresce 35% a cada página: 810, 1.094, 1.476…
 - A cada 3 páginas, o golpe especial chega 1 turno antes (mínimo 2).
 - Perder aqui não tira a vitória. Fica o recorde de páginas do caderno.
 
@@ -84,7 +85,8 @@ diminui e abre coisas novas:
 | 85 | Caderno Rasgado |
 
 - Ao fim da run, a tela mostra as páginas ganhas, o que abriu e quanto falta para o próximo.
-- **Atalho por mérito:** a primeira vitória na campanha abre na hora o próximo caderno da lista.
+- **Atalho por mérito:** a primeira vitória na campanha abre na hora o próximo caderno da lista
+  e deixa o jogador sempre um caderno à frente da tabela.
 - O que se abre aumenta as **opções**, nunca o poder inicial (ADR-015 §7). Nada disso é
   vendido por dinheiro.
 
@@ -127,8 +129,10 @@ export type Unlock =
 export interface ProgressEngine {
   readonly empty: Progress;
   readonly unlocked: (progress: Progress) => readonly Unlock[];
-  readonly next: (progress: Progress) => { readonly unlock: Unlock; readonly missing: number } | null;
-  readonly inks: (progress: Progress, notebook: NotebookId) => Ink; // maior tinta disponível
+  readonly pending: (progress: Progress) => readonly UnlockStep[]; // o que falta abrir, em ordem
+  readonly relicPool: (progress: Progress) => readonly RelicId[];
+  readonly notebooks: (progress: Progress) => readonly NotebookId[];
+  readonly topInk: (progress: Progress, notebook: NotebookId) => Ink; // maior tinta disponível
   readonly record: (progress: Progress, before: RunState, after: RunState) => Progress; // após cada `settle`
   /** Junta dois aparelhos: fica o maior de cada campo. */
   readonly merge: (a: Progress, b: Progress) => Progress;
@@ -142,12 +146,13 @@ export interface ProgressEngine {
 //   RunState.version passa a 3 e ganha:
 //     readonly notebook: NotebookId; readonly ink: Ink;
 //     readonly relicPool: readonly RelicId[];  // fixado no começo: a run não muda no meio
+//     readonly notebookPool: readonly NotebookId[]; // abertos no começo, para dizer o que a run abriu
 //   stage ganha 'turn' (venceu a 5ª: encerrar ou virar a página)
 //   RunEngine.start: (seed, options?: { notebook; ink; relicPool }) => RunState
 //   RunEngine ganha: turnPage(run) e finish(run)
 // contracts/battle.ts
 //   RELIC_IDS ganha 'miolo' | 'clipe' | 'margem' | 'cofrinho' | 'borracha' | 'ultimafolha'
-//   BattleConfig ganha: lineForce { straight; diagonal }, chainMult: boolean, executionFactor: number
+//   BattleConfig ganha: chainMult: boolean. Caligrafia e Rasgado usam a `base` que já existia.
 ```
 
 ## 4. Invariantes (critérios de aceitação)
@@ -163,6 +168,7 @@ export interface ProgressEngine {
 | I7 | **Fim de run.** Mostra páginas ganhas, o que abriu e o próximo. | `frontend/tests/run/run-end.test.tsx` |
 | I8 | **Juntar aparelhos.** `merge` dá o mesmo resultado em qualquer ordem e repetido. | `progress.test.ts` |
 | I9 | **Relíquias.** A tabela do §2.4 bate; relíquia fechada nunca aparece na loja. | `shared/tests/battle/score.test.ts`, `shared/tests/run/shop.test.ts` |
+| I11 | **Cena.** Cada chefe tem a sua luz; apanhar, golpe especial e golpe grande (35% da vida ou mais) movem a cena; tudo some com movimento reduzido. | `frontend/tests/battle/bosses.test.tsx` |
 | I10 | **Línguas, acesso e controle.** Textos nas 20 línguas; escolha por teclado, controle e toque. | testes da SPEC-016 |
 
 ## 5. Desenho
@@ -224,3 +230,67 @@ pareceram jogos diferentes.
 - **Combinações demais para calibrar.** São 42; o simulador cobre todas e só as que saírem
   do alvo são ajustadas à mão.
 - **Liberar devagar demais.** 85 páginas são de 20 a 30 runs. Se for lento, encurta-se a tabela.
+
+## 10. Resultado
+
+### 10.1 Medido em 23/12/2026
+
+`scripts/simulate-notebooks.ts`, 150 campanhas por célula. O bot joga "com cuidado": fecha,
+ameaça, bloqueia e usa técnica quando rende, sem calcular combos. Três jeitos de comprar:
+gasta tudo, guarda para juros ou põe técnicas na frente.
+
+| Caderno, tinta Grafite | Vitórias |
+| :- | -: |
+| Velho | 41% |
+| de Receitas | 44% |
+| de Contas | 31% |
+| de Caligrafia | 43% |
+| de Rascunho | 43% |
+| de Capa Dura | 49% |
+| Rasgado | 42% |
+
+| Velho, por tinta | Grafite | Azul | Verde | Roxa | Vermelha | Nanquim |
+| :- | -: | -: | -: | -: | -: | -: |
+| Vitórias | 41% | 26% | 18% | 23% | 16% | 2% |
+
+- **No alvo:** Velho em Grafite; todos os cadernos a até 10 pontos do Velho.
+- **Fora do alvo:** entre Contas e Capa Dura são 18 pontos, acima dos 12. O bot não planeja
+  juros, então Contas deve render mais na mão de uma pessoa; a confirmar com o dono.
+- **Fora do alvo:** Nanquim ficou em 2% (alvo de 3% a 12%). É a última tinta, e o bot não
+  calcula combos.
+- **No alvo:** páginas em branco com mediana de 2 por vitória (90 campanhas com o Velho e 90
+  com o de Capa Dura).
+- Roxa acima de Verde está dentro da margem de erro (cerca de 8 pontos).
+
+### 10.2 Crítica jogando pela tela
+
+Um robô jogou pela interface real, no ritmo normal: 8 campanhas completas com os 7 cadernos,
+em 375×812 escuro e 1280×800 claro, com 4 vitórias e 4 derrotas, mais uma luta final e duas
+páginas em branco depois das últimas correções. Nenhum erro no console. As telas foram
+avaliadas por captura. As 20 línguas foram varridas a 375×667.
+
+| O que incomodava | O que foi feito |
+| :- | :- |
+| Fundo chapado: a luta não parecia estar dentro de um caderno | página pautada, luz da cor de cada chefe, folha com sombra sob o tabuleiro |
+| Retratos pequenos e parados | maiores, com respiro, salto ao atacar e tranco ao apanhar |
+| Todo golpe tinha o mesmo peso | golpe de 35% da vida ou mais ganha cor, clarão e tremor próprios |
+| Não se sabia em que luta se estava | "Luta 2 de 5" na abertura |
+| "Nova tinta" ao lado de "Você já abriu tudo"; recorde 0 na derrota | cada frase só aparece quando informa algo |
+| Botão de Permuta fora da tela em 4 línguas; aviso do golpe em duas linhas; rolagem lateral ao tremer | corrigidos |
+| Quem vencia caía sempre na 1ª página em branco | a vida das páginas voltou à tabela do §2.3 |
+| O caminho é sempre o mesmo | proposta na [SPEC-019](SPEC-019-quatro-chefes-novos-e-caminho-sorteado.md) |
+
+Movimento e brilho continuam desligáveis em Ajustes. Falta o julgamento de uma pessoa: robô
+mede ritmo e defeito, não diversão.
+
+### 10.3 O que mudou em relação ao aprovado
+
+| Ponto | Aprovado | Ficou | Por quê |
+| :- | :- | :- | :- |
+| Receitas | 2 espaços de relíquia | inimigos +50% de vida, loja sem técnicas | vencia 68% a 82%: até uma técnica grátis já compensava o espaço |
+| Contas | prêmio −2 | prêmio −1 | vencia 19% |
+| Capa Dura | 6 vidas | 5 vidas | vencia 57% |
+| O Apressado | 420 de vida | 380 | era onde mais se caía (65%) |
+| O Espelho | 600 de vida | 850 | a luta final era a mais fácil depois da 2ª (90%) |
+| Técnica na loja | 4 de ouro | 5 | comprar técnica primeiro ganhava de tudo |
+| Run salva da versão anterior | — | recomeça | o formato mudou (versão 3) |

@@ -8,14 +8,14 @@ import { availableParallelism } from 'node:os';
 import { fileURLToPath } from 'node:url';
 import { BATTLE_CONFIG, simpleLoadout } from '../src/battle';
 import { SIM_DEFAULTS, relicBuilds, simulateFight, type FightReport, type SimPolicy } from '../src/battle/simulate';
-import { RELIC_IDS } from '../src/contracts/battle';
+import { FIRST_RELICS } from '../src/run';
 
 const seeds = Number(process.argv[2] ?? 24);
 const bossLife = Number(process.argv[3] ?? BATTLE_CONFIG.bossLife);
 const playerLife = Number(process.argv[4] ?? BATTLE_CONFIG.playerLife);
 const which = process.argv[5] ?? 'both';
 const firstSeed = Number(process.argv[6] ?? 1);
-const builds = relicBuilds(RELIC_IDS, BATTLE_CONFIG.relicSlots);
+const builds = relicBuilds(FIRST_RELICS, BATTLE_CONFIG.relicSlots);
 const options = { ...SIM_DEFAULTS, config: { ...BATTLE_CONFIG, bossLife, playerLife } };
 const MAX_SHARDS = 8;
 
@@ -46,7 +46,7 @@ function report(policy: SimPolicy, table: Table): void {
   console.log(`\n# ${policy} · chefe ${bossLife} · jogador ${playerLife} · ${all.length} lutas`);
   table.forEach((rs, i) => console.log(line(builds[i]!.join('+'), rs)));
   console.log(line('TOTAL', all));
-  const active = RELIC_IDS.map((relic) => {
+  const active = FIRST_RELICS.map((relic) => {
     const withIt = table.filter((_, i) => builds[i]!.includes(relic)).flat();
     return `${relic} ${pct(sum(withIt, (f) => f.sources[relic] ?? 0), sum(withIt, (f) => f.sources.base ?? 0))}`;
   });

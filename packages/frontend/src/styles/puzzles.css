@@ -6,7 +6,8 @@
 
 .puzzle-layer {
   position: fixed;
-  overflow-y: auto;
+  /* O tabuleiro treme e os retratos avançam: nada disso pode abrir rolagem lateral. */
+  overflow: hidden auto;
   inset: 0;
   z-index: 35;
   background: var(--bg-canvas);

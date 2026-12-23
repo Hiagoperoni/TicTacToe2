@@ -7,10 +7,10 @@ const FAST = { playerIterations: 30, bossIterations: { casual: 30, competitivo: 
 
 describe('SPEC-014 I15: simulação', () => {
   it('gera as 10 combinações de 3 relíquias', () => {
-    const builds = relicBuilds(RELIC_IDS, 3);
+    const builds = relicBuilds(RELIC_IDS.slice(0, 5), 3);
     expect([builds.length, new Set(builds.map(String)).size]).toEqual([10, 10]);
   });
-  it.each(['classic', 'combo'] as const)('mesma semente, mesmo relatório (%s)', (policy) => {
+  it.each(['classic', 'combo', 'careful'] as const)('mesma semente, mesmo relatório (%s)', (policy) => {
     const run = () => simulateFight(simpleLoadout(['esquadro', 'cantoneira', 'brasa']), policy, 11, FAST);
     const report = run();
     expect(run()).toEqual(report);

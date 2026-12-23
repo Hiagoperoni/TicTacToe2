@@ -85,7 +85,7 @@ export function PlayerBar({ battle, pose, frame, lost, stolen }: PlayerBarProps)
           <b>{playerLife}</b>
           {lost > 0 ? <span className="me__loss" data-testid="player-loss" dir="ltr" aria-hidden="true">−{lost}</span> : null}
         </span>
-        <Tip title={t('battle.chain')} lines={[t('battle.chainText')]}>
+        <Tip title={t('battle.chain')} lines={[config.chainMult ? t('battle.chainText') : t('battle.chainOff')]}>
           <span tabIndex={0} className={`me__chain${chain > 0 ? ' me__chain--on' : ''}${acting === 'chain' ? ' is-acting' : ''}`} data-testid="chain">{t('battle.chainNow', { n: chain })}</span>
         </Tip>
         <VelhaMarks battle={battle} acting={acting === 'velha'} />

@@ -1,0 +1,79 @@
+import { describe, expect, it } from 'vitest';
+import { ProgressSchema, type Ink, type NotebookId, type Progress, type RunState } from '@ttt/shared/contracts';
+import { progressEngine as engine } from '@ttt/shared/progress';
+import { runEngine } from '@ttt/shared/run';
+import { ended } from '../run/helpers';
+
+const pages = (pagesRead: number, notebooks: Progress['notebooks'] = {}): Progress => ({ version: 1, pagesRead, notebooks });
+const names = (p: Progress) => engine.unlocked(p).map((u) => u.id);
+
+/** Acerta uma luta e registra. */
+function play(p: Progress, fight: number, notebook: NotebookId = 'velho', ink: Ink = 1, status: 'won' | 'lost' = 'won'): Progress {
+  const run: RunState = { ...runEngine.start(1, { notebook, ink }), fight };
+  return engine.record(p, run, runEngine.settle(run, ended(run, status)));
+}
+
+describe('SPEC-018 I6: páginas lidas', () => {
+  it('luta vencida soma 1, na campanha e fora dela; derrota não soma nem tira', () => {
+    expect([play(pages(7), 1), play(pages(7), 5), play(pages(7), 9), play(pages(7), 2, 'velho', 1, 'lost')].map((p) => p.pagesRead)).toEqual([8, 8, 8, 7]);
+  });
+  it('só conta luta recém-acertada: loja, virar a página e reabrir não somam', () => {
+    const run = { ...runEngine.start(1), fight: 5 };
+    const turn = runEngine.settle(run, ended(run));
+    const shop = runEngine.turnPage(turn);
+    const p = pages(5);
+    expect([engine.record(p, turn, shop), engine.record(p, shop, shop), engine.record(p, shop, runEngine.leaveShop(shop)), engine.record(p, turn, turn)]).toEqual([p, p, p, p]);
+  });
+  it('a escada da SPEC, do primeiro ao último', () => {
+    expect([names(pages(2)), names(pages(3)), names(pages(6))]).toEqual([[], ['miolo'], ['miolo', 'receitas']]);
+    expect([names(pages(84)).length, names(pages(85)).length, engine.pending(pages(85))]).toEqual([11, 12, []]);
+    expect(engine.pending(pages(4))[0]).toEqual({ unlock: { kind: 'notebook', id: 'receitas' }, missing: 2 });
+  });
+  it('a primeira vitória adianta um caderno; as relíquias não mudam', () => {
+    const p = play(pages(4), 5);
+    expect([engine.notebooks(p), engine.relicPool(p).length]).toEqual([['velho', 'receitas'], 6]);
+    expect(engine.pending(p)[0]).toEqual({ unlock: { kind: 'notebook', id: 'contas' }, missing: 1 });
+    expect(engine.notebooks(pages(60, p.notebooks))).toHaveLength(7);
+  });
+  it('nada aberto volta a fechar', () => {
+    let p = engine.empty;
+    let open: string[] = [];
+    for (let i = 0; i < 95; i++) {
+      p = play(p, (i % 7) + 1);
+      expect(names(p)).toEqual(expect.arrayContaining(open));
+      open = names(p);
+    }
+  });
+});
+
+describe('SPEC-018 I4: tintas', () => {
+  it('vencer na maior disponível abre a seguinte, só naquele caderno', () => {
+    const p = play(engine.empty, 5, 'contas');
+    expect([engine.topInk(p, 'contas'), engine.topInk(p, 'velho')]).toEqual([2, 1]);
+    expect(engine.topInk(play(p, 5, 'contas'), 'contas')).toBe(2);
+    expect(engine.topInk(play(p, 4, 'contas', 2), 'contas')).toBe(2);
+    expect(engine.topInk(play(p, 5, 'contas', 2), 'contas')).toBe(3);
+  });
+  it('não passa da última nem pula tinta', () => {
+    expect(engine.topInk(pages(5, { velho: { bestInk: 6, bestPage: 0 } }), 'velho')).toBe(6);
+    expect(play(engine.empty, 5, 'velho', 4).notebooks.velho!.bestInk).toBe(1);
+  });
+  it('recorde de páginas em branco por caderno', () => {
+    expect(play(play(engine.empty, 8), 6).notebooks).toEqual({ velho: { bestInk: 0, bestPage: 3 } });
+  });
+});
+
+describe('SPEC-018 I8: juntar aparelhos', () => {
+  const a = pages(12, { velho: { bestInk: 3, bestPage: 1 }, contas: { bestInk: 1, bestPage: 0 } });
+  const b = pages(30, { velho: { bestInk: 2, bestPage: 5 }, receitas: { bestInk: 0, bestPage: 0 } });
+  it('o maior de cada campo, em qualquer ordem e repetido', () => {
+    const both = engine.merge(a, b);
+    expect(both).toEqual(pages(30, { velho: { bestInk: 3, bestPage: 5 }, receitas: { bestInk: 0, bestPage: 0 }, contas: { bestInk: 1, bestPage: 0 } }));
+    expect(engine.merge(b, a)).toEqual(both);
+    expect(engine.merge(engine.merge(both, a), b)).toEqual(both);
+  });
+  it('formato salvo: ida e volta; recusa o inválido', () => {
+    expect(ProgressSchema.parse(JSON.parse(JSON.stringify(a)))).toEqual(a);
+    for (const bad of [null, {}, { ...a, version: 2 }, { ...a, pagesRead: -1 }, pages(1, { velho: { bestInk: 9 as Ink, bestPage: 0 } })]) expect(ProgressSchema.safeParse(bad).success).toBe(false);
+  });
+});

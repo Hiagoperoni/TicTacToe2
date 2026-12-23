@@ -72,6 +72,6 @@ describe('Board legibilidade (SPEC-007 A2)', () => {
   it('dica usa nome espacial do quadrante em vez de número', () => {
     const state = applyMove(initialState(), { board: 0, cell: 4 });
     render(<Board state={state} onPlay={() => {}} />);
-    expect(screen.getByTestId('board-hint').textContent).toBe('Jogue no quadrante central');
+    expect(screen.getByTestId('board-hint').textContent).toBe('Jogue no quadrante: central');
   });
 });
