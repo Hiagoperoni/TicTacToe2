@@ -4,12 +4,13 @@
  */
 
 import { RELIC_IDS, type BattleEngine, type BattleEvent, type BattleState, type HitKind, type TechniqueUse } from '../contracts/battle';
-import { WIN_LINES, applyMove, hasImmediateWin, hasLine, occupiedMask, type GameState, type Move, type Player } from '../domain';
+import { WIN_LINES, applyMove, hasImmediateWin, hasLine, occupiedMask, stateFromBoards, type GameState, type Move, type Player } from '../domain';
 import { BATTLE_CONFIG } from './config';
 import { openingState } from './opening';
 import { scoreHit, type HitContext } from './score';
-import { mirrorTarget } from './strike';
+import { planStrike } from './strike';
 import { applyTechnique } from './techniques';
+import { gainVelha } from './velha';
 
 const FIRST_DIAGONAL = 6; // WIN_LINES: 3 linhas, 3 colunas e 2 diagonais
 
@@ -19,11 +20,11 @@ function end(b: BattleState, result: 'won' | 'lost', lossReason: BattleState['lo
   return emit({ ...b, status: result, lossReason }, { type: 'ended', result });
 }
 
-/** Dano no chefe, com a corrente e a vida do momento; encerra se ele cair. */
+/** Dano no chefe, com a corrente, as Velhas e a vida do momento; encerra se ele cair. */
 function hitBoss(b: BattleState, shape: Pick<HitContext, 'kind' | 'board' | 'hasDiagonal' | 'ambush'>): BattleState {
-  const ctx = { ...shape, links: Math.max(0, b.chain - 1), lifeLost: b.config.playerLife - b.playerLife, sharp: b.sharpened };
+  const ctx = { ...shape, links: Math.max(0, b.chain - 1), velha: b.velha, lifeLost: b.config.playerLife - b.playerLife, sharp: b.sharpened };
   const hit = scoreHit(ctx, b.relics, b.config);
-  const next = emit({ ...b, bossLife: Math.max(0, b.bossLife - hit.damage) }, { type: 'bossHit', hit });
+  const next = emit({ ...b, velha: 0, bossLife: Math.max(0, b.bossLife - hit.damage) }, { type: 'bossHit', hit });
   return next.bossLife === 0 ? end(next, 'won') : next;
 }
 
@@ -32,12 +33,24 @@ function hitPlayer(b: BattleState, amount: number, cause: 'quadrant' | 'line'): 
   return next.playerLife === 0 ? end(next, 'lost', 'life') : next;
 }
 
+/** Quadrante fechado pelo chefe: custa vida e, contra o Agiota, ouro. */
+function loseQuadrant(b: BattleState): BattleState {
+  const { greed, quadrantDamage } = b.config;
+  if (greed === null) return hitPlayer(b, quadrantDamage, 'quadrant');
+  const amount = Math.min(b.purse, greed.steal);
+  const paid = amount === 0 ? b : emit({ ...b, purse: b.purse - amount }, { type: 'goldStolen', amount });
+  return hitPlayer(paid, quadrantDamage + (amount < greed.steal ? greed.brokeDamage : 0), 'quadrant');
+}
+
+/** Devolve a vez ao chefe, para o segundo lance seguido. */
+const bossAgain = ({ x, o, activeBoard, moveCount }: GameState): GameState => stateFromBoards({ x: Array.from(x), o: Array.from(o), activeBoard, moveCount, player: 2 });
+
 function nextBoard(b: BattleState): BattleState {
   const phase = b.config.phases[b.boardNumber];
   if (phase === undefined) return end(b, 'lost', 'boards');
   const boardNumber = b.boardNumber + 1;
   return emit(
-    { ...b, boardNumber, game: openingState(b.seed, boardNumber, b.config.openingPieces), chain: 0, strikeIn: phase.strikeEvery },
+    { ...b, boardNumber, game: openingState(b.seed, boardNumber, b.config.openingPieces), chain: 0, rushing: false, strikeIn: phase.strikeEvery },
     { type: 'nextBoard', boardNumber },
   );
 }
@@ -78,7 +91,7 @@ function previewTechnique(b: BattleState, use: TechniqueUse): GameState | null {
 }
 
 export const battleEngine: BattleEngine = {
-  start({ relics, techniques }, seed, config = BATTLE_CONFIG) {
+  start({ relics, techniques }, seed, config = BATTLE_CONFIG, purse = 0) {
     const ids = relics.map((r) => r.id);
     const valid = ids.length <= config.relicSlots && new Set(ids).size === ids.length && ids.every((r) => RELIC_IDS.includes(r));
     if (!valid) throw new RangeError(`leve até ${config.relicSlots} relíquias diferentes`);
@@ -93,6 +106,10 @@ export const battleEngine: BattleEngine = {
       playerLife: config.playerLife,
       bossLife: config.bossLife,
       chain: 0,
+      velha: 0,
+      purse,
+      lastTechnique: null,
+      rushing: false,
       techniques,
       techniqueUsedThisTurn: false,
       sharpened: false,
@@ -108,6 +125,7 @@ export const battleEngine: BattleEngine = {
     const game = applyMove(b.game, move);
     const closed = game.macroX !== b.game.macroX;
     let next: BattleState = { ...b, game, chain: closed ? b.chain + 1 : 0, techniqueUsedThisTurn: false };
+    next = gainVelha(next, b.game, move);
     if (closed) next = hitBoss(next, closureOf(game, move));
     next = { ...next, sharpened: false };
     return next.status === 'fighting' ? settleBoard(next) : next;
@@ -116,18 +134,19 @@ export const battleEngine: BattleEngine = {
   bossMove(battle, move) {
     const b = begin(battle, 2);
     const game = applyMove(b.game, move);
-    let next: BattleState = { ...b, game };
-    if (game.macroO !== b.game.macroO) next = hitPlayer(next, b.config.quadrantDamage, 'quadrant');
+    let next = gainVelha({ ...b, game, rushing: false }, b.game, move);
+    if (game.macroO !== b.game.macroO) next = loseQuadrant(next);
     if (next.status !== 'fighting') return next;
     if (game.status !== 'in_progress') return settleBoard(next);
 
     const phase = b.config.phases[b.boardNumber - 1]!;
     if (phase.strike === 'none') return next;
+    if (b.rushing) return { ...next, strikeIn: phase.strikeEvery };
     if (next.strikeIn > 1) return { ...next, strikeIn: next.strikeIn - 1 };
-    const board = mirrorTarget(game);
-    const struck = board === null ? null : applyTechnique(game, { id: phase.strike, board });
-    const event = { type: 'strike', kind: phase.strike, board: struck === null ? null : board } as const;
-    return emit({ ...next, game: struck ?? game, strikeIn: phase.strikeEvery }, event);
+    if (phase.strike === 'rush') return emit({ ...next, game: bossAgain(game), rushing: true }, { type: 'strike', kind: 'rush', use: null });
+    const use = planStrike(game, phase.strike, b.lastTechnique);
+    const struck = use === null ? game : applyTechnique(game, use)!;
+    return emit({ ...next, game: struck, strikeIn: phase.strikeEvery }, { type: 'strike', kind: phase.strike, use });
   },
 
   useTechnique(battle, use) {
@@ -135,12 +154,12 @@ export const battleEngine: BattleEngine = {
     if (game === null) throw new RangeError(`técnica ilegal: ${JSON.stringify(use)}`);
     const owned = battle.techniques[use.id];
     const techniques = { ...battle.techniques, [use.id]: { ...owned, uses: owned.uses - 1 } };
-    const next: BattleState = { ...battle, game, techniques, techniqueUsedThisTurn: true, sharpened: owned.sharp, events: [{ type: 'techniqueUsed', use }] };
+    const next: BattleState = { ...battle, game, techniques, techniqueUsedThisTurn: true, lastTechnique: use.id, sharpened: owned.sharp, events: [{ type: 'techniqueUsed', use }] };
     return settleBoard(next);
   },
 
   canUse: (battle, use) => previewTechnique(battle, use) !== null,
   previewTechnique,
-  strikeTarget: (battle) =>
-    battle.status === 'fighting' && battle.config.phases[battle.boardNumber - 1]!.strike !== 'none' ? mirrorTarget(battle.game) : null,
+  strikePlan: (battle) =>
+    battle.status === 'fighting' ? planStrike(battle.game, battle.config.phases[battle.boardNumber - 1]!.strike, battle.lastTechnique) : null,
 };

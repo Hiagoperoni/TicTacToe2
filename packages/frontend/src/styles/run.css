@@ -114,7 +114,7 @@
 
 .path__step {
   display: grid;
-  grid-template-columns: 32px 1fr auto;
+  grid-template-columns: 48px 1fr auto;
   align-items: center;
   gap: 12px;
   padding: 10px 12px;
@@ -133,14 +133,22 @@
   color: var(--text-secondary);
 }
 
+.path__who {
+  position: relative;
+}
+
 .path__number {
+  position: absolute;
+  inset-block-end: -6px;
+  inset-inline-start: -8px;
   display: grid;
   place-items: center;
-  min-width: 32px;
-  min-height: 32px;
+  min-width: 24px;
+  min-height: 24px;
   border-radius: 50%;
   background: var(--bg-elevated);
-  font-size: 15px;
+  box-shadow: 0 0 0 2px var(--bg-surface);
+  font-size: 13px;
 }
 
 .path__state {
@@ -157,7 +165,7 @@
 }
 
 .path__step--done .path__number {
-  background: var(--accent-active-soft);
+  background: linear-gradient(var(--accent-active-soft), var(--accent-active-soft)), var(--bg-surface);
   color: var(--accent-active-text);
 }
 
@@ -389,4 +397,17 @@
   padding-top: 8px;
   background: var(--bg-canvas);
   font-size: 13px;
+}
+
+.text-btn {
+  align-self: center;
+  min-height: 44px;
+  padding: 0 16px;
+  border: 0;
+  background: none;
+  color: var(--accent-active-text);
+  font: inherit;
+  font-weight: 700;
+  text-decoration: underline;
+  cursor: pointer;
 }

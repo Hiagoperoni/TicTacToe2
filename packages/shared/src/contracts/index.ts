@@ -49,6 +49,7 @@ export type {
   HitKind,
   OwnedRelic,
   OwnedTechnique,
+  Greed,
   RelicId,
   RelicLevel,
   ScoredHit,

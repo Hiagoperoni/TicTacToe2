@@ -15,7 +15,7 @@ const fill = (b: Boards) => Array.from({ length: 9 }, (_, i) => b[i] ?? 0);
 /** Motor real que começa numa posição montada. */
 export function engineAt(x: Boards, o: Boards, active: number | null, patch: Partial<BattleState> = {}): BattleEngine {
   const game = stateFromBoards({ x: fill(x), o: fill(o), activeBoard: active, player: 1 });
-  return { ...battleEngine, start: (loadout, seed, config = BATTLE_CONFIG) => ({ ...battleEngine.start(loadout, seed, config), game, ...patch }) };
+  return { ...battleEngine, start: (loadout, seed, config = BATTLE_CONFIG, purse = 0) => ({ ...battleEngine.start(loadout, seed, config, purse), game, ...patch }) };
 }
 
 /** IA controlada pelo teste: responde só quando `reply` é chamado. */

@@ -39,6 +39,14 @@
   min-width: 0;
 }
 
+/* O retrato ocupa a altura do nome e da barra: o cabeçalho não cresce. */
+.boss__face {
+  float: inline-start;
+  width: 46px;
+  height: 46px;
+  margin-inline-end: 8px;
+}
+
 .boss__line {
   display: flex;
   align-items: baseline;
@@ -81,8 +89,34 @@
   font-variant-numeric: tabular-nums;
 }
 
+
+/* No celular, nome e tabuleiro cabem na mesma linha ao lado do retrato. */
+@media (max-width: 480px) {
+  .battle__top {
+    gap: 8px;
+  }
+
+  .boss__face {
+    width: 42px;
+    height: 42px;
+    margin-inline-end: 6px;
+    margin-top: -4px;
+  }
+
+  .boss__line {
+    gap: 0 4px;
+    font-size: 11.5px;
+  }
+
+  .battle__top .boss__line h2 {
+    font-size: 15.5px;
+  }
+}
+
 .boss__strike {
-  margin: 4px 0 0;
+  clear: both;
+  margin: 0;
+  padding-top: 4px;
   font-size: 12px;
   color: var(--text-secondary);
 }
@@ -100,26 +134,44 @@
 }
 
 .battle__board[data-strike='0'] .ttt-quadrant[data-board='0'],
+.battle__board[data-strike-b='0'] .ttt-quadrant[data-board='0'],
 .battle__board[data-strike='1'] .ttt-quadrant[data-board='1'],
+.battle__board[data-strike-b='1'] .ttt-quadrant[data-board='1'],
 .battle__board[data-strike='2'] .ttt-quadrant[data-board='2'],
+.battle__board[data-strike-b='2'] .ttt-quadrant[data-board='2'],
 .battle__board[data-strike='3'] .ttt-quadrant[data-board='3'],
+.battle__board[data-strike-b='3'] .ttt-quadrant[data-board='3'],
 .battle__board[data-strike='4'] .ttt-quadrant[data-board='4'],
+.battle__board[data-strike-b='4'] .ttt-quadrant[data-board='4'],
 .battle__board[data-strike='5'] .ttt-quadrant[data-board='5'],
+.battle__board[data-strike-b='5'] .ttt-quadrant[data-board='5'],
 .battle__board[data-strike='6'] .ttt-quadrant[data-board='6'],
+.battle__board[data-strike-b='6'] .ttt-quadrant[data-board='6'],
 .battle__board[data-strike='7'] .ttt-quadrant[data-board='7'],
-.battle__board[data-strike='8'] .ttt-quadrant[data-board='8'] {
+.battle__board[data-strike-b='7'] .ttt-quadrant[data-board='7'],
+.battle__board[data-strike='8'] .ttt-quadrant[data-board='8'],
+.battle__board[data-strike-b='8'] .ttt-quadrant[data-board='8'] {
   outline-color: color-mix(in srgb, var(--mark-o) 90%, transparent);
 }
 
 .battle__board[data-soon='true'][data-strike='0'] .ttt-quadrant[data-board='0'],
+.battle__board[data-soon='true'][data-strike-b='0'] .ttt-quadrant[data-board='0'],
 .battle__board[data-soon='true'][data-strike='1'] .ttt-quadrant[data-board='1'],
+.battle__board[data-soon='true'][data-strike-b='1'] .ttt-quadrant[data-board='1'],
 .battle__board[data-soon='true'][data-strike='2'] .ttt-quadrant[data-board='2'],
+.battle__board[data-soon='true'][data-strike-b='2'] .ttt-quadrant[data-board='2'],
 .battle__board[data-soon='true'][data-strike='3'] .ttt-quadrant[data-board='3'],
+.battle__board[data-soon='true'][data-strike-b='3'] .ttt-quadrant[data-board='3'],
 .battle__board[data-soon='true'][data-strike='4'] .ttt-quadrant[data-board='4'],
+.battle__board[data-soon='true'][data-strike-b='4'] .ttt-quadrant[data-board='4'],
 .battle__board[data-soon='true'][data-strike='5'] .ttt-quadrant[data-board='5'],
+.battle__board[data-soon='true'][data-strike-b='5'] .ttt-quadrant[data-board='5'],
 .battle__board[data-soon='true'][data-strike='6'] .ttt-quadrant[data-board='6'],
+.battle__board[data-soon='true'][data-strike-b='6'] .ttt-quadrant[data-board='6'],
 .battle__board[data-soon='true'][data-strike='7'] .ttt-quadrant[data-board='7'],
-.battle__board[data-soon='true'][data-strike='8'] .ttt-quadrant[data-board='8'] {
+.battle__board[data-soon='true'][data-strike-b='7'] .ttt-quadrant[data-board='7'],
+.battle__board[data-soon='true'][data-strike='8'] .ttt-quadrant[data-board='8'],
+.battle__board[data-soon='true'][data-strike-b='8'] .ttt-quadrant[data-board='8'] {
   outline: 3px solid var(--danger);
 }
 
@@ -151,6 +203,20 @@
 }
 
 /* ——— Você ——— */
+
+.me {
+  position: relative;
+  padding-inline-start: 50px;
+}
+
+.me__face {
+  position: absolute;
+  inset-inline-start: 0;
+  top: 50%;
+  width: 42px;
+  height: 42px;
+  transform: translateY(-50%);
+}
 
 .me__line {
   display: flex;
@@ -191,6 +257,32 @@
 .me__chain--on {
   background: var(--accent-preview-soft);
   color: var(--accent-preview-text);
+}
+
+.me__velha {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.me__velha i {
+  width: 9px;
+  height: 9px;
+  border: 1.5px solid currentColor;
+  border-radius: 50%;
+}
+
+.me__velha i.on {
+  background: currentColor;
+}
+
+.me__gold {
+  position: relative;
+}
+
+.battle__good {
+  color: var(--accent-preview-text);
+  font-weight: 700;
 }
 
 .me__relics {

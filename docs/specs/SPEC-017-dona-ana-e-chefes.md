@@ -45,7 +45,7 @@ Exemplo: 2 Velhas guardadas, trinca reta, sem corrente nem relíquia:
 | Luta | Inimigo | Regra própria | Vida | IA |
 | -: | :- | :- | -: | :- |
 | 1 | O Aprendiz | nenhuma | 90 | `iniciante` |
-| 2 | O Moinho | gira o seu quadrante mais cheio, a cada 4 turnos | 200 | `casual` |
+| 2 | O Moinho | gira o seu quadrante mais cheio, a cada 4 turnos | 220 | `casual` |
 | 3 | O Agiota | cobra ouro | 300 | `casual` |
 | 4 | O Apressado | joga duas vezes | 420 | `competitivo` |
 | 5 | O Espelho | copia a sua última técnica | 600 | `casual`, depois `competitivo` |
@@ -270,3 +270,33 @@ de jogar** contra cada chefe.
 - **A Velha render mais que atacar.** O alvo de 10% a 30% do dano existe para pegar isso.
 - **O Apressado parecer injusto.** O aviso e a pausa são parte da regra, não enfeite.
 - **Quem estiver no meio de uma run** ao atualizar perde essa run.
+
+### 9.1 Calibragem medida (22/12/2026)
+
+200 runs por comprador (`simulate-run.ts 100 101` e `100 901`), com o Moinho em 220 de vida
+(em 200 ele era vencido em cerca de 95%, no limite do alvo).
+
+| Métrica | Gastador | Poupador | Alvo |
+| :- | -: | -: | :- |
+| Run vencida | 46% | 45% | Gastador 25–50%; até 8 pontos entre os dois |
+| Luta 1 | 100% | 100% | pelo menos 90% |
+| Luta 2 (Moinho) | 95% | 91% | 65–95% |
+| Luta 3 (Agiota) | 76% | 89% | 65–95% |
+| Luta 4 (Apressado) | 80% | 66% | 65–95% |
+| Luta 5 (Espelho) | 80% | 85% | 65–95% |
+| Lutas vencidas com Velha | 83% | 86% | pelo menos 50% |
+| Dano vindo da Velha | 31% | 31% | 10–30% |
+
+O dano da Velha ficou um ponto acima do alvo. Fica assim até o dono jogar: o robô bloqueia
+sempre que pode, e o primeiro ajuste, se preciso, é o máximo de 3.
+
+### 9.2 Situação e desvios
+
+- Todas as tarefas prontas (A1–A5, B0–B3). Desenhos aprovados pelo dono em 22/12/2026.
+- Falta o §7: o dono jogar 3 runs e dizer se mudou o jeito de jogar contra cada chefe; e a
+  revisão nativa das traduções.
+- A abertura não aparece para quem está retomando uma run.
+- A fala de antes some no primeiro lance, por isso não precisa de botão Pular.
+- Arquivos a mais que a matriz: `src/battle/velha.ts`, `src/characters/palette.ts`,
+  `src/battle/{VelhaMarks.tsx,warning.ts}`, `src/characters/poses.ts`.
+- Na loja, a previsão de juros mostra o valor comum; o dobro do Agiota está no texto dele.

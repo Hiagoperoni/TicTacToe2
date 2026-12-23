@@ -1,17 +1,25 @@
 /** Placar da luta (SPEC-014 I12): vidas, golpe anunciado, corrente e relíquias em ordem. */
 
-import type { BattleState } from '@ttt/shared/contracts';
-import { quadrantName, relicName, relicText } from '../i18n/names';
+import type { BattleState, TechniqueUse } from '@ttt/shared/contracts';
+import { relicName, relicText } from '../i18n/names';
+import type { EnemyPose, HeroPose, Sprite } from '../characters/types';
+import { HERO } from '../characters/hero';
+import { PixelSprite } from '../characters/PixelSprite';
 import { useT } from '../i18n/use-i18n';
 import { Gold } from '../run/Gold';
 import { Icon } from '../ui/icons';
 import type { HitFrame } from './sequence';
 import { Tip } from './Tip';
+import { VelhaMarks } from './VelhaMarks';
+import { strikeWarning } from './warning';
 
 export interface BossBarProps {
   readonly battle: BattleState;
   readonly enemy: string;
-  readonly target: number | null;
+  readonly sprite: Sprite<EnemyPose>;
+  readonly pose: EnemyPose;
+  /** O que o golpe anunciado faria agora. */
+  readonly plan: TechniqueUse | null;
   /** Vida exibida e número do tabuleiro à mostra: seguem a animação, não o motor. */
   readonly life: number;
   readonly boardNumber: number;
@@ -20,10 +28,11 @@ export interface BossBarProps {
   readonly onHelp: () => void;
 }
 
-export function BossBar({ battle, enemy, target, life, boardNumber, frame, onBack, onHelp }: BossBarProps) {
+export function BossBar({ battle, enemy, sprite, pose, plan, life, boardNumber, frame, onBack, onHelp }: BossBarProps) {
   const t = useT();
   const { config, strikeIn } = battle;
   const phase = config.phases[battle.boardNumber - 1]!;
+  const warning = strikeWarning(t, battle, plan);
   const landed = frame?.landed === true ? frame : null;
   return (
     <header className="battle__top">
@@ -31,6 +40,7 @@ export function BossBar({ battle, enemy, target, life, boardNumber, frame, onBac
         <Icon id="menu" />
       </button>
       <div className="boss">
+        <PixelSprite sprite={sprite} pose={pose} className="boss__face" />
         <div className="boss__line">
           <h2>{enemy}</h2>
           <span data-testid="board-number">{t('battle.board', { n: boardNumber, total: config.phases.length })}</span>
@@ -42,7 +52,7 @@ export function BossBar({ battle, enemy, target, life, boardNumber, frame, onBac
         </div>
         {landed !== null ? <span key={landed.dealt} className="boss__loss" data-testid="boss-loss" dir="ltr" aria-hidden="true">−{landed.hit.damage}</span> : null}
         <p className={`boss__strike${phase.strike !== 'none' && strikeIn === 1 ? ' boss__strike--soon' : ''}`} data-testid="strike">
-          {phase.strike === 'none' ? t('battle.noStrike') : <><strong>{t(`battle.strike.${phase.strike}`, { n: strikeIn })}</strong> · {target === null ? t('battle.noTarget') : t('battle.target', { quadrant: quadrantName(t, target) })}</>}
+          {phase.strike === 'none' ? warning.what : <strong>{warning.what}</strong>}{warning.where === '' ? null : ` · ${warning.where}`}
         </p>
       </div>
       <button type="button" className="icon-btn icon-btn--square battle__help" aria-label={t('help.open')} data-testid="battle-help-open" onClick={onHelp}>?</button>
@@ -52,19 +62,21 @@ export function BossBar({ battle, enemy, target, life, boardNumber, frame, onBac
 
 export interface PlayerBarProps {
   readonly battle: BattleState;
+  readonly pose: HeroPose;
   readonly frame: HitFrame | null;
-  readonly gold: number;
-  /** Vida perdida na última jogada do chefe. */
+  /** Vida e ouro perdidos na última jogada do chefe. */
   readonly lost: number;
+  readonly stolen: number;
 }
 
-export function PlayerBar({ battle, frame, gold, lost }: PlayerBarProps) {
+export function PlayerBar({ battle, pose, frame, lost, stolen }: PlayerBarProps) {
   const t = useT();
   /** Quem está agindo na conta agora: a relíquia (ou a corrente) acende. */
   const acting = frame === null || frame.landed ? null : frame.hit.steps[frame.shown - 1]!.source;
   const { playerLife, config, chain, relics } = battle;
   return (
     <div className="me">
+      <PixelSprite sprite={HERO} pose={pose} className="me__face" />
       <div className="me__line tip-row">
         <span className="me__life" role="img" aria-label={t('battle.playerLife', { now: playerLife, max: config.playerLife })} data-testid="player-life" data-life={playerLife}>
           {Array.from({ length: config.playerLife }, (_, i) => (
@@ -76,7 +88,11 @@ export function PlayerBar({ battle, frame, gold, lost }: PlayerBarProps) {
         <Tip title={t('battle.chain')} lines={[t('battle.chainText')]}>
           <span tabIndex={0} className={`me__chain${chain > 0 ? ' me__chain--on' : ''}${acting === 'chain' ? ' is-acting' : ''}`} data-testid="chain">{t('battle.chainNow', { n: chain })}</span>
         </Tip>
-        <Gold value={gold} />
+        <VelhaMarks battle={battle} acting={acting === 'velha'} />
+        <span className="me__gold">
+          <Gold value={battle.purse} />
+          {stolen > 0 ? <span className="me__loss" data-testid="gold-loss" dir="ltr" aria-hidden="true">−{stolen}</span> : null}
+        </span>
         <span className="me__relics" data-testid="relics">
           {relics.length === 0 ? <span className="me__empty">{t('battle.noRelics')}</span> : null}
           {relics.map((relic) => (

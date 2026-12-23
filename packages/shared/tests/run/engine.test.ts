@@ -23,7 +23,7 @@ describe('SPEC-015 §2.1: percurso', () => {
       run = engine.settle(run, ended(run));
       if (run.stage === 'shop') run = engine.leaveShop(run);
     }
-    expect([seen, seeds.size, run.stage]).toEqual([['aprendiz', 'sentinela', 'moinho', 'moinho2', 'espelho'], 5, 'won']);
+    expect([seen, seeds.size, run.stage]).toEqual([['aprendiz', 'moinho', 'agiota', 'apressado', 'espelho'], 5, 'won']);
   });
 
   it('perder encerra; luta em curso não acerta contas', () => {
@@ -38,6 +38,6 @@ describe('SPEC-015 I9: formato salvo', () => {
   it('ida e volta em JSON; recusa o que é inválido', () => {
     const run = shopAfter(2, { spent: { brasa: 5 } });
     expect(RunStateSchema.parse(JSON.parse(JSON.stringify(run)))).toEqual(run);
-    for (const bad of [null, {}, { ...run, version: 2 }, { ...run, gold: -1 }, { ...run, fight: 6 }]) expect(RunStateSchema.safeParse(bad).success).toBe(false);
+    for (const bad of [null, {}, { ...run, version: 1 }, { ...run, gold: -1 }, { ...run, fight: 6 }]) expect(RunStateSchema.safeParse(bad).success).toBe(false);
   });
 });

@@ -11,6 +11,8 @@ import { hitFrames, hitsIn, type HitFrame } from './sequence';
 
 /** Faixa de ids própria: a porta da IA é a mesma da partida local. */
 const REQUEST_BASE = 1_000_000;
+/** Pausa antes do segundo lance seguido, para se ver que foram dois. */
+export const RUSH_PAUSE_MS = 1100;
 
 export interface BattleStats {
   readonly moves: number;
@@ -39,6 +41,8 @@ interface View {
 export interface BattleOptions {
   readonly loadout: BattleLoadout;
   readonly config?: BattleConfig;
+  /** Ouro levado para a luta. */
+  readonly purse?: number;
   readonly seed: number;
   readonly ai: AiPort;
   readonly engine?: BattleEngine;
@@ -82,9 +86,9 @@ function advance(view: View, battle: BattleState, side: 'mine' | 'boss', lastMov
   };
 }
 
-export function useBattle({ loadout, config, seed, ai, engine = battleEngine, pace = 1 }: BattleOptions): BattleSession {
+export function useBattle({ loadout, config, purse, seed, ai, engine = battleEngine, pace = 1 }: BattleOptions): BattleSession {
   const [view, setView] = useState<View>(() => ({
-    battle: engine.start(loadout, seed, config),
+    battle: engine.start(loadout, seed, config, purse),
     lastMove: null,
     mine: [],
     boss: [],
@@ -133,11 +137,13 @@ export function useBattle({ loadout, config, seed, ai, engine = battleEngine, pa
         if (alive) setAiError(true);
       }
     };
-    void ask();
+    const timer = battle.rushing ? setTimeout(() => void ask(), RUSH_PAUSE_MS * pace) : undefined;
+    if (!battle.rushing) void ask();
     return () => {
       alive = false;
+      clearTimeout(timer);
     };
-  }, [ai, aiError, battle, bossTurn, engine, playing, seed]);
+  }, [ai, aiError, battle, bossTurn, engine, pace, playing, seed]);
 
   const myTurn = battle.status === 'fighting' && battle.game.player === 1 && !view.interlude && !playing;
 

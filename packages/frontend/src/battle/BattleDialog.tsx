@@ -12,9 +12,13 @@ import type { BattleSession } from './use-battle';
 
 export function bossNews(t: Translate, events: readonly BattleEvent[], enemy: string): string[] {
   return events.flatMap((e) => {
-    if (e.type === 'strike' && e.kind !== 'none') {
-      return [e.board === null ? t('battle.missed', { enemy }) : t(`battle.struck.${e.kind}`, { enemy, quadrant: quadrantName(t, e.board) })];
+    if (e.type === 'strike') {
+      if (e.kind === 'rush') return [t('battle.struck.rush', { enemy })];
+      if (e.use === null) return [t('battle.missed', { enemy })];
+      if (e.use.id === 'swap') return [t('battle.struck.swap', { enemy, a: quadrantName(t, e.use.a), b: quadrantName(t, e.use.b) })];
+      return [t(`battle.struck.${e.use.id}`, { enemy, quadrant: quadrantName(t, e.use.board) })];
     }
+    if (e.type === 'goldStolen') return [t('battle.stolen', { enemy, n: e.amount })];
     if (e.type === 'playerHit') return [t(`battle.hurt.${e.cause}`, { n: e.amount })];
     return [];
   });

@@ -31,7 +31,8 @@ export interface BattleLoadout {
   readonly techniques: Techniques;
 }
 
-export type StrikeKind = 'none' | 'rotate' | 'invert';
+/** `rush`: joga duas vezes; `echo`: repete a última técnica do jogador (SPEC-017 §2.3). */
+export type StrikeKind = 'none' | 'rotate' | 'invert' | 'rush' | 'echo';
 
 export type TechniqueUse =
   | { readonly id: 'invert' | 'rotate'; readonly board: number }
@@ -41,7 +42,7 @@ export type HitKind = 'straight' | 'diagonal' | 'double' | 'execution';
 
 /** Um passo da conta, para a tela animar de onde veio o dano. */
 export interface ScoreStep {
-  readonly source: 'base' | 'chain' | 'sharp' | RelicId;
+  readonly source: 'base' | 'chain' | 'velha' | 'sharp' | RelicId;
   readonly force: number; // valores acumulados DEPOIS deste passo
   readonly mult: number;
 }
@@ -57,7 +58,9 @@ export type BattleEvent =
   | { readonly type: 'bossHit'; readonly hit: ScoredHit }
   | { readonly type: 'playerHit'; readonly amount: number; readonly cause: 'quadrant' | 'line' }
   | { readonly type: 'techniqueUsed'; readonly use: TechniqueUse }
-  | { readonly type: 'strike'; readonly kind: StrikeKind; readonly board: number | null } // null = golpe falhou
+  | { readonly type: 'strike'; readonly kind: StrikeKind; readonly use: TechniqueUse | null } // null: falhou, ou `rush`
+  | { readonly type: 'velha'; readonly gained: number; readonly cause: 'block' | 'tie' }
+  | { readonly type: 'goldStolen'; readonly amount: number }
   | { readonly type: 'nextBoard'; readonly boardNumber: number }
   | { readonly type: 'ended'; readonly result: 'won' | 'lost' };
 
@@ -66,6 +69,13 @@ export interface BattlePhase {
   /** Turnos do chefe entre golpes; sem efeito com `none`. */
   readonly strikeEvery: number;
   readonly difficulty: Difficulty;
+}
+
+/** O Agiota: cobra ouro a cada quadrante que fecha. */
+export interface Greed {
+  readonly steal: number;
+  /** Vida a mais quando falta ouro. */
+  readonly brokeDamage: number;
 }
 
 export interface BattleConfig {
@@ -77,6 +87,9 @@ export interface BattleConfig {
   readonly quadrantDamage: number;
   readonly lineDamage: number;
   readonly base: Readonly<Record<HitKind, { readonly force: number; readonly mult: number }>>;
+  /** "Deu Velha": quantas se guardam e quanto Mult cada uma dá. */
+  readonly velha: { readonly max: number; readonly mult: number };
+  readonly greed: Greed | null;
   /** Uma entrada por tabuleiro; o tamanho é o máximo de tabuleiros. */
   readonly phases: readonly BattlePhase[];
 }
@@ -91,6 +104,14 @@ export interface BattleState {
   readonly playerLife: number;
   readonly bossLife: number;
   readonly chain: number; // fechamentos seguidos, contando o último
+  /** Velhas guardadas: ganhas ao bloquear, gastas no próximo golpe. */
+  readonly velha: number;
+  /** Ouro levado para a luta. */
+  readonly purse: number;
+  /** Última técnica do jogador nesta luta: é a que o Espelho copia. */
+  readonly lastTechnique: TechniqueId | null;
+  /** Falta o segundo lance seguido do chefe. */
+  readonly rushing: boolean;
   readonly techniques: Techniques;
   readonly techniqueUsedThisTurn: boolean;
   /** A técnica deste turno era afiada. */
@@ -104,12 +125,13 @@ export interface BattleState {
 
 /** Fronteira tela ↔ motor. Ações ilegais lançam RangeError, como `applyMove`. */
 export interface BattleEngine {
-  readonly start: (loadout: BattleLoadout, seed: number, config?: BattleConfig) => BattleState;
+  readonly start: (loadout: BattleLoadout, seed: number, config?: BattleConfig, purse?: number) => BattleState;
   readonly playMove: (battle: BattleState, move: Move) => BattleState; // jogador
   readonly bossMove: (battle: BattleState, move: Move) => BattleState; // chefe + golpe
   readonly useTechnique: (battle: BattleState, use: TechniqueUse) => BattleState;
   readonly canUse: (battle: BattleState, use: TechniqueUse) => boolean;
   /** Tabuleiro resultante, para a prévia; null se ilegal. */
   readonly previewTechnique: (battle: BattleState, use: TechniqueUse) => GameState | null;
-  readonly strikeTarget: (battle: BattleState) => number | null;
+  /** O que o golpe faria agora; `null` se falharia ou se não mexe no tabuleiro. */
+  readonly strikePlan: (battle: BattleState) => TechniqueUse | null;
 }
