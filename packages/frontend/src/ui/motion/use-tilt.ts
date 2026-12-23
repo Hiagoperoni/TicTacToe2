@@ -2,17 +2,18 @@
  * Inclinação 3D sutil do tabuleiro seguindo o ponteiro (SPEC-012 A5).
  * Escreve `--tx`/`--ty` ∈ [-1, 1] no elemento; o CSS converte em ≤ 3° de rotação
  * e desloca a sombra no chão no sentido oposto (contra-movimento de ~25%).
- * Desligada em toque, sem hover fino e com `prefers-reduced-motion: reduce`.
+ * Desligada em toque, sem hover fino e com movimento reduzido.
  */
 
 import { useCallback, useRef } from 'react';
+import { motionReduced } from '../../platform/motion';
 
 function media(query: string): boolean {
   return typeof window !== 'undefined' && typeof window.matchMedia === 'function' && window.matchMedia(query).matches;
 }
 
 export function tiltEnabled(): boolean {
-  return media('(hover: hover) and (pointer: fine)') && !media('(prefers-reduced-motion: reduce)');
+  return media('(hover: hover) and (pointer: fine)') && !motionReduced();
 }
 
 const clamp = (v: number) => Math.max(-1, Math.min(1, v));

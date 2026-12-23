@@ -4,6 +4,7 @@
 
 import { microStatus, type GameState, type MicroStatus } from '@ttt/shared/domain';
 import { Mark, type MarkId } from './marks';
+import { useT } from '../i18n/use-i18n';
 
 export interface CellProps {
   readonly board: number;
@@ -15,6 +16,8 @@ export interface CellProps {
   /** Jogada legal nesta célula agora (SPEC-007 R7.9). */
   readonly playable?: boolean;
   readonly disabled: boolean;
+  /** Única célula do tabuleiro no Tab; as setas andam pelas outras. */
+  readonly tabbable?: boolean;
   readonly onPress: (move: { readonly board: number; readonly cell: number }) => void;
   readonly onHover?: (move: { readonly board: number; readonly cell: number } | null) => void;
 }
@@ -26,6 +29,15 @@ function glyphAt(state: GameState, board: number, cell: number): MarkId | null {
   return null;
 }
 
+/** Foco devolvido por código depois de um toque não deve abrir a prévia. */
+function byKeyboard(el: HTMLElement): boolean {
+  try {
+    return el.matches(':focus-visible');
+  } catch {
+    return true; // navegador sem `:focus-visible`
+  }
+}
+
 export function Cell({
   board,
   cell,
@@ -35,12 +47,17 @@ export function Cell({
   finalized,
   playable = true,
   disabled,
+  tabbable = false,
   onPress,
   onHover,
 }: CellProps) {
+  const t = useT();
   const status: MicroStatus = microStatus(state, board);
   const glyph = glyphAt(state, board, cell);
   const playerMark: MarkId = state.player === 1 ? 'X' : 'O';
+
+  // `aria-disabled` em vez de `disabled`: quem joga pelo teclado não perde o lugar.
+  const blocked = disabled || finalized;
 
   const className = [
     'ttt-cell',
@@ -50,10 +67,11 @@ export function Cell({
     .filter(Boolean)
     .join(' ');
 
-  const label =
-    `Quadrante ${board + 1}, célula ${cell + 1}` +
-    (glyph !== null ? `, marca ${glyph}` : '') +
-    (finalized ? ', quadrante finalizado' : selected ? ', pré-selecionada' : '');
+  const label = [
+    t('board.cell', { board: board + 1, cell: cell + 1 }),
+    ...(glyph !== null ? [t('board.cellMark', { mark: glyph })] : []),
+    ...(finalized ? [t('board.cellClosed')] : selected ? [t('board.cellSelected')] : []),
+  ].join(', ');
 
   return (
     <button
@@ -65,13 +83,15 @@ export function Cell({
       data-selected={selected ? 'true' : 'false'}
       data-last-move={isLastMove ? 'true' : 'false'}
       data-playable={playable ? 'true' : 'false'}
-      aria-disabled={!playable && !(disabled || finalized) ? 'true' : undefined}
-      disabled={disabled || finalized}
+      tabIndex={tabbable ? 0 : -1}
+      aria-disabled={blocked || !playable ? 'true' : undefined}
       aria-label={label}
-      onClick={() => onPress({ board, cell })}
-      onMouseEnter={onHover === undefined ? undefined : () => onHover({ board, cell })}
+      onClick={() => {
+        if (!blocked) onPress({ board, cell });
+      }}
+      onMouseEnter={onHover === undefined || blocked ? undefined : () => onHover({ board, cell })}
       onMouseLeave={onHover === undefined ? undefined : () => onHover(null)}
-      onFocus={onHover === undefined ? undefined : () => onHover({ board, cell })}
+      onFocus={onHover === undefined || blocked ? undefined : (e) => byKeyboard(e.currentTarget) && onHover({ board, cell })}
       onBlur={onHover === undefined ? undefined : () => onHover(null)}
       style={finalized ? { pointerEvents: 'none' } : undefined}
     >

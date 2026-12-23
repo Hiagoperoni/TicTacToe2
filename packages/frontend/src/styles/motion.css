@@ -275,7 +275,7 @@
   }
 }
 
-@media (prefers-reduced-motion: reduce) {
+:root[data-motion='reduce'] {
   *,
   *::before,
   *::after {

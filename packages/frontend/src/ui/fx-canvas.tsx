@@ -4,6 +4,7 @@
  */
 
 import { useEffect, useRef } from 'react';
+import { motionReduced } from '../platform/motion';
 
 interface Particle {
   x: number;
@@ -23,12 +24,6 @@ export interface FxCanvasProps {
   readonly intensity?: 'quadrant' | 'victory';
 }
 
-function prefersReducedMotion(): boolean {
-  return typeof window !== 'undefined' && typeof window.matchMedia === 'function'
-    ? window.matchMedia('(prefers-reduced-motion: reduce)').matches
-    : false;
-}
-
 /** Cor/forma vindas da skin (SPEC-012): aceita `var(--token)` e lê `--fx-shape`. */
 function resolveSkinFx(el: HTMLElement, color: string): { readonly color: string; readonly square: boolean } {
   const style = typeof getComputedStyle === 'function' ? getComputedStyle(el) : null;
@@ -44,7 +39,7 @@ export function FxCanvas({ burstKey, boardIndex, color, intensity = 'quadrant' }
   const rafRef = useRef<number | null>(null);
 
   useEffect(() => {
-    if (burstKey === 0 || prefersReducedMotion()) return;
+    if (burstKey === 0 || motionReduced()) return;
     const canvas = canvasRef.current;
     if (canvas === null) return;
     const ctx = typeof canvas.getContext === 'function' ? canvas.getContext('2d') : null;

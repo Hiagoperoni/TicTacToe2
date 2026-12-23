@@ -6,14 +6,14 @@
 
 import { useEffect, useRef } from 'react';
 import type { MobileInputMode, Puzzle, PuzzleRunStatus } from '@ttt/shared/contracts';
-import { COPY } from '../copy/pt-br';
+import { useT } from '../i18n/use-i18n';
+import { useMoveAnnouncer } from '../a11y/use-move-announcer';
+import { useScreenFocus } from '../a11y/focus';
 import { usePuzzle } from '../puzzles/use-puzzle';
 import type { TimerPort } from '../replay/use-replay';
 import { Board } from '../ui/board';
 import { Icon } from '../ui/icons';
 import { Mark } from '../ui/marks';
-
-const P = COPY.puzzles;
 
 export type PuzzleFeedback = 'move' | 'reply' | 'solved' | 'failed';
 
@@ -31,10 +31,13 @@ export interface PuzzleScreenProps {
 }
 
 export function PuzzleScreen({ puzzle, title, inputMode, onBack, onSolution, onFinish, onNext, onFeedback, timers }: PuzzleScreenProps) {
+  const t = useT();
+  const screen = useScreenFocus<HTMLElement>();
   const view = usePuzzle(puzzle, timers);
   const { run } = view;
   const mark = run.attacker === 1 ? 'X' : 'O';
   const reported = useRef(false);
+  useMoveAnnouncer(view.state, view.lastMove, (p) => (p === run.attacker ? t('common.you') : t('common.opponent')));
 
   useEffect(() => {
     if (run.status === 'playing' || reported.current) return;
@@ -58,14 +61,14 @@ export function PuzzleScreen({ puzzle, title, inputMode, onBack, onSolution, onF
   };
 
   return (
-    <section className="puzzle" data-testid="puzzle-screen" aria-label={title}>
+    <section ref={screen} tabIndex={-1} data-screen className="puzzle" data-testid="puzzle-screen" aria-label={title}>
       <header className="puzzle__hud">
-        <button type="button" className="icon-btn icon-btn--square" aria-label={P.back} data-testid="puzzle-back" onClick={onBack}>
+        <button type="button" className="icon-btn icon-btn--square" aria-label={t('common.back')} data-testid="puzzle-back" onClick={onBack}>
           <Icon id="menu" />
         </button>
         <div className="puzzle__title">
           <h2>{title}</h2>
-          <span className={`puzzle__level puzzle__level--${puzzle.winIn}`}>{P.levels[puzzle.winIn]}</span>
+          <span className={`puzzle__level puzzle__level--${puzzle.winIn}`}>{t(`puzzles.level.${puzzle.winIn}`)}</span>
         </div>
       </header>
 
@@ -73,9 +76,9 @@ export function PuzzleScreen({ puzzle, title, inputMode, onBack, onSolution, onF
         <span className={`puzzle__mark puzzle__mark--${mark.toLowerCase()}`} aria-hidden="true">
           <Mark id={mark} />
         </span>
-        <strong>{P.goal(mark, puzzle.winIn)}</strong>
+        <strong>{t('puzzles.goal', { mark, n: puzzle.winIn })}</strong>
         {run.status === 'playing' ? (
-          <span className="puzzle__pips" aria-label={P.left(run.movesLeft)} title={P.left(run.movesLeft)} data-testid="puzzle-left">
+          <span className="puzzle__pips" role="img" aria-label={t('puzzles.left', { n: run.movesLeft })} title={t('puzzles.left', { n: run.movesLeft })} data-testid="puzzle-left">
             {Array.from({ length: puzzle.winIn }, (_, i) => (
               <span key={i} className={`puzzle__pip${i < run.movesLeft ? ' puzzle__pip--on' : ''}`} />
             ))}
@@ -83,7 +86,7 @@ export function PuzzleScreen({ puzzle, title, inputMode, onBack, onSolution, onF
         ) : null}
       </div>
 
-      <main className="board-stage puzzle__board">
+      <div className="board-stage puzzle__board">
         <Board
           state={view.state}
           inputMode={inputMode}
@@ -91,34 +94,34 @@ export function PuzzleScreen({ puzzle, title, inputMode, onBack, onSolution, onF
           lastMove={view.lastMove}
           onPlay={play}
         />
-      </main>
+      </div>
 
       <div className={`puzzle__panel puzzle__panel--${run.status}`} data-testid="puzzle-panel" data-status={run.status}>
         {run.status === 'playing' ? (
-          <p className="puzzle__hint">{view.replying ? P.replying : P.find}</p>
+          <p className="puzzle__hint">{view.replying ? t('puzzles.replying') : t('puzzles.find')}</p>
         ) : (
           <>
             <div className="puzzle__verdict" role="alert">
-              <strong>{run.status === 'solved' ? P.solved : P.failed}</strong>
-              <span>{run.status === 'solved' ? P.solvedHow(puzzle.winIn) : P.failedHow}</span>
+              <strong>{run.status === 'solved' ? t('puzzles.solved') : t('puzzles.failed')}</strong>
+              <span>{run.status === 'solved' ? t('puzzles.solvedHow', { n: puzzle.winIn }) : t('puzzles.failedHow')}</span>
             </div>
             <div className="puzzle__actions">
               <button type="button" className="secondary-btn" data-testid="puzzle-solution" onClick={onSolution}>
                 <Icon id="replay" />
-                {P.solution}
+                {t('puzzles.solution')}
               </button>
               {run.status === 'failed' ? (
                 <button type="button" className="primary-btn" data-testid="puzzle-retry" onClick={retry}>
                   <Icon id="reset" />
-                  {P.retry}
+                  {t('common.retry')}
                 </button>
               ) : onNext !== undefined ? (
                 <button type="button" className="primary-btn" data-testid="puzzle-next" onClick={onNext}>
-                  {P.next}
+                  {t('puzzles.next')}
                 </button>
               ) : (
                 <button type="button" className="primary-btn" data-testid="puzzle-done" onClick={onBack}>
-                  {P.back}
+                  {t('common.back')}
                 </button>
               )}
             </div>

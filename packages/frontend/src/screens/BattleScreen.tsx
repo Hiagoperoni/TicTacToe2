@@ -24,7 +24,9 @@ import { ScoreBreakdown } from '../battle/ScoreBreakdown';
 import { hitsIn } from '../battle/sequence';
 import { TechniqueBar, TechniquePicker, pickBoard, techniqueUse, type Picking } from '../battle/TechniqueBar';
 import { useBattle } from '../battle/use-battle';
-import { BATTLE_COPY as B, ENEMY_COPY } from '../copy/battle';
+import { useBattleAnnouncements } from '../battle/use-battle-announcements';
+import { focusLost, focusPlay, useScreenFocus } from '../a11y/focus';
+import { useT } from '../i18n/use-i18n';
 import { Board } from '../ui/board';
 import { FxCanvas } from '../ui/fx-canvas';
 
@@ -49,14 +51,16 @@ export interface BattleScreenProps {
 }
 
 export function BattleScreen({ enemy, loadout, config, gold, seed, ai, inputMode, onBack, onEnd, result, onFeedback, engine = battleEngine, pace }: BattleScreenProps) {
+  const t = useT();
   const session = useBattle({ loadout, config, seed, ai, engine, pace });
   const { battle, myTurn, mine, boss, step, frame } = session;
   const playing = frame !== null;
-  const stage = useRef<HTMLElement>(null);
+  const stage = useRef<HTMLDivElement>(null);
+  const screen = useScreenFocus<HTMLElement>();
   const [help, setHelp] = useState(false);
   const [picking, setPicking] = useState<Picking | null>(null);
 
-  const { name } = ENEMY_COPY[enemy];
+  const name = t(`enemy.${enemy}.name`);
   const owned = TECHNIQUE_IDS.filter((id) => loadout.techniques[id].uses > 0);
 
   useEffect(() => {
@@ -90,8 +94,13 @@ export function BattleScreen({ enemy, loadout, config, gold, seed, ai, inputMode
   const use = picking === null ? null : techniqueUse(picking);
   const preview = use === null ? null : engine.previewTechnique(battle, use);
   const target = engine.strikeTarget(battle);
+  useBattleAnnouncements(session, name, target);
+  // O botão usado para mirar some com o painel: o foco volta ao tabuleiro.
+  useEffect(() => {
+    if (picking === null && focusLost() && stage.current !== null) focusPlay(stage.current);
+  }, [picking === null]);
   const hits = playing ? [] : hitsIn(mine);
-  const news = bossNews(boss, name);
+  const news = bossNews(t, boss, name);
   const used = battle.events.find((e) => e.type === 'techniqueUsed');
   const lost = boss.reduce((n, e) => n + (e.type === 'playerHit' ? e.amount : 0), 0);
   /** Tabuleiro à mostra: o encerrado fica até o jogador continuar. */
@@ -117,10 +126,10 @@ export function BattleScreen({ enemy, loadout, config, gold, seed, ai, inputMode
   };
 
   return (
-    <section className="battle" data-testid="battle-screen" aria-label={name}>
+    <section ref={screen} tabIndex={-1} data-screen className="battle" data-testid="battle-screen" aria-label={name}>
       <BossBar battle={battle} enemy={name} target={target} life={session.shownBossLife} boardNumber={shownBoard} frame={frame} onBack={onBack} onHelp={() => setHelp(true)} />
 
-      <main
+      <div
         ref={stage}
         className={`board-stage battle__board${news.length > 0 ? ' board-stage--shake' : ''}`}
         data-testid="battle-board"
@@ -155,15 +164,15 @@ export function BattleScreen({ enemy, loadout, config, gold, seed, ai, inputMode
             ))}
           </div>
         ) : null}
-      </main>
+      </div>
 
       <PlayerBar key={lost > 0 ? step : 0} battle={battle} frame={frame} gold={gold} lost={lost} />
 
       <div className="battle__panel" data-testid="battle-panel">
         {session.aiError ? (
           <div className="battle__error" role="alert">
-            {B.aiError}
-            <button type="button" className="secondary-btn" data-testid="ai-retry" onClick={session.retryAi}>{B.retry}</button>
+            {t('battle.aiError')}
+            <button type="button" className="secondary-btn" data-testid="ai-retry" onClick={session.retryAi}>{t('common.retry')}</button>
           </div>
         ) : picking !== null ? (
           <TechniquePicker
@@ -175,12 +184,12 @@ export function BattleScreen({ enemy, loadout, config, gold, seed, ai, inputMode
           />
         ) : (
           <>
-            <div className="battle__news" role="status" data-testid="battle-news">
+            <div className="battle__news" data-testid="battle-news">
               {hits.length > 0 ? <ScoreBreakdown key={battle.boardNumber * 1_000 + session.stats.damage} hits={hits} /> : null}
               {news.map((text) => (
                 <p key={text} className="battle__bad">{text}</p>
               ))}
-              {hits.length === 0 && news.length === 0 ? <p>{used !== undefined ? B.events.used(used.use.id) : myTurn ? B.turn : playing ? B.skip : B.thinking(name)}</p> : null}
+              {hits.length === 0 && news.length === 0 ? <p>{used !== undefined ? t('battle.used', { technique: t(`technique.${used.use.id}.name`) }) : myTurn ? t('battle.turn') : playing ? t('battle.skip') : t('battle.thinking', { enemy: name })}</p> : null}
             </div>
             <TechniqueBar battle={battle} owned={owned} enabled={myTurn} onChoose={(id) => setPicking({ id, boards: [] })} />
           </>

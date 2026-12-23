@@ -1,0 +1,35 @@
+/** Nome e efeito de cada carta da loja (SPEC-015 I11). */
+
+import { SHARP_MULT } from '@ttt/shared/battle';
+import type { ShopCard, TechniqueId } from '@ttt/shared/contracts';
+import { relicName, relicText } from '../i18n/names';
+import type { Translate } from '../i18n/types';
+
+export interface CardText {
+  readonly name: string;
+  readonly text: string;
+  /** Na melhoria, o efeito que o jogador tem hoje. */
+  readonly before?: string;
+}
+
+export function techniqueName(t: Translate, id: TechniqueId, sharp: boolean): string {
+  const technique = t(`technique.${id}.name`);
+  return sharp ? t('technique.sharpName', { technique }) : technique;
+}
+
+export function cardText(t: Translate, card: ShopCard, uses = 0): CardText {
+  switch (card.kind) {
+    case 'relic': {
+      const relic = { id: card.id, level: 1 } as const;
+      return { name: relicName(t, relic), text: relicText(t, relic) };
+    }
+    case 'upgrade': {
+      const next = { id: card.id, level: card.to };
+      return { name: relicName(t, next), before: relicText(t, { id: card.id, level: card.to === 2 ? 1 : 2 }), text: relicText(t, next) };
+    }
+    case 'technique':
+      return { name: techniqueName(t, card.id, false), text: `${t(`technique.${card.id}.text`)} ${uses > 0 ? t('shop.oneMore') : t('shop.oneUse')}` };
+    case 'sharpen':
+      return { name: techniqueName(t, card.id, true), text: t('technique.sharpCard', { technique: techniqueName(t, card.id, false), n: SHARP_MULT }) };
+  }
+}

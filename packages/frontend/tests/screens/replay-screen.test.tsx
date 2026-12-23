@@ -86,7 +86,7 @@ describe('tela de replay (SPEC-009 I8)', () => {
     view();
     fireEvent.keyDown(window, { key: 'Home' });
     fireEvent.keyDown(window, { key: 'ArrowRight' });
-    const playable = document.querySelectorAll('.ttt-board button:not([disabled])');
+    const playable = document.querySelectorAll('.ttt-board button:not([aria-disabled="true"])');
     expect(playable).toHaveLength(0);
     expect(screen.getByTestId('board-hint').textContent).toMatch(/^Próximo lance/);
     fireEvent.keyDown(window, { key: 'End' });
