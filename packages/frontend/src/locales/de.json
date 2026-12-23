@@ -1,4 +1,5 @@
 {
+  "app.name": "The Last Cross",
   "common.back": "Zurück",
   "common.menu": "Menü",
   "common.close": "Schließen",
@@ -62,6 +63,8 @@
   "home.dark": "Dunkel",
   "home.light": "Hell",
   "home.skins": "Skins/Designs",
+  "home.tagline": "Dona Anas Heft",
+  "home.classic": "Klassisches Spiel",
   "home.subtitle": "Jeder Zug schickt deinen Gegner ins nächste Feld.",
   "home.mode": "Spielmodus",
   "home.vsAi": "Gegen KI",
@@ -216,7 +219,6 @@
   "puzzles.solution": "Lösung ansehen",
   "puzzles.next": "Nächstes Rätsel",
   "puzzles.train": "Trainieren",
-  "puzzles.play": "Spielen",
   "puzzles.progress": "{done}/{total} gelöst",
   "puzzles.streak": {
     "one": "Serie: {n} Tag",

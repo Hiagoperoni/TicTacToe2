@@ -1,4 +1,5 @@
 {
+  "app.name": "O Último X",
   "common.back": "Voltar",
   "common.menu": "Menu",
   "common.close": "Fechar",
@@ -63,6 +64,8 @@
   "home.dark": "Escuro",
   "home.light": "Claro",
   "home.skins": "Skins/Temas",
+  "home.tagline": "O caderno de Dona Ana",
+  "home.classic": "Jogo clássico",
   "home.subtitle": "Cada jogada envia seu oponente para o próximo quadrante.",
   "home.mode": "Modo de jogo",
   "home.vsAi": "Contra IA",
@@ -218,7 +221,6 @@
   "puzzles.solution": "Ver solução",
   "puzzles.next": "Próximo puzzle",
   "puzzles.train": "Treinar",
-  "puzzles.play": "Jogar",
   "puzzles.progress": "{done}/{total} resolvidos",
   "puzzles.streak": {
     "zero": "Sequência: {n} dias",

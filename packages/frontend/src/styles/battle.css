@@ -476,13 +476,3 @@
 .battle-dialog--lost .modal-card__title {
   color: var(--danger);
 }
-
-/* ——— Cartão da Home ——— */
-
-.campaign-card {
-  box-shadow: var(--shadow-sm), inset 0 0 0 2px var(--mark-o-soft);
-}
-
-.campaign-card:hover {
-  box-shadow: var(--shadow-sm), inset 0 0 0 2px var(--mark-o);
-}

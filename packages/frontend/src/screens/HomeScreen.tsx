@@ -1,248 +1,119 @@
 /**
- * Tela inicial minimalista (SPEC-005 R5.5): escolha de modo, dificuldade e lado.
+ * Entrada (SPEC-022 §2.1): o caderno aberto sobre a mesa do sótão. A campanha é a ação
+ * principal; clássico, online e puzzles abrem a própria página do caderno.
  */
 
-import type { ReactNode } from 'react';
+import { Fragment, useEffect, useRef, type KeyboardEvent, type ReactNode } from 'react';
+import type { LocalStats, MatchMode, ThemeId } from '@ttt/shared/contracts';
+import { HERO } from '../characters/hero';
+import { PixelSprite } from '../characters/PixelSprite';
+import { MatchSetup, type MatchSetupProps } from '../home/MatchSetup';
 import { useT } from '../i18n/use-i18n';
-import { TIME_CONTROL_PACE, timeControlLabel } from '../online/time-control-label';
-import type { Difficulty } from '@ttt/shared/ai/difficulty';
-import { TIME_CONTROL_IDS, type LocalStats, type MatchMode, type ThemeId, type TimeControlId } from '@ttt/shared/contracts';
-import type { Player } from '@ttt/shared/domain';
-import { Mark } from '../ui/marks';
+import { AtticScene } from '../pixel/AtticScene';
+import { Logo } from '../pixel/Logo';
 
-/** Modo escolhido na Home: partidas locais, o online (SPEC-008) ou os puzzles (SPEC-010). */
+/** Modo escolhido na entrada: partidas locais, o online (SPEC-008) ou os puzzles (SPEC-010). */
 export type HomeMode = MatchMode | 'online' | 'puzzles';
+/** `menu` = página de abertura do caderno. */
+export type HomePage = HomeMode | 'menu';
 
-export interface HomeScreenProps {
-  readonly mode: HomeMode;
-  readonly timeControl: TimeControlId;
-  readonly onTimeControlChange: (tc: TimeControlId) => void;
-  readonly onQuickMatch: () => void;
-  readonly onInvite: () => void;
-  readonly difficulty: Difficulty;
-  readonly humanPlayer: Player;
+export interface HomeScreenProps extends Omit<MatchSetupProps, 'mode' | 'onModeChange'> {
+  readonly mode: HomePage;
+  readonly onModeChange: (mode: HomePage) => void;
   readonly theme: ThemeId;
   readonly soundEnabled: boolean;
   readonly stats: LocalStats;
-  readonly onModeChange: (mode: HomeMode) => void;
-  readonly onDifficultyChange: (difficulty: Difficulty) => void;
-  readonly onHumanPlayerChange: (player: Player) => void;
-  readonly onStart: () => void;
   readonly onOpenTutorial: () => void;
   readonly onOpenSettings: () => void;
   /** SPEC-013: botão exclusivo "Skins/Temas". */
   readonly onOpenSkins?: () => void;
   readonly onToggleTheme: () => void;
   readonly onToggleSound: () => void;
-  /** SPEC-010: card do Desafio do dia (sempre visível) e painel de treino. */
-  readonly daily?: ReactNode;
-  readonly puzzles?: ReactNode;
+  /** Campanha (SPEC-015) e Desafio do dia (SPEC-010), nesta ordem. */
+  readonly featured?: ReactNode;
 }
 
-const DIFFICULTIES: readonly Difficulty[] = ['iniciante', 'casual', 'competitivo', 'mestre'];
+type Section = 'classic' | 'online' | 'puzzles';
+const sectionOf = (mode: HomeMode): Section => (mode === 'online' || mode === 'puzzles' ? mode : 'classic');
+const FIRST_MODE = { classic: 'vs-ai', online: 'online', puzzles: 'puzzles' } as const;
 
-export function HomeScreen({
-  mode,
-  timeControl,
-  onTimeControlChange,
-  onQuickMatch,
-  onInvite,
-  difficulty,
-  humanPlayer,
-  theme,
-  soundEnabled,
-  stats,
-  onModeChange,
-  onDifficultyChange,
-  onHumanPlayerChange,
-  onStart,
-  onOpenTutorial,
-  onOpenSettings,
-  onOpenSkins,
-  onToggleTheme,
-  onToggleSound,
-  daily,
-  puzzles,
-}: HomeScreenProps) {
+export function HomeScreen({ theme, soundEnabled, stats, onOpenTutorial, onOpenSettings, onOpenSkins, onToggleTheme, onToggleSound, featured, ...setup }: HomeScreenProps) {
   const t = useT();
+  const { mode, onModeChange } = setup;
+  const section = mode === 'menu' ? null : sectionOf(mode);
+  const page = useRef<HTMLDivElement>(null);
+  const shown = useRef(section);
+
+  // Ao virar a página, o foco vai para o título dela; na volta, para o botão que a abriu.
+  useEffect(() => {
+    const before = shown.current;
+    shown.current = section;
+    if (before === section) return;
+    page.current?.querySelector<HTMLElement>(section === null ? `[data-section="${before}"]` : 'h2')?.focus({ preventScroll: true });
+  }, [section]);
+
+  const names: Readonly<Record<Section, string>> = { classic: t('home.classic'), online: t('online.mode'), puzzles: t('puzzles.mode') };
+  const open = (id: Section, className: string) => (
+    <button type="button" className={className} data-section={id} data-testid={`open-${id}`} onClick={() => onModeChange(FIRST_MODE[id])}>
+      {names[id]}
+    </button>
+  );
+  const onKeyDown = (event: KeyboardEvent) => {
+    if (event.key === 'Escape' && section !== null) onModeChange('menu');
+  };
+
   return (
-    <section className="home" data-testid="home-screen">
+    <section className="home" data-testid="home-screen" onKeyDown={onKeyDown}>
+      <AtticScene light={theme === 'light' ? 'day' : 'night'} />
       <div className="home__topbar">
-        <span className="home__badge" data-testid="home-stats">
-          {t('home.stats', { n: stats.wins, streak: stats.currentStreak })}
-        </span>
-        <div className="home__actions-top">
-          <button
-            type="button"
-            className="icon-btn"
-            data-testid="toggle-sound"
-            aria-label={soundEnabled ? t('home.mute') : t('home.unmute')}
-            onClick={onToggleSound}
-          >
-            {soundEnabled ? t('home.soundOn') : t('home.soundOff')}
-          </button>
-          <button
-            type="button"
-            className="icon-btn"
-            data-testid="toggle-theme"
-            aria-label={t('home.toggleTheme')}
-            onClick={onToggleTheme}
-          >
-            {theme === 'light' ? t('home.dark') : t('home.light')}
-          </button>
-          {onOpenSkins !== undefined ? (
-            <button type="button" className="icon-btn icon-btn--skins" data-testid="open-skins" onClick={onOpenSkins}>
-              {t('home.skins')}
-            </button>
-          ) : null}
-          <button type="button" className="icon-btn" data-testid="open-settings" onClick={onOpenSettings}>
-            {t('hud.settings')}
-          </button>
-        </div>
-      </div>
-
-      <div className="home__hero">
-        <div className="home__logo" aria-hidden="true">
-          <span className="ttt-cell__glyph--x"><Mark id="X" /></span>
-          <span className="ttt-cell__glyph--o"><Mark id="O" /></span>
-          <span className="ttt-cell__glyph--o"><Mark id="O" /></span>
-          <span className="ttt-cell__glyph--x"><Mark id="X" /></span>
-        </div>
-        <h1 className="home__title">Ultimate Tic-Tac-Toe</h1>
-        <p className="home__subtitle">{t('home.subtitle')}</p>
-      </div>
-
-      {daily}
-
-      <div className="home__card">
-        <div>
-          <div className="home__field-label">{t('home.mode')}</div>
-          <div className="segmented" role="group" aria-label={t('home.mode')}>
-            <button
-              type="button"
-              className="segmented__item"
-              data-testid="mode-vs-ai"
-              aria-pressed={mode === 'vs-ai'}
-              onClick={() => onModeChange('vs-ai')}
-            >
-              {t('home.vsAi')}
-            </button>
-            <button
-              type="button"
-              className="segmented__item"
-              data-testid="mode-local-2p"
-              aria-pressed={mode === 'local-2p'}
-              onClick={() => onModeChange('local-2p')}
-            >
-              {t('home.local2p')}
-            </button>
-            <button
-              type="button"
-              className="segmented__item"
-              data-testid="mode-online"
-              aria-pressed={mode === 'online'}
-              onClick={() => onModeChange('online')}
-            >
-              {t('online.mode')}
-            </button>
-            <button
-              type="button"
-              className="segmented__item"
-              data-testid="mode-puzzles"
-              aria-pressed={mode === 'puzzles'}
-              onClick={() => onModeChange('puzzles')}
-            >
-              {t('puzzles.mode')}
-            </button>
-          </div>
-        </div>
-
-        {mode === 'vs-ai' ? (
-          <>
-            <div>
-              <div className="home__field-label">{t('home.difficulty')}</div>
-              <div className="segmented" role="group" aria-label={t('home.difficulty')}>
-                {DIFFICULTIES.map((id) => (
-                  <button
-                    key={id}
-                    type="button"
-                    className="segmented__item"
-                    data-testid={`diff-${id}`}
-                    aria-pressed={difficulty === id}
-                    onClick={() => onDifficultyChange(id)}
-                  >
-                    {t(`difficulty.${id}`)}
-                  </button>
-                ))}
-              </div>
-            </div>
-            <div>
-              <div className="home__field-label">{t('home.side')}</div>
-              <div className="segmented" role="group" aria-label={t('home.sideChoice')}>
-                <button
-                  type="button"
-                  className="segmented__item"
-                  data-testid="side-x"
-                  aria-pressed={humanPlayer === 1}
-                  onClick={() => onHumanPlayerChange(1)}
-                >
-                  {t('home.sideX')}
-                </button>
-                <button
-                  type="button"
-                  className="segmented__item"
-                  data-testid="side-o"
-                  aria-pressed={humanPlayer === 2}
-                  onClick={() => onHumanPlayerChange(2)}
-                >
-                  {t('home.sideO')}
-                </button>
-              </div>
-            </div>
-          </>
-        ) : null}
-
-        {mode === 'online' ? (
-          <>
-            <div>
-              <div className="home__field-label">{t('online.pace')}</div>
-              <div className="segmented" role="group" aria-label={t('online.pace')}>
-                {TIME_CONTROL_IDS.map((id) => (
-                  <button
-                    key={id}
-                    type="button"
-                    className="segmented__item segmented__item--stacked"
-                    data-testid={`tc-${id}`}
-                    aria-pressed={timeControl === id}
-                    aria-label={timeControlLabel(t, id)}
-                    onClick={() => onTimeControlChange(id)}
-                  >
-                    <span>{t(`online.${id}`)}</span>
-                    <small>{TIME_CONTROL_PACE[id]}</small>
-                  </button>
-                ))}
-              </div>
-            </div>
-            <button type="button" className="primary-btn" data-testid="online-quick" onClick={onQuickMatch}>
-              {t('online.quick')}
-            </button>
-            <button type="button" className="secondary-btn" data-testid="online-invite" onClick={onInvite}>
-              {t('online.invite')}
-            </button>
-          </>
-        ) : mode === 'puzzles' ? (
-          puzzles
-        ) : (
-          <button type="button" className="primary-btn" data-testid="start-game" onClick={onStart}>
-            {t('home.start')}
-          </button>
-        )}
-      </div>
-
-      <div className="home__footer">
-        <button type="button" className="secondary-btn" data-testid="open-tutorial" onClick={onOpenTutorial}>
-          {t('home.tutorial')}
+        <button type="button" className="tag" data-testid="toggle-sound" aria-label={soundEnabled ? t('home.mute') : t('home.unmute')} onClick={onToggleSound}>
+          {soundEnabled ? t('home.soundOn') : t('home.soundOff')}
         </button>
+        <button type="button" className="tag" data-testid="toggle-theme" aria-label={t('home.toggleTheme')} onClick={onToggleTheme}>
+          {theme === 'light' ? t('home.dark') : t('home.light')}
+        </button>
+      </div>
+
+      <div className="notebook">
+        <div className="notebook__page notebook__page--cover">
+          <Logo />
+          <p className="home__tagline">{t('home.tagline')}</p>
+          <PixelSprite sprite={HERO} pose="calm" className="home__hero" />
+          <p className="home__stats" data-testid="home-stats">{t('home.stats', { n: stats.wins, streak: stats.currentStreak })}</p>
+        </div>
+
+        <div ref={page} className="notebook__page notebook__page--menu" data-page={section ?? 'menu'}>
+          {mode === 'menu' || section === null ? (
+            <>
+              {featured}
+              {open('classic', 'menu-item menu-item--single')}
+              <div className="home__row">
+                {open('online', 'menu-item menu-item--small')}
+                {open('puzzles', 'menu-item menu-item--small')}
+              </div>
+              <div className="home__row">
+                {onOpenSkins === undefined ? null : (
+                  <button type="button" className="menu-item menu-item--quiet" data-testid="open-skins" onClick={onOpenSkins}>
+                    {/* Nome longo quebra depois da barra. */}
+                    {t('home.skins').split('/').map((word, i) => <Fragment key={word}>{i > 0 ? <>/<wbr /></> : null}{word}</Fragment>)}
+                  </button>
+                )}
+                <button type="button" className="menu-item menu-item--quiet" data-testid="open-settings" onClick={onOpenSettings}>{t('hud.settings')}</button>
+                <button type="button" className="menu-item menu-item--quiet" data-testid="open-tutorial" onClick={onOpenTutorial}>{t('home.tutorial')}</button>
+              </div>
+            </>
+          ) : (
+            <>
+              <div className="setup__head">
+                <button type="button" className="menu-item menu-item--quiet" data-testid="home-menu" onClick={() => onModeChange('menu')}>
+                  <span className="back-arrow" aria-hidden="true">‹</span> {t('common.back')}
+                </button>
+                <h2 tabIndex={-1}>{names[section]}</h2>
+              </div>
+              <MatchSetup {...setup} mode={mode} />
+            </>
+          )}
+        </div>
       </div>
     </section>
   );

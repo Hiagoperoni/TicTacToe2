@@ -1,0 +1,171 @@
+# SPEC-022 — Identidade visual em pixel art e ritmo de jogo
+
+Fonte: pedido direto do dono (23/12/2026) · decisão: [ADR-019](../adr/ADR-019-identidade-pixel-art-luz-contra-tinta.md) ·
+telas: [`docs/arte/SPEC-022-identidade-visual.html`](../arte/SPEC-022-identidade-visual.html)
+
+Status (23/12/2026): **Aprovada**. Etapas 1 e 2 prontas (§4.1); da 3 em diante, o jogo ainda tem o visual antigo.
+
+## 1. O que está errado hoje
+
+| Problema | Onde |
+| :- | :- |
+| A primeira tela é um formulário; a campanha é um cartão entre outros | Entrada |
+| Azul-noite frio, sem relação com sótão, papel e tinta | Todas |
+| Pixel art em personagens e itens; botões e cartões de aplicativo | Todas |
+| Sombra borrada e canto redondo ao lado de pixel quadrado | Todas |
+| Perder termina em resumo, sem apontar o que vem depois | Fim da campanha |
+
+## 2. Regras
+
+### 2.1 Pixel
+
+- Grade única por tela: 2× no celular (375 px = 188 pixels de jogo); no PC, o maior múltiplo inteiro que couber.
+- Personagem 24×24, item 16×16, sem escala diferente na mesma tela, exceto títulos em 2× ou 3×.
+- Contorno `ink` só em figura e peça. Objeto de cenário se separa por luz.
+
+#### PC e celular
+
+As duas versões têm as mesmas ações e o mesmo conteúdo; muda só a arrumação. Todas as telas da amostra mostram as duas.
+
+| | Celular (em pé, 375 px) | PC (1280×800) |
+| :- | :- | :- |
+| Caderno | uma página | duas páginas abertas |
+| Luta | chefe em cima, tabuleiro na largura toda, Dona Ana e técnicas embaixo | Dona Ana à esquerda, tabuleiro no centro, chefe à direita |
+| Loja | duas colunas | uma fileira |
+| Conta do golpe | no lugar do aviso, acima do tabuleiro | abaixo do chefe |
+| Toque e mouse | alvo de 44 px ou mais; ação principal na metade de baixo | foco visível e atalhos de teclado; dica ao passar o mouse |
+
+A dica do mouse sempre abre também por toque e por foco. No iPhone, nada fica sob o entalhe ou a barra de baixo.
+Celular deitado e tablet usam a versão de PC quando houver 700 px de largura e 500 px de altura; abaixo disso, a de celular rola.
+
+### 2.2 Cor
+
+| Família | Papel | Nunca |
+| :- | :- | :- |
+| Noite (roxos) | fundo e penumbra | texto sobre madeira |
+| Madeira | mesa, estante | área de leitura |
+| Papel | onde se lê e se joga | branco puro em área grande |
+| **Dourado** | o que se toca ou se ganha | enfeite sem função |
+| Azul | jogador, X | inimigo |
+| Vermelho | rival, O, dano | botão principal |
+| **Violeta** | a tinta: golpe e regra mudada | recompensa |
+| Verde | abajur, objetos calmos | aviso |
+
+Dourado e violeta são quase opostos no círculo de cores: recompensa e ameaça se distinguem sem ler.
+Cor nunca informa sozinha: X e O têm formas próprias e golpe tem texto (ADR-017).
+
+### 2.3 Luz, profundidade e sombra
+
+- Três planos: sótão (escuro, pouco contraste), mesa (médio), papel (claro, maior contraste).
+- Luz sempre de cima, à esquerda. Sombra dura, para baixo e à direita. Transição por pontilhado, só no cenário.
+- **O quadrante em que se pode jogar recebe a luz**; os outros ficam na penumbra.
+- Brilho branco só em lâmpada, borda de etiqueta e quadrante ativo.
+
+### 2.4 O que faz querer outra partida
+
+| Motivo | No jogo |
+| :- | :- |
+| Competência | conta do dano aberta; vida perdida dourada antes de sumir; dica do chefe que venceu você |
+| Escolha | loja mostra o próximo chefe: comprar vira plano |
+| Curiosidade | chefe não visto e item fechado aparecem em silhueta |
+| Meta à vista | "faltam 2 páginas para achar o Cofrinho", sempre com número verdadeiro |
+| Fim que fica na memória | fim da campanha mostra o melhor golpe e o recorde antes do que faltou |
+| Recomeço sem atrito | "Outra página" começa em 1 toque; "Continuar" é a primeira ação da entrada |
+| Efeito na medida | três tamanhos de efeito; só Execução e recorde usam o maior |
+
+### 2.5 O que não irrita, e o que é proibido
+
+- Animação nunca bloqueia: toque adianta. Nenhuma passa de 600 ms, fora a virada de página.
+- Sem piscar em tela cheia. "Movimento reduzido" desliga poeira, tremor e luz oscilante.
+- **Proibido:** perder progresso por não entrar no dia; contagem regressiva falsa; "quase ganhou" inventado;
+  notificação para chamar de volta; sorteio pago; esconder "Fechar o caderno".
+- Fechar o caderno salva tudo e diz isso.
+
+### 2.6 Base e limites dos estudos
+
+| Achado | Uso aqui | Ressalva |
+| :- | :- | :- |
+| Competência e autonomia preveem prazer e vontade de voltar ([Ryan, Rigby e Przybylski, 2006](https://link.springer.com/content/pdf/10.1007%2Fs11031-006-9051-8.pdf)) | §2.4 | a teoria tem [crítica de 2024](https://arxiv.org/html/2405.12639v1) |
+| Efeito médio ou alto rende mais que nenhum ou extremo; 3.018 pessoas ([Kao, 2020](https://improbable.com/tag/rpg/)) | três tamanhos | lido em resumo, não no artigo |
+| Mudar a ordem dos eventos muda a lembrança do desafio ([Gutwin e outros, 2016](https://www.cs.mcgill.ca/~jeromew/data/COMP766/CHI2016/p5608-gutwin.pdf)) | fim da campanha | efeito misto sobre diversão |
+| Texto escuro em fundo claro tende a ler melhor ([NN/g](https://www.nngroup.com/articles/dark-mode/)) | papel claro em sala escura | conforto varia por pessoa: há Dia e Noite |
+| Sombra para o violeta e luz para o amarelo dão vida à rampa ([Slynyrd](https://slynyrd.com/blog/2018/1/10/pixelblog-1-color-palettes)) | paleta | prática de artistas |
+| A União Europeia propôs regras contra design viciante ([análise](https://www.mofo.com/resources/insights/261217-game-changer-eu-digital-fairness-act)) | §2.5 | é proposta, ainda não é lei |
+
+### 2.7 Contraste medido (AA pede 4,5 em texto e 3 em desenho)
+
+| Par | Razão |
+| :- | -: |
+| texto no papel / na etiqueta | 13,0 / 10,9 |
+| texto no botão dourado | 8,5 |
+| X no papel / na penumbra | 7,0 / 5,9 |
+| O no papel / na penumbra | 6,1 / 5,2 |
+| texto claro no painel escuro | 8,7 |
+| grade na penumbra | 3,6 |
+
+### 2.8 Nome
+
+| Língua | Nome |
+| :- | :- |
+| Português | **O Último X** |
+| Todas as outras | **The Last Cross** |
+
+- Sentido: a última página do caderno está em branco; Dona Ana marca o X que o Campeão não marcou. "Deu Velha" segue como nome do poder.
+- O nome fica numa chave nova, `app.name`, nas 20 línguas, no título da página, no manifesto e nas lojas. Nas outras línguas não se traduz nem se translitera.
+- O logo tem o mesmo X de tinta em todas; o nome completo é sempre texto acessível.
+- Endereço do site, identificador do aplicativo e chaves de progresso salvo **não mudam** na troca, para ninguém perder progresso.
+- "Ultimate Tic-Tac-Toe" continua como nome da regra do modo clássico.
+- Antes da loja: pesquisar registro de marca dos dois nomes. A busca de 23/12/2026 só cobriu jogos chamados "The Last Cross". Na Steam, o nome fica restrito depois da revisão da página.
+
+## 3. Contratos
+
+```ts
+// packages/frontend/src/pixel/types.ts
+export type Scene = 'attic' | 'desk' | 'stall';
+export type Light = 'day' | 'night';
+export type Impact = 'small' | 'medium' | 'big';
+export interface PixelTitleProps { readonly text: string; readonly scale: 1 | 2 | 3; readonly as: 'h1' | 'h2' | 'span' }
+export interface SceneProps { readonly scene: Scene; readonly light: Light }
+
+// packages/shared/src/contracts/run.ts — ganha
+export interface RunRecap { readonly bestHit: number; readonly isRecord: boolean; readonly beaten: readonly EnemyId[]; readonly lostTo: EnemyId | null }
+```
+
+`PixelTitle` desenha o que a letra própria cobre (alfabeto latino com acentos); nas outras escritas usa a fonte atual em negrito. O texto real fica sempre acessível ao leitor de tela.
+
+## 4. Etapas
+
+Cada etapa fecha jogável e publicável.
+
+| # | Trilha | Entrega | Arquivos | Pronto quando |
+| :- | :- | :- | :- | :- |
+| 1 | A | Paleta, luz, letra e peças de interface | `frontend/src/pixel/*`, `styles/pixel.css`, `styles/tokens.css` | contraste do §2.7 em teste; nenhuma cor fora da paleta |
+| 2 | A | Entrada: mesa, caderno, Continuar; nome novo (§2.8) | `screens/HomeScreen.tsx`, `App.tsx`, `styles/home.css`, `locales/*`, `index.html`, `manifest.webmanifest`, `capacitor.config.ts` | campanha em 1 toque; clássico, online, puzzles e ajustes ainda acessíveis |
+| 3 | A | Luta: tabuleiro na luz, painéis, golpe | `battle/*`, `styles/battle.css` | PC e celular prontos juntos: cabe em 375×667 e 1280×800 sem rolar; 20 línguas sem corte |
+| 4 | A | Loja, cadernos, história | `run/*`, `story/*`, `styles/run.css` | mesmo critério da etapa 3 |
+| 5 | B | `RunRecap` e recorde salvo | `shared/src/run/*`, `shared/src/progress/*` | teste de recorde, derrota e progresso antigo |
+| 6 | A | Fim de campanha e silhuetas | `run/RunEnd.tsx` | "Outra página" começa em 1 toque; faltas batem com o progresso |
+| 7 | A | Clássico, online e puzzles na mesma mesa | telas restantes | nenhuma tela com o visual antigo |
+
+A etapa 5 corre em paralelo com 1 a 4; a 6 usa um exemplo do contrato até ela chegar.
+
+### 4.1 Etapas 1 e 2: como ficaram
+
+- A paleta tem 38 cores em `pixel/palette.ts`; `styles/pixel.css` repete os valores e um teste compara os dois.
+- A letra vem de `node scripts/pixel-font.mjs` e só tem capitais latinas. Russo, árabe, persa, hebraico, hindi, amárico, chinês, japonês e coreano usam a fonte de leitura; o logo usa a de pixel em todas.
+- O cenário é desenhado em canvas uma vez por tamanho de tela: tema claro é dia, escuro é noite. Não há animação.
+- O menu não tem "Novo caderno": com campanha salva, a ação dourada vira "Continuar" e nada apaga o progresso por engano.
+- Clássico, online e puzzles abrem a própria página do caderno; Esc e o voltar do Android fecham a página.
+- Ícones e telas de abertura (site, Android e iPhone) vêm de `node scripts/pixel-icons.mjs`.
+- No celular deitado (812×375) o caderno abre em duas páginas e rola um pouco; a campanha fica sempre à vista.
+- **Falta**: o nome "O Último X" no iPhone em português precisa ser localizado no Xcode (hoje aparece "The Last Cross"); Android e iPhone não foram compilados nesta entrega.
+
+## 5. Como saber se deu certo
+
+O dono joga 3 campanhas e responde: deu vontade de abrir outra? algo cansou a vista? algo interrompeu?
+Nenhum dado de jogador é coletado para isso.
+
+## 6. Decisões do dono
+
+1. Direção "luz contra a tinta", com as telas da amostra.
+2. ~~Nome na capa.~~ **Decidido em 23/12/2026** (§2.8).

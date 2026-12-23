@@ -292,3 +292,31 @@ técnica ou inimigo, inclua a coluna aqui e o texto nas 20 línguas no mesmo PR.
 | `hi` | कॉफ़ी | गोंद | शार्पनर | सोख़्ता | रफ़ काग़ज़ |
 | `id` | Kopi | Lem | Rautan | Kertas Isap | Kertas Coretan |
 | `vi` | Cà Phê | Keo Dán | Gọt Bút Chì | Giấy Thấm | Giấy Nháp |
+
+## Nome e entrada (SPEC-022)
+
+O nome do jogo não se traduz nem se translitera: "O Último X" em português, "The Last Cross" nas outras.
+"Ultimate Tic-Tac-Toe" é só o nome da regra do modo clássico.
+
+| Língua | Nome | Caderno | Jogo clássico |
+| :- | :- | :- | :- |
+| `am` | The Last Cross | የዶና አና ደብተር | ክላሲክ ጨዋታ |
+| `ar` | The Last Cross | دفتر دونا آنا | اللعبة الكلاسيكية |
+| `de` | The Last Cross | Dona Anas Heft | Klassisches Spiel |
+| `en` | The Last Cross | Dona Ana's notebook | Classic game |
+| `es` | The Last Cross | El cuaderno de Dona Ana | Juego clásico |
+| `fa` | The Last Cross | دفتر دونا آنا | بازی کلاسیک |
+| `fr` | The Last Cross | Le cahier de Dona Ana | Partie classique |
+| `ha` | The Last Cross | Littafin Dona Ana | Wasan gargajiya |
+| `he` | The Last Cross | המחברת של דונה אנה | משחק קלאסי |
+| `hi` | The Last Cross | दोना आना की कॉपी | क्लासिक खेल |
+| `id` | The Last Cross | Buku catatan Dona Ana | Permainan klasik |
+| `it` | The Last Cross | Il quaderno di Dona Ana | Partita classica |
+| `ja` | The Last Cross | ドナ・アナのノート | クラシック |
+| `ko` | The Last Cross | 도나 아나의 공책 | 클래식 게임 |
+| `pt-BR` | O Último X | O caderno de Dona Ana | Jogo clássico |
+| `ru` | The Last Cross | Тетрадь Доны Аны | Классическая игра |
+| `sw` | The Last Cross | Daftari la Dona Ana | Mchezo wa asili |
+| `tr` | The Last Cross | Dona Ana'nın defteri | Klasik oyun |
+| `vi` | The Last Cross | Cuốn sổ của Dona Ana | Ván cờ cổ điển |
+| `zh-Hans` | The Last Cross | 多娜·安娜的笔记本 | 经典模式 |

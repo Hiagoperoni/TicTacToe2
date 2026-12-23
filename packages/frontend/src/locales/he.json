@@ -1,4 +1,5 @@
 {
+  "app.name": "The Last Cross",
   "common.back": "חזרה",
   "common.menu": "תפריט",
   "common.close": "סגירה",
@@ -63,6 +64,8 @@
   "home.dark": "כהה",
   "home.light": "בהיר",
   "home.skins": "מראות/ערכות",
+  "home.tagline": "המחברת של דונה אנה",
+  "home.classic": "משחק קלאסי",
   "home.subtitle": "כל מהלך שולח את היריב ללוח הבא.",
   "home.mode": "מצב משחק",
   "home.vsAi": "נגד המחשב",
@@ -222,7 +225,6 @@
   "puzzles.solution": "הצגת הפתרון",
   "puzzles.next": "החידה הבאה",
   "puzzles.train": "להתאמן",
-  "puzzles.play": "לשחק",
   "puzzles.progress": "נפתרו {done}/{total}",
   "puzzles.streak": {
     "one": "רצף: יום {n}",

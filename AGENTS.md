@@ -26,7 +26,7 @@ Regra: nenhuma task é entregue com `typecheck` ou testes vermelhos.
 AGENTS.md             regras gerais do projeto (este arquivo)
 docs/prd/PRD.md       requisitos de produto (v1.0.0, aprovado)
 docs/tdd/TDD.md       desenho técnico (v1.1.0, aprovado)
-docs/adr/             decisões estruturais (ADR-001..018; ADR-007 não adotado, revogado pelo 009)
+docs/adr/             decisões estruturais (ADR-001..019; ADR-007 não adotado, revogado pelo 009)
 docs/specs/           SPEC-XXX contratos ativos (fonte da verdade p/ dev)
 docs/specs/base/      referências de produto de onde nascem as SPECs
 
@@ -48,6 +48,8 @@ packages/frontend/    Presentation — roda no navegador
   src/characters/     Dona Ana e inimigos em pixel art (SPEC-017)
   src/items/          itens da loja em pixel art 16×16 (SPEC-020)
   src/story/          abertura e falas (SPEC-017)
+  src/pixel/          paleta, letra, cenário e logo em pixel art (SPEC-022)
+  src/home/           páginas do caderno na entrada (SPEC-022)
   src/a11y/           diálogo, camada, foco e avisos para leitor de tela
   src/                UI React/Canvas (nascem na SPEC-003)
 packages/backend/     Infrastructure — Durable Objects (ADR-009) + Supabase
@@ -131,6 +133,7 @@ tsconfig.json         paths @ttt/shared/* · include de packages/*
 - [x] **Passo 15 — SPEC-019 quatro chefes novos e caminho sorteado** — falta o dono jogar 3 runs (§7)
 - [x] **Passo 16 — SPEC-020 itens da loja: 18 relíquias, 4 acabamentos e 5 materiais, com desenhos** — falta o dono aprovar desenhos e jogar
 - [x] **Passo 17 — SPEC-021 quatro tintas com prêmio, cadernos mais ricos e materiais à mostra na luta** — falta o dono jogar
+- [ ] **Passo 18 — SPEC-022 identidade em pixel art e ritmo** (ADR-019) — etapas 1 e 2 (entrada e nome "The Last Cross"/"O Último X") prontas; faltam 3 a 7
 - [ ] Atos 2 e 3, fogueira e saco de peças — depois da SPEC-015
 - [ ] Pie Rule, relógio Fischer e variantes (bases 01/03/05)
 - [ ] Economia F2P e pagamentos (bases 04, 06) — após multiplayer

@@ -4,7 +4,7 @@
  *   e o app ficava preso na versão antiga depois de cada deploy.
  * - /assets/* (nomes com hash, imutáveis) e ícones: cache primeiro.
  */
-const CACHE_NAME = 'uttt-shell-v2';
+const CACHE_NAME = 'uttt-shell-v3';
 const SHELL_ASSETS = ['/', '/index.html', '/manifest.webmanifest', '/icons/icon.svg'];
 
 self.addEventListener('install', (event) => {

@@ -20,6 +20,7 @@ export function applyMessages(language: LanguageCode, messages: Messages): void 
   if (typeof document !== 'undefined') {
     document.documentElement.lang = language;
     document.documentElement.dir = dir;
+    document.title = current.t('app.name');
   }
   listeners.forEach((notify) => notify());
 }

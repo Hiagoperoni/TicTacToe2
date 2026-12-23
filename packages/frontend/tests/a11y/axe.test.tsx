@@ -32,9 +32,12 @@ describe('SPEC-016 I11: estrutura acessível', () => {
 
   it('partida, percurso, luta e "como funciona"', async () => {
     render(<App ai={new FakeAi()} />);
+    click('open-classic');
+    expect(await violations()).toEqual([]);
     click('start-game');
     expect(await violations()).toEqual([]);
     click('back-home');
+    click('home-menu');
     click('campaign-card');
     expect(await violations()).toEqual([]);
     click('story-skip');

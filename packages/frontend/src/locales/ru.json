@@ -1,4 +1,5 @@
 {
+  "app.name": "The Last Cross",
   "common.back": "Назад",
   "common.menu": "Меню",
   "common.close": "Закрыть",
@@ -64,6 +65,8 @@
   "home.dark": "Тёмная",
   "home.light": "Светлая",
   "home.skins": "Скины/Темы",
+  "home.tagline": "Тетрадь Доны Аны",
+  "home.classic": "Классическая игра",
   "home.subtitle": "Каждый ход отправляет соперника в следующее поле.",
   "home.mode": "Режим игры",
   "home.vsAi": "Против ИИ",
@@ -228,7 +231,6 @@
   "puzzles.solution": "Показать решение",
   "puzzles.next": "Следующая задача",
   "puzzles.train": "Тренироваться",
-  "puzzles.play": "Играть",
   "puzzles.progress": "Решено: {done}/{total}",
   "puzzles.streak": {
     "one": "Серия: {n} день",

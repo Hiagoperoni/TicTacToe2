@@ -2,7 +2,7 @@ import type { CapacitorConfig } from '@capacitor/cli';
 
 const config: CapacitorConfig = {
   appId: 'com.tictactoe2.uttt',
-  appName: 'Ultimate Tic-Tac-Toe',
+  appName: 'The Last Cross',
   webDir: 'dist',
   plugins: {
     SplashScreen: {
