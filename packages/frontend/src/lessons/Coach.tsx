@@ -11,6 +11,8 @@ import { PixelSprite } from '../characters/PixelSprite';
 import { useT } from '../i18n/use-i18n';
 import { Lessons } from './lesson-book';
 import { LessonArt } from './LessonArt';
+import { Route } from './Route';
+import { TrainingCard } from './TrainingCard';
 import type { Lesson } from './lessons';
 import { placeCard, type Box } from './place';
 
@@ -62,6 +64,7 @@ export function Coach({ moment, limit, lessons, style }: CoachProps) {
     setCount({ moment, done: done + 1 });
     book.learn(lesson.id);
   };
+  if (lesson.id === 'route') return <TrainingCard style={style} onDone={next} />;
   return <LessonCard lesson={lesson} at={done + 1} total={Math.min(limit, done + left.length)} style={style} onNext={next} onSkip={book.skip} />;
 }
 
@@ -78,7 +81,7 @@ function LessonCard({ lesson, at, total, style, onNext, onSkip }: LessonCardProp
   const t = useT();
   const card = useRef<HTMLDivElement>(null);
   const [place, setPlace] = useState<{ readonly spot: Box | null; readonly mark: Box | null; readonly left: number; readonly top: number } | null>(null);
-  const { id, target, mark } = lesson;
+  const { id, target, mark, to } = lesson;
   const [title, text] = [t(`lesson.${id}.title`), t(`lesson.${id}.text`)];
 
   useLayoutEffect(() => {
@@ -107,7 +110,8 @@ function LessonCard({ lesson, at, total, style, onNext, onSkip }: LessonCardProp
   return (
     <Dialog labelledBy="lesson-title" testId="lesson" className={`lesson-layer${place?.spot == null ? ' lesson-layer--plain' : ''}`} onClose={onNext}>
       {place?.spot == null ? null : <span className="lesson-spot" data-testid="lesson-spot" style={{ ...place.spot }} />}
-      {place?.mark == null ? null : <span className="lesson-mark" data-testid="lesson-mark" style={{ ...place.mark }} />}
+      {mark === undefined || to === undefined ? null : <Route from={mark} to={to} />}
+      {place?.mark == null || to !== undefined ? null : <span className="lesson-mark" data-testid="lesson-mark" style={{ ...place.mark }} />}
       <div ref={card} key={id} className="lesson" data-lesson={id} style={{ ...style, left: place?.left ?? 0, top: place?.top ?? 0 }}>
         <header className="lesson__top">
           <PixelSprite sprite={HERO} pose="happy" className="lesson__face" />
