@@ -1,8 +1,7 @@
 /** Loja (SPEC-015 I10–I11): saldo e juros em cima, cartas no meio, seus poderes embaixo. */
 
-import { ENEMY_IDS, TECHNIQUE_IDS, type RunState } from '@ttt/shared/contracts';
-import { BATTLE_CONFIG } from '@ttt/shared/battle';
-import { RUN_CONFIG, runEngine as engine } from '@ttt/shared/run';
+import { TECHNIQUE_IDS, type RunState } from '@ttt/shared/contracts';
+import { enemyAt, runEngine as engine } from '@ttt/shared/run';
 import { relicName, relicText } from '../i18n/names';
 import { useT } from '../i18n/use-i18n';
 import { announce } from '../a11y/announcer';
@@ -21,14 +20,16 @@ export interface ShopProps {
   readonly onFeedback?: (event: ShopFeedback) => void;
 }
 
-const SLOTS = BATTLE_CONFIG.relicSlots;
-
 export function Shop({ run, onAct, onBack, onFeedback }: ShopProps) {
   const t = useT();
   const { gold, offers, loadout } = run;
-  const next = ENEMY_IDS[run.fight]!;
-  const interest = engine.interest(gold);
-  const last = run.fight === RUN_CONFIG.prizes.length;
+  const next = enemyAt(run.seed, run.fight + 1);
+  const interest = engine.interest(run);
+  const { canSell, interestMax, relicSlots } = engine.rules(run);
+  const check = (i: number) => {
+    const why = engine.canBuy(run, i);
+    return why === 'slots' && !canSell ? 'full' : why;
+  };
   const techniques = TECHNIQUE_IDS.filter((id) => loadout.techniques[id].uses > 0);
   const screen = useScreenFocus<HTMLElement>();
   useKeepFocus(screen, run);
@@ -52,18 +53,12 @@ export function Shop({ run, onAct, onBack, onFeedback }: ShopProps) {
       </header>
 
       <div className="interest" data-testid="interest">
-        {last ? (
-          <p>{t('shop.interestLast')}</p>
-        ) : (
-          <>
-            <span className="interest__pips" aria-hidden="true">
-              {Array.from({ length: RUN_CONFIG.interestMax }, (_, i) => (
-                <i key={i} className={i < interest.now ? 'on' : undefined} />
-              ))}
-            </span>
-            <p>{interest.now > 0 ? t('shop.interestNow', { n: interest.now }) : t('shop.interestNone')} {interest.toNext === null ? t('shop.interestMax') : t('shop.interestNext', { n: interest.toNext })}</p>
-          </>
-        )}
+        <span className="interest__pips" aria-hidden="true">
+          {Array.from({ length: interestMax }, (_, i) => (
+            <i key={i} className={i < interest.now ? 'on' : undefined} />
+          ))}
+        </span>
+        <p>{interest.now > 0 ? t('shop.interestNow', { n: interest.now }) : t('shop.interestNone')} {interest.toNext === null ? t('shop.interestMax') : t('shop.interestNext', { n: interest.toNext })}</p>
       </div>
 
       <div className="run-line">
@@ -72,6 +67,7 @@ export function Shop({ run, onAct, onBack, onFeedback }: ShopProps) {
           {t('shop.reroll', { price: engine.rerollPrice(run) })}
         </button>
       </div>
+      {offers.length === 0 ? <p className="run-note">{t('shop.none')}</p> : null}
       <div className="shop-cards">
         {offers.map((offer, i) => (
           <ShopCardView
@@ -80,16 +76,16 @@ export function Shop({ run, onAct, onBack, onFeedback }: ShopProps) {
             index={i}
             gold={gold}
             uses={offer.card.kind === 'technique' ? loadout.techniques[offer.card.id].uses - (offer.sold ? 1 : 0) : 0}
-            check={engine.canBuy(run, i)}
+            check={check(i)}
             onBuy={() => act('buy', (r) => engine.buy(r, i), (r) => t('say.bought', { card: cardText(t, offer.card).name, gold: r.gold }))}
           />
         ))}
       </div>
 
       <h3>{t('shop.mine')}</h3>
-      <p className="run-note">{t('shop.slots', { n: loadout.relics.length, total: SLOTS })}</p>
-      <ol className="shop-relics" data-testid="shop-relics">
-        {Array.from({ length: SLOTS }, (_, i) => {
+      <p className="run-note">{t('shop.slots', { n: loadout.relics.length, total: relicSlots })}{canSell ? '' : ` · ${t('shop.noSell')}`}</p>
+      <ol className="shop-relics" data-testid="shop-relics" data-slots={relicSlots}>
+        {Array.from({ length: relicSlots }, (_, i) => {
           const relic = loadout.relics[i];
           if (relic === undefined) return <li key={`vazio-${i}`} className="shop-relic shop-relic--empty">{t('shop.empty')}</li>;
           const name = t(`relic.${relic.id}.name`);
@@ -99,9 +95,9 @@ export function Shop({ run, onAct, onBack, onFeedback }: ShopProps) {
               <span>{relicText(t, relic)}</span>
               <span className="shop-relic__actions">
                 <button type="button" aria-label={t('shop.earlier', { relic: name })} disabled={i === 0} onClick={() => move(i, i - 1)}><span className="back-arrow" aria-hidden="true">◀</span></button>
-                <button type="button" data-testid={`sell-${relic.id}`} onClick={() => act('change', (r) => engine.sell(r, relic.id), (r) => t('say.sold', { relic: relicName(t, relic), gold: r.gold }))}>
+                {canSell ? <button type="button" data-testid={`sell-${relic.id}`} onClick={() => act('change', (r) => engine.sell(r, relic.id), (r) => t('say.sold', { relic: relicName(t, relic), gold: r.gold }))}>
                   {t('shop.sell', { price: engine.sellPrice(run, relic.id) })}
-                </button>
+                </button> : null}
                 <button type="button" aria-label={t('shop.later', { relic: name })} disabled={i === loadout.relics.length - 1} onClick={() => move(i, i + 1)}><span className="back-arrow" aria-hidden="true">▶</span></button>
               </span>
             </li>

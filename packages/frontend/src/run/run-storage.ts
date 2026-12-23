@@ -4,12 +4,14 @@ import { RunStateSchema, type RunState } from '@ttt/shared/contracts';
 
 const KEY = 'ttt2:run:v1';
 
+const isOver = ({ stage }: RunState): boolean => stage === 'won' || stage === 'lost';
+
 export function loadRun(): RunState | null {
   try {
     const raw = localStorage.getItem(KEY);
     const parsed = raw === null ? null : RunStateSchema.safeParse(JSON.parse(raw));
     if (parsed === null || !parsed.success) return null;
-    return parsed.data.stage === 'fight' || parsed.data.stage === 'shop' ? parsed.data : null;
+    return isOver(parsed.data) ? null : parsed.data;
   } catch {
     return null;
   }
@@ -18,7 +20,7 @@ export function loadRun(): RunState | null {
 /** Run encerrada não tem o que retomar: apaga. */
 export function saveRun(run: RunState | null): void {
   try {
-    if (run === null || run.stage === 'won' || run.stage === 'lost') localStorage.removeItem(KEY);
+    if (run === null || isOver(run)) localStorage.removeItem(KEY);
     else localStorage.setItem(KEY, JSON.stringify(run));
   } catch {
     // Sem armazenamento (modo privado, cota): a run segue só em memória.

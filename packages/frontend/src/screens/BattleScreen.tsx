@@ -39,6 +39,8 @@ export type BattleFeedback = 'move' | 'combo' | 'hit' | 'hurt' | 'strike' | 'tec
 
 export interface BattleScreenProps {
   readonly enemy: EnemyId;
+  /** "Luta 2 de 5", à mostra até o primeiro lance. */
+  readonly stageName?: string;
   readonly loadout: BattleLoadout;
   readonly config?: BattleConfig;
   readonly gold: number;
@@ -55,7 +57,10 @@ export interface BattleScreenProps {
   readonly pace?: number;
 }
 
-export function BattleScreen({ enemy, loadout, config, gold, seed, ai, inputMode, onBack, onEnd, result, onFeedback, engine = battleEngine, pace }: BattleScreenProps) {
+/** Fração da vida do chefe que faz um golpe ser dos grandes. */
+const BIG_HIT = 0.35;
+
+export function BattleScreen({ enemy, stageName, loadout, config, gold, seed, ai, inputMode, onBack, onEnd, result, onFeedback, engine = battleEngine, pace }: BattleScreenProps) {
   const t = useT();
   const session = useBattle({ loadout, config, purse: gold, seed, ai, engine, pace });
   const { battle, myTurn, mine, boss, step, frame } = session;
@@ -115,6 +120,11 @@ export function BattleScreen({ enemy, loadout, config, gold, seed, ai, inputMode
   const lost = boss.reduce((n, e) => n + (e.type === 'playerHit' ? e.amount : 0), 0);
   const stolen = boss.reduce((n, e) => n + (e.type === 'goldStolen' ? e.amount : 0), 0);
   const velha = battle.events.find((e) => e.type === 'velha');
+  /** A Borracha fere também no lance do chefe, que não passa pela sequência do golpe. */
+  const erased = hitsIn(boss);
+  const big = frame !== null && frame.hit.damage >= battle.config.bossLife * BIG_HIT;
+  /** O que a cena está vivendo: move a luz e os retratos. */
+  const mood = frame?.landed === true && big ? 'big' : playing ? undefined : lost > 0 ? 'hurt' : boss.some((e) => e.type === 'strike') ? 'strike' : undefined;
   /** Tabuleiro à mostra: o encerrado fica até o jogador continuar. */
   const shownBoard = battle.boardNumber - (session.closing === null ? 0 : 1);
 
@@ -138,7 +148,7 @@ export function BattleScreen({ enemy, loadout, config, gold, seed, ai, inputMode
   };
 
   return (
-    <section ref={screen} tabIndex={-1} data-screen className="battle" data-testid="battle-screen" aria-label={name}>
+    <section ref={screen} tabIndex={-1} data-screen className="battle" data-enemy={enemy} data-moment={mood} data-testid="battle-screen" aria-label={name}>
       <BossBar battle={battle} enemy={name} sprite={ENEMY_SPRITES[enemy]} pose={enemyPose(moment, frame?.landed === true)} plan={plan} life={session.shownBossLife} boardNumber={shownBoard} frame={frame} onBack={onBack} onHelp={() => setHelp(true)} />
 
       <div
@@ -170,7 +180,7 @@ export function BattleScreen({ enemy, loadout, config, gold, seed, ai, inputMode
           color="var(--piece-x)"
           intensity={battle.status === 'won' || frame?.hit.kind === 'execution' ? 'victory' : 'quadrant'}
         />
-        {frame !== null ? <HitCallout frame={frame} /> : null}
+        {frame !== null ? <HitCallout frame={frame} big={big} /> : null}
         {!playing && news.length > 0 ? (
           <div key={step} className="boss-callout" aria-hidden="true">
             {news.map((text) => (
@@ -199,13 +209,17 @@ export function BattleScreen({ enemy, loadout, config, gold, seed, ai, inputMode
         ) : (
           <>
             <div className="battle__news" data-testid="battle-news">
+              {step === 0 && stageName !== undefined ? <p className="battle__stage" data-testid="battle-stage">{stageName}</p> : null}
               {step === 0 ? <Line text={line} /> : null}
               {hits.length > 0 ? <ScoreBreakdown key={battle.boardNumber * 1_000 + session.stats.damage} hits={hits} /> : null}
               {news.map((text) => (
                 <p key={text} className="battle__bad">{text}</p>
               ))}
               {velha !== undefined && !playing ? <p className="battle__good">{t('battle.velhaGot', { n: velha.gained })}</p> : null}
-              {hits.length === 0 && news.length === 0 && velha === undefined ? <p>{used !== undefined ? t('battle.used', { technique: t(`technique.${used.use.id}.name`) }) : myTurn ? t('battle.turn') : playing ? t('battle.skip') : t('battle.thinking', { enemy: name })}</p> : null}
+              {erased.map((hit) => (
+                <p key="borracha" className="battle__good">{t('relic.borracha.name')}: {t('battle.damage', { n: hit.damage })}</p>
+              ))}
+              {hits.length === 0 && news.length === 0 && velha === undefined && erased.length === 0 ? <p>{used !== undefined ? t('battle.used', { technique: t(`technique.${used.use.id}.name`) }) : myTurn ? t('battle.turn') : playing ? t('battle.skip') : t('battle.thinking', { enemy: name })}</p> : null}
             </div>
             <TechniqueBar battle={battle} owned={owned} enabled={myTurn} onChoose={(id) => setPicking({ id, boards: [] })} />
           </>

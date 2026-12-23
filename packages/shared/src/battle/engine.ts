@@ -3,11 +3,11 @@
  * Ações ilegais lançam `RangeError`, como `applyMove`.
  */
 
-import { RELIC_IDS, type BattleEngine, type BattleEvent, type BattleState, type HitKind, type TechniqueUse } from '../contracts/battle';
-import { WIN_LINES, applyMove, hasImmediateWin, hasLine, occupiedMask, stateFromBoards, type GameState, type Move, type Player } from '../domain';
+import { RELIC_IDS, type BattleEngine, type BattleEvent, type BattleState, type HitKind, type ScoredHit, type TechniqueUse } from '../contracts/battle';
+import { BOARD_COUNT, WIN_LINES, applyMove, hasImmediateWin, hasLine, microStatus, occupiedMask, stateFromBoards, type GameState, type Move, type Player } from '../domain';
 import { BATTLE_CONFIG } from './config';
 import { openingState } from './opening';
-import { scoreHit, type HitContext } from './score';
+import { scoreHit, tieHit, type HitContext } from './score';
 import { planStrike } from './strike';
 import { applyTechnique } from './techniques';
 import { gainVelha } from './velha';
@@ -20,12 +20,26 @@ function end(b: BattleState, result: 'won' | 'lost', lossReason: BattleState['lo
   return emit({ ...b, status: result, lossReason }, { type: 'ended', result });
 }
 
-/** Dano no chefe, com a corrente, as Velhas e a vida do momento; encerra se ele cair. */
-function hitBoss(b: BattleState, shape: Pick<HitContext, 'kind' | 'board' | 'hasDiagonal' | 'ambush'>): BattleState {
-  const ctx = { ...shape, links: Math.max(0, b.chain - 1), velha: b.velha, lifeLost: b.config.playerLife - b.playerLife, sharp: b.sharpened };
-  const hit = scoreHit(ctx, b.relics, b.config);
-  const next = emit({ ...b, velha: 0, bossLife: Math.max(0, b.bossLife - hit.damage) }, { type: 'bossHit', hit });
+type HitShape = Pick<HitContext, 'kind' | 'board' | 'hasDiagonal' | 'ambush' | 'neighbors'>;
+
+/** Tira vida do chefe; encerra se ele cair. */
+function damageBoss(b: BattleState, hit: ScoredHit): BattleState {
+  const next = emit({ ...b, bossLife: Math.max(0, b.bossLife - hit.damage) }, { type: 'bossHit', hit });
   return next.bossLife === 0 ? end(next, 'won') : next;
+}
+
+/** Golpe com a corrente, as Velhas, a vida e o ouro do momento. */
+function hitBoss(b: BattleState, shape: HitShape): BattleState {
+  const { playerLife, purse, velha } = b;
+  const ctx = { ...shape, links: Math.max(0, b.chain - 1), velha, lifeLost: b.config.playerLife - playerLife, lifeLeft: playerLife, purse, sharp: b.sharpened };
+  return damageBoss({ ...b, velha: 0 }, scoreHit(ctx, b.relics, b.config));
+}
+
+/** Depois de um lance de qualquer lado: guarda Velhas e, com a Borracha, fere no empate. */
+function settleTie(b: BattleState, before: GameState, move: Move): BattleState {
+  const next = gainVelha(b, before, move);
+  const hit = microStatus(b.game, move.board) === 'tied' ? tieHit(move.board, b.relics) : null;
+  return hit === null ? next : damageBoss(next, hit);
 }
 
 function hitPlayer(b: BattleState, amount: number, cause: 'quadrant' | 'line'): BattleState {
@@ -62,19 +76,22 @@ function nextBoard(b: BattleState): BattleState {
 function settleBoard(b: BattleState): BattleState {
   if (b.game.status === 'in_progress') return b;
   let next = b;
-  if (hasLine(b.game.macroX)) next = hitBoss(next, { kind: 'execution', board: null, hasDiagonal: false, ambush: false });
+  if (hasLine(b.game.macroX)) next = hitBoss(next, { kind: 'execution', board: null, hasDiagonal: false, ambush: false, neighbors: 0 });
   if (next.status === 'fighting' && hasLine(b.game.macroO)) next = hitPlayer(next, b.config.lineDamage, 'line');
   return next.status === 'fighting' ? nextBoard(next) : next;
 }
 
-function closureOf(game: GameState, move: Move): Pick<HitContext, 'kind' | 'board' | 'hasDiagonal' | 'ambush'> {
+const besides = (a: number, b: number): boolean => Math.abs((a % 3) - (b % 3)) + Math.abs(Math.floor(a / 3) - Math.floor(b / 3)) === 1;
+
+function closureOf(game: GameState, move: Move): HitShape {
   const mask = game.x[move.board]!;
   const lines = WIN_LINES.flatMap((cells, i) => (cells.every((c) => ((mask >> c) & 1) === 1) ? [i] : []));
   const hasDiagonal = lines.some((i) => i >= FIRST_DIAGONAL);
   const kind: HitKind = lines.length > 1 ? 'double' : hasDiagonal ? 'diagonal' : 'straight';
   const sentTo = game.activeBoard;
   const ambush = sentTo !== null && hasImmediateWin(game.x[sentTo]!, occupiedMask(game, sentTo));
-  return { kind, board: move.board, hasDiagonal, ambush };
+  const neighbors = Array.from({ length: BOARD_COUNT }, (_, i) => i).filter((i) => ((game.macroX >> i) & 1) === 1 && besides(i, move.board)).length;
+  return { kind, board: move.board, hasDiagonal, ambush, neighbors };
 }
 
 /** Começa uma ação: confere luta em curso e vez, e limpa os eventos anteriores. */
@@ -125,7 +142,7 @@ export const battleEngine: BattleEngine = {
     const game = applyMove(b.game, move);
     const closed = game.macroX !== b.game.macroX;
     let next: BattleState = { ...b, game, chain: closed ? b.chain + 1 : 0, techniqueUsedThisTurn: false };
-    next = gainVelha(next, b.game, move);
+    next = settleTie(next, b.game, move);
     if (closed) next = hitBoss(next, closureOf(game, move));
     next = { ...next, sharpened: false };
     return next.status === 'fighting' ? settleBoard(next) : next;
@@ -134,7 +151,8 @@ export const battleEngine: BattleEngine = {
   bossMove(battle, move) {
     const b = begin(battle, 2);
     const game = applyMove(b.game, move);
-    let next = gainVelha({ ...b, game, rushing: false }, b.game, move);
+    let next = settleTie({ ...b, game, rushing: false }, b.game, move);
+    if (next.status !== 'fighting') return next;
     if (game.macroO !== b.game.macroO) next = loseQuadrant(next);
     if (next.status !== 'fighting') return next;
     if (game.status !== 'in_progress') return settleBoard(next);

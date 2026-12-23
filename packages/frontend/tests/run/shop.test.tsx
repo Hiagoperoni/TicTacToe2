@@ -56,8 +56,17 @@ describe('SPEC-015 I10–I11: loja', () => {
     expect(at('shop').textContent).toContain('Próxima luta: O Agiota');
   });
 
-  it('na última loja avisa que guardar não rende', () => {
-    open({ fight: 4 });
-    expect(at('interest').textContent).toContain('Última loja');
+  it('SPEC-018: cada caderno muda a loja', () => {
+    open({ notebook: 'contas', gold: 60 });
+    expect([at('interest').querySelectorAll('i').length, at('interest').textContent]).toEqual([10, expect.stringContaining('+10 de juros')]);
+    cleanup();
+    open({ notebook: 'rascunho', loadout: simpleLoadout(['esquadro', 'brasa', 'cicatriz'], 0), offers: [offer({ kind: 'relic', id: 'cantoneira' }, 5)] });
+    expect([at('offer-0').textContent, screen.queryByTestId('sell-brasa')]).toEqual([expect.stringMatching(/Espaços cheios$/), null]);
+    expect(at('shop').textContent).toContain('relíquia não pode ser vendida');
+  });
+
+  it('SPEC-018: nas páginas em branco, a loja anuncia o inimigo sorteado', () => {
+    open({ fight: 5 });
+    expect(at('shop').textContent).toMatch(/Próxima luta: O (Moinho|Agiota|Apressado)/);
   });
 });

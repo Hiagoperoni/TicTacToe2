@@ -8,7 +8,7 @@ const t = createTranslate(source, 'pt-BR');
 
 describe('SPEC-016 §2.3: formato dos textos', () => {
   it('preenche variáveis e escolhe o plural', () => {
-    expect(t('hint.playIn', { quadrant: quadrantName(t, 4) })).toBe('Jogue no quadrante central');
+    expect(t('hint.playIn', { quadrant: quadrantName(t, 4) })).toBe('Jogue no quadrante: central');
     expect([0, 1, 3].map((n) => t('home.stats', { n, streak: 2 }))).toEqual(['0 vitórias · sequência 2', '1 vitória · sequência 2', '3 vitórias · sequência 2']);
   });
 

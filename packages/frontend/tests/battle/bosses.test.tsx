@@ -70,6 +70,32 @@ describe('SPEC-017 I10: poses', () => {
   });
 });
 
+describe('SPEC-018 I11: a cena reage ao que acontece', () => {
+  const mood = () => at('battle-screen').dataset.moment;
+
+  it('cada chefe traz a sua luz; apanhar acende a cena e a jogada seguinte apaga', async () => {
+    const { boss } = fight('moinho', { 4: PAIR }, { 2: PAIR }, 0);
+    expect([at('battle-screen').dataset.enemy, mood()]).toEqual(['moinho', undefined]);
+    fireEvent.click(cell(0, 2));
+    await boss(2, 2);
+    expect(mood()).toBe('hurt');
+    fireEvent.click(cell(4, 2));
+    expect(mood()).toBeUndefined();
+  });
+
+  it('só golpe que tira um terço da vida ou mais é dos grandes', async () => {
+    fight('aprendiz', { 4: PAIR }, {}, 4, {}, 7, 0.2);
+    fireEvent.click(cell(4, 2));
+    await waitFor(() => expect(at('callout').dataset.landed).toBe('true'));
+    expect([at('callout').dataset.big, mood()]).toEqual(['false', undefined]);
+    cleanup();
+    fight('aprendiz', { 4: PAIR }, {}, 4, { velha: 1 }, 7, 0.2);
+    fireEvent.click(cell(4, 2));
+    await waitFor(() => expect(at('callout').dataset.landed).toBe('true'));
+    expect([at('callout').dataset.big, mood()]).toEqual(['true', 'big']);
+  });
+});
+
 describe('SPEC-017 I11: cada chefe avisa e narra', () => {
   it('Agiota: preço à vista, ouro levado e saldo novo', async () => {
     const { boss } = fight('agiota', {}, { 4: PAIR }, 0);

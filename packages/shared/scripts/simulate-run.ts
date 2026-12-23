@@ -6,12 +6,13 @@ import { fork } from 'node:child_process';
 import { availableParallelism } from 'node:os';
 import { fileURLToPath } from 'node:url';
 import { FIGHT_COUNT } from '../src/contracts';
-import { simulateRun, type Buyer, type RunReport } from '../src/run/simulate';
+import { simulateRun, type RunReport } from '../src/run/simulate';
 
 const runs = Number(process.argv[2] ?? 80);
 const firstSeed = Number(process.argv[3] ?? 1);
 const MAX_SHARDS = 8;
-const BUYERS: readonly Buyer[] = ['spender', 'saver'];
+const BUYERS = ['spender', 'saver'] as const;
+type Buyer = (typeof BUYERS)[number];
 
 type Reports = Readonly<Record<Buyer, RunReport[]>>;
 const play = (seeds: readonly number[]): Reports => ({

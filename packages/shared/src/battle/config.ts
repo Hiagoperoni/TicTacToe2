@@ -15,6 +15,7 @@ export const BATTLE_CONFIG: BattleConfig = {
     double: { force: 60, mult: 3 },
     execution: { force: 100, mult: 3 },
   },
+  chainMult: true,
   velha: { max: 3, mult: 1 },
   greed: null,
   phases: [
@@ -31,7 +32,16 @@ export const RELIC_LEVELS: Readonly<Record<RelicId, Readonly<Record<RelicLevel, 
   emboscada: { 1: 2, 2: 4, 3: 7 },
   brasa: { 1: 2, 2: 3, 3: 5 },
   cicatriz: { 1: 10, 2: 20, 3: 35 },
+  miolo: { 1: 2, 2: 3, 3: 4 },
+  clipe: { 1: 2, 2: 3, 3: 5 },
+  margem: { 1: 3, 2: 5, 3: 8 },
+  cofrinho: { 1: 1, 2: 2, 3: 3 },
+  borracha: { 1: 25, 2: 45, 3: 70 },
+  ultimafolha: { 1: 2, 2: 3, 3: 4 },
 };
+
+/** Ouro guardado por ponto de Mult do Cofrinho. */
+export const COFRINHO_STEP = 5;
 
 /** Mult extra ao fechar no turno em que usou uma técnica afiada. */
 export const SHARP_MULT = 3;

@@ -218,3 +218,9 @@ button:disabled {
   font-size: 13px;
   font-weight: 600;
 }
+
+/* Barra de rolagem fina e da cor do tema: no computador a coluna do jogo fica no meio da tela. */
+* {
+  scrollbar-width: thin;
+  scrollbar-color: var(--line-micro) transparent;
+}

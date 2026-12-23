@@ -5,12 +5,13 @@
 
 import { optionsFor, type Difficulty } from '../ai/difficulty';
 import { search } from '../ai/mcts';
-import { TECHNIQUE_IDS, type BattleConfig, type BattleLoadout, type BattleState, type RelicId, type ScoreStep, type TechniqueUse } from '../contracts/battle';
-import { BOARD_COUNT, legalMoves, type GameState, type Move } from '../domain';
+import type { BattleConfig, BattleLoadout, BattleState, RelicId, ScoreStep } from '../contracts/battle';
+import type { GameState, Move } from '../domain';
 import { BATTLE_CONFIG } from './config';
 import { battleEngine as engine } from './engine';
+import { carefulPlan, comboPlan, type Plan } from './sim-policies';
 
-export type SimPolicy = 'classic' | 'combo';
+export type SimPolicy = 'classic' | 'combo' | 'careful';
 
 export interface SimOptions {
   readonly config?: BattleConfig;
@@ -22,7 +23,7 @@ export interface SimOptions {
   readonly bossIterations: Readonly<Partial<Record<Difficulty, number>>>;
 }
 
-export const SIM_DEFAULTS: SimOptions = { playerIterations: 400, bossIterations: { iniciante: 300, casual: 3_000, competitivo: 1_000 } };
+export const SIM_DEFAULTS: SimOptions = { playerIterations: 400, bossIterations: { iniciante: 300, casual: 3_000, competitivo: 1_000, mestre: 1_000 } };
 
 export interface FightReport {
   /** Estado final, para a simulação da run acertar as contas. */
@@ -44,48 +45,6 @@ export interface FightReport {
   readonly velhaGained: number;
   /** Quantas vezes cada passo entrou numa conta. */
   readonly sources: Readonly<Partial<Record<ScoreStep['source'], number>>>;
-}
-
-interface Plan {
-  readonly gain: number;
-  readonly technique: TechniqueUse | null;
-  readonly move: Move | null;
-}
-
-function techniqueTargets(b: BattleState): TechniqueUse[] {
-  const uses: TechniqueUse[] = [];
-  for (const id of TECHNIQUE_IDS) {
-    for (let a = 0; a < BOARD_COUNT; a++) {
-      if (id !== 'swap') uses.push({ id, board: a });
-      else for (let c = a + 1; c < BOARD_COUNT; c++) uses.push({ id, a, b: c });
-    }
-  }
-  return uses.filter((use) => engine.canUse(b, use));
-}
-
-/** Lance de maior dano imediato; sem dano, o que mais junta Velha. `gain` 0: nenhum serve. */
-function bestMove(b: BattleState): { readonly gain: number; readonly move: Move | null } {
-  let best: { gain: number; move: Move | null } = { gain: 0, move: null };
-  for (const move of legalMoves(b.game)) {
-    const after = engine.playMove(b, move);
-    // Bloquear vale menos que qualquer golpe, mas mais que um lance qualquer.
-    const gain = b.bossLife - after.bossLife || (after.velha - b.velha) / 10;
-    if (gain > best.gain) best = { gain, move };
-  }
-  return best;
-}
-
-/** Jogador Combo: maior dano neste turno, com técnica só quando ela o aumenta. */
-function comboPlan(b: BattleState): Plan {
-  let best: Plan = { ...bestMove(b), technique: null };
-  for (const technique of techniqueTargets(b)) {
-    const after = engine.useTechnique(b, technique);
-    const dealt = b.bossLife - after.bossLife;
-    // Se a técnica já encerrou o tabuleiro ou a luta, o lance seguinte é decidido depois.
-    const follow = after.status === 'fighting' && after.boardNumber === b.boardNumber ? bestMove(after) : { gain: 0, move: null };
-    if (dealt + follow.gain > best.gain) best = { gain: dealt + follow.gain, technique, move: follow.move };
-  }
-  return best;
 }
 
 /** Quanto do dano veio do Mult da Velha, na proporção em que ela aumentou a conta. */
@@ -133,7 +92,7 @@ export function simulateFight(loadout: BattleLoadout, policy: SimPolicy, seed: n
       b = note(engine.bossMove(b, think(b.game, difficulty, cap)));
       continue;
     }
-    const plan: Plan = policy === 'combo' ? comboPlan(b) : { gain: 0, technique: null, move: null };
+    const plan: Plan = policy === 'classic' ? { gain: 0, technique: null, move: null } : policy === 'combo' ? comboPlan(b) : carefulPlan(b);
     if (plan.technique !== null) {
       b = note(engine.useTechnique(b, plan.technique));
       if (b.status !== 'fighting') break;
