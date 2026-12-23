@@ -31,7 +31,7 @@ describe('tela do puzzle (SPEC-010 I8)', () => {
     const [first] = lineOf(PUZZLE);
     fireEvent.click(v.cell(first as Move));
     expect(v.panel().textContent).toContain('Oponente respondendo');
-    expect(document.querySelectorAll('.ttt-board button:not([disabled])')).toHaveLength(0); // travado
+    expect(document.querySelectorAll('.ttt-board button:not([aria-disabled="true"])')).toHaveLength(0); // travado
     v.flush();
     expect(screen.getByTestId('puzzle-left').getAttribute('aria-label')).toBe('Resta 1 lance');
     expect(v.onFeedback).toHaveBeenCalledWith('reply');

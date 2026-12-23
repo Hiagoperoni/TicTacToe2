@@ -6,6 +6,7 @@
 
 .puzzle-layer {
   position: fixed;
+  overflow-y: auto;
   inset: 0;
   z-index: 35;
   background: var(--bg-canvas);
@@ -53,7 +54,7 @@
 
 .puzzle__level--4 {
   background: var(--accent-preview-soft);
-  color: var(--accent-preview);
+  color: var(--accent-preview-text);
 }
 
 .puzzle__goal {
@@ -139,7 +140,7 @@
 }
 
 .puzzle__panel--solved .puzzle__verdict strong {
-  color: var(--accent-active);
+  color: var(--accent-active-text);
 }
 
 .puzzle__panel--failed .puzzle__verdict strong {
@@ -171,7 +172,7 @@
   box-shadow: var(--shadow-sm), inset 0 0 0 2px var(--accent-active-soft);
   color: var(--text-primary);
   font: inherit;
-  text-align: left;
+  text-align: start;
   cursor: pointer;
   transition: transform var(--dur-fast) var(--ease-out), box-shadow var(--dur-fast) var(--ease-out);
 }
@@ -211,13 +212,13 @@
 }
 
 .daily-card--solved .daily-card__status {
-  color: var(--accent-active);
+  color: var(--accent-active-text);
   font-weight: 700;
 }
 
 .daily-card__streak {
   font-weight: 700;
-  color: var(--accent-preview);
+  color: var(--accent-preview-text);
 }
 
 .daily-card__cta {
@@ -237,7 +238,7 @@
   color: var(--text-secondary);
 }
 
-@media (prefers-reduced-motion: reduce) {
+:root[data-motion='reduce'] {
   .puzzle-layer {
     animation: none;
   }

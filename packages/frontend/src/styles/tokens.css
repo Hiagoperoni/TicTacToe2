@@ -37,7 +37,12 @@
   --accent-preview: #d97706;
   --accent-preview-soft: rgb(217 119 6 / 0.12);
   --last-move-bg: rgb(14 165 233 / 0.13);
-  --danger: #dc2626;
+  --danger: #b91c1c;
+
+  /* SPEC-016: as mesmas cores em tom que serve a texto (≥ 4,5:1) */
+  --accent-active-text: #0369a1;
+  --accent-preview-text: #92400e;
+  --mark-o-text: #b93a22;
 
   --shadow-sm: 0 1px 2px rgb(17 24 39 / 0.06);
   --shadow-board: 0 8px 30px -12px rgb(17 24 39 / 0.16), 0 2px 6px rgb(17 24 39 / 0.05);
@@ -56,7 +61,7 @@
   --ease-out: cubic-bezier(0.2, 0.75, 0.3, 1);
   --ease-spring: cubic-bezier(0.22, 1.15, 0.36, 1);
 
-  --focus-ring: 2px solid var(--accent-active);
+  --focus-ring: 2px solid var(--accent-active-text);
 
   /* SPEC-012 — peças do tabuleiro (a skin sobrescreve dentro de .ttt-board) */
   /* SPEC-013: `--tint-*` (cor comprada, posta no html pelo SkinProvider) vence a nativa */
@@ -107,6 +112,10 @@
   --accent-preview-soft: rgb(251 191 36 / 0.16);
   --last-move-bg: rgb(56 189 248 / 0.18);
   --danger: #f87171;
+
+  --accent-active-text: #38bdf8;
+  --accent-preview-text: #fbbf24;
+  --mark-o-text: #fb7185;
 
   --shadow-sm: 0 1px 3px rgb(0 0 0 / 0.35);
   --shadow-board: 0 14px 38px -14px rgb(0 0 0 / 0.65), 0 0 0 1px rgb(255 255 255 / 0.04);

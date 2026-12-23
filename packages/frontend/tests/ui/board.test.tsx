@@ -35,7 +35,7 @@ describe('Board (SPEC-005 A3)', () => {
     expect(screen.getByTestId('final-overlay')).toBeTruthy();
     expect(screen.getByTestId('win-line')).toBeTruthy();
     const cell = document.querySelector('[data-board="0"][data-cell="0"]') as HTMLButtonElement;
-    expect(cell.disabled).toBe(true);
+    expect(cell.getAttribute('aria-disabled')).toBe('true');
     expect(cell.style.pointerEvents).toBe('none');
   });
 });

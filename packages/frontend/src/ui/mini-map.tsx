@@ -4,6 +4,7 @@
  */
 
 import { microStatus, type GameState } from '@ttt/shared/domain';
+import { useT } from '../i18n/use-i18n';
 
 export interface MiniMapProps {
   readonly state: GameState;
@@ -13,12 +14,13 @@ export interface MiniMapProps {
 }
 
 export function MiniMap({ state, focusBoard, destinationBoard, onExitFocus }: MiniMapProps) {
+  const t = useT();
   return (
     <button
       type="button"
       className="ttt-minimap"
       data-testid="macro-minimap"
-      aria-label="Mapa macro: tocar para voltar à visão geral"
+      aria-label={t('board.minimap')}
       onClick={onExitFocus}
     >
       {Array.from({ length: 9 }, (_, board) => {

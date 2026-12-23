@@ -4,11 +4,13 @@
  * App para mantê-lo abaixo do limite de linhas.
  */
 
-import type { AiPort, HapticsPort, MobileInputMode } from '@ttt/shared/contracts';
+import type { AiPort, HapticsPort, HitPace, MobileInputMode } from '@ttt/shared/contracts';
 import { solutionRecord } from '@ttt/shared/puzzles';
 import type { SynthController } from '../audio/synth';
 import { CampaignLayer, type CampaignRoute } from '../battle/Campaign';
-import { COPY } from '../copy/pt-br';
+import { Announcer } from '../a11y/announcer';
+import { Layer } from '../a11y/Layer';
+import { useT } from '../i18n/use-i18n';
 import type { PuzzleRoute } from '../puzzles/use-puzzle-route';
 import type { ReplayRoute } from '../replay/use-replay-route';
 import { PuzzleScreen, type PuzzleFeedback } from '../screens/PuzzleScreen';
@@ -20,11 +22,13 @@ export interface LayersProps {
   readonly campaign: CampaignRoute;
   readonly ai: AiPort;
   readonly inputMode: MobileInputMode;
+  readonly hitPace: HitPace;
   readonly synth: SynthController;
   readonly haptics: HapticsPort;
 }
 
-export function Layers({ replay, puzzles, campaign, ai, inputMode, synth, haptics }: LayersProps) {
+export function Layers({ replay, puzzles, campaign, ai, inputMode, hitPace, synth, haptics }: LayersProps) {
+  const t = useT();
   const session = puzzles.session;
   const feedback = (event: PuzzleFeedback) => {
     if (event === 'move' || event === 'reply') return (synth.play('impact'), haptics.trigger('confirm'));
@@ -33,13 +37,13 @@ export function Layers({ replay, puzzles, campaign, ai, inputMode, synth, haptic
   };
   return (
     <>
-      {campaign.active ? <CampaignLayer ai={ai} inputMode={inputMode} synth={synth} haptics={haptics} onClose={campaign.close} /> : null}
+      {campaign.active ? <CampaignLayer pace={hitPace === 'slow' ? 2 : 1} ai={ai} inputMode={inputMode} synth={synth} haptics={haptics} onClose={campaign.close} /> : null}
       {session !== null ? (
-        <div className="puzzle-layer">
+        <Layer className="puzzle-layer">
           <PuzzleScreen
             key={puzzles.openCount}
             puzzle={session.puzzle}
-            title={session.kind === 'daily' ? COPY.puzzles.daily : COPY.puzzles.training}
+            title={session.kind === 'daily' ? t('puzzles.daily') : t('puzzles.training')}
             inputMode={inputMode}
             onBack={puzzles.close}
             onFinish={puzzles.finish}
@@ -47,15 +51,16 @@ export function Layers({ replay, puzzles, campaign, ai, inputMode, synth, haptic
             onSolution={() => replay.open(solutionRecord(session.puzzle, { x: 'X', o: 'O' }))}
             onFeedback={feedback}
           />
-        </div>
+        </Layer>
       ) : null}
       {replay.record !== null ? (
-        <div className="replay-layer">
+        <Layer className="replay-layer">
           <ReplayScreen key={replay.openCount} record={replay.record} shareEnv={replay.shareEnv} onShare={replay.share} onCopyPgn={replay.copyPgn} onBack={replay.close} />
-        </div>
+        </Layer>
       ) : null}
+      <Announcer />
       {replay.notice !== null ? (
-        <p className="app-toast" role="status" data-testid="app-toast">
+        <p className="app-toast" role="status" data-live data-testid="app-toast">
           {replay.notice}
         </p>
       ) : null}

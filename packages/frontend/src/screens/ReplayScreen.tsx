@@ -7,14 +7,13 @@
 import { useEffect, useMemo, useState } from 'react';
 import type { MatchRecord } from '@ttt/shared/contracts';
 import { boardName, buildReplay, toPgn, type ReplayFrame } from '@ttt/shared/notation';
-import { COPY } from '../copy/pt-br';
+import { useT } from '../i18n/use-i18n';
+import { useScreenFocus } from '../a11y/focus';
 import { replayUrl, type ShareEnv, type ShareOutcome } from '../replay/share-replay';
 import { useReplayCursor, type CursorAction, type TimerPort } from '../replay/use-replay';
 import { Board } from '../ui/board';
 import { Icon, type IconId } from '../ui/icons';
 import { MoveList } from '../ui/move-list';
-
-const R = COPY.replay;
 
 export interface ReplayScreenProps {
   readonly record: MatchRecord;
@@ -30,6 +29,8 @@ const markOf = (p: 1 | 2) => (p === 1 ? 'X' : 'O');
 const noop = () => undefined;
 
 export function ReplayScreen({ record, shareEnv, onShare, onCopyPgn, onBack, timers }: ReplayScreenProps) {
+  const t = useT();
+  const screen = useScreenFocus<HTMLElement>();
   const replay = useMemo(() => buildReplay(record), [record]);
   const frames = replay.ok ? replay.value.frames : [];
   const cursor = useReplayCursor(frames.length, timers);
@@ -41,7 +42,7 @@ export function ReplayScreen({ record, shareEnv, onShare, onCopyPgn, onBack, tim
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
       const type = KEYS[e.key];
-      if (type === undefined || (e.target instanceof HTMLElement && e.target.closest('input, textarea'))) return;
+      if (type === undefined || e.defaultPrevented || (e.key === ' ' && e.target instanceof HTMLButtonElement) || (e.target instanceof HTMLElement && e.target.closest('input, textarea'))) return;
       e.preventDefault();
       dispatch({ type } as CursorAction);
     };
@@ -52,8 +53,8 @@ export function ReplayScreen({ record, shareEnv, onShare, onCopyPgn, onBack, tim
   if (!replay.ok) {
     return (
       <section className="replay" data-testid="replay-screen">
-        <p className="replay__error" role="alert">{R.broken}</p>
-        <button type="button" className="secondary-btn" onClick={onBack}>{R.back}</button>
+        <p className="replay__error" role="alert">{t('replay.broken')}</p>
+        <button type="button" className="secondary-btn" onClick={onBack}>{t('common.back')}</button>
       </section>
     );
   }
@@ -63,10 +64,10 @@ export function ReplayScreen({ record, shareEnv, onShare, onCopyPgn, onBack, tim
   const total = frames.length - 1;
   const { ending } = replay.value;
   const winnerLabel = ending?.winner === 1 ? record.meta.x : ending?.winner === 2 ? record.meta.o : null;
-  const resultText = ending === null ? R.unfinished : R.result(winnerLabel, R.ending[ending.termination]);
+  const resultText = ending === null ? t('replay.unfinished') : winnerLabel === null ? t('replay.resultDraw', { how: t(`replay.ending.${ending.termination}`) }) : t('replay.resultWon', { winner: winnerLabel, how: t(`replay.ending.${ending.termination}`) });
   const url = replayUrl(record, shareEnv.href);
   const report = (outcome: ShareOutcome, text: string) => {
-    setNotice(outcome === 'shared' ? R.shared : outcome === 'copied' ? R.copied : R.failed);
+    setNotice(outcome === 'shared' ? t('replay.shared') : outcome === 'copied' ? t('replay.copied') : t('replay.failed'));
     setManual(outcome === 'failed' ? text : null);
   };
   const control = (type: CursorAction['type'], icon: IconId, label: string, disabled = false) => (
@@ -76,13 +77,13 @@ export function ReplayScreen({ record, shareEnv, onShare, onCopyPgn, onBack, tim
   );
 
   return (
-    <section className="replay" data-testid="replay-screen" aria-label={R.title}>
+    <section ref={screen} tabIndex={-1} data-screen className="replay" data-testid="replay-screen" aria-label={t('replay.title')}>
       <header className="replay__hud">
-        <button type="button" className="icon-btn icon-btn--square" aria-label={R.back} data-testid="replay-back" onClick={onBack}>
+        <button type="button" className="icon-btn icon-btn--square" aria-label={t('common.back')} data-testid="replay-back" onClick={onBack}>
           <Icon id="menu" />
         </button>
         <div className="replay__title">
-          <h2>{R.title}</h2>
+          <h2>{t('replay.title')}</h2>
           <p data-testid="replay-players">
             <span className="replay__x">{record.meta.x}</span> × <span className="replay__o">{record.meta.o}</span> · <span data-testid="replay-result">{resultText}</span>
           </p>
@@ -90,48 +91,50 @@ export function ReplayScreen({ record, shareEnv, onShare, onCopyPgn, onBack, tim
       </header>
 
       <div className="replay__status" role="status" data-testid="replay-status">
-        <strong>{total === 0 ? R.start : R.step(cursor.index, total)}</strong>
+        <strong>{total === 0 ? t('replay.start') : t('replay.step', { k: cursor.index, n: total })}</strong>
         <span>
           {frame.move !== null && frame.player !== null && frame.dan !== null
-            ? `${R.played(markOf(frame.player), frame.dan)}${frame.capturedBoard !== null ? ` ${R.captured(boardName(frame.capturedBoard))}` : ''}`
-            : R.start}
+            ? frame.capturedBoard !== null
+              ? t('replay.playedCaptured', { mark: markOf(frame.player), move: frame.dan, quadrant: boardName(frame.capturedBoard) })
+              : t('replay.played', { mark: markOf(frame.player), move: frame.dan })
+            : t('replay.start')}
         </span>
       </div>
 
-      <main className="board-stage replay__board">
+      <div className="board-stage replay__board">
         <Board state={frame.state} disabled lastMove={frame.move} onPlay={noop} hintMode={cursor.index === total && ending !== null ? 'none' : 'replay'} />
-      </main>
+      </div>
 
-      <div className="replay__controls">
-        {control('first', 'first', R.controls.first, cursor.index === 0)}
-        {control('prev', 'prev', R.controls.prev, cursor.index === 0)}
-        {control('toggle', cursor.playing ? 'pause' : 'play', cursor.playing ? R.controls.pause : R.controls.play, total === 0)}
-        {control('next', 'next', R.controls.next, cursor.index === total)}
-        {control('last', 'last', R.controls.last, cursor.index === total)}
+      <div className="replay__controls" dir="ltr">
+        {control('first', 'first', t('replay.first'), cursor.index === 0)}
+        {control('prev', 'prev', t('replay.prev'), cursor.index === 0)}
+        {control('toggle', cursor.playing ? 'pause' : 'play', cursor.playing ? t('replay.pause') : t('replay.play'), total === 0)}
+        {control('next', 'next', t('replay.next'), cursor.index === total)}
+        {control('last', 'last', t('replay.last'), cursor.index === total)}
         <input
           className="replay__slider"
           type="range"
           min={0}
           max={total}
           value={cursor.index}
-          aria-label={R.controls.slider}
+          aria-label={t('replay.slider')}
           data-testid="replay-slider"
           onChange={(e) => dispatch({ type: 'jump', index: Number(e.target.value) })}
         />
       </div>
 
-      <MoveList frames={frames} current={cursor.index} onJump={(index) => dispatch({ type: 'jump', index })} label={R.moves} capturedLabel={R.capturedMark} />
+      <MoveList frames={frames} current={cursor.index} onJump={(index) => dispatch({ type: 'jump', index })} label={t('common.moves')} capturedLabel={t('replay.capturedMark')} />
 
       <div className="replay__actions">
         {url !== null ? (
           <button type="button" className="primary-btn" data-testid="replay-share" onClick={() => void onShare(record).then((o) => report(o, url))}>
             <Icon id="share" />
-            {shareEnv.share !== undefined ? R.shareLink : R.copyLink}
+            {shareEnv.share !== undefined ? t('replay.share') : t('common.copyLink')}
           </button>
         ) : null}
         <button type="button" className="secondary-btn" data-testid="replay-pgn" onClick={() => void onCopyPgn(record).then((o) => report(o, toPgn(record)))}>
           <Icon id="copy" />
-          {R.copyPgn}
+          {t('replay.copyPgn')}
         </button>
       </div>
       {notice !== null ? (
@@ -142,7 +145,7 @@ export function ReplayScreen({ record, shareEnv, onShare, onCopyPgn, onBack, tim
           className="replay__manual"
           readOnly
           value={manual}
-          aria-label={R.manual}
+          aria-label={t('replay.manual')}
           data-testid="replay-manual"
           ref={(el) => el?.select()}
           onFocus={(e) => e.currentTarget.select()}

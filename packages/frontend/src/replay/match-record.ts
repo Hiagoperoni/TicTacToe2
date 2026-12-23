@@ -6,9 +6,8 @@
 import { endingFromOnline, type GameSnapshot, type MatchRecord, type OnlineSnapshot, type OpponentKind, type TimeControlId } from '@ttt/shared/contracts';
 import type { Player } from '@ttt/shared/domain';
 import { endingOf } from '@ttt/shared/notation';
-import { COPY } from '../copy/pt-br';
+import { translate as t } from '../i18n/store';
 
-const L = COPY.replay.labels;
 const PAD = 2;
 
 /** 'AAAA-MM-DD' no fuso do aparelho. */
@@ -22,8 +21,8 @@ const sides = (me: Player, mine: string, theirs: string) => (me === 1 ? { x: min
 export function recordFromLocal(snapshot: GameSnapshot, day: string): MatchRecord {
   const labels =
     snapshot.mode === 'vs-ai'
-      ? sides(snapshot.humanPlayer, L.you, L.ai(L.levels[snapshot.difficulty]))
-      : { x: L.player('X'), o: L.player('O') };
+      ? sides(snapshot.humanPlayer, t('common.you'), t('replay.aiLevel', { level: t(`difficulty.${snapshot.difficulty}`) }))
+      : { x: 'X', o: 'O' };
   return {
     startFen: null,
     moves: snapshot.moves,
@@ -42,6 +41,6 @@ export function recordFromOnline(snapshot: OnlineSnapshot, timeControl: TimeCont
     startFen: null,
     moves: snapshot.moves,
     ending: snapshot.result === null ? endingOf(snapshot.state) : endingFromOnline(snapshot.result),
-    meta: { kind: 'online', date: day, timeControl, ...sides(snapshot.myPlayer, L.you, opponent === 'bot' ? L.bot : L.opponent) },
+    meta: { kind: 'online', date: day, timeControl, ...sides(snapshot.myPlayer, t('common.you'), opponent === 'bot' ? t('common.bot') : t('common.opponent')) },
   };
 }

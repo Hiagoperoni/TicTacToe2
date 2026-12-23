@@ -3,8 +3,11 @@
 import { ENEMY_IDS, TECHNIQUE_IDS, type RunState } from '@ttt/shared/contracts';
 import { BATTLE_CONFIG } from '@ttt/shared/battle';
 import { RUN_CONFIG, runEngine as engine } from '@ttt/shared/run';
-import { BATTLE_COPY as B, ENEMY_COPY, relicText } from '../copy/battle';
-import { RUN_COPY as R } from '../copy/run';
+import { relicName, relicText } from '../i18n/names';
+import { useT } from '../i18n/use-i18n';
+import { announce } from '../a11y/announcer';
+import { useKeepFocus, useScreenFocus } from '../a11y/focus';
+import { cardText, techniqueName } from './card-text';
 import { Icon } from '../ui/icons';
 import { Gold } from './Gold';
 import { ShopCardView } from './ShopCard';
@@ -21,29 +24,36 @@ export interface ShopProps {
 const SLOTS = BATTLE_CONFIG.relicSlots;
 
 export function Shop({ run, onAct, onBack, onFeedback }: ShopProps) {
+  const t = useT();
   const { gold, offers, loadout } = run;
-  const next = ENEMY_COPY[ENEMY_IDS[run.fight]!];
+  const next = ENEMY_IDS[run.fight]!;
   const interest = engine.interest(gold);
   const last = run.fight === RUN_CONFIG.prizes.length;
   const techniques = TECHNIQUE_IDS.filter((id) => loadout.techniques[id].uses > 0);
-  const act = (event: ShopFeedback, action: (r: RunState) => RunState) => {
+  const screen = useScreenFocus<HTMLElement>();
+  useKeepFocus(screen, run);
+  /** `say` recebe a run já mudada: o aviso sai com o saldo novo. */
+  const act = (event: ShopFeedback, action: (r: RunState) => RunState, say?: (after: RunState) => string) => {
     onFeedback?.(event);
     onAct(action);
+    if (say !== undefined) announce(say(action(run)));
   };
+  const move = (from: number, to: number) =>
+    act('change', (r) => engine.reorder(r, from, to), (r) => t('say.reordered', { relics: r.loadout.relics.map((relic) => relicName(t, relic)).join(', ') }));
 
   return (
-    <section className="run-page" data-testid="shop" aria-label={R.shop.title}>
+    <section ref={screen} tabIndex={-1} data-screen className="run-page" data-testid="shop" aria-label={t('shop.title')}>
       <header className="run-top">
-        <button type="button" className="icon-btn icon-btn--square" aria-label={B.back} data-testid="shop-back" onClick={onBack}>
+        <button type="button" className="icon-btn icon-btn--square" aria-label={t('common.back')} data-testid="shop-back" onClick={onBack}>
           <Icon id="menu" />
         </button>
-        <h2>{R.shop.title}</h2>
+        <h2>{t('shop.title')}</h2>
         <Gold value={gold} />
       </header>
 
-      <div className="interest" data-testid="interest" role="status">
+      <div className="interest" data-testid="interest">
         {last ? (
-          <p>{R.shop.interestLast}</p>
+          <p>{t('shop.interestLast')}</p>
         ) : (
           <>
             <span className="interest__pips" aria-hidden="true">
@@ -51,15 +61,15 @@ export function Shop({ run, onAct, onBack, onFeedback }: ShopProps) {
                 <i key={i} className={i < interest.now ? 'on' : undefined} />
               ))}
             </span>
-            <p>{R.shop.interestNow(interest.now)} {R.shop.interestNext(interest.toNext)}</p>
+            <p>{interest.now > 0 ? t('shop.interestNow', { n: interest.now }) : t('shop.interestNone')} {interest.toNext === null ? t('shop.interestMax') : t('shop.interestNext', { n: interest.toNext })}</p>
           </>
         )}
       </div>
 
       <div className="run-line">
-        <h3>{R.shop.offers}</h3>
-        <button type="button" className="secondary-btn" data-testid="reroll" disabled={gold < engine.rerollPrice(run)} onClick={() => act('change', engine.reroll)}>
-          {R.shop.reroll(engine.rerollPrice(run))}
+        <h3>{t('shop.offers')}</h3>
+        <button type="button" className="secondary-btn" data-testid="reroll" disabled={gold < engine.rerollPrice(run)} onClick={() => act('change', engine.reroll, (r) => t('say.rerolled', { gold: r.gold }))}>
+          {t('shop.reroll', { price: engine.rerollPrice(run) })}
         </button>
       </div>
       <div className="shop-cards">
@@ -71,28 +81,28 @@ export function Shop({ run, onAct, onBack, onFeedback }: ShopProps) {
             gold={gold}
             uses={offer.card.kind === 'technique' ? loadout.techniques[offer.card.id].uses - (offer.sold ? 1 : 0) : 0}
             check={engine.canBuy(run, i)}
-            onBuy={() => act('buy', (r) => engine.buy(r, i))}
+            onBuy={() => act('buy', (r) => engine.buy(r, i), (r) => t('say.bought', { card: cardText(t, offer.card).name, gold: r.gold }))}
           />
         ))}
       </div>
 
-      <h3>{R.shop.mine}</h3>
-      <p className="run-note">{R.shop.slots(loadout.relics.length, SLOTS)}</p>
+      <h3>{t('shop.mine')}</h3>
+      <p className="run-note">{t('shop.slots', { n: loadout.relics.length, total: SLOTS })}</p>
       <ol className="shop-relics" data-testid="shop-relics">
         {Array.from({ length: SLOTS }, (_, i) => {
           const relic = loadout.relics[i];
-          if (relic === undefined) return <li key={`vazio-${i}`} className="shop-relic shop-relic--empty">{R.shop.empty}</li>;
-          const { name } = B.relics[relic.id];
+          if (relic === undefined) return <li key={`vazio-${i}`} className="shop-relic shop-relic--empty">{t('shop.empty')}</li>;
+          const name = t(`relic.${relic.id}.name`);
           return (
             <li key={relic.id} className="shop-relic">
-              <strong>{name}{B.level(relic.level)}</strong>
-              <span>{relicText(relic)}</span>
+              <strong>{relicName(t, relic)}</strong>
+              <span>{relicText(t, relic)}</span>
               <span className="shop-relic__actions">
-                <button type="button" aria-label={R.shop.earlier(name)} disabled={i === 0} onClick={() => act('change', (r) => engine.reorder(r, i, i - 1))}>◀</button>
-                <button type="button" data-testid={`sell-${relic.id}`} onClick={() => act('change', (r) => engine.sell(r, relic.id))}>
-                  {R.shop.sell(engine.sellPrice(run, relic.id))}
+                <button type="button" aria-label={t('shop.earlier', { relic: name })} disabled={i === 0} onClick={() => move(i, i - 1)}><span className="back-arrow" aria-hidden="true">◀</span></button>
+                <button type="button" data-testid={`sell-${relic.id}`} onClick={() => act('change', (r) => engine.sell(r, relic.id), (r) => t('say.sold', { relic: relicName(t, relic), gold: r.gold }))}>
+                  {t('shop.sell', { price: engine.sellPrice(run, relic.id) })}
                 </button>
-                <button type="button" aria-label={R.shop.later(name)} disabled={i === loadout.relics.length - 1} onClick={() => act('change', (r) => engine.reorder(r, i, i + 1))}>▶</button>
+                <button type="button" aria-label={t('shop.later', { relic: name })} disabled={i === loadout.relics.length - 1} onClick={() => move(i, i + 1)}><span className="back-arrow" aria-hidden="true">▶</span></button>
               </span>
             </li>
           );
@@ -100,13 +110,13 @@ export function Shop({ run, onAct, onBack, onFeedback }: ShopProps) {
       </ol>
       <p className="run-note" data-testid="shop-techniques">
         {techniques.length === 0
-          ? R.shop.noTechniques
-          : techniques.map((id) => `${B.techniques[id].name}${loadout.techniques[id].sharp ? ` ${R.shop.sharp}` : ''}: ${R.shop.uses(loadout.techniques[id].uses)}`).join(' · ')}
+          ? t('shop.noTechniques')
+          : techniques.map((id) => `${techniqueName(t, id, loadout.techniques[id].sharp)}: ${t('shop.uses', { n: loadout.techniques[id].uses })}`).join(' · ')}
       </p>
 
       <footer className="shop-next">
-        <p><strong>{R.shop.next(next.name)}.</strong> {next.text}</p>
-        <button type="button" className="primary-btn" data-testid="leave-shop" onClick={() => act('change', engine.leaveShop)}>{R.shop.go}</button>
+        <p><strong>{t('shop.next', { enemy: t(`enemy.${next}.name`) })}</strong> {t(`enemy.${next}.text`)}</p>
+        <button type="button" className="primary-btn" data-testid="leave-shop" onClick={() => act('change', engine.leaveShop)}>{t('shop.go')}</button>
       </footer>
     </section>
   );

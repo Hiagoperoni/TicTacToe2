@@ -1,10 +1,10 @@
 /** Entrada da campanha (SPEC-015 §5.2): as 5 lutas, o que já foi vencido e o próximo passo. */
 
 import { useState } from 'react';
-import { ENEMY_IDS, type RunState } from '@ttt/shared/contracts';
-import { ENEMIES } from '@ttt/shared/run';
-import { BATTLE_COPY as B, ENEMY_COPY } from '../copy/battle';
-import { RUN_COPY as R } from '../copy/run';
+import { ENEMY_IDS, FIGHT_COUNT, type RunState } from '@ttt/shared/contracts';
+import { ENEMIES, RUN_CONFIG } from '@ttt/shared/run';
+import { useT } from '../i18n/use-i18n';
+import { useScreenFocus } from '../a11y/focus';
 import { Icon } from '../ui/icons';
 import { Gold } from './Gold';
 
@@ -17,17 +17,28 @@ export interface RunPathProps {
 }
 
 export function RunPath({ run, onBack, onGo, onAbandon }: RunPathProps) {
+  const t = useT();
+  const screen = useScreenFocus<HTMLElement>();
   const [sure, setSure] = useState(false);
   // Na loja, a luta da vez já foi vencida.
   const won = run === null ? 0 : run.stage === 'shop' ? run.fight : run.fight - 1;
-  const go = run === null ? R.path.start : run.stage === 'shop' ? R.path.shop : R.path.fight;
+  const go = run === null ? t('run.start') : run.stage === 'shop' ? t('run.shop') : t('run.fight');
+  const rules =
+    run === null
+      ? [
+          t('run.rule.fights', { n: FIGHT_COUNT }),
+          t('run.rule.powers'),
+          t('run.rule.interest', { step: RUN_CONFIG.interestStep, max: RUN_CONFIG.interestMax }),
+          t('run.rule.life'),
+        ]
+      : [t('run.rule.restart')];
   return (
-    <section className="run-page" data-testid="run-path" aria-label={R.path.title}>
+    <section ref={screen} tabIndex={-1} data-screen className="run-page" data-testid="run-path" aria-label={t('run.title')}>
       <header className="run-top">
-        <button type="button" className="icon-btn icon-btn--square" aria-label={B.back} data-testid="path-back" onClick={onBack}>
+        <button type="button" className="icon-btn icon-btn--square" aria-label={t('common.back')} data-testid="path-back" onClick={onBack}>
           <Icon id="menu" />
         </button>
-        <h2>{R.path.title}</h2>
+        <h2>{t('run.title')}</h2>
         {run !== null ? <Gold value={run.gold} /> : null}
       </header>
 
@@ -38,17 +49,17 @@ export function RunPath({ run, onBack, onGo, onAbandon }: RunPathProps) {
             <li key={id} className={`path__step path__step--${state}`} data-testid={`path-${i + 1}`} aria-current={state === 'now' ? 'step' : undefined}>
               <b className="path__number">{i + 1}</b>
               <div>
-                <strong>{ENEMY_COPY[id].name}</strong> <small>{R.path.life(ENEMIES[id].life)}</small>
-                <p>{ENEMY_COPY[id].text}</p>
+                <strong>{t(`enemy.${id}.name`)}</strong> <small>{t('run.life', { n: ENEMIES[id].life })}</small>
+                <p>{t(`enemy.${id}.text`)}</p>
               </div>
-              {state === 'next' ? null : <span className="path__state">{R.path[state]}</span>}
+              {state === 'next' ? null : <span className="path__state">{t(`run.${state}`)}</span>}
             </li>
           );
         })}
       </ol>
 
       <ul className="run-rules">
-        {(run === null ? R.path.rules : [R.path.restart]).map((rule) => (
+        {rules.map((rule) => (
           <li key={rule}>{rule}</li>
         ))}
       </ul>
@@ -56,7 +67,7 @@ export function RunPath({ run, onBack, onGo, onAbandon }: RunPathProps) {
       <div className="run-actions">
         {run !== null ? (
           <button type="button" className="secondary-btn" data-testid="path-abandon" onClick={() => (sure ? onAbandon() : setSure(true))} onBlur={() => setSure(false)}>
-            {sure ? R.path.abandonSure : R.path.abandon}
+            {sure ? t('run.abandonSure') : t('run.abandon')}
           </button>
         ) : null}
         <button type="button" className="primary-btn" data-testid="path-go" onClick={onGo}>{go}</button>

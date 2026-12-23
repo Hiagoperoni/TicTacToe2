@@ -5,18 +5,13 @@
 
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import type { Difficulty } from '@ttt/shared/ai/difficulty';
-import type {
-  AiPort,
-  HapticsPort,
-  MatchMode,
-  PreferencesPort,
-  UserPreferences,
-} from '@ttt/shared/contracts';
+import type { AiPort, HapticsPort, MatchMode, PreferencesPort, UserPreferences } from '@ttt/shared/contracts';
 import { DEFAULT_TIME_CONTROL, type TimeControlId } from '@ttt/shared/contracts';
 import type { Move, Player } from '@ttt/shared/domain';
 import { createSynth } from './audio/synth';
 import { CampaignCard, useCampaignRoute } from './battle/Campaign';
 import { createPlatform } from './platform/create-platform';
+import { applyMotion } from './platform/motion';
 import { GameScreen } from './screens/GameScreen';
 import { HomeScreen, type HomeMode } from './screens/HomeScreen';
 import { OnlineFlow } from './online/OnlineFlow';
@@ -62,6 +57,7 @@ export function App(props: AppProps = {}) {
     platform.syncSystemTheme(prefs.theme);
   }, [prefs.theme, platform]);
 
+  useEffect(() => applyMotion(prefs.reducedMotion), [prefs.reducedMotion]);
   const aiPort = useAiPort(props.ai);
 
   const [screen, setScreen] = useState<'home' | 'game' | 'online'>('home');
@@ -291,7 +287,7 @@ export function App(props: AppProps = {}) {
           onReplay={() => replay.open(recordFromLocal(snapshot, dayOf(new Date())))}
         />
       ) : null}
-      <Layers replay={replay} puzzles={puzzles} campaign={campaign} ai={aiPort} inputMode={effectiveInputMode} synth={synth} haptics={haptics} />
+      <Layers replay={replay} puzzles={puzzles} campaign={campaign} ai={aiPort} inputMode={effectiveInputMode} hitPace={prefs.hitPace} synth={synth} haptics={haptics} />
     </div>
     </SkinProvider>
   );

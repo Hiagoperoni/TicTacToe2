@@ -6,7 +6,7 @@
 
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import type { MatchRecord } from '@ttt/shared/contracts';
-import { COPY } from '../copy/pt-br';
+import { translate as t } from '../i18n/store';
 import { clearHash, readReplayLink } from './replay-route';
 import { browserShareEnv, copyPgn, shareReplay, type ShareEnv } from './share-replay';
 
@@ -36,7 +36,7 @@ export function useReplayRoute(): ReplayRoute {
       if (link.kind === 'none') return;
       clearHash(window);
       if (link.kind === 'ok') setOpened((o) => ({ record: link.record, count: o.count + 1 }));
-      else setNotice(COPY.replay.invalidLink);
+      else setNotice(t('replay.invalidLink'));
     };
     fromHash();
     window.addEventListener('hashchange', fromHash);
@@ -49,7 +49,7 @@ export function useReplayRoute(): ReplayRoute {
     return () => clearTimeout(id);
   }, [notice]);
 
-  const share = useCallback((r: MatchRecord) => shareReplay(r, { ...shareEnv, href: window.location.href }, COPY.replay.title), [shareEnv]);
+  const share = useCallback((r: MatchRecord) => shareReplay(r, { ...shareEnv, href: window.location.href }, t('replay.title')), [shareEnv]);
   const copy = useCallback((r: MatchRecord) => copyPgn(r, shareEnv), [shareEnv]);
 
   const open = useCallback((r: MatchRecord) => setOpened((o) => ({ record: r, count: o.count + 1 })), []);

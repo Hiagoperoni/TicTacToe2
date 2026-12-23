@@ -181,7 +181,7 @@ describe('SPEC-014 I14: técnicas e fim', () => {
   it('na vez do chefe tudo trava', () => {
     view(engineAt({}, {}, 4));
     fireEvent.click(cell(4, 2));
-    expect(document.querySelectorAll('.ttt-board button:not([disabled]), .techniques button:not([disabled])')).toHaveLength(0);
+    expect(document.querySelectorAll('.ttt-board button:not([aria-disabled="true"]), .techniques button:not([disabled])')).toHaveLength(0);
   });
 
   it('falha da IA oferece tentar de novo', async () => {
