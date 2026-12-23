@@ -1,6 +1,6 @@
 /** Progresso entre runs, salvo no aparelho (SPEC-018 I6), e o último caderno escolhido. */
 
-import { NOTEBOOK_IDS, ProgressSchema, type NotebookId, type Progress } from '@ttt/shared/contracts';
+import { NOTEBOOK_IDS, ProgressSchema, type NotebookId, type Progress, type StartOptions } from '@ttt/shared/contracts';
 import { progressEngine } from '@ttt/shared/progress';
 
 const KEY = 'ttt2:progress:v1';
@@ -42,5 +42,14 @@ export function lastNotebook(progress: Progress): NotebookId {
   const saved = NOTEBOOK_IDS.find((id) => id === read(LAST_KEY));
   return saved !== undefined && progressEngine.notebooks(progress).includes(saved) ? saved : 'velho';
 }
+
+/** O que está aberto agora, para começar uma run com a escolha feita. */
+export const setupOf = (progress: Progress, choice: Pick<StartOptions, 'notebook' | 'ink'>): StartOptions => ({
+  ...choice,
+  relicPool: progressEngine.relicPool(progress),
+  notebookPool: progressEngine.notebooks(progress),
+  enemyPool: progressEngine.enemies(progress),
+  fresh: progressEngine.fresh(progress),
+});
 
 export const rememberNotebook = (id: NotebookId): void => write(LAST_KEY, id);

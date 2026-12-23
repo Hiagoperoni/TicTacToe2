@@ -3,6 +3,7 @@
  */
 
 import { microStatus, type GameState, type MicroStatus, type Move } from '@ttt/shared/domain';
+import type { ReactNode } from 'react';
 import { quadrantName } from '../i18n/names';
 import { useT } from '../i18n/use-i18n';
 import { Cell } from './cell';
@@ -11,6 +12,13 @@ import { FinalOverlay } from './highlights';
 import { WinLine } from './win-line';
 
 export type QuadrantVariant = 'overview' | 'focused';
+
+/** Golpe anunciado: a peça que será comida ou o desenho do que vai acontecer aqui. */
+export interface Threat {
+  readonly board: number;
+  readonly cell?: number;
+  readonly icon?: ReactNode;
+}
 
 export interface QuadrantProps {
   readonly board: number;
@@ -25,6 +33,7 @@ export interface QuadrantProps {
   readonly selectedCell: number | null;
   /** Célula deste quadrante que recebe o Tab. */
   readonly tabCell?: number | null;
+  readonly threat?: Threat | null;
   readonly lastMove?: Move | null;
   readonly onCellPress: (move: Move) => void;
   readonly onCellHover?: (move: Move | null) => void;
@@ -41,6 +50,7 @@ export function Quadrant({
   disabled = false,
   selectedCell,
   tabCell = null,
+  threat = null,
   lastMove,
   onCellPress,
   onCellHover,
@@ -77,6 +87,7 @@ export function Quadrant({
         isLastMove={isLast}
         finalized={finalized}
         playable={isPlayable && !finalized && !occupied && state.status === 'in_progress'}
+        marked={threat?.cell === cell}
         disabled={disabled || finalized}
         tabbable={tabCell === cell}
         onPress={onCellPress}
@@ -101,6 +112,7 @@ export function Quadrant({
         {status === 'wonX' ? <WinLine mask={state.x[board]} winner={1} strokeWidth={4} /> : null}
         {status === 'wonO' ? <WinLine mask={state.o[board]} winner={2} strokeWidth={4} /> : null}
       </div>
+      {threat?.icon !== undefined ? <span className="ttt-quadrant__threat" data-testid="strike-mark" aria-hidden="true">{threat.icon}</span> : null}
       {finalized ? <FinalOverlay board={board} status={status} /> : null}
     </div>
   );

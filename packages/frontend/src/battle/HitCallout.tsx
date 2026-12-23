@@ -25,7 +25,7 @@ export function HitCallout({ frame, big }: { readonly frame: HitFrame; readonly 
       </p>
       <ul className="callout__steps">
         {hit.steps.slice(1, shown).map((step, i) => (
-          <li key={step.source}>
+          <li key={i}>
             {stepName(t, step, hit)} <b dir="ltr">{stepGain(t, hit, i + 1)}</b>
           </li>
         ))}

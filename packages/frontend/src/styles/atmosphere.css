@@ -31,6 +31,10 @@
 [data-enemy='agiota'] { --mood: var(--px-green); }
 [data-enemy='apressado'] { --mood: #3f6fe0; }
 [data-enemy='espelho'] { --mood: #38b6c9; }
+[data-enemy='traca'] { --mood: #cfa66a; }
+[data-enemy='carteiro'] { --mood: #4668b8; }
+[data-enemy='professora'] { --mood: #b8323f; }
+[data-enemy='autor'] { --mood: #8a5cd0; }
 
 /* ——— Tabuleiro: uma folha pousada sobre o caderno ——— */
 

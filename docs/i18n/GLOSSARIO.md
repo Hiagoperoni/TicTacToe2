@@ -192,3 +192,103 @@ técnica ou inimigo, inclua a coluna aqui e o texto nas 20 línguas no mesmo PR.
 | `hi` | ग्रेफ़ाइट | नीली | हरी | बैंगनी | लाल | काली |
 | `id` | Grafit | Biru | Hijau | Ungu | Merah | Hitam |
 | `vi` | Than Chì | Xanh Lam | Xanh Lục | Tím | Đỏ | Mực Tàu |
+
+## Inimigos novos (SPEC-019)
+
+| Língua | `enemy.traca.name` | `enemy.carteiro.name` | `enemy.professora.name` | `enemy.autor.name` |
+| :- | :- | :- | :- | :- |
+| `pt-BR` | A Traça | O Carteiro | A Professora | O Autor |
+| `en` | The Moth | The Mail Carrier | The Teacher | The Author |
+| `fr` | La Mite | Le Facteur | La Maîtresse | L'Auteur |
+| `es` | La Polilla | El Cartero | La Maestra | El Autor |
+| `zh-Hans` | 蛀虫 | 邮差 | 女教师 | 作者 |
+| `ko` | 좀벌레 | 우체부 | 선생님 | 작가 |
+| `ja` | 紙食い虫 | 郵便屋 | 先生 | 作者 |
+| `ru` | Моль | Почтальон | Учительница | Автор |
+| `sw` | Nondo | Tarishi | Mwalimu | Mwandishi |
+| `ha` | Asu | Mai Kai Wasiƙa | Malama | Marubuci |
+| `am` | ብሉ | ፖስተኛው | መምህርቷ | ደራሲው |
+| `ar` | العثة | ساعي البريد | المعلمة | المؤلف |
+| `fa` | بید | پستچی | خانم معلم | نویسنده |
+| `tr` | Güve | Postacı | Öğretmen | Yazar |
+| `he` | העש | הדוור | המורה | הסופר |
+| `de` | Die Motte | Der Briefträger | Die Lehrerin | Der Autor |
+| `it` | La Tarma | Il Postino | La Maestra | L'Autore |
+| `hi` | कागज़ का कीड़ा | डाकिया | अध्यापिका | लेखक |
+| `id` | Si Ngengat | Tukang Pos | Bu Guru | Sang Penulis |
+| `vi` | Mọt Giấy | Người Đưa Thư | Cô Giáo | Tác Giả |
+
+## Relíquias novas (SPEC-020)
+
+| Língua | `relic.regua.name` | `relic.lupa.name` | `relic.fita.name` | `relic.bilhete.name` | `relic.elastico.name` | `relic.carimbo.name` | `relic.grampeador.name` |
+| :- | :- | :- | :- | :- | :- | :- | :- |
+| `pt-BR` | Régua | Lupa | Fita Adesiva | Bilhete Premiado | Elástico | Carimbo | Grampeador |
+| `en` | Ruler | Magnifying Glass | Sticky Tape | Winning Ticket | Rubber Band | Rubber Stamp | Stapler |
+| `fr` | Règle | Loupe | Ruban Adhésif | Billet Gagnant | Élastique | Tampon Encreur | Agrafeuse |
+| `es` | Regla | Lupa | Cinta Adhesiva | Billete Premiado | Goma Elástica | Sello de Goma | Grapadora |
+| `zh-Hans` | 直尺 | 放大镜 | 胶带 | 中奖彩票 | 橡皮筋 | 印章 | 订书机 |
+| `ko` | 자 | 돋보기 | 접착테이프 | 당첨 복권 | 고무줄 | 도장 | 스테이플러 |
+| `ja` | 定規 | 虫めがね | 粘着テープ | 当たりくじ | 輪ゴム | スタンプ | ホチキス |
+| `ru` | Линейка | Лупа | Скотч | Счастливый билет | Резинка | Печать | Степлер |
+| `sw` | Rula | Kioo cha Kukuzia | Utepe wa Gundi | Tiketi ya Ushindi | Mpira wa Kufungia | Muhuri | Stepla |
+| `ha` | Rula | Gilashin Ƙara Girma | Salatif | Tikitin Nasara | Robar Ɗauri | Hatimi | Sitefila |
+| `am` | ማስመሪያ | አጉሊ መነጽር | ማጣበቂያ ፕላስተር | የዕድል ትኬት | ላስቲክ | ማኅተም | ስቴፕለር |
+| `ar` | المسطرة | المكبّرة | الشريط اللاصق | التذكرة الرابحة | الرباط المطاطي | الختم | الدبّاسة |
+| `fa` | خط‌کش | ذره‌بین | نوار چسب | بلیت برنده | کش پول | مهر | منگنه |
+| `tr` | Cetvel | Büyüteç | Yapışkan Bant | Kazanan Bilet | Lastik Bant | Damga | Zımba |
+| `he` | סרגל | זכוכית מגדלת | נייר דבק | כרטיס זוכה | גומייה | חותמת | שדכן |
+| `de` | Lineal | Lupe | Klebeband | Gewinnlos | Gummiband | Stempel | Hefter |
+| `it` | Righello | Lente | Nastro Adesivo | Biglietto Vincente | Elastico | Timbro | Spillatrice |
+| `hi` | पैमाना | आवर्धक लेंस | चिपकने वाला टेप | इनामी टिकट | रबर बैंड | मुहर | स्टेपलर |
+| `id` | Penggaris | Kaca Pembesar | Selotip | Tiket Berhadiah | Karet Gelang | Cap Stempel | Stapler |
+| `vi` | Thước Kẻ | Kính Lúp | Băng Dính | Vé Trúng Thưởng | Dây Thun | Con Dấu | Dập Ghim |
+
+## Acabamentos (SPEC-020)
+
+| Língua | `finish.verniz.name` | `finish.purpurina.name` | `finish.folhadeouro.name` | `finish.vegetal.name` |
+| :- | :- | :- | :- | :- |
+| `pt-BR` | Verniz | Purpurina | Folha de Ouro | Papel Vegetal |
+| `en` | Varnish | Glitter | Gold Leaf | Tracing Paper |
+| `fr` | Vernis | Paillettes | Feuille d'Or | Papier Calque |
+| `es` | Barniz | Purpurina | Pan de Oro | Papel de Calco |
+| `zh-Hans` | 清漆 | 闪粉 | 金箔 | 描图纸 |
+| `ko` | 니스 | 반짝이 | 금박 | 투사지 |
+| `ja` | ニス | ラメ | 金箔 | トレース紙 |
+| `ru` | Лак | Блёстки | Сусальное золото | Калька |
+| `sw` | Vanishi | Pambo la Kumeta | Karatasi ya Dhahabu | Karatasi Angavu |
+| `ha` | Man Goge | Ƙyalƙyali | Ganyen Zinariya | Takardar Kwafi |
+| `am` | ቫርኒሽ | ብልጭልጭ | የወርቅ ቅጠል | አሳላፊ ወረቀት |
+| `ar` | الورنيش | البريق | ورق الذهب | الورق الشفاف |
+| `fa` | لاک جلا | اکلیل | ورق طلا | کاغذ کالک |
+| `tr` | Vernik | Sim | Altın Varak | Aydınger |
+| `he` | לכה | נצנצים | עלה זהב | נייר פרגמנט |
+| `de` | Lack | Glitzer | Blattgold | Pauspapier |
+| `it` | Vernice | Brillantini | Foglia d'Oro | Carta da Lucido |
+| `hi` | वार्निश | चमकी | सोने का वर्क़ | ट्रेसिंग पेपर |
+| `id` | Pernis | Gliter | Lembar Emas | Kertas Kalkir |
+| `vi` | Dầu Bóng | Kim Tuyến | Lá Vàng | Giấy Can |
+
+## Materiais (SPEC-020)
+
+| Língua | `supply.cafe.name` | `supply.cola.name` | `supply.apontador.name` | `supply.mataborrao.name` | `supply.rascunho.name` |
+| :- | :- | :- | :- | :- | :- |
+| `pt-BR` | Café | Cola | Apontador | Mata-borrão | Folha de Rascunho |
+| `en` | Coffee | Glue | Sharpener | Blotter | Scratch Paper |
+| `fr` | Café Noir | Colle | Taille-crayon | Papier Buvard | Feuille de Brouillon |
+| `es` | Café | Pegamento | Sacapuntas | Papel Secante | Hoja de Borrador |
+| `zh-Hans` | 咖啡 | 胶水 | 卷笔刀 | 吸墨纸 | 草稿纸 |
+| `ko` | 커피 | 풀 | 연필깎이 | 압지 | 연습장 |
+| `ja` | コーヒー | のり | 鉛筆削り | 吸い取り紙 | 下書き用紙 |
+| `ru` | Кофе | Клей | Точилка | Промокашка | Черновик |
+| `sw` | Kahawa | Gundi | Kichongeo | Karatasi ya Kunyonya | Karatasi ya Rasimu |
+| `ha` | Kofi | Gam | Shafana | Takardar Tsotsa | Takardar Gwaji |
+| `am` | ቡና | ሙጫ | መቅረጫ | ቀለም መምጠጫ | የረቂቅ ወረቀት |
+| `ar` | القهوة | الغراء | المبراة | ورق النشاف | ورقة المسودة |
+| `fa` | قهوه | چسب مایع | مدادتراش | کاغذ خشک‌کن | کاغذ چک‌نویس |
+| `tr` | Kahve | Tutkal | Kalemtıraş | Kurutma Kâğıdı | Karalama Kâğıdı |
+| `he` | קפה | דבק | מחדד | נייר סופג | דף טיוטה |
+| `de` | Kaffee | Kleber | Spitzer | Löschpapier | Schmierzettel |
+| `it` | Caffè | Colla | Temperino | Carta Assorbente | Foglio di Brutta |
+| `hi` | कॉफ़ी | गोंद | शार्पनर | सोख़्ता | रफ़ काग़ज़ |
+| `id` | Kopi | Lem | Rautan | Kertas Isap | Kertas Coretan |
+| `vi` | Cà Phê | Keo Dán | Gọt Bút Chì | Giấy Thấm | Giấy Nháp |

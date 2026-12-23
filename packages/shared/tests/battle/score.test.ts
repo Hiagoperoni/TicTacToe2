@@ -4,7 +4,7 @@ import { BATTLE_CONFIG, simpleLoadout } from '@ttt/shared/battle';
 import { scoreHit, type HitContext } from '@ttt/shared/battle/score';
 
 const ctx = (patch: Partial<HitContext> = {}): HitContext => ({
-  kind: 'straight', board: 1, hasDiagonal: false, ambush: false, links: 0, velha: 0, lifeLost: 0, lifeLeft: 4, neighbors: 0, purse: 0, sharp: false, ...patch,
+  kind: 'straight', board: 1, hasDiagonal: false, ambush: false, links: 0, velha: 0, lifeLost: 0, lifeLeft: 4, neighbors: 0, purse: 0, sharp: false, repeated: false, first: false, empties: 0, closed: 1, spent: 0, ...patch,
 });
 const diagonal = { kind: 'diagonal', hasDiagonal: true } as const;
 const damage = (c: HitContext, relics: readonly RelicId[] = []): number => scoreHit(c, simpleLoadout(relics).relics, BATTLE_CONFIG).damage;
@@ -43,9 +43,9 @@ describe('SPEC-015 I7–I8: níveis e técnica afiada', () => {
     ['cicatriz', ctx({ lifeLost: 2 }), [50, 70, 100]],
     ['miolo', ctx({ board: 4 }), [60, 90, 120]],
     ['clipe', ctx({ neighbors: 2 }), [150, 210, 330]],
-    ['margem', ctx({ board: 3 }), [120, 180, 270]],
+    ['margem', ctx({ board: 3 }), [90, 150, 240]],
     ['cofrinho', ctx({ purse: 14 }), [90, 150, 210]],
-    ['ultimafolha', ctx({ lifeLeft: 1 }), [60, 90, 120]],
+    ['ultimafolha', ctx({ lifeLeft: 1 }), [90, 120, 150]],
   ])('%s cresce com o nível', (id, c, expected) => {
     expect(([1, 2, 3] as const).map((level) => scoreHit(c, [{ id, level }], BATTLE_CONFIG).damage)).toEqual(expected);
   });

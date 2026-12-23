@@ -26,6 +26,6 @@ describe('SPEC-018 I3: a tinta N aplica as regras de 1 a N', () => {
     expect(engine.battleConfig(at(6, 1)).phases[0]).toEqual({ strike: 'none', strikeEvery: 0, difficulty: 'casual' });
   });
   it('soma com o caderno: Capa Dura em Vermelha tem 4 vidas', () => {
-    expect(engine.rules({ notebook: 'capadura', ink: 5, relicPool: [], notebookPool: [] }).playerLife).toBe(4);
+    expect(engine.rules({ notebook: 'capadura', ink: 5, relicPool: [], notebookPool: [], enemyPool: [] }).playerLife).toBe(4);
   });
 });

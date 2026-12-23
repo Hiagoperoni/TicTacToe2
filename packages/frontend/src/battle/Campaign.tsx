@@ -89,9 +89,14 @@ export function CampaignLayer({ ai, inputMode, pace, synth, haptics, onClose }: 
     },
     [synth, haptics],
   );
+  /** Sorteada antes de começar, para o percurso mostrar quem vem. */
+  const [seed, setSeed] = useState(randomSeed);
   const go = (choice: Choice) => {
     void synth.resume();
-    if (run === null) session.start(randomSeed(), choice);
+    if (run === null) {
+      session.start(seed, choice);
+      setSeed(randomSeed());
+    }
     else if (run.stage === 'turn') session.turnPage();
     setPlaying(true);
   };
@@ -116,7 +121,7 @@ export function CampaignLayer({ ai, inputMode, pace, synth, haptics, onClose }: 
     <Layer className="puzzle-layer">
       {run === null || !playing ? (
         <>
-          <RunPath run={run} progress={session.progress} onBack={onClose} onGo={go} onClose={session.close} onStory={() => setIntro(true)} />
+          <RunPath run={run} seed={seed} progress={session.progress} onBack={onClose} onGo={go} onClose={session.close} onStory={() => setIntro(true)} />
           {intro ? <Intro onDone={endIntro} /> : null}
         </>
       ) : run.stage === 'shop' ? (

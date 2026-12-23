@@ -3,30 +3,42 @@
  * sorteada é inútil para quem está na loja.
  */
 
-import { TECHNIQUE_IDS, type BuyCheck, type RelicId, type RunState, type ShopCard, type ShopOffer } from '../contracts';
+import { FINISH_IDS, SUPPLY_IDS, TECHNIQUE_IDS, type BuyCheck, type RelicId, type RunState, type ShopCard, type ShopOffer } from '../contracts';
 import { createRng, type Rng } from '../ai/rng';
-import { RUN_CONFIG as C } from './config';
+import { slotsUsed } from '../battle';
+import { ENEMIES, FINISH_PRICE, RELIC_PRICE, RUN_CONFIG as C, SUPPLY_PRICE } from './config';
+import { enemyAt } from './endless';
 import { rulesOf } from './notebooks';
 
 type Kind = ShopCard['kind'];
-const KINDS: readonly Kind[] = ['relic', 'technique', 'upgrade', 'sharpen'];
+const KINDS: readonly Kind[] = ['relic', 'technique', 'upgrade', 'sharpen', 'finish', 'supply'];
 const FIGHT_STRIDE = 104_729;
 const REROLL_STRIDE = 1_299_709;
 
 export function priceOf(card: ShopCard): number {
-  return card.kind === 'upgrade' ? C.price.upgrade[card.to] : C.price[card.kind];
+  switch (card.kind) {
+    case 'relic': return RELIC_PRICE[card.id];
+    case 'upgrade': return C.price.upgrade[card.to];
+    case 'finish': return FINISH_PRICE[card.id];
+    case 'supply': return SUPPLY_PRICE[card.id];
+    default: return C.price[card.kind];
+  }
 }
 
 function usefulCards(run: RunState): Record<Kind, ShopCard[]> {
   const { loadout, relicPool } = run;
   const { canSell, relicSlots, sellsTechniques } = rulesOf(run);
   const owned = new Set(loadout.relics.map((r) => r.id));
+  const { strike } = ENEMIES[enemyAt(run, run.fight + 1)].phases[0]!;
   return {
     // Sem poder vender, relíquia não serve a quem está com os espaços cheios.
-    relic: !canSell && owned.size >= relicSlots ? [] : relicPool.filter((id) => !owned.has(id)).map((id) => ({ kind: 'relic', id })),
+    relic: !canSell && slotsUsed(loadout.relics) >= relicSlots ? [] : relicPool.filter((id) => !owned.has(id)).map((id) => ({ kind: 'relic', id })),
     technique: TECHNIQUE_IDS.filter((id) => sellsTechniques && loadout.techniques[id].uses < C.maxTechniqueUses).map((id) => ({ kind: 'technique', id })),
     upgrade: loadout.relics.flatMap(({ id, level }): ShopCard[] => (level === 3 ? [] : [{ kind: 'upgrade', id, to: level === 1 ? 2 : 3 }])),
     sharpen: TECHNIQUE_IDS.filter((id) => sellsTechniques && loadout.techniques[id].uses > 0 && !loadout.techniques[id].sharp).map((id) => ({ kind: 'sharpen', id })),
+    finish: loadout.relics.filter((r) => r.finish === undefined).flatMap((r) => FINISH_IDS.map((id): ShopCard => ({ kind: 'finish', id, relic: r.id }))),
+    // O Mata-borrão só serve contra quem tem golpe por turnos.
+    supply: SUPPLY_IDS.filter((id) => !run.supplies.includes(id) && (id !== 'mataborrao' || strike !== 'none')).map((id) => ({ kind: 'supply', id })),
   };
 }
 
@@ -46,7 +58,10 @@ export function drawOffers(run: RunState): readonly ShopOffer[] {
   const cards: ShopCard[] = [];
   const take = (kind: Kind | null): void => {
     if (kind === null || pool[kind].length === 0) return;
-    cards.push(...pool[kind].splice(rng.nextInt(pool[kind].length), 1));
+    const [card] = pool[kind].splice(rng.nextInt(pool[kind].length), 1);
+    cards.push(card!);
+    // Cada relíquia só leva um acabamento: duas cartas iguais ou para a mesma relíquia sobrariam.
+    if (card!.kind === 'finish') pool.finish = pool.finish.filter((c) => c.kind === 'finish' && c.id !== card.id && c.relic !== card.relic);
   };
   // A primeira loja apresenta os dois tipos de poder; as outras garantem uma melhoria.
   const fixed: readonly Kind[] = run.fight === 1 ? ['relic', 'relic', 'technique', 'technique'] : ['upgrade'];
@@ -66,7 +81,11 @@ export function canBuy(run: RunState, index: number): BuyCheck {
   const { card, price } = offer;
   const { relics } = run.loadout;
   if (card.kind === 'upgrade' && relics.find((r) => r.id === card.id)?.level !== card.to - 1) return 'gone';
-  if (card.kind === 'relic' && relics.length >= rulesOf(run).relicSlots) return 'slots';
+  if (card.kind === 'finish') {
+    const relic = relics.find((r) => r.id === card.relic);
+    if (relic === undefined || relic.finish !== undefined) return 'gone';
+  }
+  if (card.kind === 'relic' && slotsUsed(relics) >= rulesOf(run).relicSlots) return 'slots';
   return run.gold < price ? 'gold' : 'ok';
 }
 
@@ -77,9 +96,12 @@ export function buy(run: RunState, index: number): RunState {
   const { relics, techniques } = run.loadout;
   const offers = run.offers.map((o, i) => (i === index ? { ...o, sold: true } : o));
   const next: RunState = { ...run, gold: run.gold - price, offers };
-  if (card.kind === 'relic' || card.kind === 'upgrade') {
-    const spent = { ...run.spent, [card.id]: (run.spent[card.id] ?? 0) + price };
-    const bought = card.kind === 'relic' ? [...relics, { id: card.id, level: 1 as const }] : relics.map((r) => (r.id === card.id ? { ...r, level: card.to } : r));
+  if (card.kind === 'supply') return { ...next, supplies: [...run.supplies, card.id] };
+  if (card.kind === 'relic' || card.kind === 'upgrade' || card.kind === 'finish') {
+    const target = card.kind === 'finish' ? card.relic : card.id;
+    const spent = { ...run.spent, [target]: (run.spent[target] ?? 0) + price };
+    const changed = card.kind === 'upgrade' ? { level: card.to } : card.kind === 'finish' ? { finish: card.id } : {};
+    const bought = card.kind === 'relic' ? [...relics, { id: card.id, level: 1 as const }] : relics.map((r) => (r.id === target ? { ...r, ...changed } : r));
     return { ...next, spent, loadout: { techniques, relics: bought } };
   }
   const old = techniques[card.id];

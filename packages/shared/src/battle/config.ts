@@ -1,6 +1,6 @@
 /** Números da luta (SPEC-014 §2). Calibrar SÓ aqui; ver scripts/simulate-battle.ts. */
 
-import type { BattleConfig, BattleLoadout, RelicId, RelicLevel, Techniques } from '../contracts/battle';
+import type { BattleConfig, BattleLoadout, FinishId, OwnedRelic, RelicId, RelicLevel, Techniques } from '../contracts/battle';
 
 export const BATTLE_CONFIG: BattleConfig = {
   playerLife: 4,
@@ -18,6 +18,8 @@ export const BATTLE_CONFIG: BattleConfig = {
   chainMult: true,
   velha: { max: 3, mult: 1 },
   greed: null,
+  repeatDivisor: 1,
+  boons: { velha: 0, strikeDelay: 0, firstHit: 1 },
   phases: [
     { strike: 'invert', strikeEvery: 4, difficulty: 'casual' },
     { strike: 'invert', strikeEvery: 3, difficulty: 'competitivo' },
@@ -34,11 +36,24 @@ export const RELIC_LEVELS: Readonly<Record<RelicId, Readonly<Record<RelicLevel, 
   cicatriz: { 1: 10, 2: 20, 3: 35 },
   miolo: { 1: 2, 2: 3, 3: 4 },
   clipe: { 1: 2, 2: 3, 3: 5 },
-  margem: { 1: 3, 2: 5, 3: 8 },
+  margem: { 1: 2, 2: 4, 3: 7 },
   cofrinho: { 1: 1, 2: 2, 3: 3 },
-  borracha: { 1: 25, 2: 45, 3: 70 },
-  ultimafolha: { 1: 2, 2: 3, 3: 4 },
+  borracha: { 1: 40, 2: 65, 3: 100 },
+  ultimafolha: { 1: 3, 2: 4, 3: 5 },
+  regua: { 1: 20, 2: 35, 3: 55 },
+  lupa: { 1: 5, 2: 9, 3: 14 },
+  fita: { 1: 3, 2: 4, 3: 5 },
+  bilhete: { 1: 3, 2: 5, 3: 7 },
+  elastico: { 1: 2, 2: 3, 3: 5 },
+  carimbo: { 1: 2, 2: 3, 3: 5 },
+  grampeador: { 1: 2, 2: 4, 3: 7 },
 };
+
+/** Número de cada acabamento (SPEC-020 §2.2); o Papel Vegetal só libera o espaço. */
+export const FINISHES: Readonly<Record<FinishId, number>> = { verniz: 10, purpurina: 1, folhadeouro: 2, vegetal: 0 };
+
+/** Espaços que estas relíquias ocupam. */
+export const slotsUsed = (relics: readonly OwnedRelic[]): number => relics.filter((r) => r.finish !== 'vegetal').length;
 
 /** Ouro guardado por ponto de Mult do Cofrinho. */
 export const COFRINHO_STEP = 5;

@@ -33,7 +33,7 @@ describe('SPEC-015 A3: campanha pela Home', () => {
 
   it('retoma na loja, compra, segue para a luta 2 com o poder e grava cada passo', () => {
     const run: RunState = {
-      ...runEngine.start(5), fight: 1, stage: 'shop', gold: 10, spent: {}, rerolls: 0, lastIncome: { interest: 0, prize: 8, flawless: 2 },
+      ...runEngine.start(5), fight: 1, stage: 'shop', gold: 10, spent: {}, rerolls: 0, lastIncome: { interest: 0, prize: 8, flawless: 2, items: 0 },
       loadout: { relics: [], techniques: { invert: { uses: 0, sharp: false }, rotate: { uses: 0, sharp: false }, swap: { uses: 0, sharp: false } } },
       offers: [{ card: { kind: 'relic', id: 'brasa' }, price: 5, sold: false }],
     };
@@ -45,7 +45,7 @@ describe('SPEC-015 A3: campanha pela Home', () => {
     expect(loadRun()).toMatchObject({ gold: 5, loadout: { relics: [{ id: 'brasa', level: 1 }] } });
     click('leave-shop');
     expect(text('battle-screen')).toContain('O Moinho');
-    expect([text('gold'), text('relics')]).toEqual(['5', 'Brasa']);
+    expect([text('gold'), screen.getByTestId('my-brasa').getAttribute('aria-label')]).toEqual(['5', 'Brasa']);
     expect(loadRun()).toMatchObject({ fight: 2, stage: 'fight' });
   });
 

@@ -1,5 +1,5 @@
-import type { BattleState, RelicId } from '@ttt/shared/contracts';
-import { battleEngine, simpleLoadout } from '@ttt/shared/battle';
+import type { BattleConfig, BattleState, RelicId, StrikeKind } from '@ttt/shared/contracts';
+import { BATTLE_CONFIG, battleEngine, simpleLoadout } from '@ttt/shared/battle';
 import { stateFromBoards, type GameState, type Player } from '@ttt/shared/domain';
 
 /** Máscara de 9 bits a partir das células. */
@@ -26,3 +26,6 @@ export function fightAt(p: Position, patch: Partial<BattleState> = {}, relics: r
 export const TOP = mask(0, 1, 2);
 /** Quadrante cheio e empatado: X O X / X O O / O X X. */
 export const TIED = { x: mask(0, 2, 3, 7, 8), o: mask(1, 4, 5, 6) } as const;
+
+/** Luta em que todo tabuleiro tem o mesmo golpe. */
+export const bossWith = (strike: StrikeKind, strikeEvery = 4): BattleConfig => ({ ...BATTLE_CONFIG, phases: BATTLE_CONFIG.phases.map((p) => ({ ...p, strike, strikeEvery })) });

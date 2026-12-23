@@ -5,7 +5,7 @@ Fonte: pedido direto do dono (23/12/2026) ·
 [ADR-016](../adr/ADR-016-historia-do-caderno-e-chefes-com-regra-propria.md) ·
 emenda [SPEC-017](SPEC-017-dona-ana-e-chefes.md) e [SPEC-018](SPEC-018-cadernos-tintas-e-paginas-em-branco.md)
 
-Status (23/12/2026): **Aguardando aprovação do dono.** Começa depois da SPEC-018.
+Status (23/12/2026): **Aprovada e implementada.** Falta o dono jogar 3 runs (§7). Diferenças do plano na §10.
 
 Objetivo: fazer duas runs seguidas terem adversários diferentes. Todo número é ponto de
 partida (§5.2).
@@ -215,3 +215,15 @@ não quer.
   métrica de lances vigiam isso.
 - **Mais línguas para revisar.** São cerca de 25 textos novos × 20 línguas, sem revisão
   nativa por enquanto.
+
+## 10. Como ficou
+
+- O estado guarda a lista de quadrantes fechados (`closed`) e o envelope lacrado (`envelope`), não só o último.
+- O corte da Professora é um divisor inteiro da Força (`repeatDivisor`), arredondado para cima.
+- O progresso guarda quem já foi enfrentado (`met`): o recém-aberto só é garantido na run seguinte.
+- `contracts/enemies.ts` evita importação circular; campanha salva da SPEC-018 continua de onde parou.
+- Os golpes ficam em `battle/strike.ts`; vidas finais da Traça e do Autor: 200 e 800.
+
+Medido com os itens da SPEC-020 (240 runs): Traça 95% contra 94% do Moinho; Carteiro 88% contra 83% do
+Agiota; Professora 77% contra 82% do Apressado; Autor 89% contra 81% do Espelho. Todos dentro dos 8 pontos.
+Lances: no máximo 21% a mais que o par. Vitória geral: 55%, pela faixa nova da SPEC-020 (35% a 55%).

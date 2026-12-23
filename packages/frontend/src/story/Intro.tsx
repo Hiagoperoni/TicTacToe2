@@ -1,7 +1,7 @@
 /** Abertura em 5 quadros (SPEC-017 §2.4). Esc ou Pular encerram a qualquer momento. */
 
 import { useEffect, useState } from 'react';
-import { ENEMY_IDS } from '@ttt/shared/contracts';
+import { FIRST_ENEMIES } from '@ttt/shared/run';
 import { announce } from '../a11y/announcer';
 import { Dialog } from '../a11y/Dialog';
 import { ENEMY_SPRITES } from '../characters/enemies';
@@ -30,7 +30,7 @@ function Scene({ frame }: { readonly frame: Frame }) {
         <>
           <PixelSprite sprite={HERO} pose="clever" />
           <span className="story-scene__enemies">
-            {ENEMY_IDS.map((id) => (
+            {FIRST_ENEMIES.map((id) => (
               <PixelSprite key={id} sprite={ENEMY_SPRITES[id]} pose="idle" />
             ))}
           </span>

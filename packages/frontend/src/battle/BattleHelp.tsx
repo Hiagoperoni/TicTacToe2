@@ -1,8 +1,9 @@
 /** "Como funciona" (SPEC-014 I18): a conta, as suas relíquias e as técnicas. */
 
 import type { BattleState, EnemyId, HitKind, TechniqueId } from '@ttt/shared/contracts';
-import { relicName, relicText } from '../i18n/names';
+import { relicLines, relicName } from '../i18n/names';
 import { Dialog } from '../a11y/Dialog';
+import { ItemIcon } from '../items/ItemIcon';
 import { useT } from '../i18n/use-i18n';
 
 export interface BattleHelpProps {
@@ -34,7 +35,7 @@ export function BattleHelp({ battle, enemy, owned, onClose }: BattleHelpProps) {
         {battle.relics.length === 0 ? <p>{t('battle.noRelics')}</p> : null}
         <ul>
           {battle.relics.map((relic) => (
-            <li key={relic.id}><strong>{relicName(t, relic)}:</strong> {relicText(t, relic)}</li>
+            <li key={relic.id}><ItemIcon id={relic.id} finish={relic.finish} /> <strong>{relicName(t, relic)}:</strong> {relicLines(t, relic).join('. ')}</li>
           ))}
         </ul>
         <h3>{t('help.techniques')}</h3>

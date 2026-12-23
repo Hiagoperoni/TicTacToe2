@@ -1,7 +1,7 @@
 /** Narração da luta (SPEC-016 §2.5): lances, dano, vida perdida e aviso do próximo golpe. */
 
 import { useEffect, useRef } from 'react';
-import type { TechniqueUse } from '@ttt/shared/contracts';
+import type { StrikePlan } from '@ttt/shared/contracts';
 import { announce } from '../a11y/announcer';
 import { useT } from '../i18n/use-i18n';
 import { bossNews } from './BattleDialog';
@@ -9,7 +9,7 @@ import { hitsIn } from './sequence';
 import { strikeWarning } from './warning';
 import type { BattleSession } from './use-battle';
 
-export function useBattleAnnouncements(session: BattleSession, enemy: string, plan: TechniqueUse | null): void {
+export function useBattleAnnouncements(session: BattleSession, enemy: string, plan: StrikePlan | null): void {
   const t = useT();
   const { battle, step, mineStep, lastMove, frame } = session;
   const moveSaid = useRef(0);
@@ -31,6 +31,8 @@ export function useBattleAnnouncements(session: BattleSession, enemy: string, pl
     const velha = battle.events.find((e) => e.type === 'velha');
     if (velha !== undefined) announce(t('battle.velhaGot', { n: velha.gained }));
     const dealt = hitsIn(battle.events).reduce((sum, hit) => sum + hit.damage, 0);
+    const blocked = battle.events.find((e) => e.type === 'blocked');
+    if (blocked !== undefined) announce(t('battle.blocked', { n: blocked.amount }));
     if (dealt > 0) announce(t('say.hit', { n: dealt, life: battle.bossLife }));
     if (battle.status !== 'fighting' || session.interlude) return; // a janela conta o resto
     announce(...bossNews(t, battle.events, enemy));
