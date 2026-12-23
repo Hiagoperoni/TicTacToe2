@@ -4,8 +4,8 @@ import { afterEach, describe, expect, it } from 'vitest';
 import { act, cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
 import type { RunState } from '@ttt/shared/contracts';
 import { simpleLoadout } from '@ttt/shared/battle';
-import { runEngine } from '@ttt/shared/run';
 import { Announcer } from '../../src/a11y/announcer';
+import { offer, shopping } from '../run/kit';
 import { Shop } from '../../src/run/Shop';
 import { BattleScreen } from '../../src/screens/BattleScreen';
 import { LOADOUT, PAIR, engineAt, manualAi } from '../battle/kit';
@@ -49,8 +49,8 @@ describe('SPEC-016 I9: anúncios', () => {
   it('loja: compra, venda, troca e nova ordem, com o saldo novo', () => {
     function Host() {
       const [run, setRun] = useState<RunState>({
-        ...runEngine.start(1), stage: 'shop', fight: 2, gold: 20, loadout: simpleLoadout(['esquadro', 'cicatriz'], 0),
-        offers: [{ card: { kind: 'relic', id: 'brasa' }, price: 5, sold: false }],
+        ...shopping(), gold: 20, stalls: ['novelty'], loadout: simpleLoadout(['esquadro', 'cicatriz'], 0),
+        offers: [offer({ kind: 'relic', id: 'brasa' }, 5)],
       });
       return <><Announcer /><Shop run={run} onAct={(f) => setRun(f(run))} onBack={() => undefined} /></>;
     }

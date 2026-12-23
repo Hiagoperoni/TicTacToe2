@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
-import { ENEMY_IDS, INKS, NOTEBOOK_IDS, RELIC_IDS, RunStateSchema, type RunState } from '@ttt/shared/contracts';
+import { ENEMY_IDS, INKS, NOTEBOOK_IDS, RELIC_IDS, RunStateSchema, type Branch, type RunState } from '@ttt/shared/contracts';
 import { createRng } from '@ttt/shared/ai/rng';
-import { runEngine as engine } from '@ttt/shared/run';
+import { isConsistent, runEngine as engine } from '@ttt/shared/run';
 import { ended } from './helpers';
 
 /** As lutas em si já são sorteadas em battle/random-play; aqui varia a run em volta. */
@@ -14,8 +14,12 @@ function randomRun(seed: number): RunState {
       run = rng.next() < 0.7 ? engine.turnPage(run) : engine.finish(run);
       continue;
     }
+    if (run.stage === 'map') {
+      run = engine.choose(run, rng.nextInt(engine.view(run).choices.length) as Branch);
+      continue;
+    }
     if (run.stage === 'fight') {
-      run = engine.settle(run, ended(run, rng.next() < 0.9 ? 'won' : 'lost', 1 + rng.nextInt(4)));
+      run = engine.settle(run, ended(run, rng.next() < 0.93 ? 'won' : 'lost', 1 + rng.nextInt(run.life)));
       continue;
     }
     const pick = rng.nextInt(7);
@@ -24,7 +28,7 @@ function randomRun(seed: number): RunState {
     else if (pick === 4 && relic !== undefined && engine.rules(run).canSell) run = engine.sell(run, relic.id);
     else if (pick === 5 && run.gold >= engine.rerollPrice(run)) run = engine.reroll(run);
     else if (pick === 6) run = engine.leaveShop(run);
-    if (!RunStateSchema.safeParse(run).success) throw new Error(`estado inválido na semente ${seed}`);
+    if (!RunStateSchema.safeParse(run).success || !isConsistent(run) || run.life > engine.rules(run).playerLife) throw new Error(`estado inválido na semente ${seed}`);
   }
   return run;
 }

@@ -3,10 +3,10 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 import { act, cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
 import type { BattleState, EnemyId } from '@ttt/shared/contracts';
 import { runEngine } from '@ttt/shared/run';
-import { ENEMY_IDS } from '@ttt/shared/contracts';
 import { RUSH_PAUSE_MS } from '../../src/battle/use-battle';
 import { BattleScreen } from '../../src/screens/BattleScreen';
 import { LOADOUT, PAIR, TOP, engineAt, manualAi } from './kit';
+import { versus } from '../run/kit';
 
 afterEach(cleanup);
 const at = (id: string) => screen.getByTestId(id);
@@ -15,7 +15,7 @@ const cell = (board: number, c: number) => document.querySelector(`.ttt-cell[dat
 
 function fight(enemy: EnemyId, x: Record<number, number>, o: Record<number, number>, active: number, patch: Partial<BattleState> = {}, gold = 7, pace = 0) {
   const ai = manualAi();
-  const config = runEngine.battleConfig({ ...runEngine.start(1), fight: ENEMY_IDS.indexOf(enemy) + 1 });
+  const config = runEngine.battleConfig(versus(enemy));
   render(<BattleScreen enemy={enemy} loadout={LOADOUT} config={config} gold={gold} result={null} seed={1} ai={ai.ai} inputMode="direct" engine={engineAt(x, o, active, patch)} pace={pace} onBack={vi.fn()} onEnd={vi.fn()} />);
   const boss = async (board: number, c: number, calls = 1) => {
     await waitFor(() => expect(ai.request).toHaveBeenCalledTimes(calls));

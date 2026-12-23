@@ -1,9 +1,9 @@
-/** Run da campanha (SPEC-015 · SPEC-018): lutas em sequência, ouro, loja, cadernos e tintas. */
+/** Run da campanha (SPEC-015 · SPEC-018 · SPEC-023): mapa, lutas, ouro, loja, cadernos e tintas. */
 
-export { CAMPAIGN, ENEMIES, FINISH_PRICE, RELIC_PRICE, RUN_CONFIG, SUPPLY_PRICE } from './config';
+export { ENEMIES, FINISH_PRICE, FOES, RELIC_PRICE, RISK, RIVALS, RUN_CONFIG, SHEET_PRICE, STAGE_BOSSES, SUPPLY_PRICE } from './config';
 export { totalIncome } from './economy';
-export { enemyAt, pageOf } from './endless';
 export { FIRST_RELICS, runEngine } from './engine';
 export { SUPPLIES } from './items';
+export { FIRST_ENEMIES, isConsistent, nodeOf, pageOf, pagesWon } from './map';
 export { BASE_RULES } from './notebooks';
-export { FIRST_ENEMIES } from './path';
+export { convertRun, type RunFive } from './convert';

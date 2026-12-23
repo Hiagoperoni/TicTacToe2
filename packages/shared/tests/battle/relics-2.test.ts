@@ -43,7 +43,7 @@ describe('SPEC-020 I2: Fita Adesiva', () => {
   const boss = fightAt({ o: { 2: mask(0, 1) }, active: 2, player: 2 });
   it('a luta começa com o que o nível segura', () => {
     const at = (level: RelicLevel) => engine.start({ relics: [own('fita', level)], techniques: boss.techniques }, 1).shield;
-    expect([at(1), at(2), at(3), boss.shield]).toEqual([3, 4, 5, 0]);
+    expect([at(1), at(2), at(3), boss.shield]).toEqual([1, 2, 3, 0]);
   });
   it('segura ponto a ponto e avisa; sem sobra, a vida cai', () => {
     const held = lose(boss, [own('fita')], 1);

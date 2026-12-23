@@ -158,6 +158,84 @@
   font-weight: 700;
 }
 
+.pixel-sprite.menu-item__art {
+  flex: none;
+  width: 32px;
+  height: 32px;
+  border-radius: 0;
+  background: none;
+  box-shadow: none;
+}
+
+/* Desenho de um lado, nome do outro. */
+.menu-item:is(.menu-item--single, .menu-item--small, .menu-item--quiet) {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+}
+
+.menu-item--daily {
+  grid-template-columns: auto auto;
+  justify-content: center;
+  column-gap: 12px;
+}
+
+.menu-item--daily > .menu-item__art {
+  grid-row: 1 / span 3;
+}
+
+.menu-item--daily > :not(.menu-item__art) {
+  justify-self: start;
+  text-align: start;
+}
+
+.home__row .menu-item--quiet {
+  flex-direction: column;
+  gap: 2px;
+}
+
+/* A campanha é um cartaz: Dona Ana de um lado, quem ela vai enfrentar do outro. */
+.menu-hero {
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 8px;
+  min-height: 92px;
+  background:
+    radial-gradient(circle at 50% 120%, var(--px-glow) 0 45%, transparent 45%),
+    repeating-conic-gradient(from 0deg at 50% 100%, var(--px-gold) 0 9deg, color-mix(in srgb, var(--px-gold) 70%, var(--px-glow)) 0 18deg);
+}
+
+.menu-hero .pixel-sprite {
+  border-radius: 0;
+  background: none;
+  box-shadow: none;
+}
+
+.menu-hero > .pixel-sprite:last-child {
+  transform: scaleX(-1);
+}
+
+.menu-hero__text {
+  display: grid;
+  justify-items: center;
+  gap: 4px;
+}
+
+.menu-hero .menu-item__title {
+  font-size: calc(var(--u) * 8 + 4px);
+  line-height: 1.1;
+}
+
+.menu-hero__go {
+  padding: 3px 12px;
+  background: var(--px-red2);
+  color: var(--px-white);
+  font-size: 14px;
+}
+
+.menu-item--classic { --face: var(--px-sky); --edge: var(--px-sky2); }
+
 .home__row {
   display: grid;
   grid-auto-flow: column;

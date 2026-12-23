@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
-import type { RelicId } from '@ttt/shared/contracts';
-import { BATTLE_CONFIG, simpleLoadout } from '@ttt/shared/battle';
+import type { RelicId, Sheets } from '@ttt/shared/contracts';
+import { BATTLE_CONFIG, NO_SHEETS, simpleLoadout } from '@ttt/shared/battle';
 import { scoreHit, type HitContext } from '@ttt/shared/battle/score';
 
 const ctx = (patch: Partial<HitContext> = {}): HitContext => ({
@@ -66,5 +66,27 @@ describe('SPEC-018 I9: relíquias novas fora da condição e corrente desligada'
     const config = { ...BATTLE_CONFIG, chainMult: false };
     expect(scoreHit(ctx({ links: 2 }), [], config).damage).toBe(30);
     expect(scoreHit(ctx({ links: 2 }), [{ id: 'brasa', level: 1 }], config).damage).toBe(150);
+  });
+});
+
+describe('SPEC-023 I7: folhas de exercício', () => {
+  const sheeted = (sheets: Partial<Sheets>, patch: Partial<HitContext> = {}) => scoreHit(ctx(patch), [], { ...BATTLE_CONFIG, sheets: { ...NO_SHEETS, ...sheets } });
+  it('cada uma muda só o golpe dela, como passo próprio, e a conta bate', () => {
+    const cases: readonly (readonly [Partial<Sheets>, Partial<HitContext>, number])[] = [
+      [{ straight: 2 }, { kind: 'straight' }, 30 * 3],
+      [{ diagonal: 1 }, { kind: 'diagonal' }, 30 * 3],
+      [{ double: 3 }, { kind: 'double' }, 60 * 15],
+      [{ execution: 1 }, { kind: 'execution', board: null }, 100 * 6],
+      [{ velhaMult: 2 }, { kind: 'straight', velha: 2 }, 30 * 7],
+      [{ chainMult: 1 }, { kind: 'straight', links: 2 }, 30 * 5],
+    ];
+    for (const [sheets, patch, damage] of cases) {
+      const hit = sheeted(sheets, patch);
+      expect([hit.damage, hit.steps.some((s) => s.source === Object.keys(sheets)[0])]).toEqual([damage, true]);
+      expect(sheeted(sheets, { kind: patch.kind === 'straight' ? 'diagonal' : 'straight' }).steps).toHaveLength(1);
+    }
+  });
+  it('sem corrente no caderno, a folha dela não age', () => {
+    expect(scoreHit(ctx({ kind: 'straight', links: 3 }), [], { ...BATTLE_CONFIG, chainMult: false, sheets: { ...NO_SHEETS, chainMult: 2 } }).damage).toBe(30);
   });
 });

@@ -1,15 +1,19 @@
 import { describe, expect, it } from 'vitest';
-import { ENEMY_IDS, ProgressSchema, type EnemyId, type Ink, type NotebookId, type Progress, type RunState } from '@ttt/shared/contracts';
+import { ENEMY_IDS, ProgressSchema, type EnemyId, type Ink, type NotebookId, type Progress } from '@ttt/shared/contracts';
 import { progressEngine as engine } from '@ttt/shared/progress';
 import { runEngine } from '@ttt/shared/run';
-import { ended } from '../run/helpers';
+import { ended, placed, type Spot } from '../run/helpers';
 
 const pages = (pagesRead: number, notebooks: Progress['notebooks'] = {}): Progress => ({ version: 3, pagesRead, notebooks, beaten: [], met: [] });
 const names = (p: Progress) => engine.unlocked(p).map((u) => u.id);
 
-/** Acerta uma luta e registra. */
-function play(p: Progress, fight: number, notebook: NotebookId = 'velho', ink: Ink = 1, status: 'won' | 'lost' = 'won'): Progress {
-  const run: RunState = { ...runEngine.start(1, { notebook, ink }), fight };
+/** Acerta uma luta e registra: 1 a 5 valem página na campanha; daí em diante, páginas em branco. */
+const SPOTS: readonly Spot[] = [{ stage: 0, step: 2 }, { stage: 1, step: 2 }, { stage: 1, step: 4 }, { stage: 2, step: 3 }, { stage: 2, step: 5 }];
+/** Semente em que o primeiro chefe da etapa 2 é o Moinho. */
+const SEED = Array.from({ length: 50 }, (_, s) => s).find((s) => runEngine.start(s).map[1]!.islands[0].boss === 'moinho')!;
+const spot = (n: number): Spot => SPOTS[n - 1] ?? { stage: n - 3, step: 2 };
+function play(p: Progress, n: number, notebook: NotebookId = 'velho', ink: Ink = 1, status: 'won' | 'lost' = 'won'): Progress {
+  const run = placed(runEngine.start(SEED, { notebook, ink }), spot(n));
   return engine.record(p, run, runEngine.settle(run, ended(run, status)));
 }
 
@@ -17,14 +21,18 @@ describe('SPEC-018 I6: páginas lidas', () => {
   it('luta vencida soma 1, na campanha e fora dela; derrota não soma nem tira', () => {
     expect([play(pages(7), 1), play(pages(7), 5), play(pages(7), 9), play(pages(7), 2, 'velho', 1, 'lost')].map((p) => p.pagesRead)).toEqual([8, 8, 8, 7]);
   });
+  it('SPEC-023 §2.3: lacaio não lê página; a campanha inteira vale cinco', () => {
+    const run = placed(runEngine.start(1), { stage: 1, step: 0 });
+    expect(engine.record(pages(7), run, runEngine.settle(run, ended(run)))).toEqual(pages(7));
+  });
   it('SPEC-021 I3: vencer a campanha com tinta rende páginas a mais, só na quinta luta', () => {
     const p = engine.empty;
     expect([play(p, 5, 'velho', 2), play(p, 5, 'velho', 3), play(p, 5, 'velho', 4), play(p, 4, 'velho', 4), play(p, 6, 'velho', 4)].map((x) => x.pagesRead)).toEqual([4, 7, 11, 1, 1]);
   });
   it('só conta luta recém-acertada: loja, virar a página e reabrir não somam', () => {
-    const run = { ...runEngine.start(1), fight: 5 };
+    const run = placed(runEngine.start(1), spot(5));
     const turn = runEngine.settle(run, ended(run));
-    const shop = runEngine.turnPage(turn);
+    const shop = runEngine.choose(runEngine.turnPage(turn), 0);
     const p = pages(5);
     expect([engine.record(p, turn, shop), engine.record(p, shop, shop), engine.record(p, shop, runEngine.leaveShop(shop)), engine.record(p, turn, turn)]).toEqual([p, p, p, p]);
   });
@@ -87,10 +95,11 @@ describe('SPEC-019 I6: inimigos abertos', () => {
   const BASE = ['aprendiz', 'moinho', 'agiota', 'apressado', 'espelho'];
 
   it('vencer o primeiro da luta abre o segundo, uma vez; perder não abre', () => {
-    expect([engine.enemies(engine.empty), engine.enemies(play(engine.empty, 2, 'velho', 1, 'lost'))]).toEqual([BASE, BASE]);
-    const once = play(engine.empty, 2);
+    expect([engine.enemies(engine.empty), engine.enemies(play(engine.empty, 3, 'velho', 1, 'lost'))]).toEqual([BASE, BASE]);
+    expect(play(engine.empty, 2).beaten).toEqual([]); // miniboss não é o chefe
+    const once = play(engine.empty, 3);
     expect([once.beaten, engine.enemies(once), names(once)]).toEqual([['moinho'], [...BASE, 'traca'], ['traca']]);
-    const twice = play(once, 2);
+    const twice = play(once, 3);
     expect([twice.beaten, names(twice)]).toEqual([['moinho'], ['traca']]);
     expect(engine.enemies(beaten('aprendiz'))).toEqual(BASE);
   });
@@ -99,7 +108,8 @@ describe('SPEC-019 I6: inimigos abertos', () => {
     const p = beaten('moinho', 'espelho');
     expect(engine.fresh(p)).toEqual(['traca', 'autor']);
     const run = runEngine.start(1, { enemyPool: engine.enemies(p), fresh: engine.fresh(p) });
-    expect(run.path).toEqual(['aprendiz', 'traca', 'agiota', 'apressado', 'autor']);
+    const shown = run.map.flatMap((s) => s.islands.map((i) => i.boss));
+    expect(shown).toEqual(expect.arrayContaining(['aprendiz', 'traca', 'espelho', 'autor']));
     expect(engine.fresh(engine.begin(p, run))).toEqual([]);
   });
 

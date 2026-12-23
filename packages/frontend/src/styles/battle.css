@@ -277,6 +277,11 @@
   display: none;
 }
 
+/* Com destino obrigatório, quem brilha é o quadrante liberado: a luz da janela recua. */
+.battle__board:has(.ttt-quadrant--active) > .page-light {
+  opacity: 0.35;
+}
+
 /* Penumbra: fora da luz o papel escurece, mas a peça continua legível. */
 .battle__board[data-notebook] .ttt-quadrant:not(.ttt-quadrant--playable, .ttt-quadrant--finalized) .ttt-quadrant__grid {
   --q-tint: var(--q-shade);

@@ -1,12 +1,19 @@
 /** Números da luta (SPEC-014 §2). Calibrar SÓ aqui; ver scripts/simulate-battle.ts. */
 
-import type { BattleConfig, BattleLoadout, FinishId, OwnedRelic, RelicId, RelicLevel, Techniques } from '../contracts/battle';
+import type { BattleConfig, BattleLoadout, FinishId, OwnedRelic, RelicId, RelicLevel, SheetId, Sheets, Techniques } from '../contracts/battle';
+
+export const NO_SHEETS: Sheets = { straight: 0, diagonal: 0, double: 0, execution: 0, velhaMult: 0, velhaMax: 0, chainMult: 0, chainStart: 0 };
+
+/** O que cada nível de folha soma (SPEC-023 §2.6). */
+export const SHEET_STEP: Readonly<Record<SheetId, number>> = { straight: 1, diagonal: 1, double: 4, execution: 3, velhaMult: 1, velhaMax: 1, chainMult: 1, chainStart: 1 };
 
 export const BATTLE_CONFIG: BattleConfig = {
   playerLife: 4,
+  startLife: 4,
   bossLife: 600,
   relicSlots: 3,
   openingPieces: 1,
+  headStart: 0,
   quadrantDamage: 1,
   lineDamage: 3,
   base: {
@@ -16,6 +23,8 @@ export const BATTLE_CONFIG: BattleConfig = {
     execution: { force: 100, mult: 3 },
   },
   chainMult: true,
+  startChain: 0,
+  sheets: NO_SHEETS,
   velha: { max: 3, mult: 1 },
   greed: null,
   repeatDivisor: 1,
@@ -42,7 +51,7 @@ export const RELIC_LEVELS: Readonly<Record<RelicId, Readonly<Record<RelicLevel, 
   ultimafolha: { 1: 3, 2: 4, 3: 5 },
   regua: { 1: 20, 2: 35, 3: 55 },
   lupa: { 1: 5, 2: 9, 3: 14 },
-  fita: { 1: 3, 2: 4, 3: 5 },
+  fita: { 1: 1, 2: 2, 3: 3 },
   bilhete: { 1: 3, 2: 5, 3: 7 },
   elastico: { 1: 2, 2: 3, 3: 5 },
   carimbo: { 1: 2, 2: 3, 3: 5 },

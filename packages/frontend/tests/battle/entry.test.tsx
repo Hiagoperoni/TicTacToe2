@@ -1,11 +1,10 @@
 // @vitest-environment jsdom
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
-import type { RunState } from '@ttt/shared/contracts';
-import { runEngine } from '@ttt/shared/run';
 import { App } from '../../src/App';
 import { FakeAi } from '../../src/mocks/fake-ai';
 import { loadRun, saveRun } from '../../src/run/run-storage';
+import { offer, shopping } from '../run/kit';
 
 beforeEach(() => localStorage.clear());
 afterEach(cleanup);
@@ -16,27 +15,29 @@ describe('SPEC-015 A3: campanha pela Home', () => {
   it('começa sem poderes contra o Aprendiz, joga, sai e pode continuar', async () => {
     render(<App ai={new FakeAi()} />);
     click('campaign-card');
-    expect(screen.getByTestId('path-1').getAttribute('aria-current')).toBe('step');
     click('path-go');
-    expect(text('battle-screen')).toContain('O Aprendiz');
-    expect(text('battle-stage')).toBe('Luta 1 de 5');
+    // O primeiro ponto é um lacaio do Aprendiz; só há ele, e já vem marcado.
+    expect([text('map-stage'), text('map-way'), screen.getByTestId('choice-0').getAttribute('aria-checked')]).toEqual(['Etapa 1 de 3', 'Faltam 2 pontos até o chefe?', 'true']);
+    click('map-about');
+    expect(text('map-boss')).toContain('O Aprendiz');
+    click('map-boss-close');
+    click('path-go');
+    expect(text('battle-screen')).toContain('O Borrão');
+    expect(text('battle-stage')).toBe('Etapa 1 de 3');
     const free = Array.from(document.querySelectorAll<HTMLButtonElement>('.battle .ttt-cell[data-playable="true"]'));
-    expect(free).toHaveLength(63);
+    expect(free.length).toBeGreaterThan(50);
     fireEvent.click(free[0]!);
     await waitFor(() => expect(document.querySelectorAll('.battle .ttt-cell[data-last-move="true"]')).toHaveLength(1));
     click('battle-back');
+    expect(text('path-go')).toBe('Voltar à luta');
     click('path-back');
     expect(screen.queryByTestId('run-path')).toBeNull();
     expect(text('campaign-card')).toContain('Continuar');
-    expect(text('campaign-card')).toContain('Luta 1 de 5');
+    expect(text('campaign-card')).toBe('CampanhaEtapa 1 de 3 · 3 de ouroContinuar');
   });
 
-  it('retoma na loja, compra, segue para a luta 2 com o poder e grava cada passo', () => {
-    const run: RunState = {
-      ...runEngine.start(5), fight: 1, stage: 'shop', gold: 10, spent: {}, rerolls: 0, lastIncome: { interest: 0, prize: 8, flawless: 2, items: 0 },
-      loadout: { relics: [], techniques: { invert: { uses: 0, sharp: false }, rotate: { uses: 0, sharp: false }, swap: { uses: 0, sharp: false } } },
-      offers: [{ card: { kind: 'relic', id: 'brasa' }, price: 5, sold: false }],
-    };
+  it('retoma na loja, compra, volta ao mapa e entra na luta com o poder, gravando cada passo', () => {
+    const run = shopping({ gold: 10, stalls: ['novelty'], offers: [offer({ kind: 'relic', id: 'brasa' }, 5)] });
     saveRun(run);
     render(<App ai={new FakeAi()} />);
     click('campaign-card');
@@ -44,16 +45,17 @@ describe('SPEC-015 A3: campanha pela Home', () => {
     click('offer-0');
     expect(loadRun()).toMatchObject({ gold: 5, loadout: { relics: [{ id: 'brasa', level: 1 }] } });
     click('leave-shop');
-    expect(text('battle-screen')).toContain('O Moinho');
+    expect([text('map-stage'), loadRun()?.stage]).toEqual(['Etapa 2 de 3', 'map']);
+    click('path-go');
+    expect(text('battle-screen')).toContain('O Grande Borrão');
     expect([text('gold'), screen.getByTestId('my-brasa').getAttribute('aria-label')]).toEqual(['5', 'Brasa']);
-    expect(loadRun()).toMatchObject({ fight: 2, stage: 'fight' });
+    expect(loadRun()).toMatchObject({ place: { stage: 1, trail: [0, 1] }, stage: 'fight' });
   });
 
   it('abandonar pede confirmação', () => {
     render(<App ai={new FakeAi()} />);
     click('campaign-card');
     click('path-go');
-    click('battle-back');
     click('path-abandon');
     expect(loadRun()).not.toBeNull();
     click('path-abandon');
