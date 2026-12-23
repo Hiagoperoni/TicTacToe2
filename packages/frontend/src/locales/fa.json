@@ -1,4 +1,5 @@
 {
+  "app.name": "The Last Cross",
   "common.back": "بازگشت",
   "common.menu": "منو",
   "common.close": "بستن",
@@ -62,6 +63,8 @@
   "home.dark": "تیره",
   "home.light": "روشن",
   "home.skins": "طرح‌ها/پوسته‌ها",
+  "home.tagline": "دفتر دونا آنا",
+  "home.classic": "بازی کلاسیک",
   "home.subtitle": "هر حرکت تو حریف را به صفحهٔ بعدی می‌فرستد.",
   "home.mode": "حالت بازی",
   "home.vsAi": "در برابر هوش مصنوعی",
@@ -216,7 +219,6 @@
   "puzzles.solution": "دیدن پاسخ",
   "puzzles.next": "معمای بعدی",
   "puzzles.train": "تمرین کن",
-  "puzzles.play": "بازی کن",
   "puzzles.progress": "{done}/{total} حل‌شده",
   "puzzles.streak": {
     "one": "پیاپی: {n} روز",

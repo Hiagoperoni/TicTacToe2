@@ -10,15 +10,14 @@ const DAILY = PUZZLE_PACK.find((p) => p.winIn === 3)!;
 
 describe('Desafio do dia e Treino na Home (SPEC-010 I10)', () => {
   it.each([
-    ['new', 'Novo hoje', 'Jogar'],
-    ['solved', 'Resolvido hoje ✓', 'Jogar de novo'],
-    ['failed', 'Hoje não deu — volta amanhã', 'Jogar de novo'],
-  ] as const)('card no estado %s', (status, text, cta) => {
+    ['new', 'Novo hoje'],
+    ['solved', 'Resolvido hoje ✓'],
+    ['failed', 'Hoje não deu — volta amanhã'],
+  ] as const)('card no estado %s', (status, text) => {
     const onPlay = vi.fn();
     render(<DailyCard puzzle={DAILY} status={status} streak={0} onPlay={onPlay} />);
     expect(screen.getByTestId('daily-status').textContent).toBe(text);
     expect(screen.getByTestId('daily-card').textContent).toContain('Difícil · vence em 3 lances');
-    expect(screen.getByTestId('daily-card').textContent).toContain(cta);
     expect(screen.queryByTestId('daily-streak')).toBeNull();
     fireEvent.click(screen.getByTestId('daily-card'));
     expect(onPlay).toHaveBeenCalled();

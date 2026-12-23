@@ -1,4 +1,5 @@
 {
+  "app.name": "The Last Cross",
   "common.back": "뒤로",
   "common.menu": "메뉴",
   "common.close": "닫기",
@@ -61,6 +62,8 @@
   "home.dark": "어둡게",
   "home.light": "밝게",
   "home.skins": "스킨/테마",
+  "home.tagline": "도나 아나의 공책",
+  "home.classic": "클래식 게임",
   "home.subtitle": "내가 둔 수가 상대의 다음 판을 정합니다.",
   "home.mode": "게임 모드",
   "home.vsAi": "AI와 대결",
@@ -210,7 +213,6 @@
   "puzzles.solution": "정답 보기",
   "puzzles.next": "다음 퍼즐",
   "puzzles.train": "연습하기",
-  "puzzles.play": "시작",
   "puzzles.progress": "{done}/{total} 해결",
   "puzzles.streak": {
     "other": "{n}일 연속"

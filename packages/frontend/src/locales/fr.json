@@ -1,4 +1,5 @@
 {
+  "app.name": "The Last Cross",
   "common.back": "Retour",
   "common.menu": "Menu",
   "common.close": "Fermer",
@@ -62,6 +63,8 @@
   "home.dark": "Sombre",
   "home.light": "Clair",
   "home.skins": "Skins/Thèmes",
+  "home.tagline": "Le cahier de Dona Ana",
+  "home.classic": "Partie classique",
   "home.subtitle": "Chaque coup envoie votre adversaire dans la grille suivante.",
   "home.mode": "Mode de jeu",
   "home.vsAi": "Contre l'IA",
@@ -216,7 +219,6 @@
   "puzzles.solution": "Voir la solution",
   "puzzles.next": "Énigme suivante",
   "puzzles.train": "S'entraîner",
-  "puzzles.play": "Jouer",
   "puzzles.progress": "{done}/{total} résolues",
   "puzzles.streak": {
     "one": "Série : {n} jour",

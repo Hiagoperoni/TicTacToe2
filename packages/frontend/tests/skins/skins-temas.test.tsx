@@ -70,7 +70,7 @@ describe('Skins/Temas (SPEC-013 A2)', () => {
     const onOpenSkins = vi.fn();
     const { getByTestId } = render(
       <HomeScreen
-        mode="vs-ai"
+        mode="menu"
         timeControl="blitz"
         onTimeControlChange={noop}
         onQuickMatch={noop}

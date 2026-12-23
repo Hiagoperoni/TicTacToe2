@@ -1,4 +1,5 @@
 {
+  "app.name": "The Last Cross",
   "common.back": "رجوع",
   "common.menu": "القائمة",
   "common.close": "إغلاق",
@@ -66,6 +67,8 @@
   "home.dark": "داكن",
   "home.light": "فاتح",
   "home.skins": "الأشكال/المظاهر",
+  "home.tagline": "دفتر دونا آنا",
+  "home.classic": "اللعبة الكلاسيكية",
   "home.subtitle": "كل نقلة ترسل خصمك إلى اللوح التالي.",
   "home.mode": "طريقة اللعب",
   "home.vsAi": "ضد الذكاء الاصطناعي",
@@ -240,7 +243,6 @@
   "puzzles.solution": "عرض الحل",
   "puzzles.next": "اللغز التالي",
   "puzzles.train": "تدرّب",
-  "puzzles.play": "العب",
   "puzzles.progress": "تم حل {done}/{total}",
   "puzzles.streak": {
     "zero": "السلسلة: {n} يوم",

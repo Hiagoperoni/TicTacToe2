@@ -1,4 +1,5 @@
 {
+  "app.name": "The Last Cross",
   "common.back": "Back",
   "common.menu": "Menu",
   "common.close": "Close",
@@ -62,6 +63,8 @@
   "home.dark": "Dark",
   "home.light": "Light",
   "home.skins": "Skins/Themes",
+  "home.tagline": "Dona Ana's notebook",
+  "home.classic": "Classic game",
   "home.subtitle": "Every move sends your opponent to the next board.",
   "home.mode": "Game mode",
   "home.vsAi": "Vs AI",
@@ -216,7 +219,6 @@
   "puzzles.solution": "See solution",
   "puzzles.next": "Next puzzle",
   "puzzles.train": "Train",
-  "puzzles.play": "Play",
   "puzzles.progress": "{done}/{total} solved",
   "puzzles.streak": {
     "one": "Streak: {n} day",

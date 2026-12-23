@@ -1,5 +1,5 @@
 /**
- * App raiz do Ultimate Tic-Tac-Toe (SPEC-005): orquestra Home, Partida,
+ * App raiz (SPEC-005): orquestra Home, Partida,
  * WorkerAi real, Web Audio, hápticos, tema Claro/Escuro e estatísticas locais.
  */
 
@@ -13,7 +13,7 @@ import { CampaignCard, useCampaignRoute } from './battle/Campaign';
 import { createPlatform } from './platform/create-platform';
 import { applyMotion } from './platform/motion';
 import { GameScreen } from './screens/GameScreen';
-import { HomeScreen, type HomeMode } from './screens/HomeScreen';
+import { HomeScreen, type HomePage } from './screens/HomeScreen';
 import { OnlineFlow } from './online/OnlineFlow';
 import { useOnlineApp } from './online/use-online-app';
 import { useLocalStats } from './session/use-local-stats';
@@ -62,7 +62,7 @@ export function App(props: AppProps = {}) {
 
   const [screen, setScreen] = useState<'home' | 'game' | 'online'>('home');
   const [setupMode, setSetupMode] = useState<MatchMode>('vs-ai');
-  const [special, setSpecial] = useState<'online' | 'puzzles' | null>(null);
+  const [special, setSpecial] = useState<Exclude<HomePage, MatchMode> | null>('menu');
   const [timeControl, setTimeControl] = useState<TimeControlId>(DEFAULT_TIME_CONTROL);
   const [setupDifficulty, setSetupDifficulty] = useState<Difficulty>(prefs.defaultDifficulty);
   const [setupSide, setSetupSide] = useState<Player>(1);
@@ -109,9 +109,9 @@ export function App(props: AppProps = {}) {
         setScreen('home');
         return true;
       }
-      return false;
+      return special !== 'menu' && (setSpecial('menu'), true);
     });
-  }, [platform, showTutorial, showSettings, screen, online.flow, replay.record, replay.close, puzzles.session, puzzles.close, campaign.active, campaign.close]);
+  }, [platform, showTutorial, showSettings, screen, special, online.flow, replay.record, replay.close, puzzles.session, puzzles.close, campaign.active, campaign.close]);
 
   const updatePrefs = useCallback(
     (patch: Partial<UserPreferences>) => {
@@ -211,9 +211,10 @@ export function App(props: AppProps = {}) {
   }, [triggerShake, synth, haptics]);
   invalidRef.current = handleInvalidMove;
 
-  const changeHomeMode = (m: HomeMode) => {
-    setSpecial(m === 'online' || m === 'puzzles' ? m : null);
-    if (m !== 'online' && m !== 'puzzles') setSetupMode(m);
+  const changeHomeMode = (page: HomePage) => {
+    const match = page === 'vs-ai' || page === 'local-2p';
+    setSpecial(match ? null : page);
+    if (match) setSetupMode(page);
   };
 
   return (
@@ -222,7 +223,7 @@ export function App(props: AppProps = {}) {
       {screen === 'home' ? (
         <HomeScreen
           mode={special ?? setupMode}
-          daily={<><CampaignCard onOpen={campaign.open} /><DailyCard puzzle={puzzles.daily} status={puzzles.dailyStatus} streak={puzzles.streak} onPlay={puzzles.openDaily} /></>}
+          featured={<><CampaignCard onOpen={campaign.open} /><DailyCard puzzle={puzzles.daily} status={puzzles.dailyStatus} streak={puzzles.streak} onPlay={puzzles.openDaily} /></>}
           puzzles={<TrainingPanel level={puzzles.level} progress={puzzles.progress} onLevel={puzzles.setLevel} onTrain={puzzles.openTraining} />}
           timeControl={timeControl}
           onTimeControlChange={setTimeControl}

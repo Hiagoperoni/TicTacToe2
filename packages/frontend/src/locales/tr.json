@@ -1,4 +1,5 @@
 {
+  "app.name": "The Last Cross",
   "common.back": "Geri",
   "common.menu": "Menü",
   "common.close": "Kapat",
@@ -62,6 +63,8 @@
   "home.dark": "Koyu",
   "home.light": "Açık",
   "home.skins": "Görünümler/Temalar",
+  "home.tagline": "Dona Ana'nın defteri",
+  "home.classic": "Klasik oyun",
   "home.subtitle": "Her hamle rakibini bir sonraki bölgeye gönderir.",
   "home.mode": "Oyun modu",
   "home.vsAi": "YZ'ye karşı",
@@ -216,7 +219,6 @@
   "puzzles.solution": "Çözümü gör",
   "puzzles.next": "Sonraki bulmaca",
   "puzzles.train": "Alıştırma yap",
-  "puzzles.play": "Oyna",
   "puzzles.progress": "{done}/{total} çözüldü",
   "puzzles.streak": {
     "one": "Seri: {n} gün",

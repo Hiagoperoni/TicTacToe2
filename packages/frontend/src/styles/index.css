@@ -1,8 +1,10 @@
 @import './tokens.css';
 @import './base.css';
+@import './pixel.css';
 @import './board.css';
 @import './skins.css';
 @import './screens.css';
+@import './home.css';
 @import './online.css';
 @import './replay.css';
 @import './puzzles.css';

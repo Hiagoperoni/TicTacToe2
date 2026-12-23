@@ -18,18 +18,15 @@ export interface DailyCardProps {
 export function DailyCard({ puzzle, status, streak, onPlay }: DailyCardProps) {
   const t = useT();
   return (
-    <button type="button" className={`daily-card daily-card--${status}`} data-testid="daily-card" data-status={status} onClick={onPlay}>
-      <span className="daily-card__text">
-        <strong>{t('puzzles.daily')}</strong>
-        <span>
-          {t(`puzzles.level.${puzzle.winIn}`)} · {t('puzzles.winIn', { n: puzzle.winIn })}
-        </span>
+    <button type="button" className="menu-item" data-testid="daily-card" data-status={status} onClick={onPlay}>
+      <strong className="menu-item__title">{t('puzzles.daily')}</strong>
+      <span className="menu-item__meta">
+        {t(`puzzles.level.${puzzle.winIn}`)} · {t('puzzles.winIn', { n: puzzle.winIn })}
       </span>
-      <span className="daily-card__meta">
-        <span className="daily-card__status" data-testid="daily-status">{t(`puzzles.status.${status}`)}</span>
-        {streak > 0 ? <span className="daily-card__streak" data-testid="daily-streak">{t('puzzles.streak', { n: streak })}</span> : null}
+      <span className="menu-item__meta">
+        <span data-testid="daily-status">{t(`puzzles.status.${status}`)}</span>
+        {streak > 0 ? <> · <span data-testid="daily-streak">{t('puzzles.streak', { n: streak })}</span></> : null}
       </span>
-      <span className="daily-card__cta">{status === 'new' ? t('puzzles.play') : t('common.playAgain')}</span>
     </button>
   );
 }
