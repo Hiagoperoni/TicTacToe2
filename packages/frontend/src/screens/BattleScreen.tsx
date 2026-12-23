@@ -14,6 +14,7 @@ import {
   type BattleState,
   type EnemyId,
   type FoeRank,
+  type Ink,
   type MobileInputMode,
   type SupplyId,
 } from '@ttt/shared/contracts';
@@ -39,6 +40,7 @@ import { foeAbout, foeName } from '../i18n/names';
 import { useT } from '../i18n/use-i18n';
 import { AtticScene } from '../pixel/AtticScene';
 import { PageLight } from '../pixel/PageLight';
+import { battleColors } from '../skins/campaign-colors';
 import { SkinScope, useSkin } from '../skins/skin-context';
 import { Line } from '../story/Line';
 import { Board } from '../ui/board';
@@ -51,6 +53,8 @@ export interface BattleScreenProps {
   readonly enemy: EnemyId;
   /** Lacaio e miniboss são borrões do chefe da ilha (SPEC-023 §2.3). */
   readonly rank?: FoeRank;
+  /** Tinta da campanha: a cor das suas peças. */
+  readonly ink?: Ink;
   /** "Etapa 2 de 3", à mostra até o primeiro lance. */
   readonly stageName?: string;
   readonly loadout: BattleLoadout;
@@ -74,7 +78,7 @@ export interface BattleScreenProps {
 /** Fração da vida do chefe que faz um golpe ser dos grandes. */
 const BIG_HIT = 0.35;
 
-export function BattleScreen({ enemy, rank = 'boss', stageName, loadout, config, supplies = [], gold, seed, ai, inputMode, onBack, onEnd, result, onFeedback, engine = battleEngine, pace }: BattleScreenProps) {
+export function BattleScreen({ enemy, rank = 'boss', ink = 1, stageName, loadout, config, supplies = [], gold, seed, ai, inputMode, onBack, onEnd, result, onFeedback, engine = battleEngine, pace }: BattleScreenProps) {
   const t = useT();
   const skin = useSkin();
   const session = useBattle({ loadout, config, purse: gold, seed, ai, engine, pace });
@@ -188,6 +192,7 @@ export function BattleScreen({ enemy, rank = 'boss', stageName, loadout, config,
         data-aiming={picking === null ? undefined : 'true'}
         data-pick-a={picking?.boards[0]}
         data-pick-b={picking?.boards[1]}
+        style={battleColors(skin, ink, enemy, rank)}
         onClickCapture={aim}
       >
         {/* Sem skin escolhida, a luta é no papel do caderno, com peças de pixel. */}

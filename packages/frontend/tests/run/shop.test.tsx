@@ -4,10 +4,18 @@ import { afterEach, describe, expect, it } from 'vitest';
 import { cleanup, fireEvent, render, screen } from '@testing-library/react';
 import type { RunState } from '@ttt/shared/contracts';
 import { NO_SHEETS, simpleLoadout } from '@ttt/shared/battle';
+import { Announcer } from '../../src/a11y/announcer';
 import { Shop } from '../../src/run/Shop';
 import { offer, shopping } from './kit';
 
 afterEach(cleanup);
+/** O que o leitor de tela já ouviu. */
+const heard = (): string => {
+  const { container, unmount } = render(<Announcer />);
+  const text = container.textContent ?? '';
+  unmount();
+  return text;
+};
 const at = (id: string) => screen.getByTestId(id) as HTMLButtonElement;
 
 function open(patch: Partial<RunState>) {
@@ -89,5 +97,26 @@ describe('SPEC-015 I10–I11: loja', () => {
     fireEvent.click(at('offer-0'));
     fireEvent.click(at('offer-1'));
     expect([at('shop-sheets').textContent, at('run-life').dataset.life, at('gold').textContent]).toEqual([expect.stringContaining('Folha Dupla II: Trinca dupla: +8 Mult'), '3', '12']);
+  });
+});
+
+describe('SPEC-024 I5: aviso de combo afiado', () => {
+  const strong = { relics: [{ id: 'cantoneira', level: 3 }, { id: 'regua', level: 3 }], techniques: simpleLoadout([], 0).techniques } as const;
+
+  it('aparece e é anunciado só com o combo afiado', () => {
+    open({});
+    expect(screen.queryByTestId('shop-combo')).toBeNull();
+    cleanup();
+    open({ loadout: strong });
+    expect(at('shop-combo').textContent).toBe('Combo afiado! Você já bate forte, então a loja traz outras ideias.');
+    expect(heard()).toMatch(/outras ideias\.$/);
+  });
+
+  it('comprar a carta que afia o combo não muda o aviso; trocar as cartas, sim', () => {
+    open({ gold: 60, offers: [offer({ kind: 'relic', id: 'cantoneira' }, 1), offer({ kind: 'relic', id: 'regua' }, 1), offer({ kind: 'relic', id: 'lupa' }, 1), offer({ kind: 'sheet', id: 'straight', to: 1 }, 1), offer({ kind: 'sheet', id: 'diagonal', to: 1 }, 1)] });
+    for (const i of [0, 1, 2, 3, 4]) fireEvent.click(at(`offer-${i}`));
+    expect(screen.queryByTestId('shop-combo')).toBeNull();
+    fireEvent.click(at('reroll'));
+    expect(at('shop-combo')).toBeTruthy();
   });
 });

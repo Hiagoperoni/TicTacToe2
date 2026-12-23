@@ -21,7 +21,7 @@ async function violations(): Promise<string[]> {
 
 describe('SPEC-016 I11: estrutura acessível', () => {
   it('Home, ajustes, skins e tutorial', async () => {
-    render(<App ai={new FakeAi()} />);
+    render(<App locked={[]} ai={new FakeAi()} />);
     expect(await violations()).toEqual([]);
     click('open-settings');
     expect(await violations()).toEqual([]);
@@ -33,7 +33,7 @@ describe('SPEC-016 I11: estrutura acessível', () => {
   }, 30_000);
 
   it('partida, percurso, luta e "como funciona"', async () => {
-    render(<App ai={new FakeAi()} />);
+    render(<App locked={[]} ai={new FakeAi()} />);
     click('open-classic');
     expect(await violations()).toEqual([]);
     click('start-game');
@@ -59,7 +59,7 @@ describe('SPEC-016 I11: estrutura acessível', () => {
   it('SPEC-023: a escolha da ilha', async () => {
     const run = runEngine.start(3);
     saveRun({ ...run, place: { ...run.place, stage: 1, island: null } });
-    render(<App ai={new FakeAi()} />);
+    render(<App locked={[]} ai={new FakeAi()} />);
     click('campaign-card');
     click('choice-0');
     expect(screen.getByTestId('boss-card')).toBeTruthy();
@@ -69,7 +69,7 @@ describe('SPEC-016 I11: estrutura acessível', () => {
   it('loja', async () => {
     const run = shopping({ gold: 12, stalls: ['novelty', 'care'], life: 2, sheets: { ...NO_SHEETS, double: 2 }, offers: [offer({ kind: 'relic', id: 'brasa' }, 5), offer({ kind: 'technique', id: 'swap' }, 20), offer({ kind: 'heal' }, 4, 'care')] });
     saveRun({ ...run, loadout: { ...run.loadout, relics: [{ id: 'esquadro', level: 1 }] } });
-    render(<App ai={new FakeAi()} />);
+    render(<App locked={[]} ai={new FakeAi()} />);
     click('campaign-card');
     click('path-go');
     expect(screen.getByTestId('shop')).toBeTruthy();

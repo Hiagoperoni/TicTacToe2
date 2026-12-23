@@ -9,6 +9,7 @@ import { HERO } from '../characters/hero';
 import { PixelSprite } from '../characters/PixelSprite';
 import type { ItemSprite } from '../items/item';
 import { MENU_ART } from '../items/menu';
+import { LockedItem, type LockableMode } from '../home/LockedItem';
 import { MatchSetup, type MatchSetupProps } from '../home/MatchSetup';
 import { useT } from '../i18n/use-i18n';
 import { AtticScene } from '../pixel/AtticScene';
@@ -36,6 +37,8 @@ export interface HomeScreenProps extends Omit<MatchSetupProps, 'mode' | 'onModeC
   readonly campaign?: ReactNode;
   /** Desafio do dia (SPEC-010). */
   readonly daily?: ReactNode;
+  /** Modos ainda fechados, com cadeado e "Em breve" (§2.10). */
+  readonly locked?: readonly LockableMode[];
 }
 
 type Section = 'classic' | 'online' | 'puzzles';
@@ -44,7 +47,7 @@ const FIRST_MODE = { classic: 'vs-ai', online: 'online', puzzles: 'puzzles' } as
 
 const Art = ({ sprite }: { readonly sprite: ItemSprite }) => <PixelSprite sprite={sprite} pose="item" className="menu-item__art" />;
 
-export function HomeScreen({ theme, soundEnabled, stats, onOpenTutorial, onOpenSettings, onOpenSkins, onToggleTheme, onToggleSound, campaign, daily, ...setup }: HomeScreenProps) {
+export function HomeScreen({ theme, soundEnabled, stats, onOpenTutorial, onOpenSettings, onOpenSkins, onToggleTheme, onToggleSound, campaign, daily, locked = [], ...setup }: HomeScreenProps) {
   const t = useT();
   const { mode, onModeChange } = setup;
   const section = mode === 'menu' ? null : sectionOf(mode);
@@ -60,7 +63,7 @@ export function HomeScreen({ theme, soundEnabled, stats, onOpenTutorial, onOpenS
   }, [section]);
 
   const names: Readonly<Record<Section, string>> = { classic: t('home.classic'), online: t('online.mode'), puzzles: t('puzzles.mode') };
-  const open = (id: Section, className: string) => (
+  const open = (id: Section, className: string) => locked.includes(id) ? <LockedItem id={id} name={names[id]} sprite={MENU_ART[id]} className={className} /> : (
     <button type="button" className={className} data-section={id} data-testid={`open-${id}`} onClick={() => onModeChange(FIRST_MODE[id])}>
       <Art sprite={MENU_ART[id]} />
       <span>{names[id]}</span>
@@ -96,7 +99,7 @@ export function HomeScreen({ theme, soundEnabled, stats, onOpenTutorial, onOpenS
             <>
               {campaign}
               {open('classic', 'menu-item menu-item--single menu-item--classic')}
-              {daily}
+              {locked.includes('daily') ? <LockedItem id="daily" name={t('puzzles.daily')} sprite={MENU_ART.daily} className="menu-item menu-item--single" /> : daily}
               <div className="home__row">
                 {open('online', 'menu-item menu-item--small')}
                 {open('puzzles', 'menu-item menu-item--small')}

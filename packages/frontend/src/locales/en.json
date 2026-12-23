@@ -65,6 +65,7 @@
   "home.skins": "Skins/Themes",
   "home.tagline": "Dona Ana's notebook",
   "home.classic": "Classic game",
+  "home.soon": "Coming soon",
   "home.subtitle": "Every move sends your opponent to the next board.",
   "home.mode": "Game mode",
   "home.vsAi": "Vs AI",
@@ -598,6 +599,7 @@
   "reward.go": "Back to the map",
   "reward.items": "Relics",
   "shop.title": "Shop",
+  "shop.combo": "Sharp combo! You already hit hard, so the shop brings other ideas.",
   "shop.interestNow": "Keeping this, you earn +{n} interest when you beat the boss.",
   "shop.interestNone": "Keeping this, you earn no interest yet.",
   "shop.interestNext": {

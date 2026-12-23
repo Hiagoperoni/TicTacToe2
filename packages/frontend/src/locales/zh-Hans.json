@@ -64,6 +64,7 @@
   "home.skins": "皮肤/主题",
   "home.tagline": "多娜·安娜的笔记本",
   "home.classic": "经典模式",
+  "home.soon": "即将推出",
   "home.subtitle": "你的每一步都决定对手的下一个棋盘。",
   "home.mode": "游戏模式",
   "home.vsAi": "对战 AI",
@@ -578,6 +579,7 @@
   "reward.go": "返回地图",
   "reward.items": "遗物",
   "shop.title": "商店",
+  "shop.combo": "连招锋利！你的攻击已经很强，所以商店带来了别的点子。",
   "shop.interestNow": "留着这些金币，击败首领时可得 +{n} 利息。",
   "shop.interestNone": "留着这些金币，还得不到利息。",
   "shop.interestNext": {

@@ -1,10 +1,11 @@
 /** Cadernos, tintas e páginas lidas (SPEC-018), nas cores da paleta (SPEC-022 §2.2). */
 
+/* As mesmas de skins/campaign-colors.ts: a gota escolhida é a cor da sua peça. */
 :root {
-  --ink-1: var(--px-night5);
-  --ink-2: var(--px-navy);
-  --ink-3: var(--px-red2);
-  --ink-4: var(--px-ink);
+  --ink-1: #5b6878;
+  --ink-2: #2f4d8c;
+  --ink-3: #9c2f48;
+  --ink-4: #2b2136;
 }
 
 .cover {

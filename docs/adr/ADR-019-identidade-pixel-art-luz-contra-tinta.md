@@ -32,3 +32,7 @@ entrada. Só personagens e itens são pixel art, colados sobre um aplicativo.
 - **Trocar só cores e fonte.** Barato, mas continua parecendo aplicativo.
 - **Tela escura com filtro de TV antiga.** Já é a marca do Balatro e cansa em leitura longa.
 - **Todo texto em letra de pixel.** Ilegível em corpo pequeno e sem cobertura para várias línguas.
+
+## Emenda (23/12/2026)
+
+As cores das peças na campanha (tintas, chefes e borrões) ficam fora da paleta fechada, em `skins/campaign-colors.ts`. Motivo e regras na SPEC-022 §2.9.

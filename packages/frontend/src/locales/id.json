@@ -64,6 +64,7 @@
   "home.skins": "Skin/Tema",
   "home.tagline": "Buku catatan Dona Ana",
   "home.classic": "Permainan klasik",
+  "home.soon": "Segera hadir",
   "home.subtitle": "Setiap langkahmu mengirim lawan ke papan berikutnya.",
   "home.mode": "Mode permainan",
   "home.vsAi": "Lawan AI",
@@ -578,6 +579,7 @@
   "reward.go": "Kembali ke peta",
   "reward.items": "Relik",
   "shop.title": "Toko",
+  "shop.combo": "Kombo tajam! Pukulanmu sudah kuat, jadi toko membawa ide lain.",
   "shop.interestNow": "Jika disimpan, kamu mendapat bunga +{n} saat mengalahkan bos.",
   "shop.interestNone": "Jika disimpan, kamu belum mendapat bunga.",
   "shop.interestNext": {

@@ -64,6 +64,7 @@
   "home.skins": "スキン/テーマ",
   "home.tagline": "ドナ・アナのノート",
   "home.classic": "クラシック",
+  "home.soon": "近日公開",
   "home.subtitle": "あなたの一手が、相手の次の盤を決めます。",
   "home.mode": "ゲームモード",
   "home.vsAi": "AIと対戦",
@@ -578,6 +579,7 @@
   "reward.go": "地図に戻る",
   "reward.items": "遺物",
   "shop.title": "店",
+  "shop.combo": "コンボが研ぎ澄まされています！もう十分強いので、店は別のアイデアを並べます。",
   "shop.interestNow": "このまま持っていれば、ボスを倒したとき利息が +{n} つきます。",
   "shop.interestNone": "この金額では、まだ利息がつきません。",
   "shop.interestNext": {

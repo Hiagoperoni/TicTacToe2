@@ -65,6 +65,7 @@
   "home.skins": "Skins/Thèmes",
   "home.tagline": "Le cahier de Dona Ana",
   "home.classic": "Partie classique",
+  "home.soon": "Bientôt",
   "home.subtitle": "Chaque coup envoie votre adversaire dans la grille suivante.",
   "home.mode": "Mode de jeu",
   "home.vsAi": "Contre l'IA",
@@ -598,6 +599,7 @@
   "reward.go": "Retour à la carte",
   "reward.items": "Reliques",
   "shop.title": "Boutique",
+  "shop.combo": "Combo affûté ! Vous frappez déjà fort, alors la boutique propose d’autres idées.",
   "shop.interestNow": "En gardant cet or, vous gagnerez +{n} d'intérêts en battant le chef.",
   "shop.interestNone": "Avec cet or, vous ne touchez pas encore d'intérêts.",
   "shop.interestNext": {
