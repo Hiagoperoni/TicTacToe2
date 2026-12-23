@@ -45,3 +45,19 @@ const SHADOW: Rgb = [26, 18, 40];
 export const SHADES: readonly (readonly number[])[] = [0, 0.3, 0.52, 0.72, 0.88].map((t) =>
   RGB.map((color, i) => (t === 0 ? i : nearest(color.map((v, k) => v * (1 - t) + SHADOW[k]! * t) as unknown as Rgb))),
 );
+
+const LIGHT = { warm: [255, 176, 72], cool: [150, 205, 255] } as const satisfies Record<string, Rgb>;
+/** Abajur e sol são quentes; a lua é fria. A sombra, violeta, faz o contraste dos dois. */
+export type Tone = keyof typeof LIGHT;
+
+const brightness = ([r, g, b]: Rgb): number => 0.2126 * r + 0.7152 * g + 0.0722 * b;
+const lit = (light: Rgb) =>
+  [0, 0.16, 0.32, 0.5].map((t) =>
+    RGB.map((color, i) => {
+      const found = nearest(color.map((v, k) => v * (1 - t) + light[k]! * t) as unknown as Rgb);
+      return brightness(RGB[found]!) >= brightness(color) ? found : i;
+    }),
+  );
+
+/** `LIT[tom][nível][cor]`: a mesma cor sob a luz, sem nunca escurecer nem sair da paleta. */
+export const LIT: Readonly<Record<Tone, readonly (readonly number[])[]>> = { warm: lit(LIGHT.warm), cool: lit(LIGHT.cool) };

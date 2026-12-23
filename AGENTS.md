@@ -133,9 +133,10 @@ tsconfig.json         paths @ttt/shared/* · include de packages/*
 - [x] **Passo 15 — SPEC-019 quatro chefes novos e caminho sorteado** — falta o dono jogar 3 runs (§7)
 - [x] **Passo 16 — SPEC-020 itens da loja: 18 relíquias, 4 acabamentos e 5 materiais, com desenhos** — falta o dono aprovar desenhos e jogar
 - [x] **Passo 17 — SPEC-021 quatro tintas com prêmio, cadernos mais ricos e materiais à mostra na luta** — falta o dono jogar
-- [ ] **Passo 18 — SPEC-022 identidade em pixel art e ritmo** (ADR-019) — etapas 1 a 3 (entrada, nome "The Last Cross"/"O Último X" e luta) prontas; faltam 4 a 7
+- [ ] **Passo 18 — SPEC-022 identidade em pixel art e ritmo** (ADR-019) — etapas 1 a 4 (entrada, nome "The Last Cross"/"O Último X", luta, percurso, loja e história) prontas; faltam 5 a 7
 - [ ] Atos 2 e 3, fogueira e saco de peças — depois da SPEC-015
-- [ ] Mapa da campanha com escolha de caminho — depois da SPEC-022; anotado em `docs/specs/base/09-ideias-para-depois.md` §3
+- [ ] Mapa da campanha em ilhas, com lacaios, minibosses e lojas variadas — depois da SPEC-022; anotado em `docs/specs/base/09-ideias-para-depois.md` §3
+- [ ] Controle de combo forte demais na loja — depois do mapa; anotado no mesmo arquivo, §4
 - [ ] Depois do jogo pronto: 3 DLCs (a 1ª, Elementos) e modo impossível contra IA — só anotado em `docs/specs/base/09-ideias-para-depois.md`
 - [ ] Pie Rule, relógio Fischer e variantes (bases 01/03/05)
 - [ ] Economia F2P e pagamentos (bases 04, 06) — após multiplayer

@@ -1,8 +1,9 @@
 import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import { LANGUAGES } from '../../src/i18n/languages';
-import { drawAttic, drawDesk } from '../../src/pixel/attic';
-import { COLORS, PALETTE, SHADES, type Color } from '../../src/pixel/palette';
+import { drawAttic, drawDesk, drawStall } from '../../src/pixel/attic';
+import { COLORS, LIT, PALETTE, SHADES, type Color } from '../../src/pixel/palette';
+import { STORY_FRAMES, STORY_HEIGHT, STORY_WIDTH, drawStory } from '../../src/pixel/story-art';
 import { Surface } from '../../src/pixel/surface';
 import { buildFont, pixelsOf } from '../../../../scripts/pixel-font.mjs';
 
@@ -27,6 +28,13 @@ describe('SPEC-022 §2.2: paleta', () => {
     SHADES.forEach((level) => level.forEach((shaded, i) => expect(luminance(COLORS[shaded]!), COLORS[i]).toBeLessThanOrEqual(luminance(COLORS[i]!) + 0.001)));
   });
 
+  it('a luz nunca sai da paleta nem escurece', () => {
+    for (const tone of [LIT.warm, LIT.cool]) {
+      expect(tone.map((level) => level.length)).toEqual(Array(4).fill(COLORS.length));
+      tone.forEach((level) => level.forEach((found, i) => expect(luminance(COLORS[found]!), COLORS[i]).toBeGreaterThanOrEqual(luminance(COLORS[i]!) - 0.02)));
+    }
+  });
+
   it.each([['ink', 'paper'], ['ink', 'paper1'], ['ink', 'gold'], ['ink', 'glow'], ['ink', 'white'], ['night4', 'paper'], ['red2', 'paper'], ['navy', 'paper'], ['white', 'navy']] as const)('texto %s em %s ≥ 4,5:1', (text, ground) => {
     expect(ratio(text, ground)).toBeGreaterThanOrEqual(4.5);
   });
@@ -45,6 +53,27 @@ describe('SPEC-022 §2.3: cenário', () => {
     expect(night.pixels).toHaveLength(width * height);
     expect(drawDesk(width, height, 'night').pixels).toEqual(night.pixels);
     expect(drawDesk(width, height, 'day').pixels).not.toEqual(night.pixels);
+  });
+
+  it.each([[188, 334], [406, 188], [427, 267], [640, 360]])('loja %i×%i: preenche tudo, igual a cada vez, de dia e de noite', (width, height) => {
+    const night = drawStall(width, height, 'night');
+    expect(night.pixels).toHaveLength(width * height);
+    expect(drawStall(width, height, 'night').pixels).toEqual(night.pixels);
+    expect(drawStall(width, height, 'day').pixels).not.toEqual(night.pixels);
+  });
+
+  it('a abertura tem 5 quadros diferentes, do mesmo tamanho', () => {
+    const drawn = STORY_FRAMES.map((frame) => drawStory(frame).pixels);
+    for (const pixels of drawn) expect(pixels).toHaveLength(STORY_WIDTH * STORY_HEIGHT);
+    expect(new Set(drawn.map(String)).size).toBe(5);
+  });
+
+  it('o halo clareia perto da luz, some na borda e respeita o tamanho da folha', () => {
+    const s = new Surface(40, 40);
+    s.rect(0, 0, 40, 40, 'night2');
+    s.glow({ x: 2, y: 20, radius: 16 }, 'warm');
+    const at = (x: number, y: number) => COLORS[s.pixels[y * 40 + x]!];
+    expect([at(2, 20) === 'night2', at(30, 20), at(39, 19)]).toEqual([false, 'night2', 'night2']);
   });
 
   it('desenhar fora da folha não estraga a linha vizinha', () => {

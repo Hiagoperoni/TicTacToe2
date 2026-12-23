@@ -27,8 +27,47 @@ Detectar se o jogador está usando uma IA para jogar por ele. Quando isso aconte
   código ou a memória consegue achar as combinações. Escondê-las de verdade pede servidor.
 - **Idiomas.** A fala do chefe entra em todas as línguas.
 
-## 3. Mapa da campanha
+## 3. Mapa da campanha em ilhas
 
-O jogador escolhe para onde vai num mapa. Cada ponto de chefe já explica o que ele faz, então
-a luta não precisa repetir (no celular, a explicação já fica num botão ao lado da foto).
-Vem **depois de fechar a identidade visual** (SPEC-022, etapas 4 a 7).
+Vem **depois de fechar a identidade visual** (SPEC-022, etapas 4 a 7) e **antes** do item 4.
+Referência do dono: Shogun Showdown.
+
+- O mapa não é todo visível: o jogador vê só as **2 escolhas** seguintes.
+- Escolha típica: lutar por mais ouro contra um **lacaio** do chefe, com dificuldade ajustada ao progresso, ou ir para a **loja**. Depois vem o chefe.
+- Cada chefe tem a sua **ilha**; o jogador escolhe qual quer enfrentar.
+- **Miniboss**: lacaio reforçado, com habilidades não muito complexas.
+- Cada ponto de chefe já explica o que ele faz, então a luta não precisa repetir.
+
+Ordem de base:
+
+> lacaio → loja → primeiro chefe → loja → duas ilhas, escolhe uma → lacaio → loja → miniboss → loja → chefe
+
+Ilhas mais difíceis podem somar lacaios e minibosses, no máximo **2 a 3** a mais, conforme o lugar do mapa dentro do caderno, para não cansar.
+
+### Lojas do mapa
+
+Cada loja oferece **duas** destas opções, em combinações que variam:
+
+- habilidade que o jogador ainda não tem;
+- subir o nível de uma que ele já tem;
+- cura de vida, só se ele perdeu vida: paga em ouro, **uma por rodada**;
+- bônus de Velha;
+- bônus de Corrente;
+- bônus de jogada: itens novos, a criar, que aumentam o multiplicador de cada tipo de jogada.
+
+### A resolver quando virar SPEC
+
+- Hoje a vida volta ao máximo em cada luta (SPEC-015). A cura só faz sentido se o dano passar a acumular entre lutas.
+- O que é "rodada" no limite da cura: uma loja, uma ilha ou a campanha inteira.
+- A ordem de base escrita pelo dono tem caminhos fixos; definir em que pontos aparece a escolha entre lacaio e loja.
+
+## 4. Tirar a inocência do jogo: controle de combo
+
+Contadores e verificadores medem se o combo do jogador está forte demais. Conforme o desempenho,
+a loja pode oferecer habilidades menos boas, para ninguém ficar extremamente forte e vencer todos os chefes com facilidade.
+Vem **depois do mapa**, porque as lojas novas mudam esse equilíbrio.
+
+### A resolver quando virar SPEC
+
+- A loja deve oferecer opções diferentes sem parecer que castiga quem montou um bom combo.
+- O ajuste precisa ser repetível com a mesma semente (regra do projeto) e medido no simulador de campanhas.

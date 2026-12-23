@@ -1,30 +1,4 @@
-/**
- * Ambiente da campanha (SPEC-018 I11): percurso e loja sobre a página pautada, com luz da cor
- * de cada chefe. A luta tem cenário próprio (SPEC-022). Tudo fica atrás do conteúdo e com pouco contraste,
- * para não disputar com o texto. `motion.css` corta o movimento com `data-motion='reduce'`.
- */
-
-.run-page::before {
-  content: '';
-  position: fixed;
-  inset: 0;
-  z-index: -1;
-  pointer-events: none;
-  background:
-    radial-gradient(ellipse 90% 46% at 50% 0, color-mix(in srgb, var(--mood, var(--accent-preview)) 26%, transparent), transparent 72%),
-    radial-gradient(ellipse 70% 40% at 50% 100%, color-mix(in srgb, var(--px-lilac) 20%, transparent), transparent 74%),
-    linear-gradient(90deg, transparent 0 27px, color-mix(in srgb, var(--mark-o) 16%, transparent) 27px 28px, transparent 28px),
-    repeating-linear-gradient(transparent 0 31px, color-mix(in srgb, var(--mark-x) 9%, transparent) 31px 32px);
-}
-
-[dir='rtl'] .run-page::before {
-  transform: scaleX(-1);
-}
-
-/* As cores claras dos dois temas pedem forças diferentes. */
-:root:not([data-theme='dark']) .run-page::before {
-  opacity: 0.75;
-}
+/** Humor de cada chefe e o respiro dos retratos (SPEC-018 I11 · SPEC-022). `motion.css` corta o movimento. */
 
 [data-enemy='aprendiz'] { --mood: var(--px-gold); }
 [data-enemy='moinho'] { --mood: var(--px-wood2); }
@@ -53,18 +27,6 @@
 
 .me__face[data-pose='hurt'] {
   animation: face-hit 420ms var(--ease-signature);
-}
-
-/* ——— Percurso e loja ——— */
-
-.path__step .pixel-sprite {
-  box-shadow: inset 0 0 0 1px rgb(43 33 54 / 0.18), 0 4px 10px -4px rgb(0 0 0 / 0.55);
-}
-
-.path__step,
-.shop-card,
-.shop-relic:not(.shop-relic--empty) {
-  filter: drop-shadow(0 3px 5px rgb(0 0 0 / 0.16));
 }
 
 .path__step--now .pixel-sprite > * {

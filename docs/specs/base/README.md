@@ -19,7 +19,7 @@ Também alimentam as SPECs os documentos de alto nível do projeto:
 | [06-pagamentos-zero-data.md](06-pagamentos-zero-data.md) | Pagamentos sem dados sensíveis | ⏳ Não fatiado |
 | [07-conformidade-privacy-appsec.md](07-conformidade-privacy-appsec.md) | Privacidade, LGPD/Kids, AppSec | ⏳ Não fatiado |
 | [08-game-design-arquitetura.md](08-game-design-arquitetura.md) | Visão de game design e arquitetura geral | ⏳ Referência transversal |
-| [09-ideias-para-depois.md](09-ideias-para-depois.md) | 3 DLCs, modo impossível contra IA e mapa da campanha | ⏳ Só anotado; mapa depois da SPEC-022, o resto depois do jogo base pronto |
+| [09-ideias-para-depois.md](09-ideias-para-depois.md) | 3 DLCs, modo impossível contra IA, mapa em ilhas e controle de combo | ⏳ Só anotado; mapa depois da SPEC-022, controle de combo depois do mapa, o resto depois do jogo base pronto |
 
 ## Fluxo
 

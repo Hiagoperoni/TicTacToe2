@@ -11,6 +11,29 @@
     <link rel="icon" type="image/svg+xml" href="/icons/icon.svg" />
     <link rel="apple-touch-icon" href="/icons/apple-touch-icon.png" />
     <title>The Last Cross</title>
+    <script>
+      // SPEC-022 §4.3: durante uma publicação, um arquivo novo pode demorar a chegar. Espera por ele
+      // (sem usar a cópia guardada) e recarrega, em vez de deixar a tela em branco.
+      window.addEventListener('error', function (event) {
+        var el = event.target;
+        var url = el && (el.tagName === 'SCRIPT' ? el.src : el.rel === 'stylesheet' ? el.href : '');
+        if (!url || window.__waitingAsset) return;
+        var key = 'ttt2:asset-reloads';
+        var count = 0;
+        try { count = Number(sessionStorage.getItem(key)) || 0; } catch (e) { return; }
+        if (count >= 3) return;
+        window.__waitingAsset = true;
+        var tries = 0;
+        (function wait() {
+          tries += 1;
+          fetch(url, { cache: 'reload' }).then(function (r) {
+            if (!r.ok || (r.headers.get('content-type') || '').indexOf('text/html') >= 0) throw new Error('missing');
+            sessionStorage.setItem(key, String(count + 1));
+            location.reload();
+          }).catch(function () { if (tries < 60) setTimeout(wait, 3000); });
+        })();
+      }, true);
+    </script>
   </head>
   <body>
     <div id="root"></div>
