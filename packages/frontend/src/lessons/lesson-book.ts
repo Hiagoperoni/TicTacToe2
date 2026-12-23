@@ -8,7 +8,7 @@ const KEY = 'ttt2:lessons:v1';
 export interface LessonBook {
   readonly seen: readonly LessonId[];
   readonly learn: (id: LessonId) => void;
-  /** Pula tudo o que falta. */
+  /** Pula o que falta, menos o treino da regra do quadrante: sem ela não dá para jogar. */
   readonly skip: () => void;
   /** Ensina de novo, do começo. */
   readonly restart: () => void;
@@ -41,6 +41,6 @@ export function useLessonBook(): LessonBook {
       saveLessons(next);
       setSeen(next);
     };
-    return { seen, learn: (id) => keep([...seen.filter((s) => s !== id), id]), skip: () => keep(LESSON_IDS), restart: () => keep([]) };
+    return { seen, learn: (id) => keep([...seen.filter((s) => s !== id), id]), skip: () => keep(LESSON_IDS.filter((id) => id !== 'route' || seen.includes(id))), restart: () => keep([]) };
   }, [seen]);
 }

@@ -12,7 +12,6 @@ interface Picture {
 
 const PICTURES: Partial<Record<LessonId, Picture>> = {
   line: { grid: 'XXX.o.o..' },
-  send: { grid: '..X.o....', then: '..*......' },
   finish: { grid: 'xx*.o.o..' },
   block: { grid: 'oo*.x....', then: 'ooX.x....' },
   execution: { grid: 'x..ox.o.*' },

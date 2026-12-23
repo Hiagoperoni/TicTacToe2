@@ -274,8 +274,8 @@ export function BattleScreen({ enemy, rank = 'boss', ink = 1, stageName, loadout
         )}
       </div>
 
-      <Coach moment={`${battle.boardNumber}-${battle.game.moveCount}`} limit={step === 0 ? 2 : 1} lessons={myTurn && !help && picking === null ? battleLessons(session) : []} style={colors} />
-      {help ? <BattleHelp battle={battle} enemy={enemy} rank={rank} supplies={supplies} owned={owned} onClose={() => setHelp(false)} /> : null}
+      <Coach moment={`${battle.boardNumber}-${battle.game.moveCount}`} limit={step === 0 ? 3 : 1} lessons={myTurn && !help && picking === null ? battleLessons(session) : []} style={colors} />
+      {help ? <BattleHelp battle={battle} enemy={enemy} rank={rank} supplies={supplies} owned={owned} style={colors} onClose={() => setHelp(false)} /> : null}
       <BattleDialog session={session} enemy={name} result={result} />
     </section>
   );

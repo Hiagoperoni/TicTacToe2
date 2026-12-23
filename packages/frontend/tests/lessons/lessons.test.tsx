@@ -93,10 +93,10 @@ describe('SPEC-026 §2.3: uma de cada vez', () => {
     expect(shown()).toBe('path');
   });
 
-  it('pular encerra todas; dado estragado ensina do começo', () => {
+  it('pular encerra todas, menos o treino; dado estragado ensina do começo', () => {
     render(<Host moment="a" />);
     click('lesson-skip');
-    expect([shown(), loadLessons()]).toEqual([null, [...LESSON_IDS]]);
+    expect([shown(), loadLessons()]).toEqual([null, LESSON_IDS.filter((id) => id !== 'route')]);
     localStorage.setItem('ttt2:lessons:v1', '{');
     expect(loadLessons()).toEqual([]);
   });

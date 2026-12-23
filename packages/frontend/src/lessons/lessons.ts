@@ -9,7 +9,7 @@ import { hitsIn } from '../battle/sequence';
 
 export const LESSON_IDS = [
   'goal', 'path', 'life', 'coins', 'boss', 'island',
-  'quadrants', 'line', 'send', 'finish', 'damage', 'hurt', 'block', 'velha', 'chain', 'free', 'execution', 'strike', 'technique', 'relic',
+  'quadrants', 'line', 'route', 'send', 'finish', 'damage', 'hurt', 'block', 'velha', 'chain', 'free', 'execution', 'strike', 'technique', 'relic',
   'shop', 'kinds', 'bag', 'interest', 'reroll', 'sheet',
 ] as const;
 export type LessonId = (typeof LESSON_IDS)[number];
@@ -20,6 +20,8 @@ export interface Lesson {
   readonly target?: string;
   /** Casa ou quadrante marcado dentro da parte iluminada. */
   readonly mark?: string;
+  /** Seta da casa marcada até este quadrante. */
+  readonly to?: string;
 }
 
 const lessons = (...list: readonly (Lesson | false)[]): readonly Lesson[] => list.filter((l): l is Lesson => l !== false);
@@ -56,7 +58,9 @@ export function battleLessons({ battle, mine, boss, step, lastMove }: BattleMome
   return lessons(
     { id: 'quadrants', target: '.battle .ttt-board' },
     { id: 'line', target: '.boss__bar' },
-    step > 0 && game.activeBoard !== null && { id: 'send', target: quadrant(game.activeBoard) },
+    { id: 'route' },
+    // Golpe que muda o destino (Carteiro) não ensina a regra: fica para o próximo lance.
+    step > 0 && lastMove !== null && game.activeBoard === lastMove.cell && { id: 'send', target: '.battle .ttt-board', mark: cell(lastMove), to: quadrant(game.activeBoard) },
     hitsIn(mine).length > 0 && { id: 'damage', target: '[data-testid="battle-news"]' },
     has(boss, 'playerHit') && { id: 'hurt', target: '.me' },
     (has(mine, 'velha') || has(boss, 'velha')) && { id: 'velha', target: '[data-testid="velha"]' },

@@ -1,0 +1,107 @@
+/** Treino da regra do quadrante (SPEC-026 §2.5) e a seta que ele divide com a luta. */
+
+.modal-backdrop.training-layer {
+  display: grid;
+  place-items: center;
+  padding: 8px;
+  overflow: hidden;
+  background: rgb(23 17 31 / 0.82);
+  backdrop-filter: none;
+}
+
+.lesson.training {
+  position: relative;
+  width: min(480px, 100%);
+}
+
+.training__board {
+  flex: none;
+  width: min(100%, calc(100dvh - 270px));
+  aspect-ratio: 1;
+  margin-inline: auto;
+}
+
+.training__board .ttt-board { width: calc(100cqw - (var(--bleed) + var(--frame-out)) * 2); }
+.training__board .ttt-board__bar { display: none; }
+
+/* Altura fixa: o tabuleiro não pula quando o texto muda. */
+.training__say {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  justify-content: space-between;
+  min-height: 138px;
+}
+
+.training .lesson__text { animation: lesson-in 180ms steps(3) both; }
+
+.training .lesson__text[data-bad] {
+  padding-inline-start: 10px;
+  border-inline-start: calc(var(--u) * 2) solid var(--px-red);
+}
+
+.training .lesson__foot { min-height: 50px; }
+
+/* A casa pedida e o quadrante perigoso piscam. */
+.training__board[data-mark] .ttt-cell[data-board='4'][data-cell='2'],
+.training__board[data-danger] .ttt-quadrant[data-board='6'] {
+  outline: calc(var(--u) * 1.5) dashed var(--px-ink);
+  outline-offset: -3px;
+  animation: lesson-blink 1s steps(1) infinite;
+}
+
+.training__board[data-mark] .ttt-cell[data-board='4'][data-cell='2'] { background: var(--px-glow); }
+.training__board[data-danger] .ttt-quadrant[data-board='6'] { outline-color: var(--px-red); animation-name: route-danger; }
+
+/* ——— Seta ——— */
+
+.route { position: absolute; inset: 0; pointer-events: none; --route: var(--px-ink); }
+.route[data-bad] { --route: var(--px-red); }
+.route > * { position: absolute; }
+
+.route__start { border: var(--u) solid var(--route); }
+
+.route__end {
+  border: calc(var(--u) * 2) solid var(--route);
+  outline: var(--u) solid var(--px-glow);
+  animation: lesson-blink 1s steps(1) 600ms infinite;
+}
+
+.route i {
+  width: 8px;
+  height: 8px;
+  margin: -4px;
+  background: var(--route);
+  box-shadow: 0 0 0 2px var(--px-glow);
+  animation: route-in 1ms both;
+}
+
+.route b {
+  width: 28px;
+  height: 28px;
+  margin: -14px;
+  background: var(--route);
+  clip-path: polygon(0 8%, 100% 50%, 0 92%, 28% 50%);
+  animation: route-in 1ms both;
+}
+
+@keyframes route-in {
+  from { opacity: 0; }
+}
+
+/* Só o contorno pisca: as peças do quadrante continuam à vista. */
+@keyframes route-danger {
+  50% { outline-color: transparent; }
+}
+
+/* Celular deitado: tabuleiro de um lado, conversa do outro. */
+@media (max-height: 560px) and (orientation: landscape) {
+  .lesson.training {
+    display: grid;
+    grid-template: auto 1fr / auto minmax(0, 1fr);
+    column-gap: 16px;
+    width: min(760px, 100%);
+  }
+
+  .training__board { grid-row: 1 / 3; width: calc(100dvh - 48px); }
+}
