@@ -14,10 +14,10 @@ afterEach(() => {
 });
 
 describe('SkinProvider (SPEC-012 A1)', () => {
-  it('reflete a skin em html[data-skin] e monta o filtro de grafite uma vez', () => {
-    const { rerender, container } = render(<SkinProvider skin="wood"><span /></SkinProvider>);
+  it('reflete a skin em html[data-skin] e entrega a tinta das escolhas ao CSS', () => {
+    const { rerender } = render(<SkinProvider skin="wood"><span /></SkinProvider>);
     expect(document.documentElement.dataset.skin).toBe('wood');
-    expect(container.querySelectorAll('#ttt-pencil')).toHaveLength(1);
+    for (const name of ['--ink-fill', '--ink-ring', '--ink-mark']) expect(document.documentElement.style.getPropertyValue(name)).toContain('data:image/svg+xml');
     rerender(<SkinProvider skin="paper"><span /></SkinProvider>);
     expect(document.documentElement.dataset.skin).toBe('paper');
   });

@@ -1,5 +1,8 @@
 # ADR-014 — Skins procedurais e linguagem de movimento "objeto sobre a mesa"
 
+> **Emenda (SPEC-025, 23/12/2026)**: os filtros SVG (`SkinDefs`) saíram; as superfícies agora são
+> desenhadas em pixels por `skins/textures.ts` e o movimento é em quadros. O resto continua valendo.
+
 Status: **Aceito** (06/12/2026) · SPEC: [SPEC-012](../specs/SPEC-012-skins-e-animacoes.md)
 
 ## Contexto

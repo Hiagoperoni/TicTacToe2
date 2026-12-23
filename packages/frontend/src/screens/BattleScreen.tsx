@@ -41,9 +41,9 @@ import { ITEM_ART } from '../items/ItemIcon';
 import { foeAbout, foeName } from '../i18n/names';
 import { useT } from '../i18n/use-i18n';
 import { AtticScene } from '../pixel/AtticScene';
-import { PageLight } from '../pixel/PageLight';
+import { Sheet } from '../pixel/Sheet';
 import { battleColors } from '../skins/campaign-colors';
-import { SkinScope, useSkin } from '../skins/skin-context';
+import { useSkin } from '../skins/skin-context';
 import { Line } from '../story/Line';
 import { Board } from '../ui/board';
 import { FxCanvas } from '../ui/fx-canvas';
@@ -204,7 +204,7 @@ export function BattleScreen({ enemy, rank = 'boss', ink = 1, stageName, loadout
         onClickCapture={aim}
       >
         {/* Sem skin escolhida, a luta é no papel do caderno, com peças de pixel. */}
-        <SkinScope skin={skin === 'classic' ? 'pixel' : skin}>
+        <Sheet lightKey={shownBoard}>
           <Board
             key={shownBoard}
             state={session.closing ?? preview ?? (foe?.landed === true ? foe.game : battle.game)}
@@ -216,8 +216,7 @@ export function BattleScreen({ enemy, rank = 'boss', ink = 1, stageName, loadout
             onPlay={session.play}
             onInvalidMove={() => onFeedback?.('invalid')}
           />
-        </SkinScope>
-        {skin === 'classic' ? <PageLight key={shownBoard} scene="desk" on=".ttt-board__grid" bleed={6} /> : null}
+        </Sheet>
         <FxCanvas
           burstKey={frame?.landed === true ? session.mineStep * 10_000 + frame.dealt : 0}
           boardIndex={frame?.hit.board ?? null}

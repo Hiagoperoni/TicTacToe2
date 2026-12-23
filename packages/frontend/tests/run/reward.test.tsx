@@ -34,7 +34,7 @@ describe('SPEC-015 I10: renda', () => {
   });
   it('SPEC-018: a página lida, o que abriu e o próximo', () => {
     view({ gold: 8, lastIncome: { interest: 0, prize: 8, flawless: 0, items: 0 } }, 'aprendiz', { pages: 1, opened: [{ kind: 'relic', id: 'miolo' }], ink: null });
-    expect(text()).toContain('Páginas lidas+1Total: 3Abriu: MioloVale a partir da próxima campanha.Próximo: Caderno de Receitas · páginas que faltam: 3');
+    expect(text()).toContain('Páginas lidas+1Total: 3Abriu: MioloVale a partir da próxima história.Próximo: Caderno de Receitas · páginas que faltam: 3');
   });
   it('SPEC-023: lacaio não paga juros e mostra o material que deixou cair', () => {
     view({ gold: 6, supplies: ['cola'], lastIncome: { interest: 0, prize: 4, flawless: 2, items: 0 } }, 'moinho', undefined, placed(versus('moinho'), 1, 1));

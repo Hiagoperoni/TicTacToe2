@@ -5,6 +5,7 @@ import { SHEET_IDS, TECHNIQUE_IDS, type RunState } from '@ttt/shared/contracts';
 import { slotsUsed } from '@ttt/shared/battle';
 import { runEngine as engine } from '@ttt/shared/run';
 import { relicLines, relicName, sheetName, sheetText, supplyText } from '../i18n/names';
+import { SettingsButton } from '../app/SettingsButton';
 import { useT } from '../i18n/use-i18n';
 import { announce } from '../a11y/announcer';
 import { useKeepFocus, useScreenFocus } from '../a11y/focus';
@@ -64,6 +65,7 @@ export function Shop({ run, onAct, onBack, onFeedback }: ShopProps) {
         <h2>{t('shop.title')}</h2>
         <Life now={run.life} max={playerLife} />
         <Gold value={gold} />
+        <SettingsButton />
       </header>
 
       <div className="interest" data-testid="interest">

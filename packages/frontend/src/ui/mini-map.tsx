@@ -5,6 +5,7 @@
 
 import { microStatus, type GameState } from '@ttt/shared/domain';
 import { useT } from '../i18n/use-i18n';
+import { Mark } from './marks';
 
 export interface MiniMapProps {
   readonly state: GameState;
@@ -34,10 +35,9 @@ export function MiniMap({ state, focusBoard, destinationBoard, onExitFocus }: Mi
         ]
           .filter(Boolean)
           .join(' ');
-        const mark = status === 'wonX' ? 'X' : status === 'wonO' ? 'O' : status === 'tied' ? '·' : '';
         return (
           <span key={board} className={cls} aria-hidden="true">
-            {mark}
+            {status === 'wonX' || status === 'wonO' ? <Mark id={status === 'wonX' ? 'X' : 'O'} /> : status === 'tied' ? '·' : null}
           </span>
         );
       })}

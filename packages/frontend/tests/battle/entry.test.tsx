@@ -33,7 +33,7 @@ describe('SPEC-015 A3: campanha pela Home', () => {
     click('path-back');
     expect(screen.queryByTestId('run-path')).toBeNull();
     expect(text('campaign-card')).toContain('Continuar');
-    expect(text('campaign-card')).toBe('CampanhaEtapa 1 de 3 · 3 de ouroContinuar');
+    expect(text('campaign-card')).toBe('HistóriaEtapa 1 de 3 · 3 de ouroContinuar');
   });
 
   it('retoma na loja, compra, volta ao mapa e entra na luta com o poder, gravando cada passo', () => {

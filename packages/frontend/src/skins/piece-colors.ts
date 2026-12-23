@@ -26,9 +26,9 @@ export const PIECE_COLOR_CATALOG: Record<Exclude<PieceColorId, 'default'>, strin
 /** Como cada skin "pinta" uma matiz base no seu material. */
 const MATERIAL: Record<SkinId, (hex: string) => string> = {
   classic: (hex) => hex,
-  wood: (hex) => `color-mix(in oklab, ${hex} 58%, #4a2a14)`,
-  pixel: (hex) => `color-mix(in oklab, ${hex} 80%, #ffffff)`,
-  paper: (hex) => `color-mix(in oklab, ${hex} 80%, #3c3f46)`,
+  wood: (hex) => `color-mix(in oklab, ${hex} 42%, #2a1608)`,
+  pixel: (hex) => `color-mix(in oklab, ${hex} ${hex === PIECE_COLOR_CATALOG.graphite ? 50 : 80}%, #ffffff)`,
+  paper: (hex) => `color-mix(in oklab, ${hex} 70%, #3c3f46)`,
 };
 
 /** Cor final da peça nesta skin, ou `null` para a cor nativa da skin. */

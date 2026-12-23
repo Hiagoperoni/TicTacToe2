@@ -29,8 +29,9 @@ export const BOSS_COLORS: Readonly<Record<EnemyId, string>> = {
 /** Cada skin pinta a mesma tinta no seu material; na de pixel o fundo é escuro. */
 const MATERIAL: Readonly<Record<SkinId, (hex: string) => string>> = {
   classic: (hex) => hex,
-  wood: (hex) => `color-mix(in oklab, ${hex} 85%, #2a1608)`,
-  pixel: (hex) => `color-mix(in oklab, ${hex} 48%, #ffffff)`,
+  wood: (hex) => `color-mix(in oklab, ${hex} 55%, #2a1608)`,
+  // Nanquim é quase preto: na tela escura precisa de mais luz que as outras.
+  pixel: (hex) => `color-mix(in oklab, ${hex} ${hex === INK_COLORS[4] ? 44 : 66}%, #ffffff)`,
   paper: (hex) => hex,
 };
 

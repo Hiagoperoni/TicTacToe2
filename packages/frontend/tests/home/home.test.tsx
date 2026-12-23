@@ -19,7 +19,7 @@ describe('SPEC-022 etapa 2: entrada', () => {
     expect(document.querySelector('.notebook button')!.getAttribute('data-testid')).toBe('campaign-card');
     // Título à vista mesmo com campanha salva, e o clássico logo depois.
     expect(Array.from(document.querySelectorAll('.notebook button'), (b) => b.getAttribute('data-testid')).slice(0, 3)).toEqual(['campaign-card', 'open-classic', 'open-online']);
-    expect(screen.getByTestId('campaign-card').textContent).toContain('Campanha');
+    expect(screen.getByTestId('campaign-card').textContent).toContain('História');
     click('campaign-card');
     expect(screen.getByTestId('run-path')).toBeTruthy();
   });
