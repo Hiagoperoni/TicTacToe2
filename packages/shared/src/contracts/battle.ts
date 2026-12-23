@@ -6,7 +6,8 @@
 import type { Difficulty } from '../ai/difficulty';
 import type { GameState, Move } from '../domain';
 
-export const RELIC_IDS = ['esquadro', 'cantoneira', 'emboscada', 'brasa', 'cicatriz'] as const;
+/** As cinco primeiras estão abertas desde o começo; as outras se abrem lendo páginas (SPEC-018 §2.4). */
+export const RELIC_IDS = ['esquadro', 'cantoneira', 'emboscada', 'brasa', 'cicatriz', 'miolo', 'clipe', 'margem', 'cofrinho', 'borracha', 'ultimafolha'] as const;
 export type RelicId = (typeof RELIC_IDS)[number];
 
 export const TECHNIQUE_IDS = ['invert', 'rotate', 'swap'] as const;
@@ -48,9 +49,10 @@ export interface ScoreStep {
 }
 
 export interface ScoredHit {
-  readonly kind: HitKind;
+  /** `tie`: dano da Borracha, fora da conta de Força × Mult. */
+  readonly kind: HitKind | 'tie';
   readonly board: number | null; // null na Execução
-  readonly steps: readonly ScoreStep[]; // só passos que mudaram a conta; o 1º é 'base'
+  readonly steps: readonly ScoreStep[]; // só passos que mudaram a conta; o 1º é 'base' (ou 'borracha')
   readonly damage: number;
 }
 
@@ -87,6 +89,8 @@ export interface BattleConfig {
   readonly quadrantDamage: number;
   readonly lineDamage: number;
   readonly base: Readonly<Record<HitKind, { readonly force: number; readonly mult: number }>>;
+  /** `false`: fechar em turnos seguidos não dá Mult. */
+  readonly chainMult: boolean;
   /** "Deu Velha": quantas se guardam e quanto Mult cada uma dá. */
   readonly velha: { readonly max: number; readonly mult: number };
   readonly greed: Greed | null;

@@ -60,7 +60,9 @@ export type {
   Techniques,
 } from './battle';
 export { ENEMY_IDS, FIGHT_COUNT, RunStateSchema } from './run';
-export type { BuyCheck, EnemyId, Income, InterestInfo, RunEngine, RunState, ShopCard, ShopOffer } from './run';
+export type { BuyCheck, EnemyId, Income, InterestInfo, RunEngine, RunRules, RunSetup, RunState, ShopCard, ShopOffer } from './run';
+export { INKS, NOTEBOOK_IDS, ProgressSchema } from './progress';
+export type { Ink, NotebookId, NotebookRecord, Progress, ProgressEngine, Unlock, UnlockStep } from './progress';
 export type { AiRequest, AiResponse, AiPort } from './ai-worker';
 export type {
   MatchMode,

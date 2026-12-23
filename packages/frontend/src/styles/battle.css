@@ -394,7 +394,20 @@
 }
 
 .techniques .secondary-btn {
+  min-width: 0;
   padding: 0 6px;
+}
+
+/* Com três técnicas em nomes longos (francês, turco…), os usos descem para a linha de baixo. */
+@media (max-width: 480px) {
+  .techniques .secondary-btn {
+    flex-direction: column;
+    gap: 0;
+    padding: 2px 4px;
+    font-size: 14px;
+    line-height: 1.2;
+    white-space: normal;
+  }
 }
 
 .techniques small {

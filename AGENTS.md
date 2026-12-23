@@ -37,6 +37,7 @@ packages/shared/      Domínio + Application — ZERO dependências externas
   src/puzzles/        solver exato, pacote minerado e desafio do dia (SPEC-010)
   src/battle/         luta contra chefe: dano, relíquias, técnicas (SPEC-014)
   src/run/            campanha: 5 lutas, ouro, juros e loja (SPEC-015)
+  src/progress/       páginas lidas, o que se abre e união entre aparelhos (SPEC-018)
   src/contracts/      tipos/Zod compartilhados (criados por SPECs)
   tests/              espelho de src/: domain/ e ai/
   scripts/            benchmark
@@ -125,7 +126,8 @@ tsconfig.json         paths @ttt/shared/* · include de packages/*
 - [x] **Passo 11 — SPEC-015 run de 5 lutas com loja, ouro e juros** — falta o dono jogar 3 runs (§7)
 - [x] **Passo 12 — SPEC-016 idiomas (20) e acessibilidade** (ADR-017) — falta revisão nativa das traduções e ouvir com leitor de tela real
 - [x] **Passo 13 — SPEC-017 Dona Ana, "Deu Velha" e três chefes** (ADR-016) — falta o dono jogar 3 runs (§7)
-- [ ] **Passo 14 — SPEC-018 cadernos, tintas e páginas em branco** — aguardando aprovação do dono
+- [x] **Passo 14 — SPEC-018 cadernos, tintas, páginas em branco e ambiente da luta** — falta o dono jogar 3 cadernos (§7)
+- [ ] **Passo 15 — SPEC-019 quatro chefes novos e caminho sorteado** — aguardando aprovação do dono
 - [ ] Atos 2 e 3, fogueira e saco de peças — depois da SPEC-015
 - [ ] Pie Rule, relógio Fischer e variantes (bases 01/03/05)
 - [ ] Economia F2P e pagamentos (bases 04, 06) — após multiplayer

@@ -3,10 +3,10 @@
  * sorteada é inútil para quem está na loja.
  */
 
-import { RELIC_IDS, TECHNIQUE_IDS, type BuyCheck, type RelicId, type RunState, type ShopCard, type ShopOffer } from '../contracts';
+import { TECHNIQUE_IDS, type BuyCheck, type RelicId, type RunState, type ShopCard, type ShopOffer } from '../contracts';
 import { createRng, type Rng } from '../ai/rng';
-import { BATTLE_CONFIG } from '../battle';
 import { RUN_CONFIG as C } from './config';
+import { rulesOf } from './notebooks';
 
 type Kind = ShopCard['kind'];
 const KINDS: readonly Kind[] = ['relic', 'technique', 'upgrade', 'sharpen'];
@@ -17,13 +17,16 @@ export function priceOf(card: ShopCard): number {
   return card.kind === 'upgrade' ? C.price.upgrade[card.to] : C.price[card.kind];
 }
 
-function usefulCards({ loadout }: RunState): Record<Kind, ShopCard[]> {
+function usefulCards(run: RunState): Record<Kind, ShopCard[]> {
+  const { loadout, relicPool } = run;
+  const { canSell, relicSlots, sellsTechniques } = rulesOf(run);
   const owned = new Set(loadout.relics.map((r) => r.id));
   return {
-    relic: RELIC_IDS.filter((id) => !owned.has(id)).map((id) => ({ kind: 'relic', id })),
-    technique: TECHNIQUE_IDS.filter((id) => loadout.techniques[id].uses < C.maxTechniqueUses).map((id) => ({ kind: 'technique', id })),
+    // Sem poder vender, relíquia não serve a quem está com os espaços cheios.
+    relic: !canSell && owned.size >= relicSlots ? [] : relicPool.filter((id) => !owned.has(id)).map((id) => ({ kind: 'relic', id })),
+    technique: TECHNIQUE_IDS.filter((id) => sellsTechniques && loadout.techniques[id].uses < C.maxTechniqueUses).map((id) => ({ kind: 'technique', id })),
     upgrade: loadout.relics.flatMap(({ id, level }): ShopCard[] => (level === 3 ? [] : [{ kind: 'upgrade', id, to: level === 1 ? 2 : 3 }])),
-    sharpen: TECHNIQUE_IDS.filter((id) => loadout.techniques[id].uses > 0 && !loadout.techniques[id].sharp).map((id) => ({ kind: 'sharpen', id })),
+    sharpen: TECHNIQUE_IDS.filter((id) => sellsTechniques && loadout.techniques[id].uses > 0 && !loadout.techniques[id].sharp).map((id) => ({ kind: 'sharpen', id })),
   };
 }
 
@@ -63,7 +66,7 @@ export function canBuy(run: RunState, index: number): BuyCheck {
   const { card, price } = offer;
   const { relics } = run.loadout;
   if (card.kind === 'upgrade' && relics.find((r) => r.id === card.id)?.level !== card.to - 1) return 'gone';
-  if (card.kind === 'relic' && relics.length >= BATTLE_CONFIG.relicSlots) return 'slots';
+  if (card.kind === 'relic' && relics.length >= rulesOf(run).relicSlots) return 'slots';
   return run.gold < price ? 'gold' : 'ok';
 }
 
@@ -87,14 +90,14 @@ export function buy(run: RunState, index: number): RunState {
 export const sellPrice = (run: RunState, id: RelicId): number => Math.floor((run.spent[id] ?? 0) / 2);
 
 export function sell(run: RunState, id: RelicId): RunState {
-  if (run.stage !== 'shop' || !run.loadout.relics.some((r) => r.id === id)) throw new RangeError(`venda ilegal: ${id}`);
+  if (run.stage !== 'shop' || !rulesOf(run).canSell || !run.loadout.relics.some((r) => r.id === id)) throw new RangeError(`venda ilegal: ${id}`);
   const { [id]: _paid, ...spent } = run.spent;
   const relics = run.loadout.relics.filter((r) => r.id !== id);
   return { ...run, gold: run.gold + sellPrice(run, id), spent, loadout: { ...run.loadout, relics } };
 }
 
-/** 1 na primeira troca de cada loja, e +1 a cada nova. */
-export const rerollPrice = (run: RunState): number => run.rerolls + 1;
+/** 1 na primeira troca de cada loja, e +1 a cada nova (menos no Caderno de Rascunho). */
+export const rerollPrice = (run: RunState): number => (rulesOf(run).flatReroll ? 1 : run.rerolls + 1);
 
 export function reroll(run: RunState): RunState {
   if (run.stage !== 'shop' || run.gold < rerollPrice(run)) throw new RangeError('troca de cartas ilegal');

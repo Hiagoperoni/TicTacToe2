@@ -6,7 +6,8 @@ import { cardText } from './card-text';
 
 export interface ShopCardProps {
   readonly offer: ShopOffer;
-  readonly check: BuyCheck;
+  /** `full`: sem espaço e sem poder vender. */
+  readonly check: BuyCheck | 'full';
   readonly gold: number;
   /** Usos que o jogador já tem, se for uma técnica. */
   readonly uses: number;

@@ -27,7 +27,7 @@ export function BattleHelp({ battle, enemy, owned, onClose }: BattleHelpProps) {
         <ul>
           <li>{t('help.bases', { straight: base('straight'), diagonal: base('diagonal'), double: base('double') })}</li>
           <li>{t('help.execution', { execution: base('execution') })}</li>
-          <li>{t('battle.chainText')}</li>
+          <li>{battle.config.chainMult ? t('battle.chainText') : t('battle.chainOff')}</li>
           <li><strong>{t('battle.velha')}:</strong> {t('battle.velhaText', battle.config.velha)}</li>
         </ul>
         <h3>{t('help.relics')}</h3>

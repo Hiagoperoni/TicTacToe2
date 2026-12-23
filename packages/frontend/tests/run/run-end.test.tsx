@@ -1,0 +1,47 @@
+// @vitest-environment jsdom
+import { afterEach, describe, expect, it, vi } from 'vitest';
+import { cleanup, fireEvent, render, screen } from '@testing-library/react';
+import { NOTEBOOK_IDS, RELIC_IDS, type Ink, type Progress, type RunState } from '@ttt/shared/contracts';
+import { runEngine } from '@ttt/shared/run';
+import { RunEnd } from '../../src/run/RunEnd';
+
+afterEach(cleanup);
+
+function view(patch: Partial<RunState>, progress: Partial<Progress>, ink: Ink | null = null) {
+  const on = { onTurn: vi.fn(), onNewRun: vi.fn(), onHome: vi.fn() };
+  render(<RunEnd settled={{ ...runEngine.start(1), ...patch }} progress={{ version: 1, pagesRead: 0, notebooks: {}, ...progress }} ink={ink} {...on} />);
+  return on;
+}
+const text = (id: string) => screen.getByTestId(id).textContent;
+const click = (id: string) => fireEvent.click(screen.getByTestId(id));
+
+describe('SPEC-018 I7: fim de run', () => {
+  it('derrota diz onde parou, quantas páginas valeu, o que abriu e o próximo', () => {
+    const on = view({ stage: 'lost', fight: 4 }, { pagesRead: 6 });
+    expect(text('run-lost')).toContain('luta 4 de 5');
+    expect(text('story-line')).toContain('A tinta seca');
+    expect(text('pages-read')).toContain('+3Total: 6Abriu: MioloAbriu: Caderno de Receitas');
+    expect(text('pages-read')).toContain('Próximo: Clipe · páginas que faltam: 4');
+    click('run-again');
+    click('run-home');
+    expect([on.onNewRun.mock.calls.length, on.onHome.mock.calls.length]).toEqual([1, 1]);
+  });
+  it('vitória garante a tinta nova e oferece encerrar ou virar a página', () => {
+    const on = view({ stage: 'turn', fight: 5 }, { pagesRead: 5, notebooks: { velho: { bestInk: 1, bestPage: 0 } } }, 2);
+    expect(text('run-won')).toContain('Você venceu a campanha!');
+    expect(text('pages-read')).not.toContain('Você já abriu tudo');
+    expect(text('pages-read')).toMatch(/\+5.*Abriu: Caderno de Receitas.*Nova tinta: Azul/);
+    click('run-turn');
+    click('run-finish');
+    expect([on.onTurn.mock.calls.length, on.onNewRun.mock.calls.length]).toEqual([1, 1]);
+  });
+  it('cair nas páginas em branco não tira a vitória e mostra o recorde', () => {
+    view({ stage: 'lost', fight: 8, relicPool: RELIC_IDS, notebookPool: NOTEBOOK_IDS }, { pagesRead: 100, notebooks: { velho: { bestInk: 1, bestPage: 4 } } });
+    expect(text('run-lost')).toContain('Você venceu a campanha. Páginas em branco vencidas: 2.');
+    expect(text('run-lost')).toContain('Recorde de páginas em branco: 4');
+    expect(text('pages-read')).toContain('Você já abriu tudo.');
+    cleanup();
+    view({ stage: 'lost', fight: 6 }, { pagesRead: 100, notebooks: { velho: { bestInk: 1, bestPage: 0 } } });
+    expect(text('run-lost')).not.toContain('Recorde');
+  });
+});
