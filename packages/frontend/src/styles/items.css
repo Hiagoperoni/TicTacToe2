@@ -93,16 +93,18 @@
 .me__relics button {
   display: grid;
   place-items: center;
-  min-height: 36px;
+  min-width: 40px;
+  min-height: 38px;
+  padding: 0 4px;
+  background: var(--px-paper);
+  box-shadow: inset 0 calc(var(--u) * -1) 0 var(--px-paper2), inset 0 1px 0 var(--px-white);
 }
 
 .me__relics button i {
   position: absolute;
   padding: 1px 4px;
-  border-radius: 6px;
-  background: var(--bg-elevated);
-  box-shadow: 0 0 0 1px var(--line-micro);
-  color: var(--text-primary);
+  background: var(--px-ink);
+  color: var(--px-white);
   font-size: 11px;
   font-style: normal;
   font-weight: 800;
@@ -111,11 +113,10 @@
 
 /* Material: borda tracejada, porque some no fim da luta. */
 .me__relics .me__supply {
-  min-width: 40px;
-  padding: 0 3px;
+  background: var(--px-paper1);
   box-shadow: none;
-  outline: 1.5px dashed var(--line-micro);
-  outline-offset: -1.5px;
+  outline: 2px dashed var(--px-night5);
+  outline-offset: -2px;
 }
 
 .me__level {

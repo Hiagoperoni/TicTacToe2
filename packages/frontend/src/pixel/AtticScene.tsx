@@ -1,12 +1,18 @@
 /** Cenário de fundo, desenhado no tamanho da janela em múltiplo inteiro de pixel (SPEC-022 §2.1). */
 
 import { useEffect, useRef } from 'react';
-import { drawAttic, type Light } from './attic';
+import { drawAttic, drawDesk, type Light } from './attic';
 
 /** Quantos px de tela cada pixel do jogo ocupa. O CSS usa a mesma regra em `--u`. */
 export const PIXEL_WIDE = '(min-width: 1100px) and (min-height: 700px)';
 
-export function AtticScene({ light }: { readonly light: Light }) {
+/** `attic` é o sótão da entrada; `desk`, a mesa vista de perto na luta. */
+const SCENES = { attic: drawAttic, desk: drawDesk } as const;
+
+/** Dia no tema claro, noite no escuro. */
+export const lightNow = (): Light => (document.documentElement.dataset['theme'] === 'dark' ? 'night' : 'day');
+
+export function AtticScene({ light = lightNow(), scene = 'attic' }: { readonly light?: Light; readonly scene?: keyof typeof SCENES }) {
   const canvas = useRef<HTMLCanvasElement>(null);
   useEffect(() => {
     let frame = 0;
@@ -17,7 +23,7 @@ export function AtticScene({ light }: { readonly light: Light }) {
       if (target === null) return;
       target.style.width = `${width * size}px`;
       target.style.height = `${height * size}px`;
-      drawAttic(width, height, light).paint(target);
+      SCENES[scene](width, height, light).paint(target);
     };
     const onResize = () => {
       cancelAnimationFrame(frame);
@@ -29,6 +35,6 @@ export function AtticScene({ light }: { readonly light: Light }) {
       cancelAnimationFrame(frame);
       window.removeEventListener('resize', onResize);
     };
-  }, [light]);
+  }, [light, scene]);
   return <canvas ref={canvas} className="attic" aria-hidden="true" />;
 }

@@ -114,6 +114,26 @@ function cup(s: Surface, x: number, y: number): void {
   s.rect(x - 2, y + 11, 20, 2, 'silver2');
 }
 
+/** A mesa de perto, durante a luta: pouca parede e a luz do abajur sobre o tabuleiro. */
+export function drawDesk(width: number, height: number, light: Light): Surface {
+  const s = new Surface(width, height);
+  const wide = width >= 300 && width > height;
+  const middle = Math.floor(width / 2);
+  const desk = wide ? Math.min(60, Math.floor(height * 0.24)) : 40;
+  const lampX = Math.max(30, middle - 150);
+  const night = light === 'night';
+  room(s, desk, TONES[light]);
+  if (wide) {
+    if (width >= 560) shelf(s, middle + 200, desk - 12, 5);
+    cup(s, Math.min(width - 40, middle + 160), height - 34);
+    lamp(s, lampX, desk - 50, 62, night);
+  }
+  const lamps: Lamp[] = [wide ? { x: middle, y: Math.floor(height * 0.4), radius: 235 } : { x: Math.floor(width * 0.35), y: Math.floor(height * 0.42), radius: 260 }];
+  s.shade(lamps, night ? 3.4 : 1);
+  if (wide && night) lamp(s, lampX, desk - 50, 62, true);
+  return s;
+}
+
 export function drawAttic(width: number, height: number, light: Light): Surface {
   const s = new Surface(width, height);
   const wide = width >= 300;

@@ -3,7 +3,7 @@
 Fonte: pedido direto do dono (23/12/2026) · decisão: [ADR-019](../adr/ADR-019-identidade-pixel-art-luz-contra-tinta.md) ·
 telas: [`docs/arte/SPEC-022-identidade-visual.html`](../arte/SPEC-022-identidade-visual.html)
 
-Status (23/12/2026): **Aprovada**. Etapas 1 e 2 prontas (§4.1); da 3 em diante, o jogo ainda tem o visual antigo.
+Status (23/12/2026): **Aprovada**. Etapas 1 a 3 prontas (§4.1 e §4.2); da 4 em diante, o jogo ainda tem o visual antigo.
 
 ## 1. O que está errado hoje
 
@@ -31,12 +31,13 @@ As duas versões têm as mesmas ações e o mesmo conteúdo; muda só a arrumaç
 | :- | :- | :- |
 | Caderno | uma página | duas páginas abertas |
 | Luta | chefe em cima, tabuleiro na largura toda, Dona Ana e técnicas embaixo | Dona Ana à esquerda, tabuleiro no centro, chefe à direita |
+| O que o chefe faz | botão ao lado da foto, com a contagem de turnos; toque abre a explicação | aviso por extenso |
 | Loja | duas colunas | uma fileira |
-| Conta do golpe | no lugar do aviso, acima do tabuleiro | abaixo do chefe |
+| Conta do golpe | no painel de recados, abaixo de Dona Ana | no painel de recados, abaixo do chefe |
 | Toque e mouse | alvo de 44 px ou mais; ação principal na metade de baixo | foco visível e atalhos de teclado; dica ao passar o mouse |
 
 A dica do mouse sempre abre também por toque e por foco. No iPhone, nada fica sob o entalhe ou a barra de baixo.
-Celular deitado e tablet usam a versão de PC quando houver 700 px de largura e 500 px de altura; abaixo disso, a de celular rola.
+Na luta, tela deitada com 700 px ou mais de largura usa a versão de PC (inclui celular deitado); tela em pé, até a de tablet, usa a de celular.
 
 ### 2.2 Cor
 
@@ -159,6 +160,15 @@ A etapa 5 corre em paralelo com 1 a 4; a 6 usa um exemplo do contrato até ela c
 - Ícones e telas de abertura (site, Android e iPhone) vêm de `node scripts/pixel-icons.mjs`.
 - No celular deitado (812×375) o caderno abre em duas páginas e rola um pouco; a campanha fica sempre à vista.
 - **Falta**: o nome "O Último X" no iPhone em português precisa ser localizado no Xcode (hoje aparece "The Last Cross"); Android e iPhone não foram compilados nesta entrega.
+
+### 4.2 Etapa 3: como ficou
+
+- A luta acontece numa mesa vista de cima (`drawDesk`), com o abajur aceso; dia e noite seguem o tema.
+- Sem skin escolhida, o tabuleiro é a folha do caderno com peças de pixel. Skin escolhida mantém a própria superfície.
+- Quadrante em que se pode jogar fica branco com borda dourada; os outros, na penumbra. Ameaça do chefe é um contorno violeta (rosa na skin Pixel Art) por cima do quadrante.
+- A conta do golpe nunca tapa o tabuleiro. No celular aparece um passo por vez, e a conta inteira fica no painel em seguida; no PC, a lista completa.
+- Apanhar mostra uma moldura vermelha nas bordas; não há clarão em tela cheia.
+- Em tela baixa, a frase que diz onde jogar sai da vista (continua para leitor de tela) e o tabuleiro cresce.
 
 ## 5. Como saber se deu certo
 

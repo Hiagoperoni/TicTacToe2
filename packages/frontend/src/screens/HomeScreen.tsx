@@ -74,7 +74,7 @@ export function HomeScreen({ theme, soundEnabled, stats, onOpenTutorial, onOpenS
         </button>
       </div>
 
-      <div className="notebook">
+      <div className="notebook px-ui">
         <div className="notebook__page notebook__page--cover">
           <Logo />
           <p className="home__tagline">{t('home.tagline')}</p>

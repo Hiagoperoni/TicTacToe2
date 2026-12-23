@@ -5,6 +5,7 @@ import { relicLines, relicName, supplyText } from '../i18n/names';
 import type { EnemyPose, HeroPose, Sprite } from '../characters/types';
 import { HERO } from '../characters/hero';
 import { PixelSprite } from '../characters/PixelSprite';
+import { HEART } from '../pixel/hud-sprites';
 import { useT } from '../i18n/use-i18n';
 import { Gold } from '../run/Gold';
 import { ItemIcon } from '../items/ItemIcon';
@@ -17,6 +18,8 @@ import { strikeWarning } from './warning';
 export interface BossBarProps {
   readonly battle: BattleState;
   readonly enemy: string;
+  /** O que este chefe faz, para o botão ao lado da foto. */
+  readonly about: string;
   readonly sprite: Sprite<EnemyPose>;
   readonly pose: EnemyPose;
   /** O que o golpe anunciado faria agora. */
@@ -29,11 +32,13 @@ export interface BossBarProps {
   readonly onHelp: () => void;
 }
 
-export function BossBar({ battle, enemy, sprite, pose, plan, life, boardNumber, frame, onBack, onHelp }: BossBarProps) {
+export function BossBar({ battle, enemy, about, sprite, pose, plan, life, boardNumber, frame, onBack, onHelp }: BossBarProps) {
   const t = useT();
   const { config, strikeIn } = battle;
   const phase = config.phases[battle.boardNumber - 1]!;
   const warning = strikeWarning(t, battle, plan);
+  const notice = warning.where === '' ? warning.what : `${warning.what} · ${warning.where}`;
+  const soon = phase.strike !== 'none' && strikeIn === 1;
   const landed = frame?.landed === true ? frame : null;
   return (
     <header className="battle__top">
@@ -51,8 +56,14 @@ export function BossBar({ battle, enemy, sprite, pose, plan, life, boardNumber, 
           <span className="boss__fill" style={{ transform: `scaleX(${life / config.bossLife})` }} />
           <b data-testid="boss-life">{life}</b>
         </div>
+        {/* No celular em pé, o botão fica no lugar do aviso por extenso: conta os turnos e explica ao toque. */}
+        <Tip className="boss__info" title={enemy} lines={about === notice ? [about] : [about, notice]}>
+          <button type="button" className={`boss__about${soon ? ' boss__about--soon' : ''}`} aria-label={notice} data-testid="boss-about">
+            !{phase.strike !== 'none' && strikeIn > 0 ? <b>{strikeIn}</b> : null}
+          </button>
+        </Tip>
         {landed !== null ? <span key={landed.dealt} className="boss__loss" data-testid="boss-loss" dir="ltr" aria-hidden="true">−{landed.hit.damage}</span> : null}
-        <p className={`boss__strike${phase.strike !== 'none' && strikeIn === 1 ? ' boss__strike--soon' : ''}`} data-testid="strike">
+        <p className={`boss__strike${soon ? ' boss__strike--soon' : ''}`} data-testid="strike">
           {phase.strike === 'none' ? warning.what : <strong>{warning.what}</strong>}{warning.where === '' ? null : ` · ${warning.where}`}
         </p>
       </div>
@@ -86,7 +97,7 @@ export function PlayerBar({ battle, supplies, pose, frame, lost, stolen }: Playe
       <div className="me__line tip-row">
         <span className="me__life" role="img" aria-label={t('battle.playerLife', { now: playerLife, max: config.playerLife })} data-testid="player-life" data-life={playerLife}>
           {Array.from({ length: config.playerLife }, (_, i) => (
-            <span key={i} className={i < playerLife ? 'me__heart' : 'me__heart me__heart--lost'}>♥</span>
+            <PixelSprite key={i} sprite={HEART} pose={i < playerLife ? 'full' : 'lost'} className="me__heart" />
           ))}
           <b>{playerLife}</b>
           {lost > 0 ? <span className="me__loss" data-testid="player-loss" dir="ltr" aria-hidden="true">−{lost}</span> : null}
