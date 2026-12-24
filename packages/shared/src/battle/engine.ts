@@ -9,7 +9,7 @@ import { BATTLE_CONFIG, RELIC_LEVELS, slotsUsed } from './config';
 import { openingState } from './opening';
 import { scoreHit, tieHit, type HitContext } from './score';
 import { applyStrike, emptiest, planStrike, trackClosed } from './strike';
-import { applyTechnique } from './techniques';
+import { applyTechnique, newlyClosed } from './techniques';
 import { gainVelha } from './velha';
 
 const FIRST_DIAGONAL = 6; // WIN_LINES: 3 linhas, 3 colunas e 2 diagonais
@@ -93,7 +93,7 @@ function settleBoard(b: BattleState): BattleState {
 
 const besides = (a: number, b: number): boolean => Math.abs((a % 3) - (b % 3)) + Math.abs(Math.floor(a / 3) - Math.floor(b / 3)) === 1;
 
-function closureOf(game: GameState, move: Move): HitShape {
+function closureOf(game: GameState, move: Pick<Move, 'board'>): HitShape {
   const mask = game.x[move.board]!;
   const lines = WIN_LINES.flatMap((cells, i) => (cells.every((c) => ((mask >> c) & 1) === 1) ? [i] : []));
   const hasDiagonal = lines.some((i) => i >= FIRST_DIAGONAL);
@@ -145,6 +145,7 @@ export const battleEngine: BattleEngine = {
       techniqueUsedThisTurn: false,
       techniquesSpent: 0,
       shield: relics.reduce((n, r) => n + (r.id === 'fita' ? RELIC_LEVELS.fita[r.level] : 0), 0),
+      techniqueClosed: false,
       sharpened: false,
       strikeIn: phase.strikeEvery + config.boons.strikeDelay,
       status: 'fighting',
@@ -157,7 +158,7 @@ export const battleEngine: BattleEngine = {
     const b = begin(battle, 1);
     const game = applyMove(b.game, move);
     const closed = game.macroX !== b.game.macroX;
-    let next: BattleState = { ...b, game, chain: closed ? b.chain + 1 : heldChain(b), closed: trackClosed(b.closed, game), techniqueUsedThisTurn: false };
+    let next: BattleState = { ...b, game, chain: closed ? b.chain + 1 : b.techniqueClosed ? b.chain : heldChain(b), techniqueClosed: false, closed: trackClosed(b.closed, game), techniqueUsedThisTurn: false };
     next = settleTie(next, b.game, move);
     if (closed) next = hitBoss(next, closureOf(game, move));
     next = { ...next, sharpened: false };
@@ -191,8 +192,13 @@ export const battleEngine: BattleEngine = {
     if (game === null) throw new RangeError(`técnica ilegal: ${JSON.stringify(use)}`);
     const owned = battle.techniques[use.id];
     const techniques = { ...battle.techniques, [use.id]: { ...owned, uses: owned.uses - 1 } };
-    const next: BattleState = { ...battle, game, closed: trackClosed(battle.closed, game, use), techniques, techniqueUsedThisTurn: true, techniquesSpent: battle.techniquesSpent + 1, lastTechnique: use.id, sharpened: owned.sharp, events: [{ type: 'techniqueUsed', use }] };
-    return settleBoard(next);
+    let next: BattleState = { ...battle, game, closed: trackClosed(battle.closed, game, use), techniques, techniqueUsedThisTurn: true, techniquesSpent: battle.techniquesSpent + 1, lastTechnique: use.id, sharpened: owned.sharp, events: [{ type: 'techniqueUsed', use }] };
+    // Peça que anda pode completar trinca, dos dois lados: vale como fechar o quadrante.
+    for (const board of newlyClosed(battle.game, game, 'macroX', use)) {
+      if (next.status === 'fighting') next = hitBoss({ ...next, chain: next.chain + 1, techniqueClosed: true }, closureOf(game, { board }));
+    }
+    for (const _ of newlyClosed(battle.game, game, 'macroO', use)) if (next.status === 'fighting') next = loseQuadrant(next);
+    return next.status === 'fighting' ? settleBoard(next) : next;
   },
 
   canUse: (battle, use) => previewTechnique(battle, use) !== null,

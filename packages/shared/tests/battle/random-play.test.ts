@@ -16,7 +16,7 @@ function randomFight(seed: number, check: (b: BattleState) => void, config: Batt
     if (++turns > MOVE_LIMIT) throw new Error(`luta sem fim na semente ${seed}`);
     if (b.game.player === 1 && rng.next() < TECHNIQUE_CHANCE) {
       const board = rng.nextInt(9);
-      const use = ([{ id: 'invert', board }, { id: 'rotate', board }, { id: 'swap', a: board, b: rng.nextInt(9) }] as TechniqueUse[])[rng.nextInt(3)]!;
+      const use = ([{ id: 'invert', board }, { id: 'rotate', board }, { id: 'swap', a: board, b: rng.nextInt(9) }, { id: 'shuffle', board }, { id: 'gravity', board }, { id: 'carousel' }, { id: 'tear', board }, { id: 'detour', board }] as TechniqueUse[])[rng.nextInt(8)]!;
       if (engine.canUse(b, use)) b = engine.useTechnique(b, use);
       check(b);
       if (b.status !== 'fighting') break;
@@ -46,7 +46,7 @@ describe('SPEC-014 I9: lutas aleatórias', () => {
     expect([overlaps, negatives]).toEqual([0, 0]);
     expect(results).toEqual(new Set(['won', 'lost']));
   });
-  it.each<StrikeKind>(['rotate', 'invert', 'echo', 'rush', 'nibble', 'redirect', 'erase'])('SPEC-017 I7 · SPEC-019 I8: em 200 lutas, o golpe %s é o anunciado', (strike) => {
+  it.each<StrikeKind>(['rotate', 'shuffle', 'invert', 'echo', 'rush', 'nibble', 'redirect', 'erase'])('SPEC-017 I7 · SPEC-019 I8: em 200 lutas, o golpe %s é o anunciado', (strike) => {
     const config = { ...BATTLE_CONFIG, greed: { steal: 3, brokeDamage: 1 }, repeatDivisor: 2, phases: BATTLE_CONFIG.phases.map((p) => ({ ...p, strike })) };
     let strikes = 0;
     for (let seed = 1; seed <= 200; seed++) {

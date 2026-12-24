@@ -13,6 +13,11 @@ export interface Plan {
 function techniqueTargets(b: BattleState): TechniqueUse[] {
   const uses: TechniqueUse[] = [];
   for (const id of TECHNIQUE_IDS) {
+    if (b.techniques[id].uses === 0) continue;
+    if (id === 'carousel') {
+      uses.push({ id });
+      continue;
+    }
     for (let a = 0; a < BOARD_COUNT; a++) {
       if (id !== 'swap') uses.push({ id, board: a });
       else for (let c = a + 1; c < BOARD_COUNT; c++) uses.push({ id, a, b: c });

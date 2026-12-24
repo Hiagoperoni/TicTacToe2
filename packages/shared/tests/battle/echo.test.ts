@@ -22,7 +22,7 @@ describe('SPEC-017 I3: o Espelho copia a última técnica', () => {
     expect([used.lastTechnique, engine.strikePlan(used)]).toEqual(['rotate', { id: 'rotate', board: 3 }]);
     const b = engine.bossMove(engine.playMove(used, { board: 7, cell: 8 }), { board: 8, cell: 0 });
     expect(b.events).toEqual([{ type: 'strike', kind: 'echo', use: { id: 'rotate', board: 3 } }]);
-    expect([b.game.x[3], b.strikeIn]).toEqual([mask(2, 5), 4]);
+    expect([b.game.x[3], b.strikeIn]).toEqual([mask(1, 2), 4]);
   });
 });
 

@@ -22,6 +22,9 @@ describe('SPEC-023 I9: formato salvo', () => {
   it('ida e volta em JSON; recusa o que é inválido', () => {
     const run = shopAt({ spent: { brasa: 5 } });
     expect(RunStateSchema.parse(JSON.parse(JSON.stringify(run)))).toEqual(run);
+    // Antes da SPEC-027 a run salva só tinha três técnicas: continua valendo.
+    const { invert, rotate, swap } = run.loadout.techniques;
+    expect(RunStateSchema.parse({ ...run, loadout: { ...run.loadout, techniques: { invert, rotate, swap } } })).toEqual(run);
     for (const bad of [null, {}, { ...run, version: 5 }, { ...run, gold: -1 }, { ...run, map: [] }, { ...run, ink: 7 }, { ...run, sheets: {} }, { ...run, notebook: 'novo' }]) expect(RunStateSchema.safeParse(bad).success).toBe(false);
   });
   it('lugar que não existe no mapa é percebido', () => {

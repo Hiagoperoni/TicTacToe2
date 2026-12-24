@@ -170,6 +170,8 @@ const relicId = z.enum(RELIC_IDS);
 const techniqueId = z.enum(TECHNIQUE_IDS);
 const technique = z.object({ uses: count.max(2), sharp: z.boolean() });
 
+const later = technique.default({ uses: 0, sharp: false });
+
 const card = z.discriminatedUnion('kind', [
   z.object({ kind: z.literal('relic'), id: relicId }),
   z.object({ kind: z.literal('technique'), id: techniqueId }),
@@ -204,7 +206,8 @@ export const RunStateSchema: z.ZodType<RunState> = z.object({
       .array(z.object({ id: relicId, level: z.union([z.literal(1), z.literal(2), z.literal(3)]), finish: z.enum(FINISH_IDS).optional() }))
       .max(RELIC_IDS.length)
       .refine((rs) => new Set(rs.map((r) => r.id)).size === rs.length),
-    techniques: z.object({ invert: technique, rotate: technique, swap: technique }),
+    // Runs salvas antes da SPEC-027 só têm as três primeiras.
+    techniques: z.object({ invert: technique, rotate: technique, swap: technique, shuffle: later, gravity: later, carousel: later, tear: later, detour: later }),
   }),
   supplies: z.array(z.enum(SUPPLY_IDS)),
   spent: z.partialRecord(relicId, count),

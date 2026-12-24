@@ -15,6 +15,8 @@ export interface Picking {
 
 /** Uso completo, ou `null` enquanto faltar alvo. */
 export function techniqueUse({ id, boards }: Picking): TechniqueUse | null {
+  // O Carrossel gira o tabuleiro inteiro: não há o que mirar.
+  if (id === 'carousel') return { id };
   const [a, b] = boards;
   if (a === undefined) return null;
   if (id !== 'swap') return { id, board: a };
@@ -81,10 +83,11 @@ export interface TechniquePickerProps {
 
 export function TechniquePicker({ picking, legal, onPick, onConfirm, onCancel }: TechniquePickerProps) {
   const t = useT();
-  const text = legal === null ? t(`technique.${picking.id}.pick`) : legal ? t('technique.preview') : t('technique.illegal');
+  // Rasgo e Atalho têm alvos próprios: o pedido já diz quais servem.
+  const text = legal === null || (!legal && (picking.id === 'tear' || picking.id === 'detour')) ? t(`technique.${picking.id}.pick`) : legal ? t('technique.preview') : t('technique.illegal');
   return (
     <div className="picker" data-testid="picker">
-      <div className="picker__map" dir="ltr" role="group" aria-label={t(`technique.${picking.id}.pick`)}>
+      {picking.id === 'carousel' ? null : <div className="picker__map" dir="ltr" role="group" aria-label={t(`technique.${picking.id}.pick`)}>
         {Array.from({ length: 9 }, (_, board) => (
           <button
             key={board}
@@ -96,7 +99,7 @@ export function TechniquePicker({ picking, legal, onPick, onConfirm, onCancel }:
             onClick={() => onPick(board)}
           />
         ))}
-      </div>
+      </div>}
       <div className="picker__side">
         <p role="status">
           <strong>{t(`technique.${picking.id}.name`)}:</strong> {text}
@@ -105,7 +108,7 @@ export function TechniquePicker({ picking, legal, onPick, onConfirm, onCancel }:
           <button type="button" className="secondary-btn" data-testid="pick-cancel" onClick={onCancel}>
             {t('common.cancel')}
           </button>
-          <button type="button" className="primary-btn" data-testid="pick-confirm" disabled={legal !== true} onClick={onConfirm}>
+          <button type="button" className="primary-btn" data-testid="pick-confirm" autoFocus={picking.id === 'carousel'} disabled={legal !== true} onClick={onConfirm}>
             {t('technique.confirm')}
           </button>
         </div>

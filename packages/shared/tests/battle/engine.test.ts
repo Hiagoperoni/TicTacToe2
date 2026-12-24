@@ -197,7 +197,7 @@ describe('SPEC-015 I2 e I8: golpe por inimigo e técnica afiada', () => {
     const b = at('rotate', mask(0, 1));
     expect(engine.strikePlan(b)).toEqual({ id: 'rotate', board: 3 });
     const after = engine.bossMove(b, { board: 7, cell: 5 });
-    expect([after.events, after.game.x[3]]).toEqual([[{ type: 'strike', kind: 'rotate', use: { id: 'rotate', board: 3 } }], mask(2, 5)]);
+    expect([after.events, after.game.x[3]]).toEqual([[{ type: 'strike', kind: 'rotate', use: { id: 'rotate', board: 3 } }], mask(1, 2)]);
     expect(engine.bossMove(at('rotate', mask(4)), { board: 7, cell: 5 }).events).toEqual([{ type: 'strike', kind: 'rotate', use: null }]);
   });
   it('afiada vale só no turno do uso', () => {

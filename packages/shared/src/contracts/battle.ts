@@ -14,7 +14,11 @@ export type RelicId = (typeof RELIC_IDS)[number];
 export const FINISH_IDS = ['verniz', 'purpurina', 'folhadeouro', 'vegetal'] as const;
 export type FinishId = (typeof FINISH_IDS)[number];
 
-export const TECHNIQUE_IDS = ['invert', 'rotate', 'swap'] as const;
+/**
+ * No quadrante: `rotate` anda uma casa em volta do centro, `shuffle` espalha, `gravity` derruba.
+ * No tabuleiro: `carousel` anda os quadrantes, `tear` reabre um fechado, `detour` troca o seu destino (SPEC-027 §2.1).
+ */
+export const TECHNIQUE_IDS = ['invert', 'rotate', 'swap', 'shuffle', 'gravity', 'carousel', 'tear', 'detour'] as const;
 export type TechniqueId = (typeof TECHNIQUE_IDS)[number];
 
 /** Folhas de exercício: valem a run inteira, sem ocupar espaço (SPEC-023 §2.6). */
@@ -46,12 +50,14 @@ export interface BattleLoadout {
 
 /**
  * `rush`: joga duas vezes; `echo`: repete a última técnica do jogador (SPEC-017 §2.3).
+ * `rotate`: o giro que mais atrapalha, de um quadrante ou do tabuleiro; `shuffle`: espalha as peças (SPEC-027 §2.2).
  * `nibble`: come uma peça; `redirect`: troca o destino; `erase`: apaga um quadrante (SPEC-019 §2.2).
  */
-export type StrikeKind = 'none' | 'rotate' | 'invert' | 'rush' | 'echo' | 'nibble' | 'redirect' | 'erase';
+export type StrikeKind = 'none' | 'rotate' | 'shuffle' | 'invert' | 'rush' | 'echo' | 'nibble' | 'redirect' | 'erase';
 
 export type TechniqueUse =
-  | { readonly id: 'invert' | 'rotate'; readonly board: number }
+  | { readonly id: 'invert' | 'rotate' | 'shuffle' | 'gravity' | 'tear' | 'detour'; readonly board: number }
+  | { readonly id: 'carousel' }
   | { readonly id: 'swap'; readonly a: number; readonly b: number };
 
 /** O que o golpe do chefe fará. */
@@ -171,6 +177,8 @@ export interface BattleState {
   readonly techniquesSpent: number;
   /** Dano que a Fita Adesiva ainda segura. */
   readonly shield: number;
+  /** A técnica deste turno já fechou um quadrante: a corrente não cai no lance seguinte. */
+  readonly techniqueClosed: boolean;
   /** A técnica deste turno era afiada. */
   readonly sharpened: boolean;
   readonly strikeIn: number;

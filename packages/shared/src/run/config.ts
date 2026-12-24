@@ -17,8 +17,8 @@ const phase = (strike: StrikeKind, strikeEvery: number, difficulty: Difficulty):
 const thrice = (p: BattlePhase): readonly BattlePhase[] => [p, p, p];
 
 export const ENEMIES: Readonly<Record<EnemyId, EnemyConfig>> = {
-  aprendiz: { life: 120, phases: thrice(phase('none', 0, 'iniciante')) },
-  moinho: { life: 360, phases: thrice(phase('rotate', 4, 'casual')) },
+  aprendiz: { life: 120, phases: thrice(phase('shuffle', 4, 'iniciante')) },
+  moinho: { life: 290, phases: thrice(phase('rotate', 4, 'casual')) },
   agiota: { life: 420, phases: thrice(phase('none', 0, 'casual')), greed: { steal: 3, brokeDamage: 1 }, interestFactor: 2 },
   apressado: { life: 280, phases: [phase('rush', 4, 'competitivo'), phase('rush', 3, 'competitivo'), phase('rush', 3, 'competitivo')] },
   espelho: { life: 1030, phases: [phase('echo', 4, 'casual'), phase('echo', 3, 'competitivo'), phase('echo', 3, 'competitivo')] },
@@ -55,6 +55,8 @@ export const RUN_CONFIG = {
   shopSize: 5,
   stallMax: 4,
   maxTechniqueUses: 2,
+  /** Técnicas diferentes que se pode ter. */
+  techniqueSlots: 3,
   price: { technique: 5, upgrade: { 2: 4, 3: 6 }, sharpen: 5, heal: 4 },
   /** Chance relativa de cada tipo de carta dentro da banca. */
   weight: { relic: 4, technique: 2, upgrade: 3, sharpen: 2, finish: 2, supply: 2, heal: 1, sheet: 1 },

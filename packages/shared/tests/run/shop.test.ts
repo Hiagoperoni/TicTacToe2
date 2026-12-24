@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import type { BattleLoadout, RunState, ShopCard } from '@ttt/shared/contracts';
-import { NO_SHEETS, simpleLoadout } from '@ttt/shared/battle';
+import { NO_SHEETS, simpleLoadout, techniquesWith } from '@ttt/shared/battle';
 import { runEngine as engine } from '@ttt/shared/run';
 import { atBoss, placed, shopAt } from './helpers';
 
@@ -31,7 +31,7 @@ describe('SPEC-023 I5: sorteio', () => {
   it('nunca oferece carta sem efeito nem repetida, e a banca Reforço garante melhoria', () => {
     const loadout: BattleLoadout = {
       relics: [{ id: 'esquadro', level: 3 }, { id: 'brasa', level: 2 }],
-      techniques: { invert: { uses: 2, sharp: true }, rotate: { uses: 1, sharp: false }, swap: { uses: 0, sharp: false } },
+      techniques: { ...techniquesWith(0), invert: { uses: 2, sharp: true }, rotate: { uses: 1, sharp: false }, swap: { uses: 0, sharp: false } },
     };
     const sheets = { ...NO_SHEETS, straight: 3, velhaMax: 3, chainStart: 1 } as const;
     const useless = new Set(['relic:esquadro', 'relic:brasa', 'technique:invert', 'sharpen:invert', 'sharpen:swap', 'upgrade:esquadro', 'sheet:straight', 'sheet:velhaMax', 'sheet:chainStart', 'heal:']);
@@ -97,6 +97,17 @@ describe('SPEC-015 I5: compra e venda', () => {
     let run = engine.buy(offer(shopAt(), { kind: 'technique', id: 'swap' }, 4), 0);
     run = engine.buy(offer(run, { kind: 'sharpen', id: 'swap' }, 5), 0);
     expect(run.loadout.techniques.swap).toEqual({ uses: 1, sharp: true });
+  });
+
+  it('cabem três técnicas diferentes; mais usos de uma que já se tem, sempre (SPEC-027)', () => {
+    const one = { uses: 1, sharp: false };
+    const full = { loadout: { relics: [], techniques: { ...techniquesWith(0), invert: one, swap: one, tear: one } } };
+    const check = (id: 'tear' | 'gravity') => engine.canBuy(offer(shopAt(full), { kind: 'technique', id }, 5), 0);
+    expect([check('tear'), check('gravity')]).toEqual(['ok', 'slots']);
+    for (let seed = 1; seed <= 60; seed++) {
+      const ids = shopAt(full, undefined, seed).offers.flatMap(({ card }) => (card.kind === 'technique' ? [card.id] : []));
+      expect(['invert', 'swap', 'tear']).toEqual(expect.arrayContaining(ids));
+    }
   });
 
   it('trocar cartas encarece na mesma loja e recomeça na próxima', () => {

@@ -42,6 +42,7 @@ packages/shared/      Domínio + Application — ZERO dependências externas
   tests/              espelho de src/: domain/ e ai/
   scripts/            benchmark e simuladores de equilíbrio (simulate-map, -items, -notebooks, -combo)
 packages/frontend/    Presentation — roda no navegador
+  src/battle/fx/      cenas da luta: objetos dos chefes, poeira e derrota (SPEC-027)
   src/worker/         Web Worker: estado → jogada (já existe)
   src/locales/        um JSON por língua; `pt-BR.json` é a fonte (SPEC-016)
   src/i18n/           escolha, formato e troca de língua
@@ -140,6 +141,7 @@ tsconfig.json         paths @ttt/shared/* · include de packages/*
 - [x] **Passo 20 — SPEC-024 controle de combo na loja** — falta o dono jogar 3 campanhas (§7)
 - [x] **Passo 21 — SPEC-025 skins refeitas em pixel art, escolhas com tinta e Ajustes na História** — falta o dono jogar com cada skin (§5)
 - [x] **Passo 22 — SPEC-026 tutorial da História, uma lição por vez** — falta o dono jogar do começo (§5)
+- [x] **Passo 23 — SPEC-027 poderes que mudam o jogo e cenas da luta** — falta o dono jogar (§5)
 - [ ] Depois do jogo pronto: 3 DLCs (a 1ª, Elementos) e modo impossível contra IA — só anotado em `docs/specs/base/09-ideias-para-depois.md`
 - [ ] Pie Rule, relógio Fischer e variantes (bases 01/03/05)
 - [ ] Economia F2P e pagamentos (bases 04, 06) — após multiplayer
