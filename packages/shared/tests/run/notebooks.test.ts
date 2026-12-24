@@ -34,8 +34,8 @@ describe('SPEC-018 I1 e SPEC-021 I2: cadernos', () => {
     expect([once.gold, engine.rerollPrice(once), engine.leaveShop(once).rerolls]).toEqual([5, 1, 0]);
   });
 
-  it('Receitas: 1 uso de cada técnica, materiais a 1, a loja não vende técnicas e inimigos com 60% a mais de vida', () => {
-    expect(start('receitas').loadout).toEqual(simpleLoadout([], 1));
+  it('Receitas: 1 uso de três técnicas, materiais a 1, a loja não vende técnicas e inimigos com 60% a mais de vida', () => {
+    expect(Object.entries(start('receitas').loadout.techniques).filter(([, t]) => t.uses === 1).map(([id]) => id)).toEqual(['invert', 'rotate', 'swap']);
     expect(config('receitas')).toEqual({ ...VELHO, bossLife: 192 });
     const kinds = shops('receitas', { loadout: simpleLoadout(['brasa'], 1) }).flatMap((s) => s.offers.map((o) => o.card.kind));
     expect(new Set(kinds)).toEqual(new Set(['relic', 'upgrade', 'finish', 'supply', 'sheet', 'heal']));

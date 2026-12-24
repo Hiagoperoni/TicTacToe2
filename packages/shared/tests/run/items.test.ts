@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { ENEMY_IDS, FINISH_IDS, RELIC_IDS, RunStateSchema, SHEET_IDS, SUPPLY_IDS, type FinishId, type OwnedRelic, type RunState, type ShopCard, type SupplyId } from '@ttt/shared/contracts';
-import { battleEngine } from '@ttt/shared/battle';
+import { battleEngine, techniquesWith } from '@ttt/shared/battle';
 import { FINISH_PRICE, RELIC_PRICE, SHEET_PRICE, SUPPLY_PRICE, runEngine as engine } from '@ttt/shared/run';
 import { fightAt, mask } from '../battle/helpers';
 import { atBoss, ended, placed, shopAt } from './helpers';
@@ -69,7 +69,7 @@ describe('SPEC-020 I5 · SPEC-023 I5: nenhuma carta inútil', () => {
     for (let seed = 1; seed <= 600; seed++) {
       const first = seed % spots.length === 0;
       const relics: readonly OwnedRelic[] = first ? [] : [{ id: RELIC_IDS[seed % RELIC_IDS.length]!, level: 1 }];
-      const patch: Partial<RunState> = { supplies: ['cafe'], life: seed % 3 === 0 ? 4 : 2, loadout: { relics, techniques: { invert: { uses: 1, sharp: false }, rotate: { uses: 0, sharp: false }, swap: { uses: 2, sharp: true } } } };
+      const patch: Partial<RunState> = { supplies: ['cafe'], life: seed % 3 === 0 ? 4 : 2, loadout: { relics, techniques: { ...techniquesWith(0), invert: { uses: 1, sharp: false }, rotate: { uses: 0, sharp: false }, swap: { uses: 2, sharp: true } } } };
       const run = engine.reroll(shopAt(patch, spots[seed % spots.length], seed, { relicPool: RELIC_IDS, enemyPool: ENEMY_IDS }));
       expect(new Set(run.stalls).size).toBe(2);
       expect(new Set(run.offers.map((o) => o.stall))).toEqual(new Set(run.stalls));

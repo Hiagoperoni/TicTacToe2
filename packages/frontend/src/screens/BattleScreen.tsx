@@ -18,12 +18,12 @@ import {
   type MobileInputMode,
   type SupplyId,
 } from '@ttt/shared/contracts';
-import { animateTechnique } from '../battle/animate';
 import { BattleDialog, bossNews } from '../battle/BattleDialog';
 import { BattleHelp } from '../battle/BattleHelp';
 import { BossBar, PlayerBar } from '../battle/BattleHud';
 import { FoeActor } from '../battle/FoeActor';
 import { PieceBadge } from '../battle/PieceBadge';
+import { BattleFx } from '../battle/fx/BattleFx';
 import { HitCallout } from '../battle/HitCallout';
 import { ScoreBreakdown } from '../battle/ScoreBreakdown';
 import { hitsIn } from '../battle/sequence';
@@ -45,6 +45,7 @@ import { useT } from '../i18n/use-i18n';
 import { AtticScene } from '../pixel/AtticScene';
 import { Sheet } from '../pixel/Sheet';
 import { battleColors } from '../skins/campaign-colors';
+import { motionReduced } from '../platform/motion';
 import { useSkin } from '../skins/skin-context';
 import { Line } from '../story/Line';
 import { Board } from '../ui/board';
@@ -86,9 +87,8 @@ export function BattleScreen({ enemy, rank = 'boss', ink = 1, stageName, loadout
   const t = useT();
   const skin = useSkin();
   const session = useBattle({ loadout, config, purse: gold, seed, ai, engine, pace });
-  const { battle, myTurn, mine, boss, step, frame, foe } = session;
+  const { battle, myTurn, mine, boss, step, frame, foe, playing, scene, phase } = session;
   const colors = battleColors(skin, ink, enemy, rank);
-  const playing = frame !== null;
   const stage = useRef<HTMLDivElement>(null);
   const screen = useScreenFocus<HTMLElement>();
   const [help, setHelp] = useState(false);
@@ -111,11 +111,16 @@ export function BattleScreen({ enemy, rank = 'boss', ink = 1, stageName, loadout
   useEffect(() => {
     if (step === 0 || playing) return;
     const has = (type: string) => battle.events.some((e) => e.type === type);
-    if (battle.status !== 'fighting') onFeedback?.(battle.status);
+    // Quando há cena, o poder e a vitória já soaram na hora do impacto.
+    const heard = pace !== 0 && !motionReduced();
+    if (battle.status !== 'fighting') {
+      if (!heard || battle.status === 'lost') onFeedback?.(battle.status);
+    }
     else if (has('playerHit')) onFeedback?.('hurt');
     else if (has('bossHit')) {
       if (pace === 0) onFeedback?.('hit'); // senão, o som já tocou quando o dano chegou
     }
+    else if (heard && (battle.events.some((e) => e.type === 'strike' && (e.use !== null || e.kind === 'rush')) || has('techniqueUsed'))) return;
     else if (has('strike')) onFeedback?.('strike');
     else if (has('techniqueUsed')) onFeedback?.('technique');
     else if (step === session.mineStep || pace === 0) onFeedback?.('move'); // senão, o som já tocou quando a peça caiu
@@ -127,23 +132,25 @@ export function BattleScreen({ enemy, rank = 'boss', ink = 1, stageName, loadout
   }, [foe]);
 
   useEffect(() => {
-    for (const e of battle.events) {
-      if (e.type === 'techniqueUsed') animateTechnique(stage.current, e.use);
-      else if (e.type === 'strike' && e.use !== null) animateTechnique(stage.current, e.use);
-    }
-  }, [battle]);
+    if (scene === null || motionReduced()) return;
+    if (scene.id === 'defeat') {
+      if (phase === 'act') onFeedback?.('won');
+    } else if (phase === 'banner') onFeedback?.('technique');
+    else if (phase === (scene.use === null ? 'cast' : 'act')) onFeedback?.(scene.by === 'foe' ? 'strike' : 'move');
+  }, [scene, phase]);
 
   const use = picking === null ? null : techniqueUse(picking);
   const preview = use === null ? null : engine.previewTechnique(battle, use);
   const plan = engine.strikePlan(battle);
-  const targets = picking === null && session.closing === null ? targetsOf(plan) : [];
+  const targets = picking === null && !playing && session.closing === null ? targetsOf(plan) : [];
   useBattleAnnouncements(session, name, plan);
   // O botão usado para mirar some com o painel: o foco volta ao tabuleiro.
   useEffect(() => {
     if (picking === null && focusLost() && stage.current !== null) focusPlay(stage.current);
   }, [picking === null]);
   const hits = playing ? [] : hitsIn(mine);
-  const news = bossNews(t, boss, name);
+  // A frase vem depois da cena: antes dela, contaria o golpe que ainda não caiu.
+  const news = scene === null ? bossNews(t, boss, name) : [];
   const used = battle.events.find((e) => e.type === 'techniqueUsed');
   const moment = { battle, mine, boss, scoring: playing };
   const lost = boss.reduce((n, e) => n + (e.type === 'playerHit' ? e.amount : 0), 0);
@@ -153,6 +160,8 @@ export function BattleScreen({ enemy, rank = 'boss', ink = 1, stageName, loadout
   /** A Borracha fere também no lance do chefe, que não passa pela sequência do golpe. */
   const erased = hitsIn(boss);
   const big = frame !== null && frame.hit.damage >= battle.config.bossLife * BIG_HIT;
+  /** Durante o preparo do poder, a tela ainda mostra a posição de antes. */
+  const shown = scene !== null && phase !== 'act' ? scene.before : (session.closing ?? preview ?? (foe?.landed === true ? foe.game : battle.game));
   /** O que a cena está vivendo: move a luz e os retratos. */
   const mood = frame?.landed === true && big ? 'big' : playing ? undefined : lost > 0 ? 'hurt' : boss.some((e) => e.type === 'strike') ? 'strike' : undefined;
   /** Tabuleiro à mostra: o encerrado fica até o jogador continuar. */
@@ -191,7 +200,7 @@ export function BattleScreen({ enemy, rank = 'boss', ink = 1, stageName, loadout
 
       <div
         ref={stage}
-        className={`board-stage battle__board${news.length > 0 ? ' board-stage--shake' : ''}`}
+        className={`board-stage battle__board${!playing && news.length > 0 ? ' board-stage--shake' : ''}`}
         data-testid="battle-board"
         data-notebook={skin === 'classic' ? 'true' : undefined}
         data-strike={targets[0]}
@@ -199,6 +208,7 @@ export function BattleScreen({ enemy, rank = 'boss', ink = 1, stageName, loadout
         data-strike-kind={targets.length > 0 ? plan?.id : undefined}
         data-velha={velha === undefined ? undefined : 'true'}
         data-soon={battle.strikeIn === 1 ? 'true' : undefined}
+        data-scene={scene?.id}
         data-aiming={picking === null ? undefined : 'true'}
         data-pick-a={picking?.boards[0]}
         data-pick-b={picking?.boards[1]}
@@ -209,7 +219,7 @@ export function BattleScreen({ enemy, rank = 'boss', ink = 1, stageName, loadout
         <Sheet lightKey={shownBoard}>
           <Board
             key={shownBoard}
-            state={session.closing ?? preview ?? (foe?.landed === true ? foe.game : battle.game)}
+            state={shown}
             inputMode={picking === null ? inputMode : 'direct'}
             disabled={!myTurn}
             lastMove={picking !== null ? null : foe?.landed === true ? foe.move : session.lastMove}
@@ -236,6 +246,7 @@ export function BattleScreen({ enemy, rank = 'boss', ink = 1, stageName, loadout
 
       <PlayerBar key={lost > 0 ? step : 0} battle={battle} supplies={supplies} pose={heroPose(moment)} frame={frame} lost={lost} stolen={stolen} piece={<PieceBadge mark="X" name={t('common.you')} colors={colors} turn={myTurn} />} />
       <FoeActor foe={foe} enemy={enemy} boss={rank === 'boss'} sprite={FOE_SPRITES[rank][enemy]} pace={pace ?? 1} />
+      <BattleFx session={session} stage={stage} game={shown} boardKey={shownBoard} enemy={enemy} rank={rank} sprite={FOE_SPRITES[rank][enemy]} pace={pace ?? 1} quiet={picking !== null} />
       {frame !== null ? <HitCallout frame={frame} big={big} /> : null}
 
       <div className="battle__panel" data-testid="battle-panel">

@@ -2,11 +2,12 @@
 
 import type { FinishId, RelicId, SheetId, SupplyId, TechniqueId } from '@ttt/shared/contracts';
 import { PixelSprite } from '../characters/PixelSprite';
-import { FINISH_ART, SUPPLY_ART, TECHNIQUE_ART } from './extras';
+import { FINISH_ART, SUPPLY_ART } from './extras';
 import type { ItemSprite } from './item';
 import { RELICS_1 } from './relics-1';
 import { RELICS_2 } from './relics-2';
 import { HEAL_ART, SHEET_ART } from './sheets';
+import { TECHNIQUE_ART } from './techniques';
 
 export type ItemId = RelicId | FinishId | SupplyId | TechniqueId | SheetId | 'heal';
 

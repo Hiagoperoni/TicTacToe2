@@ -16,7 +16,8 @@ export function bossNews(t: Translate, events: readonly BattleEvent[], enemy: st
       if (e.kind === 'rush') return [t('battle.struck.rush', { enemy })];
       if (e.use === null) return [t('battle.missed', { enemy })];
       if (e.use.id === 'swap') return [t('battle.struck.swap', { enemy, a: quadrantName(t, e.use.a), b: quadrantName(t, e.use.b) })];
-      return [t(`battle.struck.${e.use.id}`, { enemy, quadrant: quadrantName(t, e.use.board) })];
+      if (e.use.id === 'tear' || e.use.id === 'detour') return []; // só o jogador usa
+      return [t(`battle.struck.${e.use.id}`, { enemy, quadrant: 'board' in e.use ? quadrantName(t, e.use.board) : '' })];
     }
     if (e.type === 'goldStolen') return [t('battle.stolen', { enemy, n: e.amount })];
     if (e.type === 'playerHit') return [t(`battle.hurt.${e.cause}`, { n: e.amount })];
@@ -25,7 +26,7 @@ export function bossNews(t: Translate, events: readonly BattleEvent[], enemy: st
 }
 
 /** Os golpes da SPEC-019 dividem uma frase: o nome do golpe já está no aviso do placar. */
-const fasterKey = (kind: Exclude<StrikeKind, 'none'>) => (kind === 'nibble' || kind === 'redirect' || kind === 'erase' ? 'interlude.faster.any' : (`interlude.faster.${kind}` as const));
+const fasterKey = (kind: Exclude<StrikeKind, 'none'>) => (kind === 'shuffle' || kind === 'nibble' || kind === 'redirect' || kind === 'erase' ? 'interlude.faster.any' : (`interlude.faster.${kind}` as const));
 
 export interface BattleDialogProps {
   readonly session: BattleSession;
@@ -39,7 +40,7 @@ export function BattleDialog({ session, enemy, result }: BattleDialogProps) {
   const { battle, interlude, stats } = session;
   const over = battle.status !== 'fighting';
   // A conta termina de tocar antes de qualquer pausa cobrir o tabuleiro.
-  if (session.frame !== null || (!over && !interlude)) return null;
+  if (session.playing || (!over && !interlude)) return null;
 
   // Os eventos do motor são os da ação que encerrou o tabuleiro ou a luta.
   const hits = hitsIn(battle.events);

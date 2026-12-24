@@ -10,7 +10,7 @@ import { mildCards } from './combo';
 import { FINISH_PRICE, RELIC_PRICE, RUN_CONFIG as C, SHEET_PRICE, SUPPLY_PRICE } from './config';
 import { placeKey } from './map';
 import { rulesOf } from './notebooks';
-import { canHeal, stallCards } from './stalls';
+import { canHeal, hasRoom, stallCards } from './stalls';
 import { takeCard } from './take-card';
 
 type Kind = ShopCard['kind'];
@@ -92,6 +92,7 @@ export function canBuy(run: RunState, index: number): BuyCheck {
     if (relic === undefined || relic.finish !== undefined) return 'gone';
   }
   if (card.kind === 'relic' && slotsUsed(relics) >= rulesOf(run).relicSlots) return 'slots';
+  if (card.kind === 'technique' && !hasRoom(run, card.id)) return 'slots';
   return run.gold < price ? 'gold' : 'ok';
 }
 

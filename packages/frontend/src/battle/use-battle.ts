@@ -3,11 +3,13 @@
  * precisa narrar. Sair desmonta o hook, e resposta atrasada da IA é ignorada.
  */
 
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { battleEngine } from '@ttt/shared/battle';
 import type { AiPort, BattleEngine, BattleConfig, BattleEvent, BattleLoadout, BattleState, TechniqueUse } from '@ttt/shared/contracts';
 import { applyMove, type GameState, type Move } from '@ttt/shared/domain';
-import { hitFrames, hitsIn, type HitFrame } from './sequence';
+import { motionReduced } from '../platform/motion';
+import { beatsOf, carried, nextPart, type Beat, type Scene, type ScenePhase } from './scene';
+import { hitsIn, type HitFrame } from './sequence';
 
 /** Faixa de ids própria: a porta da IA é a mesma da partida local. */
 const REQUEST_BASE = 1_000_000;
@@ -43,6 +45,8 @@ interface View {
   /** Conta as ações: serve de chave para reiniciar animações. */
   readonly step: number;
   readonly interlude: boolean;
+  /** Poder, conta do golpe e derrota desta ação, na ordem em que tocam. */
+  readonly beats: readonly Beat[];
   /** `step` da última ação do jogador: identifica a sequência do golpe. */
   readonly mineStep: number;
   /** Vida do chefe antes da última ação do jogador. */
@@ -68,6 +72,11 @@ export interface BattleSession extends View {
   readonly aiError: boolean;
   /** O jogador pode agir agora. */
   readonly myTurn: boolean;
+  /** O roteiro da última ação ainda está tocando. */
+  readonly playing: boolean;
+  /** Poder em cena; `null` = nenhum. */
+  readonly scene: Scene | null;
+  readonly phase: ScenePhase | null;
   /** Quadro atual da sequência do golpe; `null` = nada tocando. */
   readonly frame: HitFrame | null;
   /** Vida do chefe a exibir: só cai quando o dano chega. */
@@ -81,12 +90,15 @@ export interface BattleSession extends View {
   readonly retryAi: () => void;
 }
 
-function advance(view: View, battle: BattleState, side: 'mine' | 'boss', lastMove: Move | null, closed: GameState | null): View {
+/** `before`: tabuleiro depois da peça e antes do poder; `closed`: o encerrado, se a ação virar o tabuleiro. */
+function advance(view: View, battle: BattleState, side: 'mine' | 'boss', lastMove: Move | null, before: GameState, closed: GameState | null, pace: number): View {
   const hits = hitsIn(battle.events).map((h) => h.damage);
   const nextBoard = battle.events.some((e) => e.type === 'nextBoard');
+  const strike = battle.events.find((e) => e.type === 'strike');
   return {
     battle,
-    lastMove,
+    lastMove: carried(lastMove, strike?.use ?? null, before),
+    beats: pace === 0 ? [] : beatsOf(battle, side, before, motionReduced()),
     mine: side === 'mine' ? battle.events : view.mine,
     boss: side === 'boss' ? battle.events : [],
     step: view.step + 1,
@@ -108,6 +120,7 @@ export function useBattle({ loadout, config, purse, seed, ai, engine = battleEng
     lastMove: null,
     mine: [],
     boss: [],
+    beats: [],
     step: 0,
     interlude: false,
     mineStep: 0,
@@ -123,18 +136,20 @@ export function useBattle({ loadout, config, purse, seed, ai, engine = battleEng
   const { battle } = view;
   const bossTurn = battle.status === 'fighting' && battle.game.player === 2;
 
-  // Sequência do golpe: `mine` não muda enquanto o chefe joga, então ela toca uma vez só.
-  const frames = useMemo(() => (pace === 0 ? [] : hitFrames(view.mine)), [view.mine, pace]);
+  const { beats, step } = view;
   const [cursor, setCursor] = useState({ step: 0, at: 0 });
-  const at = cursor.step === view.mineStep ? cursor.at : 0;
-  const frame = frames[at] ?? null;
-  const playing = frame !== null;
+  const at = cursor.step === step ? cursor.at : 0;
+  const beat = beats[at] ?? null;
+  const playing = beat !== null;
+  /** O dano da ação do jogador só aparece quando a conta chega nele. */
+  const pending = playing && step === view.mineStep && !beats.slice(0, at).some((b) => b.frame !== null);
+  const frame = beat?.frame ?? null;
 
   useEffect(() => {
-    if (frame === null) return;
-    const timer = setTimeout(() => setCursor({ step: view.mineStep, at: at + 1 }), frame.ms * pace);
+    if (beat === null) return;
+    const timer = setTimeout(() => setCursor({ step, at: at + 1 }), beat.ms * pace);
     return () => clearTimeout(timer);
-  }, [frame, at, view.mineStep, pace]);
+  }, [beat, at, step, pace]);
 
   useEffect(() => {
     if (!bossTurn || aiError || playing) return;
@@ -175,7 +190,7 @@ export function useBattle({ loadout, config, purse, seed, ai, engine = battleEng
           if (!alive) return;
           setFoe(null);
         }
-        setView((v) => advance(v, next, 'boss', move, game));
+        setView((v) => advance(v, next, 'boss', move, game, game, pace));
       } catch {
         if (alive) setAiError(true);
       }
@@ -193,25 +208,30 @@ export function useBattle({ loadout, config, purse, seed, ai, engine = battleEng
 
   const play = useCallback(
     (move: Move) => {
-      if (myTurn) setView((v) => (v.battle === battle ? advance(v, engine.playMove(battle, move), 'mine', move, applyMove(battle.game, move)) : v));
+      if (!myTurn) return;
+      const game = applyMove(battle.game, move);
+      setView((v) => (v.battle === battle ? advance(v, engine.playMove(battle, move), 'mine', move, game, game, pace) : v));
     },
-    [battle, engine, myTurn],
+    [battle, engine, myTurn, pace],
   );
   const technique = useCallback(
     (use: TechniqueUse) => {
-      if (myTurn && engine.canUse(battle, use)) setView((v) => (v.battle === battle ? advance(v, engine.useTechnique(battle, use), 'mine', null, engine.previewTechnique(battle, use)) : v));
+      if (myTurn && engine.canUse(battle, use)) setView((v) => (v.battle === battle ? advance(v, engine.useTechnique(battle, use), 'mine', null, battle.game, engine.previewTechnique(battle, use), pace) : v));
     },
-    [battle, engine, myTurn],
+    [battle, engine, myTurn, pace],
   );
 
   return {
     ...view,
     aiError,
     myTurn,
+    playing,
+    scene: beat?.scene ?? null,
+    phase: beat?.phase ?? null,
     frame,
-    shownBossLife: frame === null ? battle.bossLife : Math.max(0, view.lifeBefore - frame.dealt),
+    shownBossLife: frame !== null ? Math.max(0, view.lifeBefore - frame.dealt) : pending && step > 0 ? view.lifeBefore : battle.bossLife,
     foe,
-    skip: () => (playing ? setCursor({ step: view.mineStep, at: frames.length }) : hurry.current?.()),
+    skip: () => (playing ? setCursor({ step, at: nextPart(beats, at) }) : hurry.current?.()),
     play,
     technique,
     resume: useCallback(() => setView((v) => ({ ...v, interlude: false, closing: null, lastMove: null })), []),
