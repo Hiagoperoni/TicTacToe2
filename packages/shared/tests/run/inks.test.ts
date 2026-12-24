@@ -38,7 +38,7 @@ describe('SPEC-021 I1: a tinta N aplica o peso e o prêmio de 1 a N', () => {
     expect(rows).toEqual([[8, 5, 3, 0], [9, 5, 3, 3], [9, 6, 3, 6], [9, 6, 4, 10]]);
   });
   it('quem não tem golpe continua sem', () => {
-    expect(engine.battleConfig(atBoss(engine.start(1, { ink: 4 }), 0)).phases[0]).toEqual({ strike: 'none', strikeEvery: 0, difficulty: 'casual' });
+    expect(engine.battleConfig(engine.choose(engine.start(1, { ink: 4 }), 0)).phases[0]).toMatchObject({ strike: 'none', strikeEvery: 0 });
   });
   it('soma com o caderno: Capa Dura em Vermelha tem 4 vidas', () => {
     expect(engine.rules({ notebook: 'capadura', ink: 3, relicPool: [], notebookPool: [], enemyPool: [] }).playerLife).toBe(4);

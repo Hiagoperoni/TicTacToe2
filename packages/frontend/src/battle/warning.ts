@@ -10,8 +10,8 @@ export interface Warning {
   readonly where: string;
 }
 
-/** Quadrantes que o golpe vai mexer. */
-export const targetsOf = (plan: StrikePlan | null): readonly number[] => (plan === null ? [] : plan.id === 'swap' ? [plan.a, plan.b] : [plan.board]);
+/** Quadrantes que o golpe vai mexer; o giro do tabuleiro mexe em todos, e a frase diz. */
+export const targetsOf = (plan: StrikePlan | null): readonly number[] => (plan === null ? [] : plan.id === 'swap' ? [plan.a, plan.b] : 'board' in plan ? [plan.board] : []);
 
 export function strikeWarning(t: Translate, battle: BattleState, plan: StrikePlan | null): Warning {
   const { strike } = battle.config.phases[battle.boardNumber - 1]!;
@@ -23,7 +23,7 @@ export function strikeWarning(t: Translate, battle: BattleState, plan: StrikePla
   const what = t(`battle.strike.${strike}`, { n: battle.strikeIn });
   if (strike === 'rush') return { what, where: '' };
   const [a, b] = targetsOf(plan).map((board) => quadrantName(t, board));
-  const target = a === undefined ? t('battle.noTarget') : b === undefined ? t('battle.target', { quadrant: a }) : t('battle.targets', { a, b });
+  const target = plan?.id === 'carousel' ? t('battle.targetAll') : a === undefined ? t('battle.noTarget') : b === undefined ? t('battle.target', { quadrant: a }) : t('battle.targets', { a, b });
   if (strike !== 'echo') return { what, where: target };
   return { what, where: `${t(`technique.${battle.lastTechnique ?? 'invert'}.name`)} · ${target}` };
 }

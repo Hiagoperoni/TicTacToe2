@@ -5,7 +5,7 @@
 
 import type { BattleState, StrikeKind, StrikePlan, TechniqueUse } from '../contracts/battle';
 import { BOARD_COUNT, CELL_BITS, WIN_LINES, bitCount, isBoardResolved, stateFromBoards, type GameState } from '../domain';
-import { applyTechnique } from './techniques';
+import { applyTechnique, boardOrigins } from './techniques';
 
 /** Quadrante aberto com mais peças do jogador (empate: menor índice), ou `null`. */
 export function mirrorTarget(game: GameState): number | null {
@@ -78,6 +78,28 @@ function nibble(game: GameState): StrikePlan | null {
 /** O Carteiro: o quadrante aberto com menos peças do jogador. */
 export const emptiest = (game: GameState): number | null => top(openBoards(game), (board) => -bitCount(game.x[board]!));
 
+type Spin = 'rotate' | 'shuffle' | 'gravity';
+
+/** Quadrante em que mexer nas peças mais estraga as trincas do jogador. Nunca completa trinca para ninguém. */
+function worstSpin(game: GameState, id: Spin): TechniqueUse | null {
+  const uses = openBoards(game)
+    .filter((board) => game.x[board] !== 0)
+    .flatMap((board) => {
+      const after = applyTechnique(game, { id, board });
+      if (after === null || after.macroX !== game.macroX || after.macroO !== game.macroO) return [];
+      return [{ board, loss: weight(hopes(game, board)) - weight(hopes(after, board)) }];
+    });
+  const at = top(uses.map((_, i) => i), (i) => uses[i]!.loss);
+  return at === null ? null : { id, board: uses[at]!.board };
+}
+
+/** Girar o tabuleiro só compensa quando desfaz linha de dois do jogador, sem completar nenhuma. */
+function wheel(game: GameState): TechniqueUse | null {
+  const after = applyTechnique(game, { id: 'carousel' });
+  if (after === null || after.status !== 'in_progress') return null;
+  return threats(after, after.macroX) < threats(game, game.macroX) ? { id: 'carousel' } : null;
+}
+
 export type StrikeContext = Pick<BattleState, 'game' | 'lastTechnique' | 'closed' | 'envelope'>;
 
 export function planStrike({ game, lastTechnique, closed, envelope }: StrikeContext, kind: StrikeKind): StrikePlan | null {
@@ -91,15 +113,24 @@ export function planStrike({ game, lastTechnique, closed, envelope }: StrikeCont
     const board = closed[closed.length - 1];
     return board === undefined ? null : { id: 'erase', board };
   }
+  if (kind === 'rotate') return wheel(game) ?? worstSpin(game, 'rotate');
   const id = kind === 'echo' ? (lastTechnique ?? 'invert') : kind;
   if (id === 'swap') return worstSwap(game);
+  if (id === 'rotate' || id === 'shuffle' || id === 'gravity') return worstSpin(game, id);
+  if (id === 'carousel') {
+    const after = applyTechnique(game, { id });
+    return after === null || after.status !== 'in_progress' ? null : { id };
+  }
+  // No espelho, o Rasgo rasga o seu último quadrante, e o Atalho manda você para o mais vazio.
+  if (id === 'tear') return planStrike({ game, lastTechnique, closed, envelope }, 'erase');
+  if (id === 'detour') return planStrike({ game, lastTechnique, closed, envelope }, 'redirect');
   const board = mirrorTarget(game);
   return board === null || applyTechnique(game, { id, board }) === null ? null : { id, board };
 }
 
 /** O tabuleiro depois do golpe. */
 export function applyStrike(game: GameState, plan: StrikePlan): GameState {
-  if (plan.id === 'swap' || plan.id === 'rotate' || plan.id === 'invert') return applyTechnique(game, plan)!;
+  if (plan.id !== 'nibble' && plan.id !== 'redirect' && plan.id !== 'erase') return applyTechnique(game, plan as TechniqueUse)!;
   const x = Array.from(game.x);
   const o = Array.from(game.o);
   if (plan.id === 'nibble') x[plan.board]! &= ~(1 << plan.cell);
@@ -109,7 +140,8 @@ export function applyStrike(game: GameState, plan: StrikePlan): GameState {
 
 /** Ordem dos quadrantes fechados pelo jogador, depois de qualquer mudança no tabuleiro. */
 export function trackClosed(closed: readonly number[], game: GameState, plan: StrikePlan | null = null): readonly number[] {
-  const moved = plan?.id === 'swap' ? closed.map((b) => (b === plan.a ? plan.b : b === plan.b ? plan.a : b)) : closed;
+  const from = plan === null ? null : boardOrigins(plan);
+  const moved = from === null ? closed : closed.map((b) => from.indexOf(b));
   const mine = (b: number): boolean => ((game.macroX >> b) & 1) === 1;
   return [...moved.filter(mine), ...Array.from({ length: BOARD_COUNT }, (_, b) => b).filter((b) => mine(b) && !moved.includes(b))];
 }

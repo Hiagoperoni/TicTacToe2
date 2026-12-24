@@ -40,7 +40,7 @@ export function ShopCardView({ offer, check, gold, uses, index, onBuy }: ShopCar
         <span className="shop-card__text"><Numbers text={text} /></span>
         <span className="shop-card__foot">
           <span className="gold" role="img" aria-label={t('shop.buy', { price })}><b>{price}</b></span>
-          {check !== 'ok' ? <em>{t(`shop.why.${check}`, { n: price - gold })}</em> : null}
+          {check !== 'ok' ? <em>{t(`shop.why.${check === 'slots' && card.kind === 'technique' ? 'limit' : check}`, { n: price - gold })}</em> : null}
         </span>
       </button>
     </div>

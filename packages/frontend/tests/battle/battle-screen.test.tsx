@@ -106,6 +106,9 @@ describe('SPEC-014 I17: sequência do golpe', () => {
     fireEvent.click(cell(4, 2));
     expect(screen.queryByTestId('battle-end')).toBeNull();
     fireEvent.click(at('battle-board'));
+    // A derrota do chefe é outra parte do roteiro: outro toque pula.
+    expect([text('boss-life'), at('battle-fx').dataset['scene'], screen.queryByTestId('battle-end')]).toEqual(['0', 'defeat', null]);
+    fireEvent.click(at('battle-board'));
     expect([text('boss-life'), text('battle-end')?.includes('caiu')]).toEqual(['0', true]);
   });
 
@@ -125,7 +128,7 @@ describe('SPEC-014 I18: dicas e ajuda', () => {
     fireEvent.mouseLeave(at('my-cantoneira').closest('.tip-host')!);
     expect(screen.queryByTestId('tip')).toBeNull();
     hover('technique-rotate');
-    expect(text('tip')).toContain('gira um quadrante');
+    expect(text('tip')).toContain('andam uma casa em volta do centro');
     expect(text('tip')).toContain('Pronta para usar agora');
   });
 

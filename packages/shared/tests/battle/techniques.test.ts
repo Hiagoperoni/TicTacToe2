@@ -13,11 +13,11 @@ const repeat = (use: TechniqueUse, times: number): GameState | null => {
 };
 
 describe('SPEC-014 I4: técnicas puras', () => {
-  it('Inversão troca os donos e Giro segue o sentido horário', () => {
+  it('Inversão troca os donos e Giro anda uma casa no sentido horário', () => {
     const inverted = applyTechnique(base, { id: 'invert', board: 3 })!;
     expect([inverted.x[3], inverted.o[3]]).toEqual([mask(5), mask(0, 1)]);
     const rotated = applyTechnique(base, { id: 'rotate', board: 3 })!;
-    expect([rotated.x[3], rotated.o[3]]).toEqual([mask(2, 5), mask(7)]);
+    expect([rotated.x[3], rotated.o[3]]).toEqual([mask(1, 2), mask(8)]);
   });
 
   it('Permuta leva peças e dono', () => {
@@ -27,7 +27,8 @@ describe('SPEC-014 I4: técnicas puras', () => {
 
   it.each<[TechniqueUse, number]>([
     [{ id: 'invert', board: 3 }, 2],
-    [{ id: 'rotate', board: 3 }, 4],
+    [{ id: 'rotate', board: 3 }, 8],
+    [{ id: 'carousel' }, 8],
     [{ id: 'swap', a: 0, b: 4 }, 2],
   ])('%o repetida %i vezes devolve as peças', (use, times) => {
     expect(pieces(repeat(use, times))).toEqual(pieces(base));

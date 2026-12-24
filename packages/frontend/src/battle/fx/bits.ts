@@ -1,0 +1,45 @@
+/**
+ * Pedacinhos que voam (SPEC-027 §2.4): cada um tem um ou dois quadros, e alternar os quadros
+ * dá a volta no ar. As letras são as da paleta dos personagens.
+ */
+
+import type { EnemyId } from '@ttt/shared/contracts';
+
+export type BitId = 'ink' | 'scrap' | 'blade' | 'coin' | 'dash' | 'shard' | 'crumb' | 'wing' | 'letter' | 'chalk' | 'rubber' | 'spark';
+
+export interface Bit {
+  readonly frames: readonly (readonly string[])[];
+  /** Quanto cai; poeira e asa quase flutuam. */
+  readonly gravity: number;
+}
+
+export const BITS: Readonly<Record<BitId, Bit>> = {
+  ink: { gravity: 0.16, frames: [['kk', 'kk'], ['k.', 'kk']] },
+  scrap: { gravity: 0.08, frames: [['aaas', 'awaa', '.aas'], ['.aa.', 'aaas', 'aas.'], ['aaaa', 'ssss']] },
+  blade: { gravity: 0.07, frames: [['rrrr', 'RRR.'], ['.r', 'rr', 'rR', 'rR'], ['yyy.', 'gggg'], ['y.', 'yg', 'yg', '.g']] },
+  coin: { gravity: 0.2, frames: [['.gg.', 'gyyG', 'gygG', '.GG.'], ['gG', 'yG', 'yG', 'gG'], ['G', 'g', 'g', 'G']] },
+  dash: { gravity: 0, frames: [['cccccccc'], ['wwwwww']] },
+  shard: { gravity: 0.17, frames: [['w..', 'cw.', 'ccS'], ['.w', 'cw', 'cS', 'c.'], ['ccw', '.cS']] },
+  crumb: { gravity: 0.2, frames: [['oo', 'OO'], ['.oO', 'oOB', 'OB.']] },
+  wing: { gravity: 0.03, frames: [['oo..', 'oaOo', '.OO.'], ['oO', 'aO', 'oO']] },
+  letter: { gravity: 0.07, frames: [['wwwww', 'wsrsw', 'wwwww'], ['wwwww', 'sssss'], ['www', 'srs', 'www']] },
+  chalk: { gravity: 0.13, frames: [['www', 'sss'], ['rr', 'RR'], ['ww', 'ws', 'ws']] },
+  rubber: { gravity: 0.2, frames: [['pp', 'pR'], ['ppn', '.nn'], ['ppp', 'RR.']] },
+  spark: { gravity: 0.02, frames: [['.y.', 'yyy', '.y.'], ['y']] },
+};
+
+/** Do que cada chefe é feito. */
+export const ELEMENT: Readonly<Record<EnemyId, BitId>> = {
+  aprendiz: 'scrap',
+  moinho: 'blade',
+  agiota: 'coin',
+  apressado: 'dash',
+  espelho: 'shard',
+  traca: 'wing',
+  carteiro: 'letter',
+  professora: 'chalk',
+  autor: 'rubber',
+};
+
+/** O que cai dele enquanto usa o golpe. */
+export const CRUMBS: Readonly<Partial<Record<EnemyId, BitId>>> = { traca: 'crumb' };

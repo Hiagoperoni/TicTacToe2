@@ -1,4 +1,4 @@
-/** Acabamentos, materiais e técnicas em 16×16 (SPEC-020). */
+/** Acabamentos e materiais em 16×16 (SPEC-020). */
 
 import { item } from './item';
 
@@ -173,63 +173,5 @@ const rascunho = item('bcekw', [
   '................',
 ]);
 
-const invert = item('Nckrw', [
-  '.kkkkkkkkkkkkkk.',
-  'kwwwwwwwwwwwwwwk',
-  'kwrrwrrwwwwwwwNk',
-  'kwwrrrwwwwwwwNNk',
-  'kwwrrrwwwwwwNNNk',
-  'kwrrwrrwwwwNNNNk',
-  'kwwwwwwwwwNNNNNk',
-  'kwwwwwwwwNNNNNNk',
-  'kwwwwwwwNNNNNNNk',
-  'kwwwwwwNNcccNNNk',
-  'kwwwwwNNccNccNNk',
-  'kwwwwNNNccNccNNk',
-  'kwwwNNNNNcccNNNk',
-  'kwwNNNNNNNNNNNNk',
-  'kwNNNNNNNNNNNNNk',
-  '.kkkkkkkkkkkkkk.',
-]);
-
-const rotate = item('Cck', [
-  '.......kCkk.....',
-  '.......kCCCkk...',
-  '.....kkkCCCCCk..',
-  '....kCCCCCCkk...',
-  '...kcCCCCkk.....',
-  '..kcCCkkk.......',
-  '.kCCCk......kk..',
-  '.kcCk......kCCk.',
-  '.kCCk......kCCk.',
-  '.kCCk......kCCk.',
-  '.kCCCk....kCCCk.',
-  '..kCCCkkkkCCCk..',
-  '...kCCCCCCCCk...',
-  '....kCCCCCCk....',
-  '.....kkkkkk.....',
-  '................',
-]);
-
-const swap = item('Ccgkpr', [
-  '.kkkkkk.........',
-  'krrrrrrk........',
-  'krpprrrk........',
-  'krrrrrrk.ggggg..',
-  'krrrrrrk.....g..',
-  'krrrrrrk.....g..',
-  'krrrrrrk....ggg.',
-  '.kkkkkk.........',
-  '.........kkkkkk.',
-  '..ggg...kCCCCCCk',
-  '...g....kCccCCCk',
-  '...g....kCCCCCCk',
-  '...gggg.kCCCCCCk',
-  '........kCCCCCCk',
-  '........kCCCCCCk',
-  '.........kkkkkk.',
-]);
-
 export const FINISH_ART = { verniz, purpurina, folhadeouro, vegetal } as const;
 export const SUPPLY_ART = { cafe, cola, apontador, mataborrao, rascunho } as const;
-export const TECHNIQUE_ART = { invert, rotate, swap } as const;

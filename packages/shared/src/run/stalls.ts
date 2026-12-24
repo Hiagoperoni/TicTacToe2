@@ -1,6 +1,6 @@
 /** Bancas (SPEC-023 §2.5): quais abrem numa loja e o que cada uma pode vender. */
 
-import { FINISH_IDS, SUPPLY_IDS, TECHNIQUE_IDS, STALL_IDS, type RunState, type SheetId, type ShopCard, type StallId, type SupplyId } from '../contracts';
+import { FINISH_IDS, SUPPLY_IDS, TECHNIQUE_IDS, STALL_IDS, type RunState, type SheetId, type ShopCard, type StallId, type SupplyId, type TechniqueId } from '../contracts';
 import { createRng } from '../ai/rng';
 import { slotsUsed } from '../battle';
 import { ENEMIES, RELIC_STAGE, RUN_CONFIG as C, SHEET_PRICE } from './config';
@@ -32,6 +32,10 @@ export function lootOf(run: RunState): SupplyId | null {
 /** Perdeu vida, ainda não curou e a ilha tem luta pela frente. */
 export const canHeal = (run: RunState): boolean => !run.healed && run.life < rulesOf(run).playerLife && fightsAhead(run).length > 0;
 
+/** Já tem esta técnica ou ainda cabe uma diferente. */
+export const hasRoom = ({ loadout: { techniques } }: RunState, id: TechniqueId): boolean =>
+  techniques[id].uses > 0 || TECHNIQUE_IDS.filter((t) => techniques[t].uses > 0).length < C.techniqueSlots;
+
 /** Tudo o que uma banca pode vender agora: nenhuma carta inútil. */
 export function stallCards(run: RunState, stall: StallId): ShopCard[] {
   const { loadout, relicPool } = run;
@@ -43,7 +47,7 @@ export function stallCards(run: RunState, stall: StallId): ShopCard[] {
       const relics = !canSell && slotsUsed(loadout.relics) >= relicSlots ? [] : relicPool.filter((id) => !owned.has(id) && run.place.stage >= (RELIC_STAGE[id] ?? 0));
       return [
         ...relics.map((id): ShopCard => ({ kind: 'relic', id })),
-        ...TECHNIQUE_IDS.filter((id) => sellsTechniques && loadout.techniques[id].uses < C.maxTechniqueUses).map((id): ShopCard => ({ kind: 'technique', id })),
+        ...TECHNIQUE_IDS.filter((id) => sellsTechniques && loadout.techniques[id].uses < C.maxTechniqueUses && hasRoom(run, id)).map((id): ShopCard => ({ kind: 'technique', id })),
         ...supplyCards(run),
       ];
     }

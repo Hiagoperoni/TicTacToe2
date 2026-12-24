@@ -11,7 +11,7 @@ import type { BattleSession } from './use-battle';
 
 export function useBattleAnnouncements(session: BattleSession, enemy: string, plan: StrikePlan | null): void {
   const t = useT();
-  const { battle, step, mineStep, lastMove, frame } = session;
+  const { battle, step, mineStep, lastMove, playing } = session;
   const moveSaid = useRef(0);
   const effectsSaid = useRef(0);
   const mine = step === mineStep;
@@ -26,7 +26,7 @@ export function useBattleAnnouncements(session: BattleSession, enemy: string, pl
 
   // O dano só é dito quando a conta termina de tocar, junto com a queda da vida.
   useEffect(() => {
-    if (step === 0 || frame !== null || effectsSaid.current === step) return;
+    if (step === 0 || playing || effectsSaid.current === step) return;
     effectsSaid.current = step;
     const velha = battle.events.find((e) => e.type === 'velha');
     if (velha !== undefined) announce(t('battle.velhaGot', { n: velha.gained }));
@@ -40,5 +40,5 @@ export function useBattleAnnouncements(session: BattleSession, enemy: string, pl
     if (mine || strike === 'none' || battle.strikeIn !== 1) return;
     const { what, where } = strikeWarning(t, battle, plan);
     announce(where === '' ? what : `${what} · ${where}`);
-  }, [step, frame]);
+  }, [step, playing]);
 }

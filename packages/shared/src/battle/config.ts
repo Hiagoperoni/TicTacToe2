@@ -1,5 +1,6 @@
 /** Números da luta (SPEC-014 §2). Calibrar SÓ aqui; ver scripts/simulate-battle.ts. */
 
+import { TECHNIQUE_IDS } from '../contracts/battle';
 import type { BattleConfig, BattleLoadout, FinishId, OwnedRelic, RelicId, RelicLevel, SheetId, Sheets, Techniques } from '../contracts/battle';
 
 export const NO_SHEETS: Sheets = { straight: 0, diagonal: 0, double: 0, execution: 0, velhaMult: 0, velhaMax: 0, chainMult: 0, chainStart: 0 };
@@ -70,13 +71,9 @@ export const COFRINHO_STEP = 5;
 /** Mult extra ao fechar no turno em que usou uma técnica afiada. */
 export const SHARP_MULT = 3;
 
-export const techniquesWith = (uses: number): Techniques => ({
-  invert: { uses, sharp: false },
-  rotate: { uses, sharp: false },
-  swap: { uses, sharp: false },
-});
+export const techniquesWith = (uses: number): Techniques => Object.fromEntries(TECHNIQUE_IDS.map((id) => [id, { uses, sharp: false }])) as unknown as Techniques;
 
-/** Relíquias no nível 1 e os mesmos usos para as três técnicas. */
+/** Relíquias no nível 1 e os mesmos usos para todas as técnicas. */
 export const simpleLoadout = (relics: readonly RelicId[], uses = 1): BattleLoadout => ({
   relics: relics.map((id) => ({ id, level: 1 })),
   techniques: techniquesWith(uses),

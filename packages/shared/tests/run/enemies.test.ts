@@ -4,7 +4,7 @@ import { ENEMIES, FOES, RIVALS, STAGE_BOSSES } from '@ttt/shared/run';
 
 describe('SPEC-015 I2 · SPEC-023 §2.3: inimigos', () => {
   it('golpes na ordem da SPEC; todo inimigo é chefe de uma etapa', () => {
-    expect(ENEMY_IDS.map((id) => ENEMIES[id].phases[0]!.strike)).toEqual(['none', 'rotate', 'none', 'rush', 'echo', 'nibble', 'redirect', 'none', 'erase']);
+    expect(ENEMY_IDS.map((id) => ENEMIES[id].phases[0]!.strike)).toEqual(['shuffle', 'rotate', 'none', 'rush', 'echo', 'nibble', 'redirect', 'none', 'erase']);
     expect(STAGE_BOSSES.flat().sort()).toEqual([...ENEMY_IDS].sort());
     ENEMY_IDS.forEach((id) => expect(ENEMIES[id].phases).toHaveLength(3));
     expect(new Set(RIVALS.flat()).size).toBe(8);
