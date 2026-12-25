@@ -8,7 +8,7 @@ const pages = (pagesRead: number, notebooks: Progress['notebooks'] = {}): Progre
 const names = (p: Progress) => engine.unlocked(p).map((u) => u.id);
 
 /** Acerta uma luta e registra: 1 a 5 valem página na campanha; daí em diante, páginas em branco. */
-const SPOTS: readonly Spot[] = [{ stage: 0, step: 2 }, { stage: 1, step: 2 }, { stage: 1, step: 4 }, { stage: 2, step: 3 }, { stage: 2, step: 5 }];
+const SPOTS: readonly Spot[] = [{ stage: 0, step: 2 }, { stage: 1, step: 0 }, { stage: 1, step: 2 }, { stage: 2, step: 1 }, { stage: 2, step: 3 }];
 /** Semente em que o primeiro chefe da etapa 2 é o Moinho. */
 const SEED = Array.from({ length: 50 }, (_, s) => s).find((s) => runEngine.start(s).map[1]!.islands[0].boss === 'moinho')!;
 const spot = (n: number): Spot => SPOTS[n - 1] ?? { stage: n - 3, step: 2 };
@@ -22,7 +22,7 @@ describe('SPEC-018 I6: páginas lidas', () => {
     expect([play(pages(7), 1), play(pages(7), 5), play(pages(7), 9), play(pages(7), 2, 'velho', 1, 'lost')].map((p) => p.pagesRead)).toEqual([8, 8, 8, 7]);
   });
   it('SPEC-023 §2.3: lacaio não lê página; a campanha inteira vale cinco', () => {
-    const run = placed(runEngine.start(1), { stage: 1, step: 0 });
+    const run = placed(runEngine.start(1), { stage: 2, step: 0 });
     expect(engine.record(pages(7), run, runEngine.settle(run, ended(run)))).toEqual(pages(7));
   });
   it('SPEC-021 I3: vencer a campanha com tinta rende páginas a mais, só na quinta luta', () => {

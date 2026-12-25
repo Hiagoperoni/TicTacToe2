@@ -6,7 +6,7 @@
 
 import { boardOrigins, cellOrigins } from '@ttt/shared/battle/techniques';
 import type { GameState } from '@ttt/shared/domain';
-import { SCENE_MS, castMs, type Scene } from '../scene';
+import { LEAD_MS, SCENE_MS, castMs, type Scene } from '../scene';
 import type { Crew } from './crew';
 
 const CELLS = Array.from({ length: 9 }, (_, i) => i);
@@ -67,11 +67,11 @@ export function castMoves(crew: Crew, scene: Scene): void {
     // Três mordidas, cada uma leva um pedaço da peça.
     const bitten = ['inset(0 0 0 0)', 'inset(0 0 34% 0)', 'inset(0 32% 34% 0)', 'inset(50% 50% 50% 50%)'];
     const bites = [0.56, 0.68, 0.8];
-    crew.play(crew.glyph(use.board, use.cell), [0, ...bites].map((offset, i) => ({ offset, clipPath: bitten[i]!, transform: i === 0 ? 'none' : `rotate(${i % 2 === 0 ? 9 : -9}deg)`, easing: 'steps(1, end)' })).concat({ offset: 1, clipPath: bitten[3]!, transform: 'none', easing: 'linear' }), total, { fill: 'forwards' });
+    crew.play(crew.glyph(use.board, use.cell), [0, ...bites].map((offset, i) => ({ offset, clipPath: bitten[i]!, transform: i === 0 ? 'none' : `rotate(${i % 2 === 0 ? 9 : -9}deg)`, easing: 'steps(1, end)' })).concat({ offset: 1, clipPath: bitten[3]!, transform: 'none', easing: 'linear' }), total - LEAD_MS, { delay: LEAD_MS, fill: 'forwards' });
   } else if (use.id === 'erase') {
     // Some em faixas, no ritmo da borracha.
     const rubbed = [0.32, 0.44, 0.56, 0.68, 0.8, 0.9];
-    crew.play(quadrant?.querySelector('.ttt-highlight--final') ?? null, [{ offset: 0, clipPath: 'inset(0% 0 0 0)', easing: 'steps(1, end)' }, ...rubbed.map((offset, i) => ({ offset, clipPath: `inset(${Math.round(((i + 1) / rubbed.length) * 100)}% 0 0 0)`, easing: 'steps(1, end)' })), { offset: 1, clipPath: 'inset(100% 0 0 0)' }], total, { fill: 'forwards' });
+    crew.play(quadrant?.querySelector('.ttt-highlight--final') ?? null, [{ offset: 0, clipPath: 'inset(0% 0 0 0)', easing: 'steps(1, end)' }, ...rubbed.map((offset, i) => ({ offset, clipPath: `inset(${Math.round(((i + 1) / rubbed.length) * 100)}% 0 0 0)`, easing: 'steps(1, end)' })), { offset: 1, clipPath: 'inset(100% 0 0 0)' }], total - LEAD_MS, { delay: LEAD_MS, fill: 'forwards' });
   } else if (use.id === 'tear') {
     // Balança, solta e é arrancado da folha.
     const turn = (offset: number, transform: string, opacity = 1): Keyframe => ({ offset, transform, opacity, zIndex: 5 });

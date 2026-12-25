@@ -50,6 +50,8 @@ cada variante. São amostras pequenas: servem para escolher o rumo, não para ca
 
 ### 2.1 A campanha em três etapas
 
+> A ordem dos pontos, os prêmios e as vidas mudaram na [SPEC-028](SPEC-028-ilhas-curtas-e-chefes-em-cena.md) §2.1.
+
 | Etapa | Pontos, na ordem | Chefe |
 | :- | :- | :- |
 | 1. Primeira página | lacaio → loja → chefe → loja | O Aprendiz |

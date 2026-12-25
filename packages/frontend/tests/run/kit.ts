@@ -3,7 +3,7 @@
 import type { Branch, EnemyId, Island, MapNode, MapStep, RunState, ShopCard, StallId } from '@ttt/shared/contracts';
 import { STAGE_BOSSES, nodeOf, runEngine } from '@ttt/shared/run';
 
-const BOSS_STEP = [2, 4, 5] as const;
+const BOSS_STEP = [2, 2, 3] as const;
 
 export function placed(run: RunState, stage: number, step: number, branch: Branch | null = 0): RunState {
   const next: RunState = { ...run, place: { stage, island: 0, trail: Array.from({ length: step }, () => 0 as const), branch } };
@@ -20,7 +20,7 @@ export function versus(enemy: EnemyId, run: RunState = runEngine.start(1)): RunS
   return placed({ ...run, map }, stage, BOSS_STEP[stage]!);
 }
 
-/** Loja aberta depois do primeiro lacaio da segunda etapa. */
+/** Loja aberta depois do miniboss da segunda etapa. */
 export function shopping(patch: Partial<RunState> = {}): RunState {
   const run = placed(runEngine.start(1, patch.notebook === undefined ? {} : { notebook: patch.notebook }), 1, 1, null);
   return { ...runEngine.choose({ ...run, gold: 60 }, 1), gold: 8, ...patch };

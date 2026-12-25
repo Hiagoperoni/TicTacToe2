@@ -9,7 +9,7 @@ import { boardOrigins, cellOrigins } from '@ttt/shared/battle/techniques';
 import type { GameState, Move } from '@ttt/shared/domain';
 import { hitFrames, type HitFrame } from './sequence';
 
-export type SceneId = StrikePlan['id'] | 'rush' | 'greed' | 'defeat';
+export type SceneId = StrikePlan['id'] | 'rush' | 'greed' | 'claim' | 'defeat';
 /** `banner`: o nome do poder. `cast`: ainda o tabuleiro de antes. `act`: já o de depois, caindo. */
 export type ScenePhase = 'banner' | 'cast' | 'act';
 
@@ -20,6 +20,10 @@ export interface Scene {
   readonly use: StrikePlan | null;
   /** Tabuleiro antes do poder. */
   readonly before: GameState;
+  /** Quadrante que o inimigo acabou de fechar; `null` se foi o tabuleiro ou nada. */
+  readonly from?: number | null;
+  /** Vida que a Dona Ana perde quando esta cena acabar. */
+  readonly hurt?: number;
 }
 
 export interface Beat {
@@ -30,8 +34,10 @@ export interface Beat {
 }
 
 export const BANNER_MS = 620;
-/** Tempo de cada poder. O do inimigo tem mais preparo: é quando o objeto dele entra em cena. */
-export const FOE_CAST_MS = 900;
+/** O chefe salta do retrato e pousa grande no palco (SPEC-028 §2.2); só então age. */
+export const LEAD_MS = 440;
+/** Tempo de cada poder. O do inimigo tem mais preparo: é o número dele. */
+export const FOE_CAST_MS = 1_500;
 export const SCENE_MS: Readonly<Record<SceneId, { readonly cast: number; readonly act: number }>> = {
   invert: { cast: 420, act: 720 },
   rotate: { cast: 320, act: 980 },
@@ -41,46 +47,65 @@ export const SCENE_MS: Readonly<Record<SceneId, { readonly cast: number; readonl
   carousel: { cast: 340, act: 1_160 },
   tear: { cast: 620, act: 560 },
   detour: { cast: 60, act: 760 },
-  nibble: { cast: 1_250, act: 420 },
-  redirect: { cast: 760, act: 560 },
-  erase: { cast: 1_250, act: 460 },
-  rush: { cast: 860, act: 0 },
-  greed: { cast: 980, act: 0 },
+  nibble: { cast: 1_750, act: 420 },
+  redirect: { cast: 1_500, act: 560 },
+  erase: { cast: 1_750, act: 460 },
+  rush: { cast: 1_700, act: 0 },
+  greed: { cast: 1_800, act: 0 },
+  claim: { cast: 1_300, act: 0 },
   defeat: { cast: 900, act: 1_250 },
 };
 /** Com movimento reduzido fica só a faixa com o nome, parada. */
 const STILL_MS = 1_100;
 
-const OWN: ReadonlySet<SceneId> = new Set(['nibble', 'redirect', 'erase', 'rush', 'greed', 'defeat']);
+const OWN: ReadonlySet<SceneId> = new Set(['nibble', 'redirect', 'erase', 'rush', 'greed', 'claim', 'defeat']);
 export const castMs = ({ id, by }: Scene): number => SCENE_MS[id].cast + (by === 'foe' && !OWN.has(id) ? FOE_CAST_MS : 0);
 
 function sceneBeats(scene: Scene, still: boolean): Beat[] {
   const beat = (phase: ScenePhase, ms: number): Beat => ({ ms, phase, scene, frame: null });
   if (scene.id === 'defeat') return still ? [] : [beat('cast', SCENE_MS.defeat.cast), beat('act', SCENE_MS.defeat.act)];
+  // Fechar quadrante não é poder: vai direto ao ataque, sem faixa.
+  if (scene.id === 'claim') return still ? [] : [beat('cast', SCENE_MS.claim.cast)];
   if (still) return [beat('banner', STILL_MS)];
   const { act } = SCENE_MS[scene.id];
   return [beat('banner', BANNER_MS), beat('cast', castMs(scene)), ...(act > 0 ? [beat('act', act)] : [])];
 }
 
-function scenesIn(events: readonly BattleEvent[], before: GameState): Scene[] {
-  return events.flatMap((e): Scene[] => {
-    if (e.type === 'techniqueUsed') return [{ id: e.use.id, by: 'me', use: e.use, before }];
-    if (e.type === 'goldStolen') return [{ id: 'greed', by: 'foe', use: null, before }];
-    if (e.type !== 'strike') return [];
-    if (e.kind === 'rush') return [{ id: 'rush', by: 'foe', use: null, before }];
-    return e.use === null ? [] : [{ id: e.use.id, by: 'foe', use: e.use, before }];
-  });
+/** Anda pelos eventos na ordem, sabendo que tabuleiro está à mostra e onde o inimigo fechou. */
+function scenesIn(events: readonly BattleEvent[], before: GameState, after: GameState, last: Move | null): Scene[] {
+  const scenes: Scene[] = [];
+  let [shown, from] = [before, last?.board ?? null];
+  const add = (scene: Omit<Scene, 'before'>): void => void scenes.push({ ...scene, before: shown });
+  for (const e of events) {
+    if (e.type === 'techniqueUsed' || (e.type === 'strike' && e.use !== null)) {
+      const use = e.use!;
+      add({ id: use.id, by: e.type === 'strike' ? 'foe' : 'me', use });
+      [shown, from] = [after, 'board' in use ? use.board : null];
+    } else if (e.type === 'strike') {
+      if (e.kind === 'rush') add({ id: 'rush', by: 'foe', use: null });
+    } else if (e.type === 'goldStolen') add({ id: 'greed', by: 'foe', use: null, from, hurt: 0 });
+    else if (e.type === 'playerHit') {
+      // O roubo e a linha no tabuleiro grande ferem junto com o quadrante: um ataque só.
+      const open = scenes.at(-1);
+      if (open?.hurt !== undefined) scenes[scenes.length - 1] = { ...open, hurt: open.hurt + e.amount };
+      else add({ id: 'claim', by: 'foe', use: null, from: e.cause === 'line' ? null : from, hurt: e.amount });
+    }
+  }
+  return scenes;
 }
 
-/** `before` é o tabuleiro depois da peça e antes do poder. */
-export function beatsOf(battle: BattleState, side: 'mine' | 'boss', before: GameState, still: boolean): readonly Beat[] {
+/** `before` é o tabuleiro depois da peça e antes do poder; `after`, o que fica à mostra no fim. */
+export function beatsOf(battle: BattleState, side: 'mine' | 'boss', before: GameState, still: boolean, last: Move | null = null, after: GameState = battle.game): readonly Beat[] {
   const frames = side === 'mine' ? hitFrames(battle.events) : [];
   return [
-    ...scenesIn(battle.events, before).flatMap((s) => sceneBeats(s, still)),
+    ...scenesIn(battle.events, before, after, last).flatMap((s) => sceneBeats(s, still)),
     ...frames.map((frame): Beat => ({ ms: frame.ms, frame, scene: null, phase: null })),
-    ...(battle.status === 'won' ? sceneBeats({ id: 'defeat', by: 'foe', use: null, before }, still) : []),
+    ...(battle.status === 'won' ? sceneBeats({ id: 'defeat', by: 'foe', use: null, before: after }, still) : []),
   ];
 }
+
+/** Vida que ainda não caiu na tela: a dos ataques que não terminaram. */
+export const hurtAhead = (beats: readonly Beat[], at: number): number => beats.slice(at).reduce((n, b) => n + (b.phase === 'cast' ? (b.scene?.hurt ?? 0) : 0), 0);
 
 /** Pular leva à próxima parte do roteiro, não ao fim: a derrota do chefe ainda aparece. */
 export function nextPart(beats: readonly Beat[], at: number): number {

@@ -26,11 +26,11 @@ export function placed(run: RunState, { stage, step, branch = 0, island = 0 }: S
 }
 
 /** Passo do chefe em cada etapa; nas páginas em branco, o terceiro. */
-export const BOSS_STEP = [2, 4, 5] as const;
+export const BOSS_STEP = [2, 2, 3] as const;
 export const atBoss = (run: RunState, stage: number, island: Branch = 0): RunState => placed(run, { stage, step: stage < STAGE_COUNT ? BOSS_STEP[stage]! : 2, island });
 
-/** Loja de verdade num passo do mapa: a de depois do primeiro lacaio, se nada for pedido. */
-export function shopAt(patch: Partial<RunState> = {}, spot: Spot = { stage: 1, step: 5 }, seed = 1, setup: StartOptions = {}): RunState {
+/** Loja de verdade num passo do mapa: a de depois do chefe da segunda ilha, se nada for pedido. */
+export function shopAt(patch: Partial<RunState> = {}, spot: Spot = { stage: 1, step: 3 }, seed = 1, setup: StartOptions = {}): RunState {
   const run = placed({ ...runEngine.start(seed, setup), gold: 100, ...patch }, { ...spot, branch: null });
   const shop = runEngine.view(run).choices.findIndex((c) => c.kind === 'shop');
   return runEngine.choose(run, shop as Branch);

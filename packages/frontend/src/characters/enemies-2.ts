@@ -1,9 +1,9 @@
 /** Os inimigos da SPEC-019, em 24×24: o segundo de cada luta. */
 
 import { palette } from './palette';
-import type { EnemyPose, Sprite } from './types';
+import type { Drawn } from './casts';
 
-const traca: Sprite<EnemyPose> = {
+const traca: Drawn = {
   palette: palette('Obckorsw'),
   poses: {
     idle: [
@@ -61,7 +61,7 @@ const traca: Sprite<EnemyPose> = {
   },
 };
 
-const carteiro: Sprite<EnemyPose> = {
+const carteiro: Drawn = {
   palette: palette('BNSbcgknrsw'),
   poses: {
     idle: [
@@ -119,7 +119,7 @@ const carteiro: Sprite<EnemyPose> = {
   },
 };
 
-const professora: Sprite<EnemyPose> = {
+const professora: Drawn = {
   palette: palette('ESegkprsw'),
   poses: {
     idle: [
@@ -177,7 +177,7 @@ const professora: Sprite<EnemyPose> = {
   },
 };
 
-const autor: Sprite<EnemyPose> = {
+const autor: Drawn = {
   palette: palette('GLNSgklnsw'),
   poses: {
     idle: [

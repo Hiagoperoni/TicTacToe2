@@ -20,7 +20,7 @@ describe('SPEC-023 I5: sorteio', () => {
   it('mesma semente, mesmas ofertas; trocar muda as cartas, não as bancas', () => {
     expect(shopAt()).toEqual(shopAt());
     const boards = Array.from({ length: 40 }, (_, seed) => {
-      const run = shopAt({ life: 2 }, { stage: 1, step: 3 }, seed);
+      const run = shopAt({ life: 2 }, { stage: 1, step: 1 }, seed);
       expect(engine.reroll(run).stalls).toEqual(run.stalls);
       return run;
     });
@@ -58,7 +58,7 @@ describe('SPEC-023 I6 e I7: cura e folhas', () => {
     expect([run.life, run.gold, run.healed]).toEqual([3, 5, true]);
     expect(engine.canBuy(offer(run, { kind: 'heal' }, 4), 0)).toBe('gone');
     expect(engine.canBuy({ ...hurt, life: 4 }, 0)).toBe('gone');
-    expect(engine.view(placed(run, { stage: 1, step: 3, branch: null })).choices[1]).not.toMatchObject({ stalls: expect.arrayContaining(['care']) });
+    expect(engine.view(placed(run, { stage: 1, step: 3, branch: null })).choices[0]).not.toMatchObject({ stalls: expect.arrayContaining(['care']) });
   });
   it('folha: sobe um nível por vez, até 3, e não ocupa espaço', () => {
     const run = engine.buy(offer(shopAt(), { kind: 'sheet', id: 'straight', to: 1 }, 4), 0);

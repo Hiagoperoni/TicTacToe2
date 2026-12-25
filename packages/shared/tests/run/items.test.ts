@@ -10,7 +10,7 @@ const withRelics = (run: RunState, ...relics: OwnedRelic[]): RunState => ({ ...r
 const finish = (id: FinishId): ShopCard => ({ kind: 'finish', id, relic: 'esquadro' });
 /** Compra o material antes do chefe de um golpe por turnos e entra na luta. */
 const SEED = Array.from({ length: 50 }, (_, s) => s).find((s) => engine.start(s).map[1]!.islands[0].boss === 'moinho')!;
-const next = (supply: SupplyId) => engine.choose(engine.leaveShop(engine.buy(offering(shopAt({}, { stage: 1, step: 3 }, SEED), { kind: 'supply', id: supply }), 0)), 0);
+const next = (supply: SupplyId) => engine.choose(engine.leaveShop(engine.buy(offering(shopAt({}, { stage: 1, step: 1 }, SEED), { kind: 'supply', id: supply }), 0)), 0);
 
 describe('SPEC-020 I3: acabamento na loja', () => {
   const shop = withRelics(shopAt(), { id: 'esquadro', level: 2 });
@@ -29,9 +29,9 @@ describe('SPEC-020 I3: acabamento na loja', () => {
     expect(() => battleEngine.start(after.loadout, 1)).not.toThrow();
   });
   it('Folha de Ouro e Bilhete rendem ouro por vitória', () => {
-    const run = withRelics({ ...placed(engine.start(1), { stage: 1, step: 2 }), gold: 0 }, { id: 'bilhete', level: 2, finish: 'folhadeouro' });
+    const run = withRelics({ ...placed(engine.start(1), { stage: 1, step: 0 }), gold: 0 }, { id: 'bilhete', level: 2, finish: 'folhadeouro' });
     const paid = engine.settle(run, ended(run));
-    expect([paid.lastIncome, paid.gold]).toEqual([{ interest: 0, prize: engine.view(placed(engine.start(1), { stage: 1, step: 2, branch: null })).choices.map((c) => (c.kind === 'fight' ? c.prize : 0))[0], flawless: 2, items: 7 }, paid.lastIncome!.prize + 9]);
+    expect([paid.lastIncome, paid.gold]).toEqual([{ interest: 0, prize: engine.view(placed(engine.start(1), { stage: 1, step: 0, branch: null })).choices.map((c) => (c.kind === 'fight' ? c.prize : 0))[0], flawless: 2, items: 7 }, paid.lastIncome!.prize + 9]);
   });
 });
 
@@ -65,7 +65,7 @@ describe('SPEC-020 I4: materiais', () => {
 describe('SPEC-020 I5 · SPEC-023 I5: nenhuma carta inútil', () => {
   it('em 600 lojas, duas bancas diferentes e nenhuma vazia; tudo o que aparece serve; todo item aparece', () => {
     const seen = new Set<string>();
-    const spots = [{ stage: 0, step: 1 }, { stage: 0, step: 3 }, { stage: 1, step: 1 }, { stage: 1, step: 3 }, { stage: 1, step: 5 }, { stage: 2, step: 1 }, { stage: 2, step: 4 }, { stage: 3, step: 0 }];
+    const spots = [{ stage: 0, step: 1 }, { stage: 0, step: 3 }, { stage: 1, step: 1 }, { stage: 1, step: 3 }, { stage: 2, step: 2 }, { stage: 3, step: 0 }];
     for (let seed = 1; seed <= 600; seed++) {
       const first = seed % spots.length === 0;
       const relics: readonly OwnedRelic[] = first ? [] : [{ id: RELIC_IDS[seed % RELIC_IDS.length]!, level: 1 }];
@@ -80,14 +80,14 @@ describe('SPEC-020 I5 · SPEC-023 I5: nenhuma carta inútil', () => {
         expect(engine.canBuy(run, i)).toBe('ok');
         if (card.kind === 'finish') expect(card.relic).toBe(relics[0]!.id);
         if (card.kind === 'supply') expect(card.id).not.toBe('cafe');
-        if (card.kind === 'heal') expect([run.life, run.place.trail.length < 5]).toEqual([2, true]);
+        if (card.kind === 'heal') expect([run.life, run.place.trail.length < 3]).toEqual([2, true]);
       }
     }
     for (const id of [...RELIC_IDS, ...FINISH_IDS, ...SHEET_IDS, 'heal', ...SUPPLY_IDS.filter((x) => x !== 'cafe')]) expect(seen).toContain(id);
   });
   it('o Mata-borrão só aparece antes de um golpe por turnos', () => {
     for (let seed = 1; seed <= 300; seed++) {
-      const run = shopAt({ life: 1 }, { stage: 1, step: 3 }, seed, { enemyPool: ENEMY_IDS });
+      const run = shopAt({ life: 1 }, { stage: 1, step: 1 }, seed, { enemyPool: ENEMY_IDS });
       const strikes = !['agiota', 'professora'].includes(engine.enemy(run));
       if (run.offers.some((o) => o.card.kind === 'supply' && o.card.id === 'mataborrao')) expect(strikes).toBe(true);
     }

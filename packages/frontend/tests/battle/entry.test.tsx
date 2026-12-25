@@ -47,7 +47,7 @@ describe('SPEC-015 A3: campanha pela Home', () => {
     click('leave-shop');
     expect([text('map-stage'), loadRun()?.stage]).toEqual(['Etapa 2 de 3', 'map']);
     click('path-go');
-    expect(text('battle-screen')).toContain('O Grande Borrão');
+    expect(text('battle-screen')).toContain('O Moinho');
     expect([text('gold'), screen.getByTestId('my-brasa').getAttribute('aria-label')]).toEqual(['5', 'Brasa']);
     expect(loadRun()).toMatchObject({ place: { stage: 1, trail: [0, 1] }, stage: 'fight' });
   });

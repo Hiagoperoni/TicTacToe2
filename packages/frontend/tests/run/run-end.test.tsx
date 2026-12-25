@@ -21,7 +21,7 @@ const click = (id: string) => fireEvent.click(screen.getByTestId(id));
 
 describe('SPEC-018 I7: fim de run', () => {
   it('derrota diz onde parou, quantas páginas valeu, o que abriu e o próximo', () => {
-    const on = view({ ...placed(START, 2, 3), stage: 'lost' }, { pagesRead: 6 });
+    const on = view({ ...placed(START, 2, 1), stage: 'lost' }, { pagesRead: 6 });
     expect(text('run-lost')).toContain('etapa 3 de 3');
     expect(text('story-line')).toContain('A tinta seca');
     expect(text('pages-read')).toContain('+3Total: 6Abriu: MioloAbriu: Caderno de Receitas');

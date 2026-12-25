@@ -116,7 +116,9 @@ export function BattleScreen({ enemy, rank = 'boss', ink = 1, stageName, loadout
     if (battle.status !== 'fighting') {
       if (!heard || battle.status === 'lost') onFeedback?.(battle.status);
     }
-    else if (has('playerHit')) onFeedback?.('hurt');
+    else if (has('playerHit')) {
+      if (!heard) onFeedback?.('hurt'); // senão, já soou no ataque
+    }
     else if (has('bossHit')) {
       if (pace === 0) onFeedback?.('hit'); // senão, o som já tocou quando o dano chegou
     }
@@ -136,7 +138,7 @@ export function BattleScreen({ enemy, rank = 'boss', ink = 1, stageName, loadout
     if (scene.id === 'defeat') {
       if (phase === 'act') onFeedback?.('won');
     } else if (phase === 'banner') onFeedback?.('technique');
-    else if (phase === (scene.use === null ? 'cast' : 'act')) onFeedback?.(scene.by === 'foe' ? 'strike' : 'move');
+    else if (phase === (scene.use === null ? 'cast' : 'act')) onFeedback?.(scene.id === 'claim' ? 'hurt' : scene.by === 'foe' ? 'strike' : 'move');
   }, [scene, phase]);
 
   const use = picking === null ? null : techniqueUse(picking);
@@ -244,7 +246,7 @@ export function BattleScreen({ enemy, rank = 'boss', ink = 1, stageName, loadout
         ) : null}
       </div>
 
-      <PlayerBar key={lost > 0 ? step : 0} battle={battle} supplies={supplies} pose={heroPose(moment)} frame={frame} lost={lost} stolen={stolen} piece={<PieceBadge mark="X" name={t('common.you')} colors={colors} turn={myTurn} />} />
+      <PlayerBar key={lost > 0 && !playing ? step : 0} battle={{ ...battle, playerLife: session.shownPlayerLife }} supplies={supplies} pose={heroPose(moment)} frame={frame} lost={playing ? 0 : lost} stolen={stolen} piece={<PieceBadge mark="X" name={t('common.you')} colors={colors} turn={myTurn} />} />
       <FoeActor foe={foe} enemy={enemy} boss={rank === 'boss'} sprite={FOE_SPRITES[rank][enemy]} pace={pace ?? 1} />
       <BattleFx session={session} stage={stage} game={shown} boardKey={shownBoard} enemy={enemy} rank={rank} sprite={FOE_SPRITES[rank][enemy]} pace={pace ?? 1} quiet={picking !== null} />
       {frame !== null ? <HitCallout frame={frame} big={big} /> : null}

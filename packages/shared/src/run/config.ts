@@ -19,13 +19,13 @@ const thrice = (p: BattlePhase): readonly BattlePhase[] => [p, p, p];
 export const ENEMIES: Readonly<Record<EnemyId, EnemyConfig>> = {
   aprendiz: { life: 120, phases: thrice(phase('shuffle', 4, 'iniciante')) },
   moinho: { life: 290, phases: thrice(phase('rotate', 4, 'casual')) },
-  agiota: { life: 420, phases: thrice(phase('none', 0, 'casual')), greed: { steal: 3, brokeDamage: 1 }, interestFactor: 2 },
-  apressado: { life: 280, phases: [phase('rush', 4, 'competitivo'), phase('rush', 3, 'competitivo'), phase('rush', 3, 'competitivo')] },
-  espelho: { life: 1030, phases: [phase('echo', 4, 'casual'), phase('echo', 3, 'competitivo'), phase('echo', 3, 'competitivo')] },
+  agiota: { life: 390, phases: thrice(phase('none', 0, 'casual')), greed: { steal: 3, brokeDamage: 1 }, interestFactor: 2 },
+  apressado: { life: 250, phases: [phase('rush', 4, 'competitivo'), phase('rush', 3, 'competitivo'), phase('rush', 3, 'competitivo')] },
+  espelho: { life: 940, phases: [phase('echo', 4, 'casual'), phase('echo', 3, 'competitivo'), phase('echo', 3, 'competitivo')] },
   traca: { life: 270, phases: thrice(phase('nibble', 4, 'casual')) },
-  carteiro: { life: 460, phases: thrice(phase('redirect', 3, 'casual')) },
+  carteiro: { life: 410, phases: thrice(phase('redirect', 3, 'casual')) },
   professora: { life: 310, phases: thrice(phase('none', 0, 'competitivo')), repeatDivisor: 2 },
-  autor: { life: 1050, phases: [phase('erase', 5, 'casual'), phase('erase', 4, 'competitivo'), phase('erase', 4, 'competitivo')] },
+  autor: { life: 930, phases: [phase('erase', 5, 'casual'), phase('erase', 4, 'competitivo'), phase('erase', 4, 'competitivo')] },
 };
 
 /** Vencer o primeiro abre o segundo (SPEC-019 §2.1). */
@@ -36,9 +36,9 @@ export const STAGE_BOSSES: readonly (readonly EnemyId[])[] = [['aprendiz'], ['mo
 
 /** Lacaios e minibosses (SPEC-023 §2.3), por etapa. */
 export const FOES = {
-  minion: { life: [80, 140, 300], difficulty: ['iniciante', 'casual', 'casual'], headStart: 4, prize: 4 },
+  minion: { life: [80, 140, 300], difficulty: ['iniciante', 'casual', 'casual'], headStart: 4, prize: 5 },
   /** `slower`: turnos a mais entre golpes; `steal`: ouro que o do Agiota leva. */
-  elite: { life: [150, 260, 580], difficulty: 'casual', slower: 2, steal: 1, prize: 5 },
+  elite: { life: [150, 230, 520], difficulty: 'casual', slower: 2, steal: 1, prize: 8 },
   boss: { prize: 8 },
   /** Vida do lacaio nas páginas em branco, em relação ao chefe. */
   pageMinion: 0.14,

@@ -33,7 +33,7 @@ export type Breakup = 'burst' | 'spin' | 'shatter' | 'melt' | 'rub' | 'flutter' 
 
 const DUST = ['O', 'o', 'S'] as const;
 const STEP_MS = 1000 / 60;
-const LIMIT = 700;
+const LIMIT = 1_600;
 const spread = (n: number): number => (Math.random() - 0.5) * n;
 
 export class Debris {
@@ -48,6 +48,11 @@ export class Debris {
     this.ctx = typeof canvas.getContext === 'function' ? canvas.getContext('2d') : null;
     const u = typeof getComputedStyle === 'function' ? parseFloat(getComputedStyle(canvas).getPropertyValue('--u')) : NaN;
     this.unit = Number.isFinite(u) ? u : 2;
+  }
+
+  /** Tamanho do pixel do que voa pela tela: cresce com ela, senão some no monitor. */
+  private get flying(): number {
+    return this.unit * (this.canvas.clientWidth > 700 ? 1.6 : 1.1) * (0.8 + Math.random() * 0.7);
   }
 
   /** Poeira que se abre para os lados a partir do chão de quem caiu. */
@@ -68,10 +73,68 @@ export class Debris {
     }
   }
 
-  /** Voam em arco de um ponto a outro, um atrás do outro. */
-  stream(bit: BitId, from: Point, to: Point, count: number, ms = 420, gap = 34): void {
+  /** Vento de um lado a outro da tela, em riscos e no que ele carrega. `dir`: 1 = para a direita. */
+  gust(bit: BitId, dir: number, count: number, ms: number, wait = 0): void {
+    const { clientWidth: w, clientHeight: h } = this.canvas;
     for (let i = 0; i < count; i++) {
-      this.add({ x: from.x, y: from.y, vx: 0, vy: 0, gravity: 0, drag: 1, life: ms / STEP_MS, age: (-i * gap) / STEP_MS, size: this.unit, frames: BITS[bit].frames, color: '', to: { x: to.x + spread(14), y: to.y + spread(10), x0: from.x + spread(26), y0: from.y + spread(26), bow: 24 + Math.random() * 40 } });
+      const vx = dir * (w / 60) * (0.8 + Math.random() * 0.9);
+      this.add({ x: (dir > 0 ? 0 : w) - dir * 40, y: Math.random() * h, vx, vy: spread(1.2), gravity: spread(0.05), drag: 1, life: (w + 80) / Math.abs(vx), age: -(wait + (i / count) * ms) / STEP_MS, size: this.flying, frames: BITS[bit].frames, color: '' });
+    }
+  }
+
+  /** Chove de cima da tela inteira. */
+  rain(bit: BitId, count: number, ms: number, wait = 0): void {
+    const { clientWidth: w } = this.canvas;
+    for (let i = 0; i < count; i++) {
+      this.add({ x: Math.random() * w, y: -20, vx: spread(1), vy: 2 + Math.random() * 3, gravity: 0.12, drag: 1, life: 80, age: -(wait + (i / count) * ms) / STEP_MS, size: this.flying, frames: BITS[bit].frames, color: '' });
+    }
+  }
+
+  /** Vêm das bordas da tela para um ponto só. */
+  flock(bit: BitId, to: Point, count: number, ms: number, gap: number, wait = 0): void {
+    const { clientWidth: w, clientHeight: h } = this.canvas;
+    for (let i = 0; i < count; i++) {
+      const k = Math.random();
+      const from = [{ x: k * w, y: -16 }, { x: w + 16, y: k * h }, { x: k * w, y: h + 16 }, { x: -16, y: k * h }][i % 4]!;
+      this.add({ x: from.x, y: from.y, vx: 0, vy: 0, gravity: 0, drag: 1, life: ms / STEP_MS, age: -(wait + i * gap) / STEP_MS, size: this.flying, frames: BITS[bit].frames, color: '', to: { x: to.x + spread(30), y: to.y + spread(30), x0: from.x, y0: from.y, bow: spread(220) } });
+    }
+  }
+
+  /** Risco que se desenha ao longo dos pontos e fica um instante na tela. */
+  draw(points: readonly Point[], letter: string, ms: number, thick = 2, wait = 0, stay = 40): void {
+    const lengths = points.slice(1).map((b, i) => Math.hypot(b.x - points[i]!.x, b.y - points[i]!.y));
+    const total = lengths.reduce((a, b) => a + b, 0) || 1;
+    const size = this.unit * thick;
+    let done = 0;
+    lengths.forEach((length, i) => {
+      const [a, b] = [points[i]!, points[i + 1]!];
+      for (let d = 0; d < length; d += size * 0.8) {
+        const when = (wait + ((done + d) / total) * ms) / STEP_MS;
+        this.add({ x: a.x + ((b.x - a.x) * d) / length, y: a.y + ((b.y - a.y) * d) / length, vx: 0, vy: 0, gravity: 0, drag: 1, life: ms / STEP_MS - when + wait / STEP_MS + stay, age: -when, size, frames: null, color: this.color(letter) });
+      }
+      done += length;
+    });
+  }
+
+  /** Anel de impacto que se abre a partir de um ponto. */
+  ring({ x, y }: Point, radius: number, letter: string, wait = 0): void {
+    const count = 36;
+    for (let i = 0; i < count; i++) {
+      const [cos, sin] = [Math.cos((Math.PI * 2 * i) / count), Math.sin((Math.PI * 2 * i) / count)];
+      const speed = radius * 0.1;
+      this.add({ x: x + cos * radius * 0.25, y: y + sin * radius * 0.25, vx: cos * speed, vy: sin * speed, gravity: 0, drag: 0.89, life: 26, age: -wait / STEP_MS, size: this.unit * 2.5, frames: null, color: this.color(letter) });
+    }
+  }
+
+  /** A cena foi embora: o que ainda ia aparecer não aparece mais. */
+  forget(): void {
+    this.live = this.live.filter((p) => p.age > -8);
+  }
+
+  /** Voam em arco de um ponto a outro, um atrás do outro. */
+  stream(bit: BitId, from: Point, to: Point, count: number, ms = 420, gap = 34, wait = 0): void {
+    for (let i = 0; i < count; i++) {
+      this.add({ x: from.x, y: from.y, vx: 0, vy: 0, gravity: 0, drag: 1, life: ms / STEP_MS, age: -(wait + i * gap) / STEP_MS, size: this.flying, frames: BITS[bit].frames, color: '', to: { x: to.x + spread(14), y: to.y + spread(10), x0: from.x + spread(26), y0: from.y + spread(26), bow: 24 + Math.random() * 40 } });
     }
   }
 
@@ -137,7 +200,7 @@ export class Debris {
       if (p.age < 0) return true;
       if (p.age >= p.life) return false;
       this.move(p, dt);
-      this.draw(ctx, p);
+      this.paint(ctx, p);
       return true;
     });
     ctx.globalAlpha = 1;
@@ -158,7 +221,7 @@ export class Debris {
     p.y += p.vy * dt;
   }
 
-  private draw(ctx: CanvasRenderingContext2D, p: Particle): void {
+  private paint(ctx: CanvasRenderingContext2D, p: Particle): void {
     const k = p.age / p.life;
     // Some em degraus, como o resto do pixel art.
     ctx.globalAlpha = k < 0.55 ? 1 : k < 0.75 ? 0.7 : k < 0.9 ? 0.4 : 0.2;

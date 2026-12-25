@@ -7,6 +7,8 @@ import { INKS, NOTEBOOK_IDS, type Ink, type NotebookId, type Progress } from '@t
 import { progressEngine as engine } from '@ttt/shared/progress';
 import { BASE_RULES, runEngine } from '@ttt/shared/run';
 import { radioKeys } from '../a11y/radio-keys';
+import { PixelSprite } from '../characters/PixelSprite';
+import { MENU_ART } from '../items/menu';
 import { inkName } from '../i18n/names';
 import { useT } from '../i18n/use-i18n';
 import { Facts } from './Facts';
@@ -80,7 +82,10 @@ export function NotebookPicker({ progress, choice, onChoose }: NotebookPickerPro
             data-locked={i > top}
             onClick={() => onChoose({ notebook, ink: i })}
           >
-            <i className="ink-drop" aria-hidden="true" />
+            <span className="nb__pot">
+              <i className="ink-drop" aria-hidden="true" />
+              {i > top ? <PixelSprite sprite={MENU_ART.lock} pose="item" /> : null}
+            </span>
             <span>{inkName(t, i)}</span>
           </button>
         ))}

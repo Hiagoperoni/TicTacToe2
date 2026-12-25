@@ -54,6 +54,7 @@ function blot(boss: EnemyId, rank: Rank, pose: EnemyPose): readonly string[] {
   }
   if (big) g.line(CX - 6, cy - 5, CX - 3, cy - 3, 'p').line(CX + 6, cy - 5, CX + 3, cy - 3, 'p');
   if (pose === 'hit') g.rect(CX - 1, cy + 3, 3, 2, 'y');
+  else if (pose === 'cast') g.rect(CX - 3, cy + 2, 7, 4, 'y').rect(CX - 2, cy + 3, 5, 2, 'R');
   else if (big) g.rect(CX - 3, cy + 4, 7, 1, 'y').dot(CX - 2, cy + 5, 'y').dot(CX + 2, cy + 5, 'y');
   else g.rect(CX - 1, cy + 3, 3, 1, 'y');
   PROPS[boss](g, cy - h, r);
@@ -63,7 +64,7 @@ function blot(boss: EnemyId, rank: Rank, pose: EnemyPose): readonly string[] {
 const INKS = palette('agkloprBCELNRSewyn');
 
 const drawn = (rank: Rank): Readonly<Record<EnemyId, Sprite<EnemyPose>>> =>
-  Object.fromEntries(ENEMY_IDS.map((id) => [id, { palette: INKS, poses: { idle: blot(id, rank, 'idle'), hit: blot(id, rank, 'hit') } }])) as Record<EnemyId, Sprite<EnemyPose>>;
+  Object.fromEntries(ENEMY_IDS.map((id) => [id, { palette: INKS, poses: { idle: blot(id, rank, 'idle'), hit: blot(id, rank, 'hit'), cast: blot(id, rank, 'cast') } }])) as Record<EnemyId, Sprite<EnemyPose>>;
 
 /** Quem aparece em cada ponto do mapa e na luta. */
 export const FOE_SPRITES: Readonly<Record<FoeRank, Readonly<Record<EnemyId, Sprite<EnemyPose>>>>> = { minion: drawn('minion'), elite: drawn('elite'), boss: ENEMY_SPRITES };

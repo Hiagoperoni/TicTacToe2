@@ -7,7 +7,7 @@ import { atBoss, ended, shopAt, type Spot } from './helpers';
 const start = (notebook: NotebookId) => engine.start(1, { notebook });
 const config = (notebook: NotebookId) => engine.battleConfig(atBoss(start(notebook), 0));
 /** Lojas de muitas sementes, em pontos diferentes do mapa. */
-const SPOTS: readonly Spot[] = [{ stage: 0, step: 3 }, { stage: 1, step: 1 }, { stage: 1, step: 5 }];
+const SPOTS: readonly Spot[] = [{ stage: 0, step: 3 }, { stage: 1, step: 1 }, { stage: 1, step: 3 }];
 const shops = (notebook: NotebookId, patch: Partial<RunState> = {}, setup: StartOptions = {}) =>
   Array.from({ length: 180 }, (_, seed) => shopAt({ life: 2, ...patch }, SPOTS[seed % 3], seed, { notebook, ...setup }));
 const VELHO = config('velho');
