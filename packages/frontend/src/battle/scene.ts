@@ -24,6 +24,8 @@ export interface Scene {
   readonly from?: number | null;
   /** Vida que a Dona Ana perde quando esta cena acabar. */
   readonly hurt?: number;
+  /** Derrota de lacaio: acontece a toda hora, então é rápida. */
+  readonly brief?: boolean;
 }
 
 export interface Beat {
@@ -53,17 +55,19 @@ export const SCENE_MS: Readonly<Record<SceneId, { readonly cast: number; readonl
   rush: { cast: 1_700, act: 0 },
   greed: { cast: 1_800, act: 0 },
   claim: { cast: 1_300, act: 0 },
-  defeat: { cast: 900, act: 1_250 },
+  defeat: { cast: 2_200, act: 1_400 },
 };
+export const BRIEF_DEFEAT = { cast: 850, act: 900 } as const;
 /** Com movimento reduzido fica só a faixa com o nome, parada. */
 const STILL_MS = 1_100;
 
 const OWN: ReadonlySet<SceneId> = new Set(['nibble', 'redirect', 'erase', 'rush', 'greed', 'claim', 'defeat']);
+export const defeatMs = ({ brief }: Scene): { readonly cast: number; readonly act: number } => (brief === true ? BRIEF_DEFEAT : SCENE_MS.defeat);
 export const castMs = ({ id, by }: Scene): number => SCENE_MS[id].cast + (by === 'foe' && !OWN.has(id) ? FOE_CAST_MS : 0);
 
 function sceneBeats(scene: Scene, still: boolean): Beat[] {
   const beat = (phase: ScenePhase, ms: number): Beat => ({ ms, phase, scene, frame: null });
-  if (scene.id === 'defeat') return still ? [] : [beat('cast', SCENE_MS.defeat.cast), beat('act', SCENE_MS.defeat.act)];
+  if (scene.id === 'defeat') return still ? [] : [beat('cast', defeatMs(scene).cast), beat('act', defeatMs(scene).act)];
   // Fechar quadrante não é poder: vai direto ao ataque, sem faixa.
   if (scene.id === 'claim') return still ? [] : [beat('cast', SCENE_MS.claim.cast)];
   if (still) return [beat('banner', STILL_MS)];
@@ -95,12 +99,12 @@ function scenesIn(events: readonly BattleEvent[], before: GameState, after: Game
 }
 
 /** `before` é o tabuleiro depois da peça e antes do poder; `after`, o que fica à mostra no fim. */
-export function beatsOf(battle: BattleState, side: 'mine' | 'boss', before: GameState, still: boolean, last: Move | null = null, after: GameState = battle.game): readonly Beat[] {
+export function beatsOf(battle: BattleState, side: 'mine' | 'boss', before: GameState, still: boolean, last: Move | null = null, after: GameState = battle.game, brief = false): readonly Beat[] {
   const frames = side === 'mine' ? hitFrames(battle.events) : [];
   return [
     ...scenesIn(battle.events, before, after, last).flatMap((s) => sceneBeats(s, still)),
     ...frames.map((frame): Beat => ({ ms: frame.ms, frame, scene: null, phase: null })),
-    ...(battle.status === 'won' ? sceneBeats({ id: 'defeat', by: 'foe', use: null, before: after }, still) : []),
+    ...(battle.status === 'won' ? sceneBeats({ id: 'defeat', by: 'foe', use: null, before: after, brief }, still) : []),
   ];
 }
 

@@ -3,7 +3,7 @@
  * chefe, a poeira e a derrota. É decoração: quem narra é o avisador, e sem animação o jogo segue igual.
  */
 
-import { useLayoutEffect, useRef, useState, type RefObject } from 'react';
+import { useLayoutEffect, useMemo, useRef, useState, type RefObject } from 'react';
 import type { BattleEvent, EnemyId, FoeRank, TechniqueId } from '@ttt/shared/contracts';
 import { TECHNIQUE_IDS } from '@ttt/shared/contracts';
 import { isBoardResolved, type GameState } from '@ttt/shared/domain';
@@ -12,15 +12,17 @@ import type { EnemyPose, Sprite } from '../../characters/types';
 import { useT } from '../../i18n/use-i18n';
 import { ItemIcon } from '../../items/ItemIcon';
 import { motionReduced } from '../../platform/motion';
-import { castMs, type Scene } from '../scene';
+import { defeatMs, type Scene } from '../scene';
 import type { BattleSession } from '../use-battle';
 import { ELEMENT } from './bits';
-import { Crew } from './crew';
-import { Debris, type Point } from './debris';
-import { BLOT_FALL, FALLS, SHAKES, fallFrames } from './defeat';
-import { foeCast, solid } from './foe-cast';
+import { Crew, type Box } from './crew';
+import { Debris } from './debris';
+import { deathOf } from './deaths';
+import { foeCast, solid, spotlight } from './foe-cast';
+import { HIT, hurtOf } from './hurts';
 import { actMoves, castMoves, closeMoves, impactMs } from './moves';
 import { ACTS, PROP } from './props';
+import { deathSpot, hurtSpot, playSkit, type Spot } from './skit';
 
 const isTechnique = (id: string): id is TechniqueId => (TECHNIQUE_IDS as readonly string[]).includes(id);
 
@@ -50,6 +52,8 @@ export interface BattleFxProps {
   readonly rank: FoeRank;
   readonly sprite: Sprite<EnemyPose>;
   readonly pace: number;
+  /** Vida cheia do inimigo: mede o tamanho do golpe. */
+  readonly bossLife: number;
   /** O tabuleiro na tela é só a prévia de uma técnica: nada caiu de verdade. */
   readonly quiet: boolean;
 }
@@ -57,12 +61,13 @@ export interface BattleFxProps {
 const closedIn = (game: GameState): number[] => Array.from({ length: 9 }, (_, b) => b).filter((b) => isBoardResolved(game, b));
 const amount = (events: readonly BattleEvent[], type: 'playerHit' | 'goldStolen'): number => events.reduce((n, e) => n + (e.type === type ? e.amount : 0), 0);
 
-export function BattleFx({ session, stage, game, boardKey, enemy, rank, sprite, pace, quiet }: BattleFxProps) {
+export function BattleFx({ session, stage, game, boardKey, enemy, rank, sprite, pace, bossLife, quiet }: BattleFxProps) {
   const { scene, phase, foe, step, mineStep, lastMove, frame, playing, boss, beats } = session;
   const layer = useRef<HTMLDivElement>(null);
   const canvas = useRef<HTMLCanvasElement>(null);
   const prop = useRef<HTMLDivElement>(null);
   const star = useRef<HTMLDivElement>(null);
+  const cast = useRef<HTMLDivElement>(null);
   const dim = useRef<HTMLDivElement>(null);
   const debris = useRef<Debris | null>(null);
   const closed = useRef({ boardKey, boards: closedIn(game) });
@@ -76,9 +81,21 @@ export function BattleFx({ session, stage, game, boardKey, enemy, rank, sprite, 
     debris.current ??= new Debris(canvas.current);
     return new Crew(stage.current, layer.current, debris.current, pace);
   };
-  const near = (crew: Crew, selector: string): Point | null => {
+  const near = (crew: Crew, selector: string): Box | null => {
     const el = layer.current?.parentElement?.querySelector(selector);
     return el ? crew.box(el) : null;
+  };
+
+  const room = (): Spot['room'] => ({ w: layer.current?.clientWidth ?? 0, h: layer.current?.clientHeight ?? 0 });
+  /** A derrota: `fall` é o número dele; `end`, o estouro e o que sobra. */
+  const lose = (crew: Crew, scene: Scene, part: 'fall' | 'end'): void => {
+    const home = near(crew, '.boss__face');
+    if (home === null) return;
+    const ms = defeatMs(scene)[part === 'fall' ? 'cast' : 'act'];
+    const spot = deathSpot(home, crew.box(crew.board()), room(), ms);
+    if (part === 'end') setGone(true);
+    else spotlight(crew, dim.current, spot.at, spot.w * 0.95, ms, 0.97);
+    playSkit(crew, deathOf(enemy, rank)[part], spot, sprite, cast.current);
   };
 
   useLayoutEffect(() => () => debris.current?.dispose(), []);
@@ -88,28 +105,12 @@ export function BattleFx({ session, stage, game, boardKey, enemy, rank, sprite, 
     const crew = scene === null ? null : hire();
     if (scene === null || crew === null || phase === 'banner') return;
     if (phase === 'act') {
-      if (scene.id !== 'defeat') actMoves(crew, scene, game);
-      else {
-        const [center, { how }] = [crew.box(crew.board()), rank === 'boss' ? FALLS[enemy] : BLOT_FALL];
-        const width = Math.min(center.w * 0.5, 170);
-        crew.debris.breakup(sprite.poses.hit, center, width, how);
-        crew.debris.burst(rank === 'boss' ? bit : 'ink', center, rank === 'boss' ? 34 : 26, 5.5);
-        if (rank === 'boss') crew.debris.burst(bit, center, 22, 4, 260);
-        crew.debris.dust({ x: center.x, y: center.y + width * 0.45 }, width * 1.4, 22);
-        crew.shake(4);
-        setGone(true);
-      }
+      if (scene.id === 'defeat') lose(crew, scene, 'end');
+      else actMoves(crew, scene, game);
       return () => crew.cancel();
     }
-    const home = near(crew, '.boss__face');
-    const ms = castMs(scene);
-    if (home !== null && scene.id === 'defeat') {
-      const center = crew.box(crew.board());
-      crew.play(prop.current, solid(fallFrames(rank === 'boss' ? FALLS[enemy] : BLOT_FALL, home, center)), ms, { fill: 'forwards' });
-      for (const k of SHAKES) crew.after(ms * k, () => {
-        crew.debris.burst(rank === 'boss' ? bit : 'ink', center, 7, 4);
-        crew.shake(1.4);
-      });
+    if (scene.id === 'defeat') {
+      lose(crew, scene, 'fall');
       return () => crew.cancel();
     }
     if (scene.by !== 'foe') castMoves(crew, scene);
@@ -149,7 +150,15 @@ export function BattleFx({ session, stage, game, boardKey, enemy, rank, sprite, 
     const face = near(crew, '.boss__face');
     const { x, y } = crew.box(from ?? crew.board());
     if (frame.landed) {
-      if (face !== null) crew.debris.stream('ink', { x, y }, face, 14, 260, 12);
+      if (face !== null) {
+        const spot = hurtSpot(face, crew.box(crew.board()), room(), frame.ms, Math.min(1, frame.hit.damage / (bossLife * 0.25)));
+        crew.debris.stream('ink', { x, y }, spot.at, 14, frame.ms * 0.22, 5);
+        crew.after(frame.ms * HIT, () => {
+          crew.debris.ring(spot.at, spot.w * 0.55, 'r');
+          crew.shake(1.2 + spot.power * 2.6);
+        });
+        playSkit(crew, hurtOf(enemy, rank), spot, sprite, cast.current);
+      }
       if (frame.hit.kind === 'execution') {
         for (let b = 0; b < 9; b++) if (((game.macroX >> b) & 1) === 1) crew.debris.burst('spark', crew.box(crew.quadrant(b) ?? crew.board()), 12, 4, b * 40);
         crew.shake(3.5);
@@ -168,6 +177,13 @@ export function BattleFx({ session, stage, game, boardKey, enemy, rank, sprite, 
     return () => crew.cancel();
   }, [frame]);
 
+  // Dano no lance dele (a Borracha), fora da conta: só os pedaços saltam do retrato.
+  useLayoutEffect(() => {
+    const crew = playing || !boss.some((e) => e.type === 'bossHit') ? null : hire();
+    const face = crew === null ? null : near(crew, '.boss__face');
+    if (crew !== null && face !== null) crew.debris.burst(rank === 'boss' ? bit : 'ink', face, 16, 4);
+  }, [step, playing]);
+
   // Vida perdida: os pedaços do inimigo voam do tabuleiro até a Dona Ana.
   useLayoutEffect(() => {
     if (playing || amount(boss, 'playerHit') === 0 || beats.some((b) => b.scene?.hurt !== undefined)) return; // o ataque já mostrou
@@ -178,20 +194,31 @@ export function BattleFx({ session, stage, game, boardKey, enemy, rank, sprite, 
     crew.shake(2.4);
   }, [step, playing]);
 
-  const falling = scene?.id === 'defeat' && phase === 'cast';
+  const falling = scene?.id === 'defeat';
+  const hurting = frame?.landed === true;
+  /** Número por partes que está no palco: a pancada, a derrota ou o que sobrou dela. */
+  const act = !live ? null : hurting ? 'hurt' : falling ? (phase === 'act' ? 'end' : 'fall') : null;
+  const parts = useMemo(() => (act === null ? [] : (act === 'hurt' ? hurtOf(enemy, rank) : deathOf(enemy, rank)[act]).parts(sprite)), [act, enemy, rank, sprite]);
   const slashing = frame?.hit.steps[frame.shown - 1]?.source === 'repeat' && !frame.landed;
   const acting = scene?.by === 'foe' && phase === 'cast' && !falling;
   return (
     <>
-      <div ref={layer} className="battle-fx" aria-hidden="true" data-testid="battle-fx" data-scene={scene?.id} data-phase={phase ?? undefined} data-gone={gone ? 'true' : undefined} data-star={live && acting ? 'true' : undefined}>
+      <div ref={layer} className="battle-fx" aria-hidden="true" data-testid="battle-fx" data-scene={scene?.id} data-phase={phase ?? undefined} data-gone={gone ? 'true' : undefined} data-star={live && (acting || hurting) ? 'true' : undefined}>
         <div ref={dim} className="fx-dim" />
         <canvas ref={canvas} className="battle-fx__bits" />
         <div ref={star} className="fx-star" hidden={!live || !acting}>
           <PixelSprite sprite={sprite} pose="idle" />
           <PixelSprite sprite={sprite} pose="cast" />
         </div>
-        <div ref={prop} key={falling ? 'fall' : acting ? 'act' : slashing ? 'slash' : 'none'} className={`fx-prop${falling ? ' fx-prop--fall' : ''}`} hidden={!live || !(falling || acting || slashing)}>
-          {falling ? <PixelSprite sprite={sprite} pose="hit" /> : <PixelSprite sprite={PROP[enemy]} pose="item" />}
+        <div ref={prop} key={acting ? 'act' : slashing ? 'slash' : 'none'} className="fx-prop" hidden={!live || !(acting || slashing)}>
+          <PixelSprite sprite={PROP[enemy]} pose="item" />
+        </div>
+        <div ref={cast} key={act} className="fx-cast" data-act={act ?? undefined}>
+          {parts.map((sprite, i) => (
+            <div key={i} className="fx-part">
+              <PixelSprite sprite={sprite} pose="item" />
+            </div>
+          ))}
         </div>
       </div>
       {scene !== null && phase === 'banner' ? <PowerBanner scene={scene} enemy={enemy} sprite={sprite} /> : null}

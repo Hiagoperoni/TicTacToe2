@@ -19,6 +19,8 @@ interface Particle {
   readonly size: number;
   readonly frames: readonly (readonly string[])[] | null;
   readonly color: string;
+  /** Pedaço de um desenho: enquanto espera a vez, fica parado no lugar em vez de sumir. */
+  readonly waits?: true;
   /** Destino de quem voa para algum lugar. */
   readonly to?: { readonly x: number; readonly y: number; readonly x0: number; readonly y0: number; readonly bow: number };
 }
@@ -69,7 +71,7 @@ export class Debris {
       const angle = (Math.PI * 2 * i) / count + spread(0.7);
       const speed = power * (0.45 + Math.random() * 0.8);
       const flat = bit === 'dash';
-      this.add({ x: x + spread(10), y: y + (flat ? spread(70) : spread(10)), vx: flat ? power * 3 * (0.6 + Math.random()) : Math.cos(angle) * speed, vy: flat ? 0 : Math.sin(angle) * speed - power * 0.45, gravity, drag: flat ? 1 : 0.985, life: 46 + Math.random() * 34, age: -wait / STEP_MS - Math.random() * 4, size: this.unit, frames, color: '' });
+      this.add({ x: x + spread(10), y: y + (flat ? spread(70) : spread(10)), vx: flat ? power * 3 * (0.6 + Math.random()) : Math.cos(angle) * speed, vy: flat ? 0 : Math.sin(angle) * speed - power * 0.45, gravity, drag: flat ? 1 : 0.985, life: 46 + Math.random() * 34, age: -wait / STEP_MS - Math.random() * 4, size: this.flying, frames, color: '' });
     }
   }
 
@@ -158,7 +160,7 @@ export class Debris {
         flutter: { vx: dx * 4 + spread(1.5), vy: -1.6 - Math.random() * 1.6, gravity: 0.03, drag: 0.97 },
         rush: { vx: 5 + Math.random() * 9, vy: spread(0.5), gravity: 0.01, drag: 0.99, age: -(0.5 - dx) * 22 },
       };
-      this.add({ vx: 0, vy: 0, gravity: 0.15, ...base, ...shapes[how] });
+      this.add({ vx: 0, vy: 0, gravity: 0.15, waits: true, ...base, ...shapes[how] });
     }
   }
 
@@ -197,7 +199,10 @@ export class Debris {
     ctx.clearRect(0, 0, this.canvas.width, this.canvas.height);
     this.live = this.live.filter((p) => {
       p.age += dt;
-      if (p.age < 0) return true;
+      if (p.age < 0) {
+        if (p.waits) this.paint(ctx, p);
+        return true;
+      }
       if (p.age >= p.life) return false;
       this.move(p, dt);
       this.paint(ctx, p);
@@ -222,7 +227,7 @@ export class Debris {
   }
 
   private paint(ctx: CanvasRenderingContext2D, p: Particle): void {
-    const k = p.age / p.life;
+    const k = Math.max(0, p.age / p.life);
     // Some em degraus, como o resto do pixel art.
     ctx.globalAlpha = k < 0.55 ? 1 : k < 0.75 ? 0.7 : k < 0.9 ? 0.4 : 0.2;
     if (p.frames === null) {
@@ -231,7 +236,7 @@ export class Debris {
       ctx.fillRect(Math.round(p.x - size / 2), Math.round(p.y - size / 2), size, size);
       return;
     }
-    const rows = p.frames[Math.floor(p.age / 5) % p.frames.length]!;
+    const rows = p.frames[Math.floor(Math.max(0, p.age) / 5) % p.frames.length]!;
     const [left, top] = [p.x - (rows[0]!.length * p.size) / 2, p.y - (rows.length * p.size) / 2];
     const px = Math.ceil(p.size);
     rows.forEach((row, y) => {

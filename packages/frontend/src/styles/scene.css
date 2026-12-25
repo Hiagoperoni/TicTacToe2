@@ -55,7 +55,7 @@
   background: radial-gradient(circle at var(--x, 50%) var(--y, 50%), transparent var(--r, 50%), rgb(23 17 31 / 0.55) calc(var(--r, 50%) + 2px));
 }
 
-.battle :is(.fx-prop, .fx-star) > .pixel-sprite {
+.battle :is(.fx-prop, .fx-star, .fx-part) > .pixel-sprite {
   display: block;
   width: 100%;
   height: auto;
@@ -64,8 +64,13 @@
   box-shadow: none;
 }
 
-.fx-prop--fall {
-  width: min(170px, 34vw);
+/* Partes do inimigo que apanha ou perde (SPEC-029): cada uma com o próprio caminho. */
+.fx-part {
+  position: absolute;
+  top: 0;
+  left: 0;
+  opacity: 0;
+  filter: drop-shadow(0 calc(var(--u) * 3) 0 rgb(23 17 31 / 0.35));
 }
 
 /* Derrotado: o retrato fica vazio, o corpo está em pedaços pela mesa. */
