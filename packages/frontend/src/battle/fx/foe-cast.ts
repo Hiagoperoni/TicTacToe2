@@ -4,7 +4,8 @@ import type { EnemyId, FoeRank } from '@ttt/shared/contracts';
 import { castMs, type Scene } from '../scene';
 import { CRUMBS, ELEMENT } from './bits';
 import { claimMoves, claimOf, starFrames } from './claims';
-import type { Crew } from './crew';
+import type { Box, Crew } from './crew';
+import type { Point } from './debris';
 import { castMoves } from './moves';
 import { ACTS } from './props';
 import { SHOWS } from './shows';
@@ -28,6 +29,15 @@ export interface Cast {
 /** Sem isto o navegador apagaria o objeto aos poucos desde o começo, e não só na saída. */
 export const solid = (frames: readonly Keyframe[]): Keyframe[] => frames.map((f) => ({ opacity: 1, ...f }));
 
+/** Luz redonda no alvo e sombra no resto da tela. */
+export function spotlight(crew: Crew, dim: HTMLElement | null, { x, y }: Point, radius: number, ms: number, until = 0.88): void {
+  if (dim === null) return;
+  dim.style.setProperty('--x', `${x}px`);
+  dim.style.setProperty('--y', `${y}px`);
+  dim.style.setProperty('--r', `${radius}px`);
+  crew.play(dim, [{ offset: 0, opacity: 0 }, { offset: 0.16, opacity: 1 }, { offset: until, opacity: 1 }, { offset: Math.min(0.99, until + 0.11), opacity: 0 }, { offset: 1, opacity: 0 }], ms, { easing: 'steps(12)' });
+}
+
 /** Alterna a pose parada e a de golpe: é o que faz o desenho parecer vivo. */
 function chatter(crew: Crew, star: HTMLElement, ms: number, from: number, to: number, times: number): void {
   const [idle, cast] = [star.children[0]!, star.children[1]!];
@@ -48,13 +58,7 @@ export function foeCast(crew: Crew, scene: Scene, { enemy, rank, coins, layer, s
   const [home, to, board, room] = [crew.box(face), crew.box(target), crew.box(crew.board()), crew.box(layer)];
   const wide = target === crew.board();
 
-  const light = (box: typeof to, radius: number, until = 0.88): void => {
-    if (dim === null) return;
-    dim.style.setProperty('--x', `${box.x}px`);
-    dim.style.setProperty('--y', `${box.y}px`);
-    dim.style.setProperty('--r', `${radius}px`);
-    crew.play(dim, [{ offset: 0, opacity: 0 }, { offset: 0.16, opacity: 1 }, { offset: until, opacity: 1 }, { offset: Math.min(0.99, until + 0.11), opacity: 0 }, { offset: 1, opacity: 0 }], ms, { easing: 'steps(12)' });
-  };
+  const light = (box: Box, radius: number, until?: number): void => spotlight(crew, dim, box, radius, ms, until);
 
   if (scene.id === 'claim') {
     if (ana === null) return;
