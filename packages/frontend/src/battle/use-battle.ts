@@ -66,6 +66,8 @@ export interface BattleOptions {
   readonly engine?: BattleEngine;
   /** Ritmo da sequência do golpe: 1 = normal, 0 = resultado direto. */
   readonly pace?: number;
+  /** Derrota curta: é um lacaio. */
+  readonly brief?: boolean;
 }
 
 export interface BattleSession extends View {
@@ -93,14 +95,14 @@ export interface BattleSession extends View {
 }
 
 /** `before`: tabuleiro depois da peça e antes do poder; `closed`: o encerrado, se a ação virar o tabuleiro. */
-function advance(view: View, battle: BattleState, side: 'mine' | 'boss', lastMove: Move | null, before: GameState, closed: GameState | null, pace: number): View {
+function advance(view: View, battle: BattleState, side: 'mine' | 'boss', lastMove: Move | null, before: GameState, closed: GameState | null, pace: number, brief: boolean): View {
   const hits = hitsIn(battle.events).map((h) => h.damage);
   const nextBoard = battle.events.some((e) => e.type === 'nextBoard');
   const strike = battle.events.find((e) => e.type === 'strike');
   return {
     battle,
     lastMove: carried(lastMove, strike?.use ?? null, before),
-    beats: pace === 0 ? [] : beatsOf(battle, side, before, motionReduced(), lastMove, nextBoard && closed !== null ? closed : battle.game),
+    beats: pace === 0 ? [] : beatsOf(battle, side, before, motionReduced(), lastMove, nextBoard && closed !== null ? closed : battle.game, brief),
     mine: side === 'mine' ? battle.events : view.mine,
     boss: side === 'boss' ? battle.events : [],
     step: view.step + 1,
@@ -116,7 +118,7 @@ function advance(view: View, battle: BattleState, side: 'mine' | 'boss', lastMov
   };
 }
 
-export function useBattle({ loadout, config, purse, seed, ai, engine = battleEngine, pace = 1 }: BattleOptions): BattleSession {
+export function useBattle({ loadout, config, purse, seed, ai, engine = battleEngine, pace = 1, brief = false }: BattleOptions): BattleSession {
   const [view, setView] = useState<View>(() => ({
     battle: engine.start(loadout, seed, config, purse),
     lastMove: null,
@@ -192,7 +194,7 @@ export function useBattle({ loadout, config, purse, seed, ai, engine = battleEng
           if (!alive) return;
           setFoe(null);
         }
-        setView((v) => advance(v, next, 'boss', move, game, game, pace));
+        setView((v) => advance(v, next, 'boss', move, game, game, pace, brief));
       } catch {
         if (alive) setAiError(true);
       }
@@ -204,7 +206,7 @@ export function useBattle({ loadout, config, purse, seed, ai, engine = battleEng
       hurry.current = null;
       clearTimeout(timer);
     };
-  }, [ai, aiError, battle, bossTurn, engine, pace, playing, seed]);
+  }, [ai, aiError, battle, bossTurn, brief, engine, pace, playing, seed]);
 
   const myTurn = battle.status === 'fighting' && battle.game.player === 1 && !view.interlude && !playing;
 
@@ -212,15 +214,15 @@ export function useBattle({ loadout, config, purse, seed, ai, engine = battleEng
     (move: Move) => {
       if (!myTurn) return;
       const game = applyMove(battle.game, move);
-      setView((v) => (v.battle === battle ? advance(v, engine.playMove(battle, move), 'mine', move, game, game, pace) : v));
+      setView((v) => (v.battle === battle ? advance(v, engine.playMove(battle, move), 'mine', move, game, game, pace, brief) : v));
     },
-    [battle, engine, myTurn, pace],
+    [battle, brief, engine, myTurn, pace],
   );
   const technique = useCallback(
     (use: TechniqueUse) => {
-      if (myTurn && engine.canUse(battle, use)) setView((v) => (v.battle === battle ? advance(v, engine.useTechnique(battle, use), 'mine', null, battle.game, engine.previewTechnique(battle, use), pace) : v));
+      if (myTurn && engine.canUse(battle, use)) setView((v) => (v.battle === battle ? advance(v, engine.useTechnique(battle, use), 'mine', null, battle.game, engine.previewTechnique(battle, use), pace, brief) : v));
     },
-    [battle, engine, myTurn, pace],
+    [battle, brief, engine, myTurn, pace],
   );
 
   return {

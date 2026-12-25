@@ -86,7 +86,7 @@ const BIG_HIT = 0.35;
 export function BattleScreen({ enemy, rank = 'boss', ink = 1, stageName, loadout, config, supplies = [], gold, seed, ai, inputMode, onBack, onEnd, result, onFeedback, engine = battleEngine, pace }: BattleScreenProps) {
   const t = useT();
   const skin = useSkin();
-  const session = useBattle({ loadout, config, purse: gold, seed, ai, engine, pace });
+  const session = useBattle({ loadout, config, purse: gold, seed, ai, engine, pace, brief: rank === 'minion' });
   const { battle, myTurn, mine, boss, step, frame, foe, playing, scene, phase } = session;
   const colors = battleColors(skin, ink, enemy, rank);
   const stage = useRef<HTMLDivElement>(null);
@@ -248,7 +248,7 @@ export function BattleScreen({ enemy, rank = 'boss', ink = 1, stageName, loadout
 
       <PlayerBar key={lost > 0 && !playing ? step : 0} battle={{ ...battle, playerLife: session.shownPlayerLife }} supplies={supplies} pose={heroPose(moment)} frame={frame} lost={playing ? 0 : lost} stolen={stolen} piece={<PieceBadge mark="X" name={t('common.you')} colors={colors} turn={myTurn} />} />
       <FoeActor foe={foe} enemy={enemy} boss={rank === 'boss'} sprite={FOE_SPRITES[rank][enemy]} pace={pace ?? 1} />
-      <BattleFx session={session} stage={stage} game={shown} boardKey={shownBoard} enemy={enemy} rank={rank} sprite={FOE_SPRITES[rank][enemy]} pace={pace ?? 1} quiet={picking !== null} />
+      <BattleFx bossLife={battle.config.bossLife} session={session} stage={stage} game={shown} boardKey={shownBoard} enemy={enemy} rank={rank} sprite={FOE_SPRITES[rank][enemy]} pace={pace ?? 1} quiet={picking !== null} />
       {frame !== null ? <HitCallout frame={frame} big={big} /> : null}
 
       <div className="battle__panel" data-testid="battle-panel">

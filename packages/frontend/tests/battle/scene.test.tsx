@@ -5,12 +5,15 @@ import { ENEMY_IDS, TECHNIQUE_IDS, type BattleState, type StrikePlan } from '@tt
 import { BATTLE_CONFIG, battleEngine, simpleLoadout } from '@ttt/shared/battle';
 import { stateFromBoards } from '@ttt/shared/domain';
 import { ELEMENT } from '../../src/battle/fx/bits';
-import { FALLS } from '../../src/battle/fx/defeat';
+import { DEATHS, deathOf } from '../../src/battle/fx/deaths';
+import { HURTS, hurtOf } from '../../src/battle/fx/hurts';
+import { deathSpot, hurtSpot } from '../../src/battle/fx/skit';
+import { FOE_SPRITES } from '../../src/characters/blots';
 import { CLAIMS, claimOf, starFrames } from '../../src/battle/fx/claims';
 import { ACTS, PROP } from '../../src/battle/fx/props';
 import { SHOWS } from '../../src/battle/fx/shows';
 import { STAR, stageOf } from '../../src/battle/fx/stage';
-import { BANNER_MS, SCENE_MS, beatsOf, carried, castMs, hurtAhead, nextPart } from '../../src/battle/scene';
+import { BANNER_MS, BRIEF_DEFEAT, SCENE_MS, beatsOf, carried, castMs, hurtAhead, nextPart } from '../../src/battle/scene';
 import { SEQUENCE_MS } from '../../src/battle/sequence';
 import { FOE_MS } from '../../src/battle/use-battle';
 import { BattleScreen } from '../../src/screens/BattleScreen';
@@ -58,7 +61,7 @@ describe('SPEC-027 §2.3: roteiro', () => {
 
   it('nenhum poder segura o jogador por mais de 3,7 segundos', () => {
     for (const id of Object.keys(SCENE_MS) as (keyof typeof SCENE_MS)[]) {
-      expect(BANNER_MS + castMs({ id, by: 'foe', use: null, before: game }) + SCENE_MS[id].act).toBeLessThan(3_700);
+      expect((id === 'defeat' ? 0 : BANNER_MS) + castMs({ id, by: 'foe', use: null, before: game }) + SCENE_MS[id].act).toBeLessThan(3_700);
     }
   });
 
@@ -82,7 +85,6 @@ describe('SPEC-027 §2.3: roteiro', () => {
       expect([offsets[0], offsets.at(-1), [...offsets].sort((a, b) => a - b)]).toEqual([0, 1, offsets]);
       expect(drops.every((k) => k > 0 && k < 1)).toBe(true);
       expect(PROP[id].poses.item.length).toBeGreaterThan(0);
-      expect(FALLS[id]).toBeDefined();
     }
     expect(new Set(Object.values(ELEMENT)).size).toBe(ENEMY_IDS.length);
   });
@@ -195,5 +197,59 @@ describe('SPEC-028: o chefe em cena', () => {
     expect(beats.map((b) => `${b.scene!.id}:${b.phase}`)).toEqual(['greed:banner', 'greed:cast']);
     expect([beats[1]!.scene!.from, hurtAhead(beats, 0), hurtAhead(beats, 2)]).toEqual([1, 2, 0]);
     expect(beatsOf({ ...fight, events: fight.events.slice(1) }, 'boss', game, true)).toEqual([]);
+  });
+});
+
+describe('SPEC-029: dano e derrota de cada um', () => {
+  const box = (x: number, y: number, w: number) => ({ x, y, w, h: w });
+  const [home, board, room] = [box(40, 40, 50), box(187, 300, 340), { w: 375, h: 812 }];
+  const RANKS = ['minion', 'elite', 'boss'] as const;
+
+  it('todo inimigo tem número próprio, com um caminho completo por parte', () => {
+    for (const rank of RANKS) for (const id of ENEMY_IDS) {
+      const sprite = FOE_SPRITES[rank][id];
+      const { fall, end } = deathOf(id, rank);
+      const scenes = [[hurtOf(id, rank), hurtSpot(home, board, room, 950, 0.5)], [fall, deathSpot(home, board, room, 2_200)], [end, deathSpot(home, board, room, 1_400)]] as const;
+      for (const [skit, spot] of scenes) {
+        const [parts, frames] = [skit.parts(sprite), skit.frames(spot)];
+        expect(frames).toHaveLength(parts.length);
+        for (const path of frames) {
+          const offsets = path.map((f) => f['offset'] as number);
+          expect([id, offsets[0], offsets.at(-1), [...offsets].sort((a, b) => a - b)]).toEqual([id, 0, 1, offsets]);
+        }
+        for (const { poses, palette } of parts) {
+          expect(poses.item.every((row) => row.length === poses.item.length)).toBe(true);
+          expect([...new Set(poses.item.join('').replaceAll('.', ''))].filter((c) => palette[c] === undefined)).toEqual([]);
+        }
+      }
+    }
+    expect(new Set([...Object.values(HURTS), ...Object.values(DEATHS)]).size).toBe(ENEMY_IDS.length * 2);
+  });
+
+  it('o dano maior aparece maior, sempre dentro da tela', () => {
+    const [small, large] = [0, 1].map((power) => hurtSpot(home, board, room, 950, power));
+    expect(large!.w).toBeGreaterThan(small!.w);
+    for (const { at: { x, y }, w } of [small!, large!]) expect([x - w / 2 >= 0, x + w / 2 <= room.w, y - w / 2 >= 0]).toEqual([true, true, true]);
+  });
+
+  it('no golpe ele salta do retrato e apanha; com movimento reduzido, não', async () => {
+    const hit = async () => {
+      const { unmount } = render(<BattleScreen enemy="agiota" loadout={simpleLoadout([], 1)} gold={0} result={null} seed={1} ai={manualAi().ai} inputMode="direct" engine={engineAt({ 4: PAIR }, {}, 4)} onBack={vi.fn()} onEnd={vi.fn()} />);
+      fireEvent.click(cell(4, 2));
+      await tick(SEQUENCE_MS.step);
+      const found = [document.querySelector('.fx-cast')?.getAttribute('data-act'), document.querySelectorAll('.fx-part').length, at('battle-fx').dataset['star']];
+      unmount();
+      return found;
+    };
+    expect(await hit()).toEqual(['hurt', 2, 'true']);
+    document.documentElement.dataset['motion'] = 'reduce';
+    expect(await hit()).toEqual([null, 0, undefined]);
+  });
+
+  it('a derrota do lacaio é curta', () => {
+    const game = stateFromBoards({ x: Array(9).fill(0), o: Array(9).fill(0), activeBoard: 0, player: 1 });
+    const won: BattleState = { ...battleEngine.start(simpleLoadout([], 1), 1), game, status: 'won', events: [] };
+    const ms = (brief: boolean) => beatsOf(won, 'mine', game, false, null, game, brief).map((b) => b.ms);
+    expect([ms(true), ms(false)]).toEqual([[BRIEF_DEFEAT.cast, BRIEF_DEFEAT.act], [SCENE_MS.defeat.cast, SCENE_MS.defeat.act]]);
   });
 });
