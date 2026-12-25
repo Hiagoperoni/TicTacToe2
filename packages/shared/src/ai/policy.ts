@@ -11,7 +11,7 @@ import {
   cellMask,
   hasImmediateWin,
   hasLine,
-  isBoardResolved,
+  isShut,
   isFull,
   legalMoveAt,
   legalMoveCount,
@@ -56,7 +56,7 @@ export function analyzeCandidate(state: GameState, board: number, cell: number):
   const blocks = winningCell(oppMask, occupied) === cell;
 
   const target = cell;
-  let grantsFreeMove = isBoardResolved(state, target);
+  let grantsFreeMove = isShut(state, target);
   let feedsOpponentWin = false;
 
   if (target === board) {
@@ -108,7 +108,7 @@ export function pickRolloutMove(
   let best: Move | null = null;
   let bestScore = -Infinity;
   for (let board = firstBoard; board <= lastBoard; board++) {
-    if (isBoardResolved(state, board)) continue;
+    if (isShut(state, board)) continue;
     const occupied = (state.x[board] | state.o[board]) & FULL_BOARD;
     for (let cell = 0; cell < 9; cell++) {
       if (((occupied >> cell) & 1) !== 0) continue;

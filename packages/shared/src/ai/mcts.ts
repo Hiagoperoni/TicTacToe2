@@ -11,7 +11,7 @@
 import {
   FULL_BOARD,
   applyMove,
-  isBoardResolved,
+  isShut,
   isTerminal,
   legalMoveCount,
   moveCode,
@@ -230,7 +230,7 @@ function pickUnexpanded(
   const lastBoard = active === null ? 8 : active;
 
   for (let board = firstBoard; board <= lastBoard; board++) {
-    if (isBoardResolved(state, board)) continue;
+    if (isShut(state, board)) continue;
     const occupied = (state.x[board] | state.o[board]) & FULL_BOARD;
     for (let cell = 0; cell < 9; cell++) {
       if (((occupied >> cell) & 1) !== 0) continue;

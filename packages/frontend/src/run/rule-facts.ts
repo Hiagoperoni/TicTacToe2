@@ -25,7 +25,7 @@ export function factsOf(t: Translate, from: RunRules, to: RunRules): readonly Fa
 
   say(more('startGold') > 0, true, () => t('fact.startGold', { n: to.startGold }));
   for (const id of to.startRelics) say(!from.startRelics.includes(id), true, () => t('fact.startRelic', { relic: t(`relic.${id}.name`) }));
-  say(to.startTechniques.length > from.startTechniques.length, true, () => t('fact.startTechniques'));
+  say(to.startTechniques.length > from.startTechniques.length, true, () => t('fact.startTechniques', { list: to.startTechniques.map((id) => t(`technique.${id}.name`)).join(', ') }));
   say(more('playerLife') > 0, true, () => t('fact.life', { n: to.playerLife }));
   say(force.diagonal > from.force.diagonal, true, () => t('fact.diagonal'));
   say(force.execution > from.force.execution, true, () => t('fact.execution'));

@@ -1,4 +1,4 @@
-/** Ouro da run (SPEC-015 §2.2 · SPEC-023 §2.3): prêmio em toda luta; juros, só do chefe. */
+/** Ouro da run (SPEC-015 §2.2 · SPEC-023 §2.3): prêmio em toda luta; juros, do Grande Borrão e do chefe. */
 
 import type { FightNode, FoeRank, Income, InterestInfo, RunState } from '../contracts';
 import { ENEMIES, RUN_CONFIG as C } from './config';
@@ -18,7 +18,7 @@ export const prizeFor = (run: RunState, rank: FoeRank): number => Math.max(0, pr
 export function incomeOf(run: RunState, { rank, enemy }: FightNode, purse: number, flawless: boolean): Income {
   const rules = rulesOf(run);
   return {
-    interest: rank === 'boss' ? interest(purse, rules.interestMax).now * (ENEMIES[enemy].interestFactor ?? 1) : 0,
+    interest: rank !== 'minion' ? interest(purse, rules.interestMax).now * (rank === 'boss' ? (ENEMIES[enemy].interestFactor ?? 1) : 1) : 0,
     prize: prizeFor(run, rank),
     flawless: flawless && rank !== 'minion' ? rules.flawless : 0,
     items: itemGold(run.loadout.relics),

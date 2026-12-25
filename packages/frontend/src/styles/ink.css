@@ -111,8 +111,10 @@
 }
 
 :is(.map-choice, .nb__books button, .nb__inks button)[aria-checked='true']:focus-visible {
-  outline: 3px solid var(--px-gold);
-  outline-offset: 5px;
+  /* Dois anéis: um deles aparece em qualquer fundo. */
+  outline: 3px solid var(--px-white);
+  outline-offset: 7px;
+  box-shadow: 0 0 0 7px var(--px-navy);
 }
 
 /* No livro e no mapa da técnica cabe só um carimbo menor. */

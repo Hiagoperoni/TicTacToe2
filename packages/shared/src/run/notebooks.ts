@@ -41,7 +41,7 @@ export const NOTEBOOKS: Readonly<Record<NotebookId, Partial<RunRules>>> = {
   caligrafia: { force: { ...FORCE, diagonal: FORCE.diagonal * 2, straight: FORCE.straight / 2 }, startRelics: ['esquadro'], bossLifeFactor: 1.15 },
   rascunho: { flatReroll: true, shopSize: 6, canSell: false, upgradeExtra: 1 },
   capadura: { playerLife: 5, startRelics: ['fita'], chainMult: false, bossLifeFactor: 1.05 },
-  rasgado: { force: { ...FORCE, execution: FORCE.execution * 2 }, relicSlots: BATTLE_CONFIG.relicSlots + 1, boards: 2 },
+  rasgado: { force: { ...FORCE, execution: FORCE.execution * 2 }, relicSlots: BATTLE_CONFIG.relicSlots + 1, playerLife: BATTLE_CONFIG.playerLife - 1 },
 };
 
 export const rulesOf = ({ notebook, ink }: Pick<RunSetup, 'notebook' | 'ink'>): RunRules => withInks({ ...BASE_RULES, ...NOTEBOOKS[notebook] }, ink);

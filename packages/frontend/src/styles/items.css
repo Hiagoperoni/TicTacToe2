@@ -38,7 +38,7 @@
 .me__relics button {
   display: grid;
   place-items: center;
-  min-width: 40px;
+  min-width: 44px;
   min-height: 38px;
   padding: 0 4px;
   background: var(--px-paper);
@@ -50,7 +50,7 @@
   padding: 1px 4px;
   background: var(--px-ink);
   color: var(--px-white);
-  font-size: 11px;
+  font-size: calc(13px * var(--type, 1));
   font-style: normal;
   font-weight: 800;
   line-height: 1.1;

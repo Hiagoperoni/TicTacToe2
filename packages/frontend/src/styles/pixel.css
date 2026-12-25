@@ -119,7 +119,7 @@
   padding: calc(var(--u) * 3);
   box-shadow:
     inset 0 var(--u) 0 var(--px-red),
-    calc(var(--u) * 3) calc(var(--u) * 4) 0 rgb(23 17 31 / 0.55);
+    calc(var(--u) * 1.5 * var(--cast, 2)) calc(var(--u) * 4) 0 rgb(23 17 31 / 0.55);
 }
 
 .notebook__page {
@@ -185,7 +185,17 @@
   --shine: var(--px-glow);
 }
 
-:is(.menu-item--gold, .px-ui .primary-btn):hover {
+/* O que não dá para fazer agora não brilha como ouro. */
+.px-ui .primary-btn:disabled,
+.px-ui .primary-btn:disabled:hover {
+  --face: var(--px-paper2);
+  --edge: var(--px-paper3);
+  --shine: var(--px-paper1);
+  color: var(--px-ink);
+  opacity: 1;
+}
+
+:is(.menu-item--gold, .px-ui .primary-btn):not(:disabled):hover {
   --face: var(--px-glow);
 }
 
@@ -226,4 +236,11 @@
   image-rendering: pixelated;
   mix-blend-mode: multiply;
   pointer-events: none;
+}
+
+/* Foco nas casas: anel escuro com fio claro por dentro, visível em papel, madeira e tela acesa. */
+:is(.battle, .desk, .training) .ttt-cell:focus-visible {
+  outline: 3px solid var(--px-ink);
+  outline-offset: -3px;
+  box-shadow: inset 0 0 0 5px var(--px-white), inset 0 0 0 7px var(--px-navy);
 }

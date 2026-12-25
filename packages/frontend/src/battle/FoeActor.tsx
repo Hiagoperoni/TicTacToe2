@@ -5,9 +5,9 @@
 
 import { useLayoutEffect, useRef } from 'react';
 import type { EnemyId } from '@ttt/shared/contracts';
-import { PixelSprite } from '../characters/PixelSprite';
 import type { EnemyPose, Sprite } from '../characters/types';
 import { motionReduced } from '../platform/motion';
+import { Puppet } from './fx/Puppet';
 import { FOE_MS, type FoeMove } from './use-battle';
 
 /** O jeito de cada chefe no salto; quem não está aqui só pula. `spin` termina a volta ao pousar. */
@@ -24,6 +24,12 @@ const STYLE: Readonly<Partial<Record<EnemyId, Style>>> = {
   traca: { tilt: -24 },
   carteiro: { tilt: -12 },
   autor: { tilt: 18 },
+  gato: { skew: 10, tilt: -10 },
+  panela: { tilt: 8 },
+  diario: { flip: true, tilt: 6 },
+  branco: { skew: 14 },
+  trofeu: { spin: 360 },
+  bicho: { tilt: -16, skew: 8 },
 };
 /** Mesmas funções em todo quadro: assim o giro completo não some na interpolação. */
 const pose = (x: number, y: number, sx = 1, sy = sx, turn = 0, skew = 0): string => `translate(${x}px, ${y}px) rotate(${turn}deg) skewX(${skew}deg) scale(${sx}, ${sy})`;
@@ -113,7 +119,7 @@ export function FoeActor({ foe, enemy, boss, sprite, pace }: FoeActorProps) {
     <div ref={layer} className="foe-layer" aria-hidden="true">
       <span ref={aim} className="foe-aim" data-testid="foe-aim" hidden />
       <div ref={actor} className="foe-actor" data-testid="foe-actor" hidden>
-        <PixelSprite sprite={sprite} pose="idle" />
+        <Puppet sprite={sprite} pose="idle" />
       </div>
     </div>
   );

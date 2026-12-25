@@ -3,5 +3,6 @@
  * simulação (`./simulate`) usa a IA e por isso não é exportada aqui.
  */
 
-export { BATTLE_CONFIG, COFRINHO_STEP, FINISHES, NO_SHEETS, RELIC_LEVELS, SHARP_MULT, SHEET_STEP, simpleLoadout, slotsUsed, techniquesWith } from './config';
+export { BATTLE_CONFIG, BLAST_PER_PIECE, DEFUSE_MULT, TURNS, COFRINHO_STEP, FINISHES, NO_SHEETS, RELIC_LEVELS, SHARP_MULT, SHEET_STEP, simpleLoadout, slotsUsed, techniquesWith } from './config';
 export { battleEngine } from './engine';
+export { act, replay } from './replay';

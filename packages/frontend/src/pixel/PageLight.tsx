@@ -4,6 +4,7 @@ import { useEffect, useRef } from 'react';
 import { lightNow, PIXEL_WIDE } from './AtticScene';
 import { pageLight, type Light, type SceneId } from './lights';
 import { COLORS, RGB } from './palette';
+import { useSky } from './sky';
 
 interface Props {
   readonly scene: SceneId;
@@ -26,6 +27,7 @@ function cornerIn(parent: HTMLElement, page: HTMLElement): readonly [number, num
 
 export function PageLight({ scene, light = lightNow(), on, bleed = 0 }: Props) {
   const canvas = useRef<HTMLCanvasElement>(null);
+  const sky = useSky();
   useEffect(() => {
     const target = canvas.current;
     const parent = target?.parentElement;
@@ -51,7 +53,7 @@ export function PageLight({ scene, light = lightNow(), on, bleed = 0 }: Props) {
       target.style.left = `${left}px`;
       target.style.top = `${top}px`;
       const image = context.createImageData(area.width, area.height);
-      pageLight(area, scene, { width: Math.ceil(window.innerWidth / u), height: Math.ceil(window.innerHeight / u) }, light).forEach((color, i) => {
+      pageLight(area, scene, { width: Math.ceil(window.innerWidth / u), height: Math.ceil(window.innerHeight / u) }, light, sky).forEach((color, i) => {
         image.data.set([...RGB[COLORS.indexOf(color)]!, 255], i * 4);
       });
       context.putImageData(image, 0, 0);
@@ -69,6 +71,6 @@ export function PageLight({ scene, light = lightNow(), on, bleed = 0 }: Props) {
       watcher?.disconnect();
       window.removeEventListener('resize', later);
     };
-  }, [scene, light, on, bleed]);
+  }, [scene, light, on, bleed, sky]);
   return <canvas ref={canvas} className="page-light" aria-hidden="true" />;
 }

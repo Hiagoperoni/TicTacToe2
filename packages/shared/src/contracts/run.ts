@@ -203,11 +203,11 @@ export const RunStateSchema: z.ZodType<RunState> = z.object({
   gold: count,
   loadout: z.object({
     relics: z
-      .array(z.object({ id: relicId, level: z.union([z.literal(1), z.literal(2), z.literal(3)]), finish: z.enum(FINISH_IDS).optional() }))
+      .array(z.object({ id: relicId, level: z.union([z.literal(1), z.literal(2), z.literal(3)]), finish: z.enum(FINISH_IDS).optional(), stack: count.optional() }))
       .max(RELIC_IDS.length)
       .refine((rs) => new Set(rs.map((r) => r.id)).size === rs.length),
-    // Runs salvas antes da SPEC-027 só têm as três primeiras.
-    techniques: z.object({ invert: technique, rotate: technique, swap: technique, shuffle: later, gravity: later, carousel: later, tear: later, detour: later }),
+    // Runs salvas antes da SPEC-027 só têm as três primeiras; antes da SPEC-030, faltam as duas últimas.
+    techniques: z.object({ invert: technique, rotate: technique, swap: technique, shuffle: later, gravity: later, carousel: later, tear: later, detour: later, lock: later, bomb: later }),
   }),
   supplies: z.array(z.enum(SUPPLY_IDS)),
   spent: z.partialRecord(relicId, count),

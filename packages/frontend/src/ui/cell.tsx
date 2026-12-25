@@ -17,6 +17,8 @@ export interface CellProps {
   readonly playable?: boolean;
   /** O inimigo anunciou que vai comer esta peça (SPEC-019). */
   readonly marked?: boolean;
+  /** As peças deste quadrante estão escondidas (SPEC-030): a casa não diz se está ocupada. */
+  readonly covered?: boolean;
   readonly disabled: boolean;
   /** Única célula do tabuleiro no Tab; as setas andam pelas outras. */
   readonly tabbable?: boolean;
@@ -49,6 +51,7 @@ export function Cell({
   finalized,
   playable = true,
   marked = false,
+  covered = false,
   disabled,
   tabbable = false,
   onPress,
@@ -56,7 +59,7 @@ export function Cell({
 }: CellProps) {
   const t = useT();
   const status: MicroStatus = microStatus(state, board);
-  const glyph = glyphAt(state, board, cell);
+  const glyph = covered ? null : glyphAt(state, board, cell);
   const playerMark: MarkId = state.player === 1 ? 'X' : 'O';
 
   // `aria-disabled` em vez de `disabled`: quem joga pelo teclado não perde o lugar.
@@ -73,6 +76,7 @@ export function Cell({
   const label = [
     t('board.cell', { board: board + 1, cell: cell + 1 }),
     ...(glyph !== null ? [t('board.cellMark', { mark: glyph })] : []),
+    ...(covered ? [t('battle.coveredCell')] : []),
     ...(finalized ? [t('board.cellClosed')] : selected ? [t('board.cellSelected')] : []),
   ].join(', ');
 

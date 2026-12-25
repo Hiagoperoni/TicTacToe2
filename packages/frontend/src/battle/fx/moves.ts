@@ -68,6 +68,18 @@ export function castMoves(crew: Crew, scene: Scene): void {
     const bitten = ['inset(0 0 0 0)', 'inset(0 0 34% 0)', 'inset(0 32% 34% 0)', 'inset(50% 50% 50% 50%)'];
     const bites = [0.56, 0.68, 0.8];
     crew.play(crew.glyph(use.board, use.cell), [0, ...bites].map((offset, i) => ({ offset, clipPath: bitten[i]!, transform: i === 0 ? 'none' : `rotate(${i % 2 === 0 ? 9 : -9}deg)`, easing: 'steps(1, end)' })).concat({ offset: 1, clipPath: bitten[3]!, transform: 'none', easing: 'linear' }), total - LEAD_MS, { delay: LEAD_MS, fill: 'forwards' });
+  } else if (use.id === 'paw') {
+    // Duas cutucadas de aviso; na terceira a peça sai do lugar.
+    const poke = (offset: number, turn: number, dy = 0, scale = 1): Keyframe => ({ offset, transform: `translateY(${dy}%) rotate(${turn}deg) scale(${scale})`, zIndex: 5 });
+    crew.play(crew.glyph(use.board, use.cell), [poke(0, 0), poke(0.33, 0), poke(0.36, -14), poke(0.42, 5), poke(0.48, 0), poke(0.52, 18), poke(0.6, -6), poke(0.68, 0), poke(0.77, 0), poke(0.82, -24, -8, 1.1), poke(1, 0, -26, 1.28)], total - LEAD_MS, { delay: LEAD_MS, fill: 'forwards' });
+  } else if (use.id === 'bomb') {
+    // Tudo treme cada vez mais; no estouro, cada peça voa para um lado.
+    pieces.forEach((cell) => {
+      const [dx, dy] = [(cell % 3) - 1, Math.floor(cell / 3) - 1];
+      const far = (n: number): string => `${(n === 0 ? 0.3 : n) * 460}%`;
+      const jitter = Array.from({ length: 12 }, (_, i): Keyframe => ({ offset: 0.2 + i * 0.056, transform: `translate(${(i % 2 === 0 ? 1 : -1) * (i + 2) * 0.9}%, 0%) rotate(${(i % 2 === 0 ? 1 : -1) * i}deg)`, zIndex: 5 }));
+      crew.play(crew.glyph(use.board, cell), [{ offset: 0, transform: 'translate(0%, 0%) rotate(0deg)', opacity: 1 }, ...jitter, { offset: 0.89, transform: 'translate(0%, 0%) rotate(0deg) scale(1)', opacity: 1 }, { offset: 1, transform: `translate(${far(dx)}, ${far(dy)}) rotate(${(dx + dy || 1) * 260}deg) scale(0.6)`, opacity: 0 }], total, { fill: 'forwards' });
+    });
   } else if (use.id === 'erase') {
     // Some em faixas, no ritmo da borracha.
     const rubbed = [0.32, 0.44, 0.56, 0.68, 0.8, 0.9];
@@ -84,7 +96,7 @@ export function castMoves(crew: Crew, scene: Scene): void {
 export const impactMs = (scene: Scene | null): number => {
   if (scene === null) return 190;
   const { act } = SCENE_MS[scene.id];
-  return scene.id === 'invert' ? act * 0.55 : scene.id === 'redirect' || scene.id === 'erase' || scene.id === 'tear' || scene.id === 'nibble' ? 60 : act * 0.75 * HIT;
+  return scene.id === 'invert' ? act * 0.55 : scene.id === 'redirect' || scene.id === 'erase' || ['tear', 'nibble', 'bomb', 'lock', 'blank'].includes(scene.id) ? 60 : act * 0.75 * HIT;
 };
 
 export function actMoves(crew: Crew, scene: Scene, after: GameState): void {
@@ -124,6 +136,12 @@ export function actMoves(crew: Crew, scene: Scene, after: GameState): void {
       crew.play(el, flight(a.x - b.x, a.y - b.y, 1.28), each, { delay: wait, fill: 'backwards' });
       crew.after(land(wait), () => crew.slam(to, i === pieces.length - 1 ? 1.8 : 0.5));
     });
+  } else if (use.id === 'paw') {
+    const [home, to] = [crew.cell(use.board, use.cell), crew.cell(use.to, use.cell)];
+    if (home === null || to === null) return;
+    const [a, b] = [crew.box(home), crew.box(to)];
+    crew.play(crew.glyph(use.to, use.cell), flight(a.x - b.x, a.y - b.y, 1.28), each, { fill: 'backwards' });
+    crew.after(land(0), () => crew.slam(to, 1.6));
   } else if (use.id === 'invert') {
     pieces.forEach((cell, i) => {
       crew.play(crew.glyph(use.board, cell), [at(0, 'translateY(-26%) scale(1.28) rotateY(-90deg)', SHADE, 'ease-out'), at(0.36, 'translateY(-30%) scale(1.3) rotateY(0deg)', SHADE, 'ease-in'), at(0.62, 'translateY(4%) scale(1.2, 0.74) rotateY(0deg)'), at(0.8, 'translateY(-6%) scale(0.93, 1.1) rotateY(0deg)'), at(1, 'translateY(0%) scale(1) rotateY(0deg)')], act * 0.88, { delay: i * 10, fill: 'backwards' });
@@ -136,7 +154,7 @@ export function actMoves(crew: Crew, scene: Scene, after: GameState): void {
     const [a, b] = [crew.box(old), crew.box(quadrant)];
     CELLS.forEach((i) => crew.after(i * 45, () => crew.debris.dust({ x: a.x + ((b.x - a.x) * i) / 8, y: a.y + ((b.y - a.y) * i) / 8 - Math.sin((i / 8) * Math.PI) * 18 }, 10, 3)));
     bounce(crew, quadrant, 330, 2);
-  } else if (use.id !== 'nibble') bounce(crew, quadrant, 0, use.id === 'redirect' ? 2.4 : 1.4);
+  } else if (use.id !== 'nibble') bounce(crew, quadrant, 0, use.id === 'redirect' || use.id === 'lock' ? 2.4 : use.id === 'bomb' ? 3 : 1.4);
 }
 
 /** O quadrante inteiro salta e cai no lugar. */
@@ -151,5 +169,5 @@ export function closeMoves(crew: Crew, board: number, wait: number): void {
   const el = crew.quadrant(board);
   retime(el?.querySelector('.ttt-highlight--final') ?? null, wait);
   retime(el?.querySelector('.ttt-winline') ?? null, wait);
-  crew.after(wait + 170, () => crew.slam(el, 2.2));
+  crew.after(wait + 170, () => crew.slam(el, 2.4));
 }

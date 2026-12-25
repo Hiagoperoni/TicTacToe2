@@ -4,7 +4,8 @@
 
 import { useEffect, useState } from 'react';
 
-const COMPACT_QUERY = '(max-width: 680px)';
+/** Celular em pé, ou deitado: baixo e com toque. */
+const COMPACT_QUERY = '(max-width: 680px), (max-height: 500px) and (pointer: coarse)';
 
 function readCompact(): boolean {
   if (typeof window === 'undefined' || typeof window.matchMedia !== 'function') return false;

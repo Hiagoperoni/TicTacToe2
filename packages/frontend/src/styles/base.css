@@ -8,6 +8,11 @@
   box-sizing: border-box;
 }
 
+/* Ajuste "Tamanho do texto": toda letra de leitura multiplica por aqui. */
+:root[data-text='large'] {
+  --type: 1.2;
+}
+
 html,
 body,
 #root {
@@ -78,7 +83,7 @@ button:disabled {
   color: var(--text-primary);
   border: 1px solid var(--line-micro);
   box-shadow: var(--shadow-sm);
-  font-size: 13px;
+  font-size: calc(13px * var(--type, 1));
   font-weight: 600;
   transition: transform var(--dur-fast) var(--ease-out), background-color var(--dur-fast) var(--ease-out);
 }
@@ -105,7 +110,7 @@ button:disabled {
   border-radius: var(--radius-md);
   background: var(--text-primary);
   color: var(--bg-surface);
-  font-size: 15px;
+  font-size: calc(15px * var(--type, 1));
   font-weight: 700;
   letter-spacing: -0.01em;
   box-shadow: var(--shadow-sm);
@@ -131,7 +136,7 @@ button:disabled {
   background: var(--bg-surface);
   color: var(--text-primary);
   border: 1px solid var(--line-micro);
-  font-size: 14px;
+  font-size: calc(14px * var(--type, 1));
   font-weight: 600;
   transition: transform var(--dur-fast) var(--ease-out), background-color var(--dur-fast) var(--ease-out);
 }
@@ -209,13 +214,13 @@ button:disabled {
   background: var(--bg-surface);
   color: var(--text-primary);
   font: inherit;
-  font-size: 16px; /* abaixo disso o iOS dá zoom ao focar */
+  font-size: calc(16px * var(--type, 1)); /* abaixo disso o iOS dá zoom ao focar */
 }
 
 .language__failed {
   margin: 0;
   color: var(--danger);
-  font-size: 13px;
+  font-size: calc(13px * var(--type, 1));
   font-weight: 600;
 }
 

@@ -28,6 +28,8 @@ export {
   createInitialState,
   microStatus,
   isBoardResolved,
+  isSealed,
+  isShut,
   occupiedMask,
   legalMoveCount,
   legalMoveAt,

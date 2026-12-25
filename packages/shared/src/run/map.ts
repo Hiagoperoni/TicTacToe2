@@ -2,7 +2,7 @@
 
 import { ENEMY_IDS, STAGE_COUNT, type Branch, type EnemyId, type FightNode, type FoeRank, type Island, type IslandRisk, type MapNode, type MapPlace, type MapStage, type MapStep, type RunState } from '../contracts';
 import { createRng, type Rng } from '../ai/rng';
-import { RIVALS, STAGE_BOSSES } from './config';
+import { ENEMIES, RIVALS, STAGE_BOSSES } from './config';
 
 const MAP_STRIDE = 32_452_843;
 const PAGE_STRIDE = 49_979_687;
@@ -33,17 +33,18 @@ export function drawMap(seed: number, pool: readonly EnemyId[], fresh: readonly 
   const rng = createRng(seed + MAP_STRIDE);
   return STAGE_BOSSES.map((bosses, n): MapStage => {
     const shape = SHAPES[n]!;
-    if (bosses.length === 1) return { islands: [island(bosses[0]!, shape)], locked: null };
     // Os recém-abertos vêm com certeza (SPEC-019 §2.1).
     const open = bosses.filter((id) => pool.includes(id));
     const news = open.filter((id) => fresh.includes(id));
     const rest = open.filter((id) => !news.includes(id));
     const picks = [0, 1].flatMap(() => (news.length > 0 ? [take(news, rng)] : rest.length > 0 ? [take(rest, rng)] : []));
-    const closed = bosses.filter((id) => !pool.includes(id));
-    const hot = rng.nextInt(2);
+    // Coberto de tinta só aparece quem dá para abrir já: vencendo alguém que está no sorteio.
+    const closed = bosses.filter((id) => !pool.includes(id) && RIVALS.some(([opener, rival]) => rival === id && pool.includes(opener)));
     const [first, second] = picks as [EnemyId, EnemyId?];
     if (second === undefined) return { islands: [island(first, shape)], locked: closed.length === 0 ? null : take(closed, rng) };
-    const pair = [first, second].map((id, i) => island(id, shape, i === hot ? 'dangerous' : 'calm'));
+    // Perigosa é a do chefe mais forte: o nome não pode mentir.
+    const hot = ENEMIES[second].life > ENEMIES[first].life ? second : first;
+    const pair = [first, second].map((id) => island(id, shape, id === hot ? 'dangerous' : 'calm'));
     if (rng.nextInt(2) === 1) pair.reverse();
     return { islands: pair as [Island, Island], locked: null };
   });
@@ -56,7 +57,7 @@ export const pageOf = ({ place }: Pick<RunState, 'place'>): number => Math.max(0
 function pageBoss({ seed, map, enemyPool }: Pick<RunState, 'seed' | 'map' | 'enemyPool'>, page: number): EnemyId {
   let before: readonly EnemyId[] = map[STAGE_COUNT - 1]!.islands.map((i) => i.boss);
   for (let n = 1; ; n++) {
-    const others = enemyPool.filter((id) => !before.includes(id) && id !== 'aprendiz'); // o Aprendiz não volta
+    const others = enemyPool.filter((id) => !before.includes(id) && !STAGE_BOSSES[0]!.includes(id)); // os da primeira etapa não voltam
     const boss = others[createRng(seed + n * PAGE_STRIDE).nextInt(others.length)]!;
     if (n === page) return boss;
     before = [boss];

@@ -1,0 +1,128 @@
+/** Entrada do chefe (SPEC-030 §2.8): tarja de tinta, retrato e nome carimbado. Só transform e opacity. */
+
+.entrance {
+  position: absolute;
+  inset: 0;
+  z-index: 40;
+  display: grid;
+  align-items: center;
+  overflow: hidden;
+  background: rgb(20 15 36 / 72%);
+  cursor: pointer;
+  animation: entrance-veil calc(2.2s * var(--pace, 1)) linear both;
+}
+
+.entrance__band {
+  position: relative;
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  align-items: center;
+  gap: clamp(12px, 3vw, 40px);
+  width: 112%;
+  margin-inline-start: -6%;
+  padding: 14px 10%;
+  border-block: calc(var(--u) * 2) solid var(--px-ink);
+  background: var(--piece-o, var(--px-lilac2));
+  box-shadow: 0 calc(var(--u) * 2) 0 rgb(0 0 0 / 35%), inset 0 calc(var(--u) * 2) 0 rgb(255 255 255 / 22%), inset 0 calc(var(--u) * -2) 0 rgb(0 0 0 / 28%);
+  rotate: -4deg;
+  animation: entrance-band calc(2.2s * var(--pace, 1)) cubic-bezier(0.2, 0.9, 0.3, 1) both;
+}
+
+.entrance .entrance__foe {
+  width: clamp(120px, 26vh, 240px);
+  height: clamp(120px, 26vh, 240px);
+  background: none;
+  box-shadow: none;
+  rotate: 4deg;
+  filter: drop-shadow(6px 8px 0 rgb(0 0 0 / 40%));
+  animation: entrance-foe calc(2.2s * var(--pace, 1)) cubic-bezier(0.2, 1.4, 0.4, 1) both;
+}
+
+.entrance__text {
+  display: grid;
+  gap: 6px;
+  color: var(--px-white);
+}
+
+.entrance__text strong {
+  font-family: var(--font-pixel);
+  text-transform: uppercase;
+  font-size: clamp(26px, 6.4vw, 76px);
+  font-weight: 400;
+  line-height: 1.05;
+  text-shadow: 3px 0 var(--px-ink), -3px 0 var(--px-ink), 0 3px var(--px-ink), 0 -3px var(--px-ink), 5px 6px 0 var(--px-ink);
+  animation: entrance-name calc(2.2s * var(--pace, 1)) steps(12) both;
+}
+
+:is(:lang(zh), :lang(ko), :lang(ja), :lang(ru), :lang(am), :lang(ar), :lang(fa), :lang(he), :lang(hi)) .entrance__text strong {
+  font-weight: 800;
+}
+
+.entrance__text span {
+  justify-self: start;
+  padding: 4px 10px;
+  background: var(--px-ink);
+  font-size: calc(clamp(14px, 2vw, 20px) * var(--type, 1));
+  font-weight: 700;
+  animation: entrance-title calc(2.2s * var(--pace, 1)) ease-out both;
+}
+
+@keyframes entrance-veil {
+  0% { opacity: 0; }
+  8%, 88% { opacity: 1; }
+  100% { opacity: 0; }
+}
+
+@keyframes entrance-band {
+  0% { transform: translateX(-110%); }
+  14%, 86% { transform: none; }
+  100% { transform: translateX(110%); }
+}
+
+@keyframes entrance-foe {
+  0%, 10% { transform: translateX(-160%) rotate(-18deg); }
+  26% { transform: scale(1.12); }
+  34% { transform: none; }
+  60% { transform: translateY(-3%); }
+  86% { transform: none; }
+  100% { transform: translateX(40%); }
+}
+
+@keyframes entrance-name {
+  0%, 24% { opacity: 0; transform: scale(2.4); }
+  30% { opacity: 1; transform: scale(0.94); }
+  34%, 100% { opacity: 1; transform: none; }
+}
+
+@keyframes entrance-title {
+  0%, 42% { opacity: 0; transform: translateX(-24px); }
+  52%, 100% { opacity: 1; transform: none; }
+}
+
+/* Celular em pé: o retrato em cima e o nome embaixo dele. */
+@media (max-width: 560px) and (orientation: portrait) {
+  .entrance__band {
+    grid-template-columns: minmax(0, 1fr);
+    justify-items: center;
+    text-align: center;
+  }
+
+  .entrance__text {
+    justify-items: center;
+  }
+
+  .entrance__text strong {
+    font-size: clamp(26px, 8.4vw, 44px);
+  }
+
+  .entrance__text span {
+    justify-self: center;
+  }
+}
+
+/* Tocou onde não podia: o quadrante certo dá um pulinho (a e b só para recomeçar). */
+.board-stage[data-missed='a'] .ttt-quadrant--playable .ttt-quadrant__grid { animation: here-a 420ms steps(6); }
+.board-stage[data-missed='b'] .ttt-quadrant--playable .ttt-quadrant__grid { animation: here-b 420ms steps(6); }
+
+@keyframes here-a { 25%, 75% { scale: 1.06; filter: brightness(1.12); } 50% { scale: 1; } }
+@keyframes here-b { 25%, 75% { scale: 1.06; filter: brightness(1.12); } 50% { scale: 1; } }

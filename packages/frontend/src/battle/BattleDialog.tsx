@@ -14,10 +14,10 @@ export function bossNews(t: Translate, events: readonly BattleEvent[], enemy: st
   return events.flatMap((e) => {
     if (e.type === 'strike') {
       if (e.kind === 'rush') return [t('battle.struck.rush', { enemy })];
-      if (e.use === null) return [t('battle.missed', { enemy })];
+      if (e.use === null) return [t(e.open === true ? 'battle.missedOpen' : 'battle.missed', { enemy })];
       if (e.use.id === 'swap') return [t('battle.struck.swap', { enemy, a: quadrantName(t, e.use.a), b: quadrantName(t, e.use.b) })];
       if (e.use.id === 'tear' || e.use.id === 'detour') return []; // só o jogador usa
-      return [t(`battle.struck.${e.use.id}`, { enemy, quadrant: 'board' in e.use ? quadrantName(t, e.use.board) : '' })];
+      return [t(`battle.struck.${e.use.id}`, { enemy, quadrant: 'board' in e.use ? quadrantName(t, e.use.board) : '', n: e.use.id === 'redo' ? e.use.amount : 0 })];
     }
     if (e.type === 'goldStolen') return [t('battle.stolen', { enemy, n: e.amount })];
     if (e.type === 'playerHit') return [t(`battle.hurt.${e.cause}`, { n: e.amount })];
@@ -25,22 +25,28 @@ export function bossNews(t: Translate, events: readonly BattleEvent[], enemy: st
   });
 }
 
-/** Os golpes da SPEC-019 dividem uma frase: o nome do golpe já está no aviso do placar. */
-const fasterKey = (kind: Exclude<StrikeKind, 'none'>) => (kind === 'shuffle' || kind === 'nibble' || kind === 'redirect' || kind === 'erase' ? 'interlude.faster.any' : (`interlude.faster.${kind}` as const));
+/** Os outros golpes dividem uma frase: o nome do golpe já está no aviso do placar. */
+const fasterKey = (kind: StrikeKind) => (kind === 'rotate' || kind === 'invert' || kind === 'rush' || kind === 'echo' ? (`interlude.faster.${kind}` as const) : 'interlude.faster.any');
 
 export interface BattleDialogProps {
   readonly session: BattleSession;
   readonly enemy: string;
   /** O que vem depois da luta: renda, próxima tela. */
   readonly result: ReactNode;
+  /** Final da história: toma o lugar da conta até ser lido. */
+  readonly epilogue?: ReactNode;
 }
 
-export function BattleDialog({ session, enemy, result }: BattleDialogProps) {
+export function BattleDialog({ session, enemy, result, epilogue }: BattleDialogProps) {
   const t = useT();
   const { battle, interlude, stats } = session;
   const over = battle.status !== 'fighting';
   // A conta termina de tocar antes de qualquer pausa cobrir o tabuleiro.
   if (session.playing || (!over && !interlude)) return null;
+
+  if (battle.status === 'won' && epilogue) {
+    return <Dialog key="epilogue" labelledBy="battle-dialog-title" testId="battle-end"><div className="modal-card battle-dialog battle-dialog--won">{epilogue}</div></Dialog>;
+  }
 
   // Os eventos do motor são os da ação que encerrou o tabuleiro ou a luta.
   const hits = hitsIn(battle.events);

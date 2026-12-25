@@ -4,8 +4,9 @@
  */
 
 import { useState } from 'react';
-import { LANGUAGE_CODES, type LanguageChoice, type UserPreferences } from '@ttt/shared/contracts';
+import { LANGUAGE_CODES, VOLUME_STEPS, type LanguageChoice, type UserPreferences } from '@ttt/shared/contracts';
 import { Dialog } from '../a11y/Dialog';
+import { sfx } from '../audio/foley';
 import { languageInfo } from '../i18n/languages';
 import { useI18n } from '../i18n/use-i18n';
 
@@ -77,7 +78,8 @@ export function SettingsModal({ prefs, onUpdate, onClose, onOpenSkins }: Setting
 
         <LanguageRow choice={prefs.language} onSaved={(language) => onUpdate({ language })} />
 
-        <Segmented label={t('settings.appearance')} testId="theme" value={prefs.theme} onPick={(theme) => onUpdate({ theme })} options={[['light', t('home.light')], ['dark', t('home.dark')]]} />
+        <Segmented label={t('settings.appearance')} testId="theme" value={prefs.theme} onPick={(theme) => onUpdate({ theme })} options={[['light', t('home.light')], ['dark', t('home.dark')], ['auto', t('settings.byClock')]]} />
+        <Segmented label={t('settings.text')} testId="text" value={prefs.textSize} onPick={(textSize) => onUpdate({ textSize })} options={[['normal', t('settings.textNormal')], ['large', t('settings.textLarge')]]} />
 
         {onOpenSkins !== undefined ? (
           <div className="setting-row">
@@ -95,7 +97,7 @@ export function SettingsModal({ prefs, onUpdate, onClose, onOpenSkins }: Setting
           onPick={(reducedMotion) => onUpdate({ reducedMotion })}
           options={[['auto', t('settings.auto')], ['on', t('settings.yes')], ['off', t('settings.no')]]}
         />
-        <Segmented label={t('settings.pace')} testId="pace" value={prefs.hitPace} onPick={(hitPace) => onUpdate({ hitPace })} options={[['normal', t('settings.paceNormal')], ['slow', t('settings.paceSlow')]]} />
+        <Segmented label={t('settings.pace')} testId="pace" value={prefs.hitPace} onPick={(hitPace) => onUpdate({ hitPace })} options={[['slow', t('settings.paceSlow')], ['normal', t('settings.paceNormal')], ['fast', t('settings.paceFast')]]} />
         <Segmented
           label={t('settings.touch')}
           testId="touch"
@@ -110,6 +112,20 @@ export function SettingsModal({ prefs, onUpdate, onClose, onOpenSkins }: Setting
             {prefs.soundEnabled ? t('settings.soundOn') : t('settings.soundOff')}
           </button>
         </div>
+        {prefs.soundEnabled ? (
+          <Segmented
+            label={t('settings.volume')}
+            testId="volume"
+            value={`${prefs.volume}`}
+            onPick={(step) => {
+              const volume = VOLUME_STEPS.find((v) => `${v}` === step)!;
+              onUpdate({ volume });
+              // Já no volume novo: é o que se está escolhendo.
+              setTimeout(() => sfx('coin'), 60);
+            }}
+            options={VOLUME_STEPS.map((v) => [`${v}`, `${v}`] as const)}
+          />
+        ) : null}
         <div className="setting-row">
           <span id="setting-haptics">{t('settings.haptics')}</span>
           <button type="button" className="icon-btn" data-testid="setting-haptics" aria-describedby="setting-haptics" aria-pressed={prefs.hapticsEnabled} onClick={() => onUpdate({ hapticsEnabled: !prefs.hapticsEnabled })}>

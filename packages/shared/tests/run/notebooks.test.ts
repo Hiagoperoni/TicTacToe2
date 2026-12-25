@@ -23,7 +23,7 @@ describe('SPEC-018 I1 e SPEC-021 I2: cadernos', () => {
     for (const stage of [0, 2]) {
       const run = atBoss(engine.start(1), stage);
       const { life, phases, greed = null } = ENEMIES[engine.enemy(run)];
-      expect(engine.battleConfig(run)).toEqual({ ...BATTLE_CONFIG, bossLife: life, phases, greed });
+      expect(engine.battleConfig(run)).toEqual({ ...BATTLE_CONFIG, bossLife: life, phases, greed, secondPage: true });
     }
   });
 
@@ -36,7 +36,7 @@ describe('SPEC-018 I1 e SPEC-021 I2: cadernos', () => {
 
   it('Receitas: 1 uso de três técnicas, materiais a 1, a loja não vende técnicas e inimigos com 60% a mais de vida', () => {
     expect(Object.entries(start('receitas').loadout.techniques).filter(([, t]) => t.uses === 1).map(([id]) => id)).toEqual(['invert', 'rotate', 'swap']);
-    expect(config('receitas')).toEqual({ ...VELHO, bossLife: 192 });
+    expect(config('receitas')).toEqual({ ...VELHO, bossLife: 240 });
     const kinds = shops('receitas', { loadout: simpleLoadout(['brasa'], 1) }).flatMap((s) => s.offers.map((o) => o.card.kind));
     expect(new Set(kinds)).toEqual(new Set(['relic', 'upgrade', 'finish', 'supply', 'sheet', 'heal']));
     expect(prices('receitas', 'supply')).toEqual([1]);
@@ -54,7 +54,7 @@ describe('SPEC-018 I1 e SPEC-021 I2: cadernos', () => {
   it('Caligrafia: diagonal com o dobro de Força e um Esquadro; reta com metade e 15% a mais de vida', () => {
     expect(start('caligrafia').loadout.relics).toEqual([{ id: 'esquadro', level: 1 }]);
     const { base } = VELHO;
-    expect(config('caligrafia')).toEqual({ ...VELHO, bossLife: 138, base: { ...base, diagonal: { force: 60, mult: 2 }, straight: { force: 15, mult: 1 } } });
+    expect(config('caligrafia')).toEqual({ ...VELHO, bossLife: 173, base: { ...base, diagonal: { force: 60, mult: 2 }, straight: { force: 15, mult: 1 } } });
   });
 
   it('Rascunho: 6 cartas, trocar custa sempre 1, melhoria 1 mais cara, não vende, e a loja não oferece relíquia sem espaço', () => {
@@ -69,13 +69,13 @@ describe('SPEC-018 I1 e SPEC-021 I2: cadernos', () => {
 
   it('Capa Dura: 5 vidas e uma Fita Adesiva; corrente sem Mult e 5% a mais de vida', () => {
     expect(start('capadura').loadout.relics).toEqual([{ id: 'fita', level: 1 }]);
-    expect(config('capadura')).toEqual({ ...VELHO, bossLife: 126, playerLife: 5, startLife: 5, chainMult: false });
+    expect(config('capadura')).toEqual({ ...VELHO, bossLife: 158, playerLife: 5, startLife: 5, chainMult: false });
     // Sem Mult de corrente, as folhas dela não servem.
     for (const shop of shops('capadura')) expect(shop.stalls).not.toContain('chain');
   });
 
-  it('Rasgado: Execução com o dobro de Força, 4 espaços e 2 tabuleiros', () => {
-    expect(config('rasgado')).toEqual({ ...VELHO, relicSlots: 4, base: { ...VELHO.base, execution: { force: 200, mult: 3 } }, phases: VELHO.phases.slice(0, 2) });
+  it('Rasgado: Execução com o dobro de Força, 4 espaços e 1 de vida a menos', () => {
+    expect(config('rasgado')).toEqual({ ...VELHO, relicSlots: 4, playerLife: 3, startLife: 3, base: { ...VELHO.base, execution: { force: 200, mult: 3 } } });
   });
 });
 

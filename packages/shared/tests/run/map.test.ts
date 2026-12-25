@@ -38,6 +38,7 @@ describe('SPEC-023 I1: o mapa', () => {
       const [, second, last] = mapOf(seed, FIRST_ENEMIES);
       bosses(second!).forEach((id) => expect(FIRST_ENEMIES).toContain(id));
       expect([bosses(last!), last!.locked, last!.islands[0].risk]).toEqual([['espelho'], 'autor', 'calm']);
+      expect(mapOf(seed, FIRST_ENEMIES)[0]!.locked).toBe('gato');
     }
   });
   it('o recém-aberto vem com certeza', () => {
@@ -125,7 +126,7 @@ describe('SPEC-023 I4: lacaio e miniboss', () => {
   it('lacaio não tem golpe e abre com vantagem do jogador', () => {
     for (const boss of STAGE_BOSSES[1]!) {
       const c = engine.battleConfig(facing(boss, 1));
-      expect([c.phases[0]!.strike, c.greed, c.repeatDivisor, c.headStart, c.bossLife]).toEqual(['none', null, 1, FOES.minion.headStart, FOES.minion.life[1]]);
+      expect([c.phases[0]!.strike, c.greed, c.repeatDivisor, c.headStart, c.bossLife]).toEqual(['none', null, 1, FOES.minion.headStart[1], FOES.minion.life[1]]);
     }
   });
   it('miniboss tem o golpe do chefe, 2 turnos mais lento, ou metade da regra dele', () => {
@@ -135,9 +136,9 @@ describe('SPEC-023 I4: lacaio e miniboss', () => {
       expect([c.phases[0]!.strike, c.phases[0]!.strikeEvery]).toEqual([real.strike, real.strike === 'none' ? 0 : real.strikeEvery + 2]);
     }
     expect(engine.battleConfig(facing('agiota', 0)).greed).toEqual({ steal: 1, brokeDamage: 0 });
-    expect(engine.battleConfig(facing('professora', 0)).repeatDivisor).toBe(1.5);
+    expect(engine.battleConfig(facing('professora', 0)).repeatDivisor).toBe(1.25);
   });
-  it('ilha perigosa: chefe com 20% mais vida e 3 de ouro a mais no miniboss', () => {
+  it('ilha perigosa: chefe com 20% mais vida e 6 de ouro a mais no miniboss, ou no chefe onde não há um', () => {
     const [calm, hot] = (['calm', 'dangerous'] as const).map((risk) => start.map[1]!.islands.findIndex((i) => i.risk === risk) as Branch);
     const life = (island: Branch) => engine.battleConfig(atBoss(start, 1, island)).bossLife / ENEMIES[start.map[1]!.islands[island]!.boss].life;
     expect([life(calm!), life(hot!)]).toEqual([1, RISK.dangerous.life]);
@@ -145,7 +146,11 @@ describe('SPEC-023 I4: lacaio e miniboss', () => {
       const run = placed(start, { stage: 1, step, island });
       return engine.settle(run, ended(run)).lastIncome!.prize;
     };
-    expect([prize(calm!, 0), prize(hot!, 0), prize(calm!, 2), prize(hot!, 2)]).toEqual([8, 11, 8, 8]);
+    expect([prize(calm!, 0), prize(hot!, 0), prize(calm!, 2), prize(hot!, 2)]).toEqual([8, 14, 8, 8]);
+    const first = Array.from({ length: 40 }, (_, i) => engine.start(i + 1, { enemyPool: ['aprendiz', 'gato', 'moinho', 'espelho'] })).find((r) => r.map[0]!.islands.length === 2)!;
+    const hotFirst = first.map[0]!.islands.findIndex((i) => i.risk === 'dangerous') as Branch;
+    const boss = placed(first, { stage: 0, step: 2, island: hotFirst });
+    expect(engine.settle(boss, ended(boss)).lastIncome!.prize).toBe(14);
   });
 });
 
@@ -182,21 +187,21 @@ describe('SPEC-018 I5: páginas em branco', () => {
     expect([next.stage, next.life, pageOf(next), engine.view(next).choices[0]!.kind]).toEqual(['map', 4, 1, 'shop']);
     for (const act of [engine.finish, engine.turnPage]) expect(() => act(next)).toThrow(RangeError);
   });
-  it('vida cresce 35% por página; a tinta soma; golpe a cada 3 páginas mais cedo', () => {
+  it('vida cresce 40% por página; a tinta soma; golpe a cada 3 páginas mais cedo', () => {
     const lives = [1, 2, 3].map((n) => engine.battleConfig(page(n)).bossLife);
-    expect(lives[1]! / lives[0]!).toBeCloseTo(1.35, 2);
-    expect(lives[2]! / lives[1]!).toBeCloseTo(1.35, 2);
+    expect(lives[1]! / lives[0]!).toBeCloseTo(1.4, 2);
+    expect(lives[2]! / lives[1]!).toBeCloseTo(1.4, 2);
     const find = (n: number) => seeds.find((s) => engine.enemy(page(n, s)) === 'moinho')!;
     expect([2, 3, 6, 30].map((n) => engine.battleConfig(page(n, find(n))).phases[0]!.strikeEvery)).toEqual([4, 3, 2, 2]);
   });
-  it('mesma sequência para a semente; nunca o Aprendiz nem o mesmo duas vezes seguidas', () => {
+  it('mesma sequência para a semente; nunca os da primeira etapa nem o mesmo duas vezes seguidas', () => {
     const all = new Set<EnemyId>();
     for (const seed of seeds.slice(0, 50)) {
       const seq = Array.from({ length: 10 }, (_, i) => engine.enemy(page(i + 1, seed, ENEMY_IDS)));
       seq.forEach((id, i) => expect(id).not.toBe(seq[i - 1]));
       seq.forEach((id) => all.add(id));
     }
-    expect(all).toEqual(new Set(ENEMY_IDS.slice(1)));
+    expect(all).toEqual(new Set(ENEMY_IDS.filter((id) => !STAGE_BOSSES[0]!.includes(id))));
   });
   it('nenhuma luta tem nó inexistente', () => expect(nodeOf(page(7))).toMatchObject({ rank: 'boss' }));
 });

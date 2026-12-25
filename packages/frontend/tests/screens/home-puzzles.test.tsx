@@ -10,7 +10,7 @@ describe('Desafio do dia e Treino na Home (SPEC-010 I10)', () => {
   it.each([
     ['new', 'Novo hoje'],
     ['solved', 'Resolvido hoje ✓'],
-    ['failed', 'Hoje não deu — volta amanhã'],
+    ['failed', 'Hoje escapou. Dá para treinar de novo.'],
   ] as const)('card no estado %s', (status, text) => {
     const onPlay = vi.fn();
     render(<DailyCard status={status} streak={0} onPlay={onPlay} />);

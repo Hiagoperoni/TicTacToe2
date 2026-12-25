@@ -47,4 +47,6 @@ export interface GameState {
   readonly moveCount: number;
   readonly status: GameStatus;
   readonly winner: Player | null;
+  /** Quadrantes trancados (SPEC-030 §2.3): 9 bits. Abertos, mas ninguém joga neles; ausente = nenhum. */
+  readonly sealed?: number;
 }

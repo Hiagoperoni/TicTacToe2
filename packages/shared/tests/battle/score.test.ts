@@ -41,10 +41,10 @@ describe('SPEC-015 I7–I8: níveis e técnica afiada', () => {
     ['emboscada', ctx({ ambush: true }), [90, 150, 240]],
     ['brasa', ctx({ links: 1 }), [120, 150, 210]],
     ['cicatriz', ctx({ lifeLost: 2 }), [50, 70, 100]],
-    ['miolo', ctx({ board: 4 }), [60, 90, 120]],
-    ['clipe', ctx({ neighbors: 2 }), [150, 210, 330]],
+    ['miolo', ctx({ board: 4 }), [120, 150, 180]],
+    ['clipe', ctx({ neighbors: 2 }), [210, 270, 390]],
     ['margem', ctx({ board: 3 }), [90, 150, 240]],
-    ['cofrinho', ctx({ purse: 14 }), [90, 150, 210]],
+    ['cofrinho', ctx({ purse: 11 }), [90, 150, 210]],
     ['ultimafolha', ctx({ lifeLeft: 1 }), [90, 120, 150]],
   ])('%s cresce com o nível', (id, c, expected) => {
     expect(([1, 2, 3] as const).map((level) => scoreHit(c, [{ id, level }], BATTLE_CONFIG).damage)).toEqual(expected);
@@ -59,7 +59,7 @@ describe('SPEC-015 I7–I8: níveis e técnica afiada', () => {
 
 describe('SPEC-018 I9: relíquias novas fora da condição e corrente desligada', () => {
   it.each<[RelicId, HitContext]>([
-    ['miolo', ctx({ board: 0 })], ['clipe', ctx()], ['margem', ctx({ board: 4 })], ['cofrinho', ctx({ purse: 4 })], ['ultimafolha', ctx({ lifeLeft: 2 })], ['borracha', ctx()],
+    ['miolo', ctx({ board: 0 })], ['clipe', ctx()], ['margem', ctx({ board: 4 })], ['cofrinho', ctx({ purse: 3 })], ['ultimafolha', ctx({ lifeLeft: 2 })], ['borracha', ctx()],
   ])('%s não mexe na conta', (id, c) => expect(damage(c, [id])).toBe(30));
 
   it('sem Mult de corrente, a Brasa ainda conta os elos', () => {

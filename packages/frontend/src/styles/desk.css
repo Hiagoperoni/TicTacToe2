@@ -128,7 +128,7 @@
 .desk .score-pill {
   grid-area: score;
   gap: 8px;
-  font-size: 14px;
+  font-size: calc(14px * var(--type, 1));
 }
 
 /* A letra de pixel assenta baixo na linha. */
@@ -405,13 +405,13 @@
   .desk { gap: 6px 10px; padding-block: 8px 10px; }
   .desk .plank { padding: 7px 8px; }
   .desk .replay__actions { padding-bottom: 4px; }
-  .desk .replay__status { min-height: 0; font-size: 12px; }
+  .desk .replay__status { min-height: 0; font-size: calc(12px * var(--type, 1)); }
   .desk--match .desk__news { min-height: 0; }
   .desk .puzzle__panel { grid-template-columns: auto minmax(0, 1fr); gap: 6px 8px; }
-  .desk .puzzle__hint { grid-column: 1 / -1; font-size: 13px; line-height: 1.3; }
+  .desk .puzzle__hint { grid-column: 1 / -1; font-size: calc(13px * var(--type, 1)); line-height: 1.3; }
   .desk .puzzle__verdict { display: contents; }
-  .desk .puzzle__verdict strong { font-size: 14px; line-height: 1.2; }
-  .desk .puzzle__verdict span { grid-column: 1 / -1; font-size: 12px; line-height: 1.3; }
+  .desk .puzzle__verdict strong { font-size: calc(14px * var(--type, 1)); line-height: 1.2; }
+  .desk .puzzle__verdict span { grid-column: 1 / -1; font-size: calc(12px * var(--type, 1)); line-height: 1.3; }
   .desk .puzzle__actions { gap: 9px; }
 
   /* Sem altura para os dois: a pergunta cobre a sua placa. */
@@ -514,7 +514,7 @@
   border-radius: 0;
   background: var(--px-night1);
   color: var(--px-paper);
-  box-shadow: var(--u) calc(var(--u) * 2) 0 rgb(23 17 31 / 0.45);
+  box-shadow: calc(var(--u) * var(--cast, 1)) calc(var(--u) * 2) 0 rgb(23 17 31 / 0.45);
 }
 
 .puzzle-layer,

@@ -4,10 +4,12 @@ import { ENEMIES, FOES, RIVALS, STAGE_BOSSES } from '@ttt/shared/run';
 
 describe('SPEC-015 I2 · SPEC-023 §2.3: inimigos', () => {
   it('golpes na ordem da SPEC; todo inimigo é chefe de uma etapa', () => {
-    expect(ENEMY_IDS.map((id) => ENEMIES[id].phases[0]!.strike)).toEqual(['shuffle', 'rotate', 'none', 'rush', 'echo', 'nibble', 'redirect', 'none', 'erase']);
+    expect(ENEMY_IDS.map((id) => ENEMIES[id].phases[0]!.strike)).toEqual(['shuffle', 'rotate', 'none', 'rush', 'echo', 'nibble', 'redirect', 'none', 'erase', 'paw', 'bomb', 'lock', 'blank', 'shine', 'redo']);
     expect(STAGE_BOSSES.flat().sort()).toEqual([...ENEMY_IDS].sort());
     ENEMY_IDS.forEach((id) => expect(ENEMIES[id].phases).toHaveLength(3));
-    expect(new Set(RIVALS.flat()).size).toBe(8);
+    // Todo chefe que não está aberto no começo tem alguém que o abra, e ninguém se abre sozinho.
+    expect(new Set(RIVALS.map(([, rival]) => rival)).size).toBe(RIVALS.length);
+    RIVALS.forEach(([opener, rival]) => expect(ENEMY_IDS.indexOf(opener)).toBeLessThan(ENEMY_IDS.indexOf(rival)));
   });
   it('a vida sobe do lacaio ao chefe e de uma etapa à outra', () => {
     const weakest = STAGE_BOSSES.map((ids) => Math.min(...ids.map((id) => ENEMIES[id].life)));

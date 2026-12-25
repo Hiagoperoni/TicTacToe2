@@ -9,8 +9,8 @@ import { useEffect, useRef, useState } from 'react';
 import type { FocusEvent, KeyboardEvent as ReactKeyboardEvent } from 'react';
 import { focusLost, focusPlay } from '../a11y/focus';
 import {
-  isBoardResolved,
   isLegalMove,
+  isShut,
   microStatus,
   type GameState,
   type MicroStatus,
@@ -28,7 +28,7 @@ import { MiniMap } from './mini-map';
 import { NextBoard } from './next-board';
 import { SkinFrame } from '../skins/skin-frame';
 import { useTilt } from './motion/use-tilt';
-import { Quadrant, type Threat } from './quadrant';
+import { Quadrant, type Hazard, type Threat } from './quadrant';
 import { WinLine } from './win-line';
 
 export interface BoardProps {
@@ -38,8 +38,12 @@ export interface BoardProps {
   readonly lastMove?: Move | null;
   /** O que o inimigo anunciou (SPEC-019). */
   readonly threat?: Threat | null;
+  /** Trancas e peças escondidas (SPEC-030). */
+  readonly hazards?: readonly Hazard[];
   readonly onPlay: (move: Move) => void;
   readonly onSelect?: (move: Move) => void;
+  /** Casa legal apontada, focada ou escolhida no primeiro toque; `null` quando nenhuma. */
+  readonly onAim?: (move: Move | null) => void;
   readonly onZoom?: (board: number) => void;
   readonly onInvalidMove?: (move: Move) => void;
   /** SPEC-009: no replay a dica narra o próximo destino em vez de mandar jogar. */
@@ -61,8 +65,10 @@ export function Board({
   disabled = false,
   lastMove,
   threat = null,
+  hazards = [],
   onPlay,
   onSelect,
+  onAim,
   onZoom,
   onInvalidMove,
   hintMode = 'play',
@@ -132,8 +138,9 @@ export function Board({
   const selectedMove = selection.phase === 'pending' ? selection.move : null;
   const previewMove =
     selectedMove !== null ? selectedMove : hovered !== null && isLegalMove(state, hovered) ? hovered : null;
+  useEffect(() => onAim?.(previewMove), [previewMove?.board, previewMove?.cell]);
   const destinationBoard = previewMove === null ? null : previewMove.cell;
-  const sendsToFreeMove = destinationBoard !== null && isBoardResolved(state, destinationBoard);
+  const sendsToFreeMove = destinationBoard !== null && isShut(state, destinationBoard);
   const isFreeMove = state.activeBoard === null && state.status === 'in_progress';
 
   const hint = hintText(t, state, previewMove, sendsToFreeMove, isFreeMove, hintMode);
@@ -146,7 +153,7 @@ export function Board({
           <button type="button" className="icon-btn" data-testid="board-back" onClick={handleBack}>
             <span className="back-arrow" aria-hidden="true">◀</span> {t('board.overview')}
           </button>
-          <NextBoard state={state} move={selectedMove} />
+          {hazards.some((h) => h.kind === 'blank' && h.board === selectedMove?.cell) ? null : <NextBoard state={state} move={selectedMove} />}
           <MiniMap
             state={state}
             focusBoard={zoomedBoard}
@@ -158,12 +165,13 @@ export function Board({
           board={zoomedBoard}
           variant="focused"
           state={state}
-          isActive={status === 'active' && (state.activeBoard === zoomedBoard || state.activeBoard === null)}
+          isActive={status === 'active' && !isShut(state, zoomedBoard) && (state.activeBoard === zoomedBoard || state.activeBoard === null)}
           disabled={disabled}
           selectedCell={selectedMove !== null && selectedMove.board === zoomedBoard ? selectedMove.cell : null}
           tabCell={tabStop.cell}
           lastMove={lastMove}
           threat={threat?.board === zoomedBoard ? threat : null}
+          hazards={hazards}
           onCellPress={handlePress}
           onCellHover={setHovered}
         />
@@ -186,7 +194,7 @@ export function Board({
           const status: MicroStatus = microStatus(state, board);
           const finalized = status !== 'active';
           const isActive = !finalized && state.status === 'in_progress' && state.activeBoard === board;
-          const isPlayable = isActive || (isFreeMove && !finalized);
+          const isPlayable = isActive || (isFreeMove && !isShut(state, board));
           return (
             <Quadrant
               key={board}
@@ -202,6 +210,7 @@ export function Board({
               tabCell={tabStop.board === board ? tabStop.cell : null}
               lastMove={lastMove}
               threat={threat?.board === board ? threat : null}
+              hazards={hazards}
               onCellPress={handlePress}
               onCellHover={setHovered}
             />

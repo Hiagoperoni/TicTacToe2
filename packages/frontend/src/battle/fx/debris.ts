@@ -36,6 +36,8 @@ export type Breakup = 'burst' | 'spin' | 'shatter' | 'melt' | 'rub' | 'flutter' 
 const DUST = ['O', 'o', 'S'] as const;
 const STEP_MS = 1000 / 60;
 const LIMIT = 1_600;
+/** Pedaços que brilham: quando são muitos, iluminam a cena. */
+const GLOWING: Readonly<Partial<Record<BitId, string>>> = { spark: 'y', flame: 'g', coin: 'g', shard: 'c' };
 const spread = (n: number): number => (Math.random() - 0.5) * n;
 
 export class Debris {
@@ -45,6 +47,11 @@ export class Debris {
   private frame = 0;
   private last = 0;
   private readonly unit: number;
+  /** Todo anel de impacto também acende: a luz é de quem ouve. */
+  onLight: ((at: Point, radius: number, color: string, ms: number, wait: number) => void) | null = null;
+
+  /** Todo punhado que voa também soa: `power` de 0 a 1, `x` de 0 a 1 na tela. */
+  onSound: ((bit: BitId, power: number, x: number, wait: number) => void) | null = null;
 
   constructor(private readonly canvas: HTMLCanvasElement) {
     this.ctx = typeof canvas.getContext === 'function' ? canvas.getContext('2d') : null;
@@ -67,6 +74,8 @@ export class Debris {
 
   burst(bit: BitId, { x, y }: Point, count: number, power = 3, wait = 0): void {
     const { frames, gravity } = BITS[bit];
+    if (count >= 5) this.onSound?.(bit, Math.min(1, count / 28), x / (this.canvas.clientWidth || 1), wait);
+    if (GLOWING[bit] !== undefined && count >= 10) this.onLight?.({ x, y }, 40 + count * 5, this.color(GLOWING[bit]!), 380, wait);
     for (let i = 0; i < count; i++) {
       const angle = (Math.PI * 2 * i) / count + spread(0.7);
       const speed = power * (0.45 + Math.random() * 0.8);
@@ -78,6 +87,7 @@ export class Debris {
   /** Vento de um lado a outro da tela, em riscos e no que ele carrega. `dir`: 1 = para a direita. */
   gust(bit: BitId, dir: number, count: number, ms: number, wait = 0): void {
     const { clientWidth: w, clientHeight: h } = this.canvas;
+    this.onSound?.(bit, Math.min(0.9, count / 40), dir > 0 ? 0.2 : 0.8, wait);
     for (let i = 0; i < count; i++) {
       const vx = dir * (w / 60) * (0.8 + Math.random() * 0.9);
       this.add({ x: (dir > 0 ? 0 : w) - dir * 40, y: Math.random() * h, vx, vy: spread(1.2), gravity: spread(0.05), drag: 1, life: (w + 80) / Math.abs(vx), age: -(wait + (i / count) * ms) / STEP_MS, size: this.flying, frames: BITS[bit].frames, color: '' });
@@ -87,6 +97,7 @@ export class Debris {
   /** Chove de cima da tela inteira. */
   rain(bit: BitId, count: number, ms: number, wait = 0): void {
     const { clientWidth: w } = this.canvas;
+    for (let i = 0; i < 3; i++) this.onSound?.(bit, 0.4, 0.3 + i * 0.2, wait + (ms * i) / 3);
     for (let i = 0; i < count; i++) {
       this.add({ x: Math.random() * w, y: -20, vx: spread(1), vy: 2 + Math.random() * 3, gravity: 0.12, drag: 1, life: 80, age: -(wait + (i / count) * ms) / STEP_MS, size: this.flying, frames: BITS[bit].frames, color: '' });
     }
@@ -120,6 +131,7 @@ export class Debris {
 
   /** Anel de impacto que se abre a partir de um ponto. */
   ring({ x, y }: Point, radius: number, letter: string, wait = 0): void {
+    this.onLight?.({ x, y }, radius * 1.5, this.color(letter === 'k' || letter === 'n' ? 'l' : letter), 420, wait);
     const count = 36;
     for (let i = 0; i < count; i++) {
       const [cos, sin] = [Math.cos((Math.PI * 2 * i) / count), Math.sin((Math.PI * 2 * i) / count)];
@@ -135,6 +147,7 @@ export class Debris {
 
   /** Voam em arco de um ponto a outro, um atrás do outro. */
   stream(bit: BitId, from: Point, to: Point, count: number, ms = 420, gap = 34, wait = 0): void {
+    for (let i = 0; i < Math.min(4, count / 5); i++) this.onSound?.(bit, 0.3, from.x / (this.canvas.clientWidth || 1), wait + i * gap * 5);
     for (let i = 0; i < count; i++) {
       this.add({ x: from.x, y: from.y, vx: 0, vy: 0, gravity: 0, drag: 1, life: ms / STEP_MS, age: -(wait + i * gap) / STEP_MS, size: this.flying, frames: BITS[bit].frames, color: '', to: { x: to.x + spread(14), y: to.y + spread(10), x0: from.x + spread(26), y0: from.y + spread(26), bow: 24 + Math.random() * 40 } });
     }

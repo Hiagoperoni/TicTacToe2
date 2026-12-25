@@ -24,7 +24,7 @@ function open(progress = PROGRESS) {
 describe('SPEC-018 I2 e SPEC-021 I5: escolha', () => {
   it('mostra vantagem, preço, selo e recorde', () => {
     open();
-    expect(at('notebook-card').textContent).toBe('Caderno VelhoComeça com 3 de ouro.A primeira troca de cartas de cada loja é grátis.Nenhum preço.Vencido até a tinta Azul · Recorde de páginas em branco: 3');
+    expect(at('notebook-card').textContent).toBe('Caderno VelhoComeça com 3 de ouro.A primeira troca de cartas de cada loja é grátis.Vencido até a tinta Azul · Recorde de páginas em branco: 3');
     expect(at('notebook-velho').querySelector('.cover__seal')!.getAttribute('data-ink')).toBe('2');
   });
   it('escolher um caderno aberto já põe a maior tinta dele', () => {

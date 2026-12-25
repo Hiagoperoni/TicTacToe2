@@ -46,6 +46,12 @@ export class Surface {
     }
   }
 
+  /** Risco de sombra, `steps` níveis mais escuro. */
+  dim(x: number, y: number, width: number, steps: number): void {
+    if (y < 0 || y >= this.height) return;
+    for (let i = Math.max(0, x); i < Math.min(this.width, x + width); i++) this.pixels[y * this.width + i] = SHADES[steps]![this.pixels[y * this.width + i]!]!;
+  }
+
   /** Clareia um ponto; frações de nível viram pontilhado. */
   lift(x: number, y: number, tone: Tone, level: number): void {
     if (level <= 0 || x < 0 || y < 0 || x >= this.width || y >= this.height) return;

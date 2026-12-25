@@ -1,143 +1,141 @@
-/** Derrotas da Traça, do Carteiro, da Professora e do Autor (SPEC-029 §2.2). */
+/** Derrotas da Traça, do Carteiro, da Professora e do Autor (SPEC-030 §2.5). */
 
 import type { EnemyId } from '@ttt/shared/contracts';
-import { at, boom, clip, fall, settle, type Death } from './death-kit';
-import { PROP, off } from './props';
+import { boom, clip, type Death } from './death-kit';
+import { DARK, FLOOR, GONE, ana, arrive, beat, foe, party, play, thing, work, type FoeCue } from './finale-kit';
+import { PROP } from './props';
+import { PIECES } from './set-pieces';
 import { zigzag } from './shows';
-import { HIDE, band, bitten, part, slice, spotAt, track, type Mid, type Rows } from './skit';
+import { band, bitten, part, slice, spotAt, type Mid, type Rows } from './skit';
+
 
 const BITES = [[21, 13, 6], [2, 15, 6], [21, 20, 5]] as const;
 const core = (rows: Rows): Rows => bitten(rows, [...BITES, [2, 9, 4.5]]);
 
 export const RIVAL_DEATHS: Readonly<Record<Extract<EnemyId, 'traca' | 'carteiro' | 'professora' | 'autor'>, Death>> = {
-  // Gira em volta da luz, chega perto demais e pega fogo.
+  // Ela acende o abajur. Traça nenhuma resiste a uma luz acesa.
   traca: {
-    fall: {
-      parts: (sprite) => [part(sprite, sprite.poses.hit), part(sprite, sprite.poses.cast)],
-      frames: (s) => {
-        const turns = 16;
-        const orbit = Array.from({ length: turns }, (_, i): Mid => {
-          const [k, a] = [i / (turns - 1), (i / turns) * Math.PI * 4.4];
-          return [0.22 + k * 0.62, Math.sin(a) * 0.72 * (1 - k), -Math.cos(a) * 0.5 * (1 - k), Math.sin(a) * 28, 0.72 - k * 0.1];
-        });
-        const wings = (open: number): Keyframe[] => fall(s, [...orbit, [1, 0, 0, 0, 0.6]]).map((f, i) => (i < 2 ? { ...f, opacity: 1 - open } : { ...f, opacity: i % 2 === open ? 1 : 0, easing: 'steps(1, end)' }));
-        return [wings(0), wings(1)];
-      },
-      show: (crew, s) => {
-        for (let i = 0; i < 14; i++) crew.after(s.ms * (0.14 + i * 0.055), () => crew.debris.burst('spark', s.at, 3 + Math.floor(i / 3), 1.6));
-        at(crew, s, [0.2, 0.5], () => crew.debris.ring(s.at, s.w * 0.5, 'y'));
-        at(crew, s, [0.72, 0.79, 0.86, 0.93], (i) => {
-          crew.debris.burst('flame', s.at, 20 + i * 8, 3);
-          crew.shake(1 + i * 0.4);
-        });
-      },
-    },
-    end: {
-      parts: (sprite) => [part(sprite, slice(sprite.poses.hit, 0, 8)), part(sprite, slice(sprite.poses.hit, 16, 24))],
-      frames: (s) => [-1, 1].map((side) => track(s, [[0, 0, 0, 0, 0.6], [0.2, side * 0.3, -0.24, side * 40, 0.6], [0.4, side * 0.12, -0.05, side * -30, 0.6], [0.6, side * 0.42, 0.14, side * 34, 0.6], [0.8, side * 0.3, 0.36, side * 80, 0.6], [1, side * 0.3, 0.38, side * 84, 0.6]])),
-      show: (crew, s, sprite) => {
-        crew.debris.breakup(slice(sprite.poses.hit, 7, 17), s.at, s.w * 0.6, 'flutter');
-        crew.debris.burst('flame', s.at, 30, 5);
-        crew.debris.burst('wing', s.at, 26, 4, 100);
-        crew.debris.ring(s.at, s.w * 0.8, 'y');
-        crew.shake(3);
-      },
-    },
+    fall: play([
+      thing(PIECES.lamp, [[0, 0.3, -2.4, 0, 1], [0.16, 0.3, -2.2, 0, 1], [0.28, 0.3, -0.62, 6, 1], [0.34, 0.3, -0.7, -4, 1], [0.4, 0.3, -0.66, 0, 1], [0.7, 0.3, -0.66, 3, 1], [1, 0.3, -0.66, 0, 1.04]]),
+      foe(Array.from({ length: 18 }, (_, i): FoeCue => {
+        const [k, a] = [i / 17, i * 1.15];
+        return [i % 2 === 0 ? 'idle' : 'cast', 0.14 + k * 0.76, 0.3 + Math.sin(a) * 0.74 * (1 - k * 0.85), -0.24 - Math.cos(a) * 0.4 * (1 - k * 0.8), Math.sin(a) * 30, 0.74 - k * 0.14];
+      }).concat([['hit', 0.94, 0.3, -0.34, 0, 0.6], ['hit', 1, 0.3, -0.34, 0, 0.72]]), true),
+      ana([...arrive('stand'), ['up', 0.3, -0.62, FLOOR - 0.04, 0, 0.85], ['up', 0.4, -0.62, FLOOR, 0, 0.85], ['smug', 0.5, -0.62, FLOOR, 0, 0.85], ['smug', 0.9, -0.62, FLOOR, 0, 0.85], ['ready', 1, -0.62, FLOOR, 0, 0.85]]),
+    ], (crew, s) => {
+      const glow = spotAt(s, 0.3, -0.42);
+      for (let i = 0; i < 4; i++) crew.debris.ring(glow, s.w * 0.7, i % 2 === 0 ? 'y' : 'w', s.ms * (0.38 + i * 0.14));
+      beat(crew, s, [0.5, 0.58, 0.66, 0.74, 0.82], (i) => crew.debris.burst('spark', glow, 4 + i * 2, 2));
+      beat(crew, s, [0.9, 0.95], (i) => {
+        crew.debris.burst('flame', glow, 26 + i * 16, 4);
+        crew.shake(2 + i * 2);
+      });
+    }),
+    end: play([
+      thing(PIECES.lamp, [[0, 0.3, -0.66, 0, 1.04], [0.14, 0.3, -0.66, 9, 1], [0.3, 0.3, -0.66, -7, 1], [0.46, 0.3, -0.66, 5, 1], [0.7, 0.3, -0.66, 0, 1], [1, 0.3, -0.66, 0, 1]]),
+      thing((s) => part(s, s.poses.hit), [[0, 0.3, -0.34, 0, 0.72], [0.1, 0.3, -0.3, 8, 0.66, 0.66, DARK], [0.24, 0.3, -0.26, -8, 0.64, 0.64, DARK], [0.5, 0.36, 0.3, 90, 0.6, 0.6, DARK], [0.56, 0.36, 0.26, 84, 0.6, 0.6, DARK], [0.62, 0.36, 0.3, 90, 0.6, 0.6, DARK], [1, 0.36, 0.3, 90, 0.6, 0.6, DARK]]),
+      ana(party(0.3), false),
+    ], (crew, s) => {
+      crew.debris.burst('flame', spotAt(s, 0.3, -0.34), 34, 6);
+      crew.debris.burst('wing', spotAt(s, 0.3, -0.34), 24, 4, 80);
+      crew.shake(3);
+      beat(crew, s, [0.5], (_, p) => {
+        crew.debris.dust(p(0.36, 0.46), s.w, 14);
+        crew.debris.burst('wing', p(0.36, 0.3), 14, 3);
+      });
+    }),
   },
-  // É dobrado dentro de um envelope, carimbado e despachado.
+  // Devolver ao remetente: ela o dobra, carimba e enfia na caixa de correio.
   carteiro: {
-    fall: {
-      parts: (sprite) => [part(sprite, band(sprite.poses.hit, 7)), PROP.carteiro, part(sprite, band(sprite.poses.hit, 0, 7))],
-      frames: (s) => [
-        fall(s, [[0.3, 0, 0, 5], [0.38, 0, 0, -5], [0.46, 0, 0, 0, 1.06, 0.94], [0.56, 0, 0.02, 0, 0.9, 0.4], [0.62, 0, 0.04, 0, 0.7, 0.08], [0.63, 0, 0.04, 0, 0.7, 0.08, HIDE], [1, 0, 0, 0, 0.7, 0.08, HIDE]]),
-        track(s, [[0, 0, 0.04, 0, 0.1, 0.1, HIDE], [0.55, 0, 0.04, 0, 0.7, 0.05, HIDE], [0.6, 0, 0.04, 0, 0.9, 0.2], [0.68, 0, 0, 0, 0.95, 1.08], [0.74, 0, 0, 0, 0.95], [0.8, 0, 0.03, 0, 1.08, 0.82], [0.87, 0, 0, -6, 0.95], [1, 0, 0, -6, 0.95]]),
-        fall(s, [[0.32, 0.06, -0.2, 14], [0.44, 0.16, -0.5, 30], [0.6, 0.36, -0.34, -20], [0.76, 0.3, 0.02, 16], [0.88, 0.4, 0.42, 0], [1, 0.4, 0.42, 0]]),
-      ],
-      show: (crew, s) => {
-        crew.debris.flock('letter', s.at, 40, 620, (s.ms * 0.36) / 40, s.ms * 0.14);
-        at(crew, s, [0.8], () => {
-          crew.debris.ring(s.at, s.w * 0.62, 'r');
-          crew.debris.burst('ink', s.at, 10, 4);
-          crew.shake(4.5);
-        });
-        const [a, b] = [spotAt(s, -0.2, 0.12), spotAt(s, 0.2, -0.12)];
-        crew.debris.draw([a, b], 'r', 60, 3, s.ms * 0.8, 24);
-      },
-    },
-    end: {
-      parts: (sprite) => [PROP.carteiro, part(sprite, band(sprite.poses.hit, 0, 7))],
-      frames: (s) => {
-        const out = s.room.w / s.w;
-        return [track(s, [[0, 0, 0, -6, 0.95], [0.16, 0.14, 0.04, 8, 1.05, 0.85], [0.5, -out * 0.55, -0.7, -24, 0.7], [0.62, -out, -1.1, -30, 0.5], [1, -out, -1.1, -30, 0.5, 0.5, HIDE]]), track(s, [[0, 0.4, 0.42], [1, 0.4, 0.42]])];
-      },
-      show: (crew, s) => {
-        crew.debris.gust('dash', -1, 20, s.ms * 0.3, s.ms * 0.14);
-        crew.debris.burst('letter', s.at, 26, 5.5);
-        crew.debris.rain('letter', 26, s.ms * 0.4, 260);
-        at(crew, s, [0.16], () => crew.shake(2.4));
-      },
-    },
+    fall: play([
+      foe([['idle', 0.12, 0.1, 0, 0, 1], ['idle', 0.3, 0.1, 0, 0, 1], ['hit', 0.34, 0.1, 0, -5, 1.04], ['hit', 0.42, 0.1, 0.06, 5, 1.1, 0.8], ['hit', 0.5, 0.1, 0.2, 0, 0.8, 0.44], ['hit', 0.54, 0.1, 0.24, 0, 0.6, 0.1], ['hit', 0.55, 0.1, 0.24, 0, 0.6, 0.1, GONE], ['hit', 1, 0.1, 0.24, 0, 0.6, 0.1, GONE]], true),
+      thing(PROP.carteiro, [[0, 0.1, 0.24, 0, 0.6, 0.1, GONE], [0.53, 0.1, 0.24, 0, 0.6, 0.1, GONE], [0.56, 0.1, 0.16, 0, 0.8, 0.4], [0.62, 0.1, 0.1, 0, 0.84, 0.9], [0.7, 0.1, 0.12, 0, 0.92, 0.72], [0.76, 0.1, 0.1, -4, 0.8], [0.82, 0.1, 0.1, -4, 0.8], [0.9, 0.5, -0.7, 160, 0.6], [0.97, 0.9, -0.06, 350, 0.36], [0.98, 0.9, -0.06, 350, 0.3, 0.3, GONE], [1, 0.9, 0, 350, 0.3, 0.3, GONE]]),
+      thing(PIECES.stamp, [[0, 0.1, -2.4, 0, 0.7], [0.58, 0.1, -1.6, 12, 0.7], [0.7, 0.1, -0.2, 0, 0.8, 0.7], [0.75, 0.1, -0.26, 0, 0.74], [0.84, 0.1, -1.8, -14, 0.7], [1, 0.1, -2.6, 0, 0.7]]),
+      thing(PIECES.mailbox, [[0, 0.9, 1.8, 0, 0.9], [0.7, 0.9, 1.6, 0, 0.9], [0.8, 0.9, 0.1, 0, 0.9, 1.04], [0.86, 0.9, 0.18, 0, 0.95, 0.85], [0.95, 0.9, 0.16, 0, 0.9], [0.98, 0.9, 0.18, 7, 0.96, 0.84], [1, 0.9, 0.16, 0, 0.9]]),
+      ana([...arrive('ready', -0.6), ...work('ready', 'strike', 0.32, 0.52, 5, -0.52), ['up', 0.62, -0.6, FLOOR, 0, 0.85], ['strike', 0.7, -0.54, FLOOR, 6, 0.85], ['ready', 0.8, -0.56, FLOOR, -6, 0.85], ['strike', 0.86, -0.5, FLOOR, 8, 0.85], ['strike', 1, -0.56, FLOOR, 0, 0.85]]),
+    ], (crew, s) => {
+      beat(crew, s, [0.34, 0.42, 0.5], (i, p) => {
+        crew.debris.burst('letter', p(0.1, 0), 10 + i * 4, 4);
+        crew.shake(1.4);
+      });
+      beat(crew, s, [0.7], (_, p) => {
+        crew.debris.ring(p(0.1, 0.1), s.w * 0.7, 'r');
+        crew.debris.burst('ink', p(0.1, 0.1), 14, 5);
+        crew.shake(5);
+      });
+      beat(crew, s, [0.97], (_, p) => crew.debris.burst('letter', p(0.9, -0.1), 8, 3));
+    }),
+    end: play([
+      thing(PIECES.mailbox, [[0, 0.9, 0.16, 0, 0.9], [0.1, 0.9, 0.18, 0, 1.1, 0.72], [0.2, 0.9, 0.1, 0, 0.8, 1.1], ...Array.from({ length: 6 }, (_, i): Mid => [0.28 + i * 0.05, 0.9, 0.16, i % 2 === 0 ? 7 : -7, 0.9]), [0.64, 0.9, 0.16, 0, 0.9], [1, 0.9, 0.16, 0, 0.9]]),
+      thing((s) => part(s, band(s.poses.hit, 0, 7)), [[0, 0.9, -0.1, 0, 0.3, 0.3, GONE], [0.52, 0.9, -0.1, 0, 0.3, 0.3, GONE], [0.58, 0.9, -0.7, 20, 0.6], [0.72, 0.9, -0.06, 0, 0.66, 0.5], [0.8, 0.9, -0.1, 0, 0.6], [1, 0.9, -0.1, 0, 0.6]]),
+      ana(party(0.2, -0.56), false),
+    ], (crew, s) => {
+      crew.debris.rain('letter', 60, s.ms * 0.7, 80);
+      beat(crew, s, [0.1, 0.55], (i, p) => {
+        crew.debris.burst('letter', p(0.9, -0.1), 18 + i * 10, 5);
+        crew.shake(2.4);
+      });
+    }),
   },
-  // Maçã é para comer: três mordidas e sobra o caroço.
+  // Maçã, no fim das contas, é sobremesa.
   professora: {
-    fall: {
-      parts: (sprite) => [0, 1, 2, 3].map((n) => part(sprite, n === 3 ? core(sprite.poses.hit) : bitten(sprite.poses.hit, BITES.slice(0, n)))),
-      frames: (s) => {
-        const bites = [0.34, 0.54, 0.74];
-        return [0, 1, 2, 3].map((n) =>
-          fall(s, [[0.26, 0, 0], ...bites.flatMap((k, i): Mid[] => [[k - 0.03, 0, 0], [k, (i === 1 ? 1 : -1) * 0.08, 0.03, i === 1 ? 9 : -9, 1.1, 0.88], [k + 0.08, 0, 0]]), [0.9, 0, 0, 5], [0.95, 0, 0, -5], [1, 0, 0]]).map((f) => {
-            const k = f['offset'] as number;
-            return { ...f, opacity: bites.filter((bite) => k >= bite).length === n ? 1 : 0 };
-          }),
-        );
-      },
-      show: (crew, s) => at(crew, s, [0.34, 0.54, 0.74], (i) => {
-        const side = i === 1 ? -1 : 1;
-        crew.debris.burst('pulp', spotAt(s, side * 0.32, i === 2 ? 0.26 : 0.06), 18, 4.6);
-        crew.debris.ring(spotAt(s, side * 0.32, i === 2 ? 0.26 : 0.06), s.w * 0.36, 'w');
-        crew.shake(2.6);
-      }),
-    },
-    end: {
-      parts: (sprite) => [part(sprite, core(sprite.poses.hit))],
-      frames: (s) => [track(s, [[0, 0, 0], [0.12, 0, 0, -8], [0.24, 0, 0, 12], [0.44, 0.24, 0.16, 92], [0.54, 0.24, 0.1, 84], [0.64, 0.26, 0.16, 96], [1, 0.26, 0.16, 96]])],
-      show: (crew, s) => {
-        crew.debris.burst('chalk', s.at, 40, 6.5);
-        crew.debris.burst('leaf', spotAt(s, 0.2, -0.4), 12, 4);
-        at(crew, s, [0.44], () => {
-          crew.debris.dust(spotAt(s, 0.24, 0.4), s.w * 1.2, 24);
-          crew.debris.burst('pulp', spotAt(s, 0.24, 0.3), 18, 4);
-          crew.shake(4);
+    fall: play([
+      ...[0, 1, 2, 3].map((n) => thing((s) => part(s, n === 3 ? core(s.poses.hit) : n === 0 ? s.poses.idle : bitten(s.poses.hit, BITES.slice(0, n))), (): readonly Mid[] => {
+        const cuts = [0.4, 0.58, 0.76];
+        const stage = (k: number): number => cuts.filter((c) => k >= c).length;
+        const steps: Mid[] = [[0.14, 0.24, 0, 0, 1], [0.3, 0.24, 0, 0, 1], ...cuts.flatMap((c, i): Mid[] => [[c - 0.05, 0.24, -0.04, 0, 0.94, 1.08], [c, 0.24 + (i === 1 ? 0.06 : -0.06), 0.04, i === 1 ? 11 : -11, 1.14, 0.84], [c + 0.07, 0.24, 0, 0, 1]]), [0.9, 0.24, 0, 8, 1], [0.95, 0.24, 0, -8, 1], [1, 0.24, 0, 0, 1]];
+        return steps.flatMap(([k, x, y, turn, sx, sy = sx], i): Mid[] => {
+          const [on, was] = [stage(k) === n, i > 0 && stage(steps[i - 1]![0]) === n];
+          const shown: Mid = [k, x, y, turn, sx, sy, { opacity: on ? 1 : 0 }];
+          return i === 0 || on === was ? [shown] : [[k - 0.0004, x, y, turn, sx, sy, { opacity: was ? 1 : 0 }], shown];
         });
-      },
-    },
+      }, true)),
+      ana([...arrive('ready', -0.6), ...[0.4, 0.58, 0.76].flatMap((k, i) => [['ready', k - 0.09, -0.56, FLOOR, -8, 0.85], ['strike', k, i === 1 ? -0.3 : -0.34, FLOOR - 0.05, 12, 0.9], ['cheer', k + 0.06, -0.58, FLOOR, 0, 0.85]] as const), ['smug', 0.9, -0.6, FLOOR, 0, 0.85], ['smug', 1, -0.6, FLOOR, 0, 0.85]]),
+    ], (crew, s) => beat(crew, s, [0.4, 0.58, 0.76], (i, p) => {
+      const at = p(0.24 + (i === 1 ? -0.32 : 0.32), i === 2 ? 0.26 : 0.06);
+      crew.debris.burst('pulp', at, 26, 5.4);
+      crew.debris.ring(at, s.w * 0.42, 'w');
+      crew.shake(3.4);
+    })),
+    end: play([
+      thing((s) => part(s, core(s.poses.hit)), [[0, 0.24, 0, 0], [0.12, 0.24, 0, -10], [0.22, 0.24, 0, 14], [0.4, 0.5, 0.14, 92], [0.5, 0.5, 0.08, 84], [0.6, 0.52, 0.14, 96], [1, 0.52, 0.14, 96]]),
+      thing(PIECES.pie, [[0, 0.1, -2.6, 0, 0.8], [0.52, 0.1, -1.6, 0, 0.8], [0.7, 0.1, 0.3, 0, 1, 0.7], [0.78, 0.1, 0.2, 0, 0.84, 0.92], [0.86, 0.1, 0.24, 0, 0.88], [1, 0.1, 0.24, 0, 0.88]]),
+      ana(party(), false),
+    ], (crew, s) => {
+      crew.debris.burst('leaf', spotAt(s, 0.4, -0.4), 14, 4);
+      beat(crew, s, [0.4, 0.7], (i, p) => {
+        crew.debris.dust(p(i === 0 ? 0.5 : 0.1, 0.44), s.w * 1.2, 22);
+        crew.debris.burst(i === 0 ? 'pulp' : 'crumb', p(i === 0 ? 0.5 : 0.1, 0.3), 20, 4.4);
+        crew.shake(3.6);
+      });
+    }),
   },
-  // A própria borracha o apaga, linha por linha; a pena fica sem dono.
+  // Quem apaga o Autor é ela, com a borracha dele. A última palavra também é dela.
   autor: {
-    fall: {
-      parts: (sprite) => [part(sprite, sprite.poses.hit), PROP.autor],
-      frames: (s) => {
-        const passes = Array.from({ length: 11 }, (_, i) => ({ k: 0.32 + i * 0.058, done: i / 10, side: i % 2 === 0 ? -1 : 1 }));
-        return [
-          fall(s, [[0.26, 0, 0, 0, 1, 1, clip(0, 0)], ...passes.map(({ k, done, side }): Mid => [k, side * -0.012, 0, side, 1, 1, clip(done * 100, 0)]), [1, 0, 0, 0, 1, 1, clip(100, 0)]]),
-          track(s, [[0, 1.2, -1, 0, 0.5, 0.5, HIDE], [0.2, 0.8, -0.8, 40, 0.5], [0.29, -0.4, -0.46, -10, 0.5], ...passes.map(({ k, done, side }): Mid => [k, side * 0.42, done * 0.94 - 0.46, side * 12, 0.5]), [1, 0.5, 0.42, 20, 0.5]]),
-        ];
-      },
-      show: (crew, s) => {
-        crew.debris.draw(zigzag(s.at, s.w * 0.84, s.w * 0.94, 10), 'w', s.ms * 0.58, 3, s.ms * 0.32, 26);
-        for (let i = 0; i < 10; i++) crew.after(s.ms * (0.34 + i * 0.058), () => {
-          crew.debris.burst('rubber', off(s.at, (i % 2 === 0 ? 0.36 : -0.36) * s.w, (i / 10 - 0.46) * s.w), 8, 3.8);
-          crew.shake(1);
-        });
-      },
-    },
-    end: {
-      parts: (sprite) => [part(sprite, band(sprite.poses.idle, 0, 9))],
-      frames: (s) => [settle(s, 0, 0.5, 26)],
-      show: (crew, s) => {
-        boom(crew, s, 'rubber', 44, 'w');
-        crew.debris.burst('ink', s.at, 24, 5, 160);
-      },
-    },
+    fall: play([
+      thing((s) => part(s, s.poses.hit), () => {
+        const passes = Array.from({ length: 11 }, (_, i): Mid => [0.4 + i * 0.05, 0.3 + (i % 2 === 0 ? -0.014 : 0.014), 0, i % 2 === 0 ? -2 : 2, 1, 1, clip(i * 10, 0)]);
+        return [[0.12, 0.3, 0, 0, 1, 1, clip(0, 0)], [0.3, 0.3, 0, 0, 1, 1, clip(0, 0)], [0.36, 0.34, 0, 6, 1.02, 1.02, clip(0, 0)], ...passes, [1, 0.3, 0, 0, 1, 1, clip(100, 0)]];
+      }, true),
+      thing(PROP.autor, [[0, 0.8, -0.4, 0, 0.3, 0.3, GONE], [0.16, 0.7, -0.4, 10, 0.5], [0.26, -0.3, -0.2, -300, 0.5], [0.34, 0.1, -0.5, -360, 0.56], ...Array.from({ length: 11 }, (_, i): Mid => [0.4 + i * 0.05, 0.3 + (i % 2 === 0 ? -0.4 : 0.4), i * 0.092 - 0.44, i % 2 === 0 ? -14 : 14, 0.56]), [1, 0.1, 0.4, -20, 0.56]]),
+      ana([...arrive('up', -0.66), ['ready', 0.3, -0.62, FLOOR, -6, 0.85], ...work('strike', 'ready', 0.4, 0.92, 11, -0.56), ['cheer', 1, -0.62, FLOOR, 0, 0.85]]),
+    ], (crew, s) => {
+      crew.debris.draw(zigzag(spotAt(s, 0.3, 0), s.w * 0.84, s.w * 0.94, 10), 'w', s.ms * 0.5, 3, s.ms * 0.4, 26);
+      beat(crew, s, Array.from({ length: 11 }, (_, i) => 0.4 + i * 0.05), (i, p) => {
+        crew.debris.burst('rubber', p(0.3 + (i % 2 === 0 ? -0.36 : 0.36), i * 0.092 - 0.44), 9, 4);
+        crew.shake(1.2);
+      });
+    }),
+    end: play([
+      thing((s) => part(s, slice(band(s.poses.idle, 0, 9), 0, 24)), [[0, 0.3, -1.4, 0, 0.9], [0.18, 0.12, -0.9, -26, 0.9], [0.32, 0.44, -0.5, 24, 0.9], [0.46, 0.2, -0.1, -18, 0.9], [0.58, 0.3, 0.42, 0, 0.98, 0.8], [0.66, 0.3, 0.38, 0, 0.9], [1, 0.3, 0.38, 0, 0.9]]),
+      ana(party(0.1, -0.62), false),
+    ], (crew, s) => {
+      boom(crew, { ...s, at: spotAt(s, 0.3, 0) }, 'rubber', 40, 'w');
+      // Ponto final: um X bem grande, dela.
+      const [cx, r] = [0.3, 0.34];
+      crew.debris.draw([spotAt(s, cx - r, -r), spotAt(s, cx + r, r)], 'p', s.ms * 0.1, 5, s.ms * 0.66, 60);
+      crew.debris.draw([spotAt(s, cx + r, -r), spotAt(s, cx - r, r)], 'p', s.ms * 0.1, 5, s.ms * 0.78, 60);
+      beat(crew, s, [0.76, 0.88], () => crew.shake(2.6));
+    }),
   },
 };
