@@ -9,7 +9,7 @@ import { bitCount, cellMask, hasLine, isFull, WIN_TABLE } from './bitboard';
 import { BOARD_BIT, isLegalMove, microStatus, occupiedMask, statusFromMasks } from './moves';
 import type { GameState, Move, Player } from './types';
 
-export { decodeMove, isBoardResolved, isLegalMove, legalMoveAt, legalMoves, legalMoveCount, microStatus, moveCode, occupiedMask } from './moves';
+export { decodeMove, isBoardResolved, isLegalMove, isSealed, isShut, legalMoveAt, legalMoves, legalMoveCount, microStatus, moveCode, occupiedMask } from './moves';
 
 /** Estado inicial: tabuleiro vazio, jogador 1 (X), jogada livre. */
 export function createInitialState(startingPlayer: Player = 1): GameState {
@@ -101,7 +101,7 @@ export function applyMove(state: GameState, move: Move): GameState {
   // Redirecionamento: a célula jogada define o próximo micro-tabuleiro;
   // se ele já estiver encerrado, o oponente recebe jogada livre (null).
   const activeBoard =
-    status === 'in_progress' && statusFromMasks(macroX, macroO, macroTied, cell) === 'active'
+    status === 'in_progress' && statusFromMasks(macroX, macroO, macroTied, cell) === 'active' && (((state.sealed ?? 0) >> cell) & 1) === 0
       ? cell
       : null;
 
@@ -116,6 +116,7 @@ export function applyMove(state: GameState, move: Move): GameState {
     moveCount: state.moveCount + 1,
     status,
     winner,
+    ...(state.sealed ? { sealed: state.sealed } : {}),
   };
 
   if (status === 'in_progress' && openBoards(nextState) === 0) {
@@ -138,6 +139,7 @@ export interface StateInput {
   readonly activeBoard?: number | null;
   readonly player?: Player;
   readonly moveCount?: number;
+  readonly sealed?: number;
 }
 
 /**
@@ -185,6 +187,10 @@ export function stateFromBoards(input: StateInput): GameState {
     throw new RangeError(`stateFromBoards: activeBoard invalido ${activeBoard}, deve ser null ou 0..8`);
   }
 
+  // Quadrante encerrado não fica trancado, e ninguém é mandado para um trancado.
+  const sealed = (input.sealed ?? 0) & FULL_BOARD & ~(macroX | macroO | macroTied);
+  const target = input.activeBoard ?? null;
+
   let status: GameState['status'] = 'in_progress';
   let winner: Player | null = null;
   if (WIN_TABLE[macroX] === 1) {
@@ -201,11 +207,12 @@ export function stateFromBoards(input: StateInput): GameState {
     macroX,
     macroO,
     macroTied,
-    activeBoard: input.activeBoard ?? null,
+    activeBoard: target !== null && ((sealed >> target) & 1) === 1 ? null : target,
     player: input.player ?? 1,
     moveCount: input.moveCount ?? moveCount,
     status,
     winner,
+    ...(sealed === 0 ? {} : { sealed }),
   };
 
   if (status === 'in_progress' && openBoards(state) === 0) {

@@ -18,7 +18,7 @@
   overflow-wrap: anywhere;
   line-height: 1.15;
   border-radius: var(--radius-sm);
-  font-size: 13px;
+  font-size: calc(13px * var(--type, 1));
   font-weight: 600;
   color: var(--text-secondary);
   transition: background-color var(--dur-fast) var(--ease-out), color var(--dur-fast) var(--ease-out),
@@ -26,7 +26,7 @@
 }
 
 .home__field-label {
-  font-size: 12px;
+  font-size: calc(13px * var(--type, 1));
   font-weight: 700;
   text-transform: uppercase;
   letter-spacing: 0.06em;
@@ -68,7 +68,7 @@
   background: var(--bg-surface);
   border: 1px solid var(--line-micro);
   box-shadow: var(--shadow-sm);
-  font-size: 13px;
+  font-size: calc(13px * var(--type, 1));
   font-weight: 700;
   font-variant-numeric: tabular-nums;
 }
@@ -111,7 +111,7 @@
   justify-content: center;
   gap: 8px;
   min-height: 28px;
-  font-size: 15px;
+  font-size: calc(15px * var(--type, 1));
   font-weight: 700;
   color: var(--text-primary);
 }
@@ -131,7 +131,7 @@
   border-radius: var(--radius-sm);
   background: var(--mark-o-soft);
   color: var(--danger);
-  font-size: 12px;
+  font-size: calc(13px * var(--type, 1));
   font-weight: 600;
   text-align: center;
 }
@@ -174,7 +174,7 @@
 
 .modal-card__title {
   margin: 0;
-  font-size: 20px;
+  font-size: calc(20px * var(--type, 1));
   font-weight: 800;
   letter-spacing: -0.02em;
 }
@@ -203,13 +203,13 @@
 
 .result-stat__val {
   display: block;
-  font-size: 18px;
+  font-size: calc(18px * var(--type, 1));
   font-weight: 800;
   font-variant-numeric: tabular-nums;
 }
 
 .result-stat__lbl {
-  font-size: 11px;
+  font-size: calc(13px * var(--type, 1));
   color: var(--text-secondary);
 }
 
@@ -231,12 +231,12 @@
 .tutorial-step strong {
   display: block;
   margin-bottom: 4px;
-  font-size: 14px;
+  font-size: calc(14px * var(--type, 1));
 }
 
 .tutorial-step p {
   margin: 0;
-  font-size: 13px;
+  font-size: calc(13px * var(--type, 1));
   color: var(--text-secondary);
   line-height: 1.45;
 }
@@ -314,13 +314,13 @@
 
 .skin-card__name {
   margin-top: 4px;
-  font-size: 13px;
+  font-size: calc(13px * var(--type, 1));
   font-weight: 700;
   color: var(--text-primary);
 }
 
 .skin-card__blurb {
-  font-size: 11px;
+  font-size: calc(13px * var(--type, 1));
   line-height: 1.3;
   color: var(--text-secondary);
 }
@@ -333,7 +333,7 @@
 
 .skins-note {
   margin: -6px 0 0;
-  font-size: 12px;
+  font-size: calc(13px * var(--type, 1));
   color: var(--text-secondary);
 }
 
@@ -374,7 +374,7 @@
   max-width: 100%;
   overflow-wrap: anywhere;
   hyphens: auto;
-  font-size: 11px;
+  font-size: calc(13px * var(--type, 1));
   font-weight: 600;
   text-align: center;
   color: var(--text-secondary);

@@ -16,9 +16,11 @@ export interface ShopCardProps {
   readonly uses: number;
   readonly index: number;
   readonly onBuy: () => void;
+  /** Abre a prévia do item em jogo (SPEC-030). */
+  readonly onPreview: () => void;
 }
 
-export function ShopCardView({ offer, check, gold, uses, index, onBuy }: ShopCardProps) {
+export function ShopCardView({ offer, check, gold, uses, index, onBuy, onPreview }: ShopCardProps) {
   const t = useT();
   const { card, price } = offer;
   const { name, text, before } = cardText(t, card, uses);
@@ -31,17 +33,19 @@ export function ShopCardView({ offer, check, gold, uses, index, onBuy }: ShopCar
           {kind}<i aria-hidden="true" />
         </button>
       </Tip>
-      <button type="button" className="shop-card__buy" data-testid={`offer-${index}`} data-check={check} disabled={check !== 'ok'} onClick={onBuy}>
+      {/* Tocar na carta mostra; só o botão do preço gasta. */}
+      <button type="button" className="shop-card__look" data-testid={`preview-${index}`} disabled={offer.sold} onClick={onPreview}>
         <span className="shop-card__head">
           <span className="shop-card__art"><ItemIcon id={card.kind === 'heal' ? 'heal' : card.id} /></span>
           <strong>{name}</strong>
         </span>
         {before !== undefined ? <s>{before}</s> : null}
         <span className="shop-card__text"><Numbers text={text} /></span>
-        <span className="shop-card__foot">
-          <span className="gold" role="img" aria-label={t('shop.buy', { price })}><b>{price}</b></span>
-          {check !== 'ok' ? <em>{t(`shop.why.${check === 'slots' && card.kind === 'technique' ? 'limit' : check}`, { n: price - gold })}</em> : null}
-        </span>
+        {offer.sold ? null : <span className="shop-card__preview"><i aria-hidden="true" />{t('preview.open')}</span>}
+      </button>
+      <button type="button" className="shop-card__buy" data-testid={`offer-${index}`} data-check={check} disabled={check !== 'ok'} aria-label={`${t('shop.buy', { price })}: ${name}`} onClick={onBuy}>
+        <span className="gold" aria-hidden="true"><b>{price}</b></span>
+        <em>{check === 'ok' ? t('shop.take') : t(`shop.why.${check === 'slots' && card.kind === 'technique' ? 'limit' : check}`, { n: price - gold })}</em>
       </button>
     </div>
   );

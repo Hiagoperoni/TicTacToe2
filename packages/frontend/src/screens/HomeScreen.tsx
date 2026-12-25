@@ -15,6 +15,8 @@ import { useT } from '../i18n/use-i18n';
 import { AtticScene } from '../pixel/AtticScene';
 import { PageLight } from '../pixel/PageLight';
 import { Logo } from '../pixel/Logo';
+import { loadProgress } from '../run/progress-storage';
+import { homeLine } from '../story/lines';
 
 /** Modo escolhido na entrada: partidas locais, o online (SPEC-008) ou os puzzles (SPEC-010). */
 export type HomeMode = MatchMode | 'online' | 'puzzles';
@@ -50,6 +52,8 @@ const Art = ({ sprite }: { readonly sprite: ItemSprite }) => <PixelSprite sprite
 export function HomeScreen({ theme, soundEnabled, stats, onOpenTutorial, onOpenSettings, onOpenSkins, onToggleTheme, onToggleSound, campaign, daily, locked = [], ...setup }: HomeScreenProps) {
   const t = useT();
   const { mode, onModeChange } = setup;
+  // Lido a cada render: a entrada é redesenhada quando a História fecha.
+  const story = loadProgress();
   const section = mode === 'menu' ? null : sectionOf(mode);
   const page = useRef<HTMLDivElement>(null);
   const shown = useRef(section);
@@ -91,7 +95,12 @@ export function HomeScreen({ theme, soundEnabled, stats, onOpenTutorial, onOpenS
           <Logo />
           <p className="home__tagline">{t('home.tagline')}</p>
           <PixelSprite sprite={HERO} pose="calm" className="home__hero" />
-          <p className="home__stats" data-testid="home-stats">{t('home.stats', { n: stats.wins, streak: stats.currentStreak })}</p>
+          <p className="home__line">{homeLine(t, Math.floor(Date.now() / 3_600_000))}</p>
+          {section === 'classic' ? (
+            <p className="home__stats" data-testid="home-stats">{t('home.stats', { n: stats.wins, streak: stats.currentStreak })}</p>
+          ) : story.pagesRead === 0 ? null : (
+            <p className="home__stats" data-testid="home-story">{t('home.pages', { n: story.pagesRead })} · {t('home.books', { n: Object.values(story.notebooks).filter((b) => b.bestInk > 0).length })}</p>
+          )}
         </div>
 
         <div ref={page} className="notebook__page notebook__page--menu" data-page={section ?? 'menu'}>

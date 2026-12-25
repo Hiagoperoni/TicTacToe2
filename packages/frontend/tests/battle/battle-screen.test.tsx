@@ -26,7 +26,7 @@ function view(engine: BattleEngine, pace = 0, loadout: BattleLoadout = LOADOUT, 
 describe('SPEC-014 I12: placar', () => {
   it('vidas, tabuleiro, corrente, relíquias em ordem e golpe anunciado', () => {
     view(engineAt({ 4: PAIR }, {}, 4));
-    expect([text('boss-life'), at('player-life').dataset.life, text('board-number'), text('chain')]).toEqual(['600', '4', 'Tabuleiro 1 de 3', 'Corrente 0']);
+    expect([text('boss-life'), at('player-life').dataset.life, screen.queryByTestId('board-number'), text('chain')]).toEqual(['600', '4', null, 'Corrente 0']);
     expect(Array.from(at('relics').querySelectorAll('button'), (b) => b.getAttribute('aria-label'))).toEqual(['Esquadro', 'Cantoneira', 'Brasa']);
     expect(text('strike')).toBe('Inverte em 4 turnos · alvo: central');
     expect(at('battle-board').dataset.strike).toBe('4');
@@ -57,7 +57,7 @@ describe('SPEC-015 I10 e I12: ouro, inimigo e poderes na luta', () => {
     view(engineAt({ 4: PAIR }, {}, 4, { config: { ...BATTLE_CONFIG, phases } }), 0, simpleLoadout([], 0), 'aprendiz');
     expect(text('strike')).toBe('Sem golpe especial');
     expect(at('battle-board').dataset.strike).toBeUndefined();
-    expect(text('techniques')).toContain('Vença para abrir a loja');
+    expect(screen.queryByTestId('techniques')).toBeNull();
     expect(text('battle-screen')).toContain('O Aprendiz');
     expect(text('battle-screen')).not.toContain('Espelho');
   });
@@ -87,9 +87,9 @@ describe('SPEC-014 I17: sequência do golpe', () => {
       expect(at('my-esquadro').className).toBe('is-acting');
       next(SEQUENCE_MS.step);
       expect(text('callout')).toContain('Cantoneira Mult ×2');
-      expect([text('boss-life'), v.onFeedback.mock.lastCall]).toEqual(['600', ['combo']]);
+      expect([text('boss-life'), v.onFeedback.mock.lastCall]).toEqual(['600', ['combo', expect.any(Number)]]);
       next(SEQUENCE_MS.step);
-      expect([text('boss-life'), text('boss-loss'), v.onFeedback.mock.lastCall]).toEqual(['240', '−360', ['hit']]);
+      expect([text('boss-life'), text('boss-loss'), v.onFeedback.mock.lastCall]).toEqual(['240', '−360', ['hit', 1]]);
       expect(text('callout')).toContain('360 de dano');
       expect(v.ai.request).not.toHaveBeenCalled();
       next(SEQUENCE_MS.land);
@@ -115,7 +115,7 @@ describe('SPEC-014 I17: sequência do golpe', () => {
   it('o tabuleiro encerrado fica à mostra até continuar', () => {
     view(engineAt({ 0: TOP, 1: TOP, 2: PAIR }, {}, 2));
     fireEvent.click(cell(2, 2));
-    expect([text('board-number'), document.querySelector<HTMLElement>('.ttt-quadrant[data-board="2"]')!.dataset.status]).toEqual(['Tabuleiro 1 de 3', 'wonX']);
+    expect([screen.queryByTestId('board-number'), document.querySelector<HTMLElement>('.ttt-quadrant[data-board="2"]')!.dataset.status]).toEqual([null, 'wonX']);
   });
 });
 

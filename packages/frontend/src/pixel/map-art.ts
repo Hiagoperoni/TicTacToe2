@@ -164,12 +164,19 @@ export interface MapScene {
   readonly resting: boolean;
   /** Opção em foco; `null` = nenhuma ainda. */
   readonly chosen: number | null;
+  /** De 0 a 1: quanto Dona Ana já andou até o ponto escolhido. */
+  readonly walk?: number;
 }
 
-export function drawMapArt({ view, resting, chosen }: MapScene, width: number, height: number): Surface {
+export function drawMapArt({ view, resting, chosen, walk = 0 }: MapScene, width: number, height: number): Surface {
   const s = new Surface(width, height);
   const { past, current, hidden, choices, boss } = layoutOf(view, resting, width, height);
-  const ana = (p: Point): void => stamp(s, HERO, 'calm', clamp(p.x - TILE / 2, 1, width - TILE - 1), clamp(p.y - TILE - 2, 1, height - TILE - 1));
+  const goal = walk === 0 || chosen === null ? undefined : choices[chosen];
+  const ana = (from: Point): void => {
+    // A caminho do ponto escolhido, aos pulinhos.
+    const p = goal === undefined ? from : { x: Math.round(from.x + (goal.x - from.x) * walk), y: Math.round(from.y + (goal.y - from.y) * walk - Math.abs(Math.sin(walk * Math.PI * 4)) * 5) };
+    stamp(s, HERO, goal === undefined ? 'calm' : 'happy', clamp(p.x - TILE / 2, 1, width - TILE - 1), clamp(p.y - TILE - 2, 1, height - TILE - 1));
+  };
   sea(s);
   if (view.boss === null) {
     const [rx, ry] = [Math.round(width * 0.2), Math.round(height * 0.25)];
@@ -200,8 +207,9 @@ export function drawMapArt({ view, resting, chosen }: MapScene, width: number, h
     hidden.forEach((p) => blotted(s, p));
     // O chefe se adivinha pela silhueta: a ficha dele já foi lida ao escolher a ilha.
     if (boss !== null) stamp(s, ENEMY_SPRITES[view.boss], 'idle', boss.x - TILE / 2, boss.y - TILE / 2, 1, 'night4');
-    ana(last);
+    if (walk === 0) ana(last);
     choices.forEach((p, i) => node(s, p, view.choices[i]!));
+    if (walk > 0) ana(last);
   }
   const focus = current ?? (chosen === null ? undefined : choices[chosen]);
   if (focus !== undefined) brackets(s, focus, view.boss === null ? 20 : NODE + 4);

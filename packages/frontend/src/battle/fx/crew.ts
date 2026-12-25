@@ -1,6 +1,11 @@
 /** Contrarregra das cenas: acha as peças no palco, agenda quedas e desfaz tudo ao sair (SPEC-027 §2.4). */
 
+import { hushSfx, sfx } from '../../audio/foley';
 import type { Debris, Point } from './debris';
+import type { ScarKind } from './scars';
+import { BIT_SFX } from './score';
+import { palette } from '../../characters/palette';
+import { lightColor, troupe } from './troupe';
 
 export interface Box extends Point {
   readonly w: number;
@@ -16,7 +21,11 @@ export class Crew {
     private readonly layer: HTMLElement,
     readonly debris: Debris,
     private readonly pace: number,
-  ) {}
+    private readonly mark: ((kind: ScarKind, u: number, v: number, r: number) => void) | null = null,
+  ) {
+    debris.onLight = (at, radius, color, ms, wait) => this.glow(at, radius, color, ms, wait);
+    debris.onSound = (bit, power, x, wait) => sfx(BIT_SFX[bit], { gain: 0.14 + power * 0.5, pan: x * 2 - 1, waitMs: wait * this.pace });
+  }
 
   /** Meio e tamanho de um elemento, nas medidas da camada de efeitos. */
   box(el: Element): Box {
@@ -59,8 +68,45 @@ export class Crew {
   }
 
   shake(power: number): void {
-    const at = (x: number, y: number): Keyframe => ({ transform: `translate(${x * power}px, ${y * power}px)` });
-    this.play(this.stage, [at(0, 0), at(-1, 2), at(1.5, -1), at(-1, 1), at(0.5, -0.5), at(0, 0)], 170 + power * 45, { easing: 'steps(6)' });
+    // Golpe forte também empurra a câmera para dentro e segura um instante, antes de soltar.
+    const push = power >= 3 ? power * 0.006 : 0;
+    const at = (x: number, y: number, k: number): Keyframe => ({ transform: `translate(${x * power}px, ${y * power}px) rotate(${x * power * 0.09}deg) scale(${1 + push * k})` });
+    this.play(this.stage, [at(0, 0, 0), at(-1, 2, 1), at(1.5, -1, 0.8), at(-1, 1, 0.55), at(0.6, -0.6, 0.3), at(-0.3, 0.3, 0.1), at(0, 0, 0)], 190 + power * 55);
+    if (power >= 0.8) sfx(power >= 4.5 ? 'boom' : power >= 2 ? 'thud' : 'tap', { gain: Math.min(1, 0.2 + power * 0.14) });
+    if (power >= 4.5) this.hold(70);
+  }
+
+  /** Congela a cena um instante no impacto: é o que dá peso. */
+  private hold(ms: number): void {
+    const still = [...this.running].filter((m) => m.playState === 'running');
+    still.forEach((m) => m.pause());
+    setTimeout(() => still.forEach((m) => m.playState === 'paused' && m.play()), ms * this.pace);
+  }
+
+  /** Clarão que se abre no ponto, em degraus, e ilumina quem está perto. */
+  /** `tint`: letra da paleta dos desenhos ou uma cor pronta. */
+  glow(at: Point, radius: number, tint: string, ms: number, wait = 0): void {
+    const color = tint.length === 1 ? lightColor(palette(tint)[tint], this.stage) : tint;
+    troupe.glow(at, radius, color, ms * this.pace, wait * this.pace);
+    if (wait > 0) this.after(wait, () => this.flash(at, radius, color, ms));
+    else this.flash(at, radius, color, ms);
+  }
+
+  private flash({ x, y }: Point, radius: number, color: string, ms: number): void {
+    if (this.layer.querySelectorAll('.fx-glow').length > 7) return;
+    const el = document.createElement('i');
+    el.className = 'fx-glow';
+    el.style.cssText = `left:${x}px;top:${y}px;width:${radius * 2}px;height:${radius * 2}px;--glow:${color}`;
+    this.layer.append(el);
+    this.play(el, [{ opacity: 0.85, transform: 'translate(-50%, -50%) scale(0.35)' }, { offset: 0.25, opacity: 0.7, transform: 'translate(-50%, -50%) scale(1)' }, { opacity: 0, transform: 'translate(-50%, -50%) scale(1.15)' }], ms, { easing: 'steps(9)', fill: 'forwards' });
+    setTimeout(() => el.remove(), ms * this.pace + 40);
+  }
+
+  /** Marca que fica no tabuleiro até o fim da luta. `size`: raio em lados do tabuleiro. */
+  scar(kind: ScarKind, at: Point, size: number): void {
+    const board = this.box(this.board());
+    const [u, v] = [(at.x - board.x) / board.w + 0.5, (at.y - board.y) / board.h + 0.5];
+    if (u > -0.05 && u < 1.05 && v > -0.05 && v < 1.05) this.mark?.(kind, u, v, size);
   }
 
   /** Toda peça do tabuleiro balança no vento e volta. */
@@ -79,6 +125,7 @@ export class Crew {
   }
 
   cancel(): void {
+    hushSfx();
     this.debris.forget();
     this.timers.forEach(clearTimeout);
     this.timers.clear();

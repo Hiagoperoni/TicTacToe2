@@ -3,6 +3,7 @@
 import type { EnemyId } from '@ttt/shared/contracts';
 import { ENEMY_SPRITES } from '../characters/enemies';
 import { PixelSprite } from '../characters/PixelSprite';
+import { halfText } from '../i18n/names';
 import { useT } from '../i18n/use-i18n';
 
 export interface BossCardProps {
@@ -22,6 +23,7 @@ export function BossCard({ boss, life, note, titleId }: BossCardProps) {
       <p className="boss-card__name"><strong id={titleId}>{t(`enemy.${boss}.name`)}</strong>{life === undefined ? null : <span>{t('run.life', { n: life })}</span>}</p>
       <p className="boss-card__text">{t(`enemy.${boss}.text`)}</p>
       <p className="boss-card__tip">{t('map.tip', { tip: t(`enemy.${boss}.tip`) })}</p>
+      <p className="boss-card__half">{halfText(t, boss)}</p>
       {note === undefined ? null : <p className="boss-card__note">{note}</p>}
     </div>
   );

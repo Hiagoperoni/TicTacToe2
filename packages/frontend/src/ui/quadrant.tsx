@@ -20,6 +20,14 @@ export interface Threat {
   readonly icon?: ReactNode;
 }
 
+/** O que um poder deixou no quadrante por algumas rodadas (SPEC-030): tranca ou peças escondidas. */
+export interface Hazard {
+  readonly board: number;
+  readonly kind: 'seal' | 'blank';
+  readonly turns: number;
+  readonly icon: ReactNode;
+}
+
 export interface QuadrantProps {
   readonly board: number;
   readonly variant: QuadrantVariant;
@@ -34,6 +42,7 @@ export interface QuadrantProps {
   /** Célula deste quadrante que recebe o Tab. */
   readonly tabCell?: number | null;
   readonly threat?: Threat | null;
+  readonly hazards?: readonly Hazard[];
   readonly lastMove?: Move | null;
   readonly onCellPress: (move: Move) => void;
   readonly onCellHover?: (move: Move | null) => void;
@@ -51,6 +60,7 @@ export function Quadrant({
   selectedCell,
   tabCell = null,
   threat = null,
+  hazards = [],
   lastMove,
   onCellPress,
   onCellHover,
@@ -58,6 +68,9 @@ export function Quadrant({
   const t = useT();
   const status: MicroStatus = microStatus(state, board);
   const finalized = status !== 'active';
+  const here = finalized ? [] : hazards.filter((h) => h.board === board);
+  const covered = here.some((h) => h.kind === 'blank');
+  const sealed = here.some((h) => h.kind === 'seal');
 
   const className = [
     'ttt-quadrant',
@@ -69,6 +82,8 @@ export function Quadrant({
     finalized ? 'ttt-quadrant--finalized' : '',
     status === 'wonX' ? 'ttt-quadrant--won-x' : '',
     status === 'wonO' ? 'ttt-quadrant--won-o' : '',
+    sealed ? 'ttt-quadrant--sealed' : '',
+    covered ? 'ttt-quadrant--covered' : '',
   ]
     .filter(Boolean)
     .join(' ');
@@ -86,8 +101,9 @@ export function Quadrant({
         selected={!finalized && selectedCell === cell}
         isLastMove={isLast}
         finalized={finalized}
-        playable={isPlayable && !finalized && !occupied && state.status === 'in_progress'}
+        playable={isPlayable && !finalized && (!occupied || covered) && state.status === 'in_progress'}
         marked={threat?.cell === cell}
+        covered={covered}
         disabled={disabled || finalized}
         tabbable={tabCell === cell}
         onPress={onCellPress}
@@ -100,7 +116,7 @@ export function Quadrant({
     <div
       className={className}
       role="group"
-      aria-label={t('technique.target', { quadrant: quadrantName(t, board) })}
+      aria-label={[t('technique.target', { quadrant: quadrantName(t, board) }), ...here.map((h) => t(h.kind === 'seal' ? 'battle.sealed' : 'battle.covered', { n: h.turns }))].join('. ')}
       data-board={board}
       data-status={status}
       data-active={isActive ? 'true' : 'false'}
@@ -113,6 +129,9 @@ export function Quadrant({
         {status === 'wonO' ? <WinLine mask={state.o[board]} winner={2} strokeWidth={4} /> : null}
       </div>
       {threat?.icon !== undefined ? <span className="ttt-quadrant__threat" data-testid="strike-mark" aria-hidden="true">{threat.icon}</span> : null}
+      {here.map((h) => (
+        <span key={h.kind} className={`ttt-quadrant__hold ttt-quadrant__hold--${h.kind}`} data-testid={`hold-${h.kind}`} aria-hidden="true">{h.icon}<b>{h.turns}</b></span>
+      ))}
       {finalized ? <FinalOverlay board={board} status={status} /> : null}
     </div>
   );

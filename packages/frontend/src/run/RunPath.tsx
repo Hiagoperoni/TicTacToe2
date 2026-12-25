@@ -1,7 +1,7 @@
 /** Entrada da campanha (SPEC-018 I2 · SPEC-023): caderno, tinta e regras, antes de o mapa abrir. */
 
 import { useContext, useState } from 'react';
-import { STAGE_COUNT, type Progress } from '@ttt/shared/contracts';
+import { ENEMY_IDS, STAGE_COUNT, type Progress } from '@ttt/shared/contracts';
 import { RUN_CONFIG, runEngine as engine } from '@ttt/shared/run';
 import { progressEngine } from '@ttt/shared/progress';
 import { Lessons } from '../lessons/lesson-book';
@@ -13,6 +13,7 @@ import { AtticScene } from '../pixel/AtticScene';
 import { PageLight } from '../pixel/PageLight';
 import { Icon } from '../ui/icons';
 import { NotebookPicker, canStart, type Choice } from './NotebookPicker';
+import { Album } from './Album';
 import { PagesRead } from './PagesRead';
 import { lastNotebook, setupOf } from './progress-storage';
 
@@ -31,6 +32,7 @@ export function RunPath({ progress, onBack, onStart, onStory }: RunPathProps) {
     const notebook = lastNotebook(progress);
     return { notebook, ink: progressEngine.topInk(progress, notebook) };
   });
+  const [album, setAlbum] = useState(false);
   const rules = engine.rules(engine.start(1, setupOf(progress, choice)));
   const notes: readonly (readonly [ItemId, string])[] = [
     ['apontador', t('run.rule.fights', { n: STAGE_COUNT })],
@@ -66,6 +68,7 @@ export function RunPath({ progress, onBack, onStart, onStory }: RunPathProps) {
             </ul>
           </section>
           <PagesRead progress={progress} />
+          <button type="button" className="secondary-btn album-open" data-testid="open-album" onClick={() => setAlbum(true)}>{t('album.title')} · {t('home.memories', { n: progress.beaten.length, total: ENEMY_IDS.length })}</button>
           <button type="button" className="text-btn" data-testid="story-replay" onClick={onStory}>{t('story.replay')}</button>
           {book === null ? null : book.seen.length === 0 ? (
             <p className="run-lessons" role="status" data-testid="lessons-on">{t('lesson.on')}</p>
@@ -78,6 +81,7 @@ export function RunPath({ progress, onBack, onStart, onStory }: RunPathProps) {
           <button type="button" className="primary-btn" data-testid="path-go" disabled={!canStart(progress, choice)} onClick={() => onStart(choice)}>{t('run.start')}</button>
         </div>
       </div>
+      {album ? <Album progress={progress} onClose={() => setAlbum(false)} /> : null}
     </section>
   );
 }

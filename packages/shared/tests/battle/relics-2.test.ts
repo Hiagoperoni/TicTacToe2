@@ -13,7 +13,7 @@ const lose = (b: BattleState, relics: readonly OwnedRelic[], shield: number) => 
 describe('SPEC-020 I1: relíquias novas', () => {
   it.each<[RelicId, Partial<HitContext>, number[][], Partial<HitContext>]>([
     ['regua', {}, [[50, 1], [65, 1], [85, 1]], { kind: 'diagonal' }],
-    ['lupa', { empties: 4 }, [[50, 1], [66, 1], [86, 1]], {}],
+    ['lupa', { empties: 4 }, [[42, 1], [54, 1], [70, 1]], {}],
     ['elastico', { spent: 2 }, [[30, 5], [30, 7], [30, 11]], {}],
     ['carimbo', { repeated: true }, [[30, 3], [30, 4], [30, 6]], {}],
     ['grampeador', { closed: 2 }, [[30, 3], [30, 5], [30, 8]], { closed: 3, board: null, kind: 'execution' }],
@@ -35,7 +35,7 @@ describe('SPEC-020 I1: relíquias novas', () => {
     const b = engine.playMove(engine.useTechnique(start, { id: 'rotate', board: 7 }), { board: 4, cell: 2 });
     const event = b.events.find((e) => e.type === 'bossHit');
     // 5 casas vazias × 5 de Força; 1 técnica × 2 de Mult.
-    expect(event?.type === 'bossHit' && event.hit.steps.map((s) => [s.source, s.force, s.mult])).toEqual([['base', 30, 1], ['lupa', 55, 1], ['elastico', 55, 3]]);
+    expect(event?.type === 'bossHit' && event.hit.steps.map((s) => [s.source, s.force, s.mult])).toEqual([['base', 30, 1], ['lupa', 45, 1], ['elastico', 45, 3]]);
   });
 });
 

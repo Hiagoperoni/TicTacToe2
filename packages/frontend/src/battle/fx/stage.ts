@@ -7,7 +7,7 @@ import type { EnemyId } from '@ttt/shared/contracts';
 import { LEAD_MS } from '../scene';
 import type { Box } from './crew';
 import type { Point } from './debris';
-import { mix, off } from './props';
+import { mix, off } from './place';
 
 export interface Stage {
   /** Retrato do chefe, de onde ele sai. */
@@ -101,4 +101,24 @@ export const STAR: Readonly<Record<EnemyId, (s: Stage) => Keyframe[]>> = {
   carteiro: (s) => stand(s, 9, 14, 0.07),
   professora: (s) => stand(s, 5, 8, 0.05),
   autor: (s) => stand(s, 7, 6, 0.05),
+  // Agachado, balançando o traseiro antes do bote.
+  gato: (s) => stand(s, 13, 5, 0.07),
+  // Pula na boca do fogão, cada vez mais alto.
+  panela: (s) => stand(s, 15, 4, 0.1),
+  diario: (s) => stand(s, 5, 6, 0.09),
+  // Vai e vem no ar, sem encostar no chão.
+  branco: (s) => {
+    const span = 0.9 - s.lead;
+    return [...enter(s, s.anchor, s.lead), ...Array.from({ length: 6 }, (_, i) => key(s.lead + (span * (i + 1)) / 7, body(off(s.anchor, (i % 2 === 0 ? 0.1 : -0.1) * s.star, (-0.08 - (i % 3) * 0.05) * s.star), i % 2 === 0 ? 7 : -7, 1 + (i % 2) * 0.05), 'ease-in-out')), ...leave(s, body(s.anchor, 0, 1))];
+  },
+  // Pose de campeão: devagar, para todo mundo ver.
+  trofeu: (s) => stand(s, 5, 9, 0.04),
+  // Pisa forte três vezes; depois cruza os braços.
+  bicho: (s) => {
+    const stomps = [0.1, 0.22, 0.34].flatMap((k, i) => {
+      const at = s.lead + (1 - s.lead) * k;
+      return [key(at - 0.05, body(off(s.anchor, 0, -s.star * 0.24), i % 2 === 0 ? -9 : 9, 0.94, 1.1), 'ease-in'), key(at, body(off(s.anchor, 0, s.star * 0.05), 0, 1.16, 0.82))];
+    });
+    return [...enter(s, s.anchor, s.lead), ...stomps, key(s.lead + (1 - s.lead) * 0.44, body(s.anchor, 0, 1)), key(s.lead + (1 - s.lead) * 0.7, body(s.anchor, -4, 1)), key(s.lead + (1 - s.lead) * 0.74, body(s.anchor, 5, 1.1, 0.9)), key(0.86, body(s.anchor, 0, 1)), ...leave(s, body(s.anchor, 0, 1))];
+  },
 };

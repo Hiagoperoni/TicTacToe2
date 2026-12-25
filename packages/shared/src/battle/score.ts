@@ -1,11 +1,12 @@
 /**
  * Conta do dano (SPEC-014 §2.2–2.3): base → folha da jogada → corrente → Velha (cada uma com
  * a sua folha) → técnica afiada → relíquias da
- * esquerda para a direita, cada uma com o seu acabamento → Apontador → repetição (Professora). Cada passo que muda a conta é registrado para a tela explicar o dano.
+ * esquerda para a direita, cada uma com o seu acabamento → Apontador → panela desarmada → repetição (Professora)
+ * → mania do borrão. Cada passo que muda a conta é registrado para a tela explicar o dano.
  */
 
 import type { BattleConfig, FinishId, HitKind, OwnedRelic, RelicId, ScoredHit, ScoreStep, SheetId } from '../contracts/battle';
-import { COFRINHO_STEP, FINISHES, RELIC_LEVELS, SHARP_MULT, SHEET_STEP } from './config';
+import { BLAST_PER_PIECE, COFRINHO_STEP, DEFUSE_MULT, FINISHES, RELIC_LEVELS, SHARP_MULT, SHEET_STEP } from './config';
 
 export interface HitContext {
   readonly kind: HitKind;
@@ -36,6 +37,8 @@ export interface HitContext {
   readonly closed: number;
   /** Técnicas já usadas na luta. */
   readonly spent: number;
+  /** Fechou o quadrante em que a panela ia estourar. */
+  readonly defused?: boolean;
 }
 
 interface Tally {
@@ -47,7 +50,7 @@ const CORNERS: readonly number[] = [0, 2, 6, 8];
 const EDGES: readonly number[] = [1, 3, 5, 7];
 const CENTER = 4;
 
-type Effect = (t: Tally, ctx: HitContext, power: number) => Tally;
+type Effect = (t: Tally, ctx: HitContext & { readonly compass?: boolean }, power: number, stack: number) => Tally;
 
 const RELICS: Readonly<Record<RelicId, Effect>> = {
   esquadro: (t, c, n) => (c.hasDiagonal ? { ...t, mult: t.mult + n } : t),
@@ -61,13 +64,19 @@ const RELICS: Readonly<Record<RelicId, Effect>> = {
   cofrinho: (t, c, n) => ({ ...t, mult: t.mult + Math.floor(c.purse / COFRINHO_STEP) * n }),
   borracha: (t) => t, // age no empate: ver `tieHit`
   ultimafolha: (t, c, n) => (c.lifeLeft === 1 ? { ...t, mult: t.mult * n } : t),
-  regua: (t, c, n) => (c.kind === 'straight' ? { ...t, force: t.force + n } : t),
+  regua: (t, c, n) => (c.kind === 'straight' || (c.compass === true && c.hasDiagonal) ? { ...t, force: t.force + n } : t),
   lupa: (t, c, n) => ({ ...t, force: t.force + c.empties * n }),
   fita: (t) => t, // segura dano: ver o motor
   bilhete: (t) => t, // rende ouro: ver a run
   elastico: (t, c, n) => ({ ...t, mult: t.mult + c.spent * n }),
   carimbo: (t, c, n) => (c.repeated ? { ...t, mult: t.mult + n } : t),
   grampeador: (t, c, n) => (c.board !== null && c.closed >= 2 ? { ...t, mult: t.mult + n } : t),
+  carbono: (t) => t, // copia a da direita: ver `scoreHit`
+  compasso: (t, c, n) => (c.hasDiagonal ? { ...t, force: t.force + n } : t),
+  tesoura: (t) => t, // devolve técnica: ver o motor
+  matamoscas: (t, _, n, stack) => ({ ...t, mult: t.mult + Math.floor(stack / n) }),
+  caneta: (t) => t, // abre o tabuleiro seguinte na frente: ver o motor
+  rabisco: (t) => t, // guarda Velha: ver o motor
 };
 
 const POLISH: Readonly<Record<FinishId, (t: Tally) => Tally>> = {
@@ -87,7 +96,9 @@ export function scoreHit(ctx: HitContext, relics: readonly OwnedRelic[], config:
   };
   /** Folha: soma ao Mult conforme o nível, tantas vezes quanto pedido. */
   const sheet = (id: SheetId, times = 1): void => step(id, { ...tally, mult: tally.mult + times * config.sheets[id] * SHEET_STEP[id] });
+  const compass = relics.some((r) => r.id === 'compasso');
   sheet(ctx.kind);
+  if (compass && ctx.kind === 'diagonal') sheet('straight');
   if (config.chainMult) {
     step('chain', { ...tally, mult: tally.mult + ctx.links });
     sheet('chainMult', ctx.links);
@@ -95,13 +106,18 @@ export function scoreHit(ctx: HitContext, relics: readonly OwnedRelic[], config:
   step('velha', { ...tally, mult: tally.mult + ctx.velha * config.velha.mult });
   sheet('velhaMult', ctx.velha);
   if (ctx.sharp && ctx.kind !== 'execution') step('sharp', { ...tally, mult: tally.mult + SHARP_MULT });
-  for (const { id, level, finish } of relics) {
-    step(id, RELICS[id](tally, ctx, RELIC_LEVELS[id][level]));
+  relics.forEach(({ id, level, finish, stack = 0 }, i) => {
+    const right = id === 'carbono' ? relics[i + 1] : undefined;
+    const [effect, power, blocks] = right === undefined ? [RELICS[id], RELIC_LEVELS[id][level], stack] : [RELICS[right.id], RELIC_LEVELS[right.id][level], right.stack ?? 0];
+    step(id, effect(tally, { ...ctx, compass }, power, blocks));
     if (finish !== undefined) step(finish, POLISH[finish](tally));
-  }
+  });
   if (ctx.first && ctx.kind !== 'execution') step('apontador', { ...tally, mult: tally.mult * config.boons.firstHit });
+  if (ctx.defused === true) step('defuse', { ...tally, mult: tally.mult * DEFUSE_MULT });
   // Força para cima: a conta continua em números inteiros.
   if (ctx.repeated && ctx.kind !== 'execution') step('repeat', { ...tally, force: Math.ceil(tally.force / config.repeatDivisor) });
+  if (config.quirk === 'slant' && ctx.kind === 'straight') step('slant', { ...tally, force: Math.ceil(tally.force / 2) });
+  if (config.quirk === 'slant' && ctx.kind === 'diagonal') step('slant', { ...tally, force: tally.force * 2 });
   return { kind: ctx.kind, board: ctx.board, steps, damage: tally.force * tally.mult };
 }
 
@@ -111,4 +127,17 @@ export function tieHit(board: number, relics: readonly OwnedRelic[]): ScoredHit 
   if (relic === undefined) return null;
   const damage = RELIC_LEVELS.borracha[relic.level];
   return { kind: 'tie', board, steps: [{ source: 'borracha', force: damage, mult: 1 }], damage };
+}
+
+/** Bombinha: dano por peça, sem gastar Velha nem corrente. */
+export function blastHit(board: number, pieces: number): ScoredHit {
+  const damage = pieces * BLAST_PER_PIECE;
+  return { kind: 'blast', board, steps: [{ source: 'blast', force: damage, mult: 1 }], damage };
+}
+
+/** Lustrado, ou de casca grossa, ele sente metade. */
+export function dulled(hit: ScoredHit, source: 'shine' | 'shell'): ScoredHit {
+  const { force, mult } = hit.steps[hit.steps.length - 1]!;
+  const half = Math.ceil(force / 2);
+  return { ...hit, steps: [...hit.steps, { source, force: half, mult }], damage: half * mult };
 }

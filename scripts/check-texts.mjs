@@ -37,7 +37,8 @@ export function visibleTexts(file, source) {
 function* sources(dir) {
   for (const entry of readdirSync(dir, { withFileTypes: true })) {
     const path = join(dir, entry.name);
-    if (entry.isDirectory()) yield* sources(path);
+    // A bancada de cenas é ferramenta de desenvolvimento: não vai para o jogo publicado.
+    if (entry.isDirectory()) yield* path === join(ROOT, 'dev') ? [] : sources(path);
     else if (/\.tsx?$/.test(entry.name)) yield path;
   }
 }

@@ -7,6 +7,8 @@ import { DEFAULT_SKIN, type SkinId } from './skins';
 import { DEFAULT_PIECE_COLORS, type PieceColors } from './piece-colors';
 
 export type ThemeId = 'light' | 'dark';
+/** `auto`: claro das 6 às 18 no relógio do aparelho (emenda SPEC-030). */
+export type ThemeChoice = ThemeId | 'auto';
 export type MobileInputMode = 'direct' | 'zoom-two-step';
 
 /** Emenda SPEC-016: um JSON de textos por língua, em `packages/frontend/src/locales/`. */
@@ -19,12 +21,16 @@ export type LanguageCode = (typeof LANGUAGE_CODES)[number];
 export type LanguageChoice = LanguageCode | 'auto';
 /** `auto`: o que o sistema pede. */
 export type ReducedMotionChoice = 'auto' | 'on' | 'off';
-export type HitPace = 'normal' | 'slow';
+export type HitPace = 'normal' | 'slow' | 'fast';
+/** Emenda SPEC-030: volume em degraus e tamanho do texto. */
+export const VOLUME_STEPS = [1, 2, 3, 4] as const;
+export type VolumeStep = (typeof VOLUME_STEPS)[number];
+export type TextSize = 'normal' | 'large';
 
 export const isLanguageChoice = (v: unknown): v is LanguageChoice => v === 'auto' || LANGUAGE_CODES.includes(v as LanguageCode);
 
 export interface UserPreferences {
-  readonly theme: ThemeId;
+  readonly theme: ThemeChoice;
   readonly soundEnabled: boolean;
   readonly hapticsEnabled: boolean;
   readonly mobileInputMode: MobileInputMode;
@@ -37,6 +43,8 @@ export interface UserPreferences {
   readonly language: LanguageChoice;
   readonly reducedMotion: ReducedMotionChoice;
   readonly hitPace: HitPace;
+  readonly volume: VolumeStep;
+  readonly textSize: TextSize;
 }
 
 export interface LocalStats {
@@ -58,6 +66,8 @@ export const DEFAULT_PREFERENCES: UserPreferences = {
   language: 'auto',
   reducedMotion: 'auto',
   hitPace: 'normal',
+  volume: 3,
+  textSize: 'normal',
 };
 
 export const DEFAULT_STATS: LocalStats = {

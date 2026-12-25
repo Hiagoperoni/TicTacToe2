@@ -45,19 +45,24 @@ describe('SPEC-024 I2 a I4 e I6: a loja varia', () => {
 
   it('afiado, carta que passa de +10% só entra para a banca ter 3, da menos forte para cima', () => {
     const run = shopAt(STRONG, place);
-    const now = engine.combo(run).power;
+    const now = comboPower(run);
     const after = (card: ShopCard) => comboPower(takeCard(run, card));
     let hidden = 0;
     for (const stall of STALL_IDS) {
       const all = stallCards(run, stall);
       const kept = mildCards(run, all);
+      if (stall === 'level') {
+        // SPEC-030 §2.8: o que melhora o que já é seu nunca some.
+        for (const c of all) if (c.kind !== 'sharpen') expect(kept).toContain(c);
+        continue;
+      }
       const left = all.filter((c) => !kept.includes(c));
       hidden += left.length;
       expect(kept.length).toBeGreaterThanOrEqual(Math.min(3, all.length));
       if (kept.some((c) => after(c) > now * 1.1)) expect(kept.length, stall).toBe(Math.min(3, all.length));
       for (const c of left) expect(after(c)).toBeGreaterThan(Math.max(now * 1.1, ...kept.map(after)));
     }
-    expect(hidden).toBeGreaterThan(5);
+    expect(hidden).toBeGreaterThan(3);
   });
 
   it('afiado, a loja só mostra essas cartas, repete por semente e continua cheia', () => {

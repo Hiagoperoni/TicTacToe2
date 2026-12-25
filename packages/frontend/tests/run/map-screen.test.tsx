@@ -23,7 +23,7 @@ describe('SPEC-023 A3: tela do mapa', () => {
     const on = open(MAPS.islands);
     expect([at('path-go').disabled, text('path-go'), screen.queryByTestId('boss-card')]).toEqual([true, 'Escolha uma ilha', null]);
     fireEvent.click(at('choice-1'));
-    expect(text('boss-card')).toMatch(/A Traça324 de vida.*come uma peça.*Dica: .*20% a mais de vida.*3 de ouro a mais/);
+    expect(text('boss-card')).toMatch(/A Traça324 de vida.*come uma peça.*Dica: .*20% a mais de vida.*6 de ouro a mais/);
     fireEvent.click(at('path-go'));
     expect(on.onChoose).toHaveBeenCalledWith(1);
   });

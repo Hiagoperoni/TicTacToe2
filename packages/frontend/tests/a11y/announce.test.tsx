@@ -59,6 +59,7 @@ describe('SPEC-016 I9: anúncios', () => {
     fireEvent.click(screen.getByTestId('offer-0'));
     fireEvent.click(screen.getByLabelText('Mover Brasa para antes'));
     fireEvent.click(screen.getByTestId('sell-brasa'));
+    fireEvent.click(screen.getByTestId('sell-brasa'));
     fireEvent.click(screen.getByTestId('reroll'));
     expect(said()).toEqual([
       'Comprada: Brasa. Ouro: 15.',

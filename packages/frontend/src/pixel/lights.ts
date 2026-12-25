@@ -4,6 +4,7 @@
  */
 
 import type { Color } from './palette';
+import { NOON, slantOf, type Sky } from './sky';
 import { bayer, type Lamp } from './surface';
 
 export type Light = 'day' | 'night';
@@ -18,14 +19,15 @@ export interface Beam extends Lamp {
 export const paneOf = (width: number): Lamp =>
   width >= 300 ? { x: Math.min(width - 32, Math.floor(width / 2) + 150), y: 42, radius: 24 } : { x: width - 38, y: 46, radius: 18 };
 
-export function beamOf(scene: SceneId, width: number, height: number): Beam {
+export function beamOf(scene: SceneId, width: number, height: number, sky: Sky = NOON): Beam {
+  const slant = slantOf(sky);
   if (scene === 'attic') {
     const pane = paneOf(width);
-    return { ...pane, slant: -0.6, length: height - pane.y };
+    return { ...pane, slant, length: height - pane.y };
   }
   // Na mesa vista de perto a janela fica fora da tela, acima.
   const radius = Math.round(width * 0.07);
-  return { x: Math.round(width * 0.87), y: -radius - FRAME, radius, slant: -0.7, length: height + radius };
+  return { x: Math.round(width * 0.87), y: -radius - FRAME, radius, slant, length: height + radius };
 }
 
 /** Centro da luz do abajur, no mesmo lugar em que cada cenário o desenha. */
@@ -76,8 +78,8 @@ export interface Area {
 }
 
 /** Luz sobre o papel que ocupa `area` do cenário, um tom por ponto. */
-export function pageLight(area: Area, scene: SceneId, size: { readonly width: number; readonly height: number }, light: Light): Color[] {
-  const beam = beamOf(scene, size.width, size.height);
+export function pageLight(area: Area, scene: SceneId, size: { readonly width: number; readonly height: number }, light: Light, sky: Sky = NOON): Color[] {
+  const beam = beamOf(scene, size.width, size.height, sky);
   const lamp = lampOf(scene, size.width, size.height);
   const { ray, shade } = LIGHT_TINTS[light];
   const out: Color[] = [];

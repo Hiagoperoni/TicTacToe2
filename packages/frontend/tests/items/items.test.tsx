@@ -38,9 +38,9 @@ describe('SPEC-020 I7: loja', () => {
   it('a carta diz tipo, nome, efeito e onde o acabamento vai, com desenho', () => {
     open({ offers: [offer({ kind: 'finish', id: 'purpurina', relic: 'esquadro' }), offer({ kind: 'supply', id: 'mataborrao' })] });
     expect([text('kind-0'), text('kind-1')]).toEqual(['Acabamento', 'Material']);
-    expect(text('offer-0')).toContain('Purpurina+1 Mult em todo golpe. Vai em: Esquadro');
-    expect(text('offer-1')).toContain('Mata-borrãoPróxima luta: o primeiro golpe especial demora 5 turnos a mais');
-    for (const id of ['offer-0', 'offer-1']) expect(screen.getByTestId(id).querySelector('.pixel-sprite')).not.toBeNull();
+    expect(text('preview-0')).toContain('Purpurina+1 Mult em todo golpe. Vai em: Esquadro');
+    expect(text('preview-1')).toContain('Mata-borrãoPróxima luta: o primeiro golpe especial demora 5 turnos a mais');
+    for (const id of ['preview-0', 'preview-1']) expect(screen.getByTestId(id).querySelector('.pixel-sprite')).not.toBeNull();
   });
 
   it('mostra o acabamento, o espaço que o Papel Vegetal libera e os materiais guardados', () => {

@@ -25,14 +25,14 @@ export function BattleHelp({ battle, enemy, rank, supplies, owned, style, onClos
   const [training, setTraining] = useState(false);
   const sheets = SHEET_IDS.filter((id) => battle.config.sheets[id] > 0);
   const base = (kind: HitKind) => `${battle.config.base[kind].force}×${battle.config.base[kind].mult}`;
-  if (training) return <TrainingCard style={style} onDone={onClose} />;
+  if (training) return <TrainingCard apart style={style} onDone={onClose} />;
   return (
     <Dialog labelledBy="battle-help-title" testId="battle-help" onClose={onClose}>
       <div className="modal-card battle-help">
         <h2 id="battle-help-title" className="modal-card__title">{t('help.title')}</h2>
         <button type="button" className="secondary-btn" data-testid="battle-help-training" onClick={() => setTraining(true)}>{t('lesson.route.replay')}</button>
         <h3>{foeName(t, enemy, rank)}</h3>
-        {foeAbout(t, enemy, rank).map((line) => <p key={line}>{line}</p>)}
+        {foeAbout(t, enemy, rank, battle.config.quirk).map((line) => <p key={line}>{line}</p>)}
         <h3>{t('help.damage')}</h3>
         <p>{t('help.formula')}</p>
         <ul>

@@ -7,25 +7,34 @@ import { atBoss, placed, shopAt } from './helpers';
 const offer = (run: RunState, card: ShopCard, price: number): RunState => ({ ...run, offers: [{ card, price, sold: false, stall: 'novelty' }] });
 
 describe('SPEC-023 I5: sorteio', () => {
-  it('primeira loja: Novidades e Jogadas, com relíquia, técnica e folhas, também depois de trocar', () => {
+  it('primeira loja: Novidades e Jogadas, com relíquia, técnica e folhas', () => {
     for (let seed = 1; seed <= 30; seed++) {
-      const first = shopAt({ life: 2 }, { stage: 0, step: 1 }, seed);
-      for (const run of [first, engine.reroll(first)]) {
-        expect(run.stalls).toEqual(['novelty', 'plays']);
-        expect(run.offers.map((o) => o.card.kind)).toEqual(['relic', 'technique', expect.any(String), 'sheet', 'sheet']);
-      }
+      const run = shopAt({ life: 2 }, { stage: 0, step: 1 }, seed);
+      expect(run.stalls).toEqual(['novelty', 'plays']);
+      expect(run.offers.map((o) => o.card.kind)).toEqual(['relic', 'technique', expect.any(String), 'sheet', 'sheet']);
     }
   });
 
-  it('mesma semente, mesmas ofertas; trocar muda as cartas, não as bancas', () => {
+  it('mesma semente, mesmas ofertas; trocar muda as cartas e as bancas', () => {
     expect(shopAt()).toEqual(shopAt());
     const boards = Array.from({ length: 40 }, (_, seed) => {
       const run = shopAt({ life: 2 }, { stage: 1, step: 1 }, seed);
-      expect(engine.reroll(run).stalls).toEqual(run.stalls);
+      let now = run;
+      for (let i = 0; i < 4; i++) {
+        const next = engine.reroll(now);
+        expect(next.stalls.some((s) => !now.stalls.includes(s))).toBe(true);
+        expect(new Set(next.stalls).size).toBe(2);
+        // SPEC-030: o que acabou de sair só volta em banca pequena, que não tem outra coisa.
+        const [was, is] = [now, next].map((r) => r.offers.map(({ card }) => `${card.kind}:${'id' in card ? card.id : ''}`));
+        if (is!.filter((c) => was!.includes(c)).length > 2) throw new Error(`${now.stalls} ${was} -> ${next.stalls} ${is}`);
+        now = next;
+      }
       return run;
     });
     expect(new Set(boards.map((r) => JSON.stringify(r.offers))).size).toBeGreaterThan(20);
-    expect(new Set(boards.flatMap((r) => r.stalls))).toEqual(new Set(['novelty', 'care', 'velha', 'chain', 'plays']));
+    // Espaço de relíquia vazio: a primeira loja que se vê sempre traz Novidades (SPEC-030 §2.8).
+    expect(boards.every((r) => r.stalls.includes('novelty'))).toBe(true);
+    expect(new Set(boards.flatMap((r) => [...r.stalls, ...engine.reroll(r).stalls]))).toEqual(new Set(['novelty', 'care', 'velha', 'chain', 'plays']));
   });
 
   it('nunca oferece carta sem efeito nem repetida, e a banca Reforço garante melhoria', () => {

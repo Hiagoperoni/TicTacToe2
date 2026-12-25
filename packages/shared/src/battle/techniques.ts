@@ -5,7 +5,7 @@
 
 import type { TechniqueUse } from '../contracts/battle';
 import { createRng } from '../ai/rng';
-import { BOARD_COUNT, CELL_BITS, hasLine, isBoardResolved, isFull, stateFromBoards, type GameState } from '../domain';
+import { BOARD_COUNT, CELL_BITS, hasLine, isBoardResolved, isFull, isSealed, isShut, stateFromBoards, type GameState } from '../domain';
 
 /** A volta por fora, no sentido do relógio; o centro (4) não anda. */
 const RING = [0, 1, 2, 5, 8, 7, 6, 3] as const;
@@ -28,10 +28,10 @@ function fallen(taken: number): readonly number[] {
   return origins;
 }
 
-/** Casas embaralhadas. A mesma posição dá sempre o mesmo resultado: a prévia não mente. */
+/** Casas embaralhadas. O mesmo quadrante dá sempre o mesmo resultado, em qualquer lance: a prévia e a mira não mentem. */
 function shuffled(game: GameState, board: number): readonly number[] {
   const [x, o] = [game.x[board]!, game.o[board]!];
-  const rng = createRng(((x << 9) | o) * 31 + board * 7_919 + game.moveCount * 104_729 + 1);
+  const rng = createRng(((x << 9) | o) * 31 + board * 7_919 + 1);
   for (let tries = 0; tries < 12; tries++) {
     const origins = [...STILL];
     for (let i = CELL_BITS - 1; i > 0; i--) {
@@ -61,16 +61,22 @@ export function applyTechnique(game: GameState, use: TechniqueUse): GameState | 
   let x = Array.from(game.x);
   let o = Array.from(game.o);
   let target = game.activeBoard;
+  let sealed = game.sealed ?? 0;
 
   if (use.id === 'swap' || use.id === 'carousel') {
-    if (use.id === 'swap' && (!isBoard(use.a) || !isBoard(use.b))) return null;
+    if (use.id === 'swap' && (!isBoard(use.a) || !isBoard(use.b) || isSealed(game, use.a) || isSealed(game, use.b))) return null;
     const from = boardOrigins(use)!;
     [x, o] = [from.map((b) => game.x[b]!), from.map((b) => game.o[b]!)];
   } else {
     const { board } = use;
     // O Rasgo é o único que mexe em quadrante fechado, e só nele.
-    if (!isBoard(board) || isBoardResolved(game, board) !== (use.id === 'tear')) return null;
-    if (use.id === 'tear') x[board] = o[board] = 0;
+    if (!isBoard(board) || isSealed(game, board) || isBoardResolved(game, board) !== (use.id === 'tear')) return null;
+    if (use.id === 'tear' || use.id === 'bomb') x[board] = o[board] = 0;
+    else if (use.id === 'lock') {
+      // Trancar o último aberto travaria a partida.
+      if (STILL.filter((b) => !isShut(game, b)).length < 2) return null;
+      sealed |= 1 << board;
+    }
     else if (use.id === 'invert') [x[board], o[board]] = [o[board]!, x[board]!];
     else if (use.id === 'detour') {
       if (target === null || target === board) return null;
@@ -81,11 +87,11 @@ export function applyTechnique(game: GameState, use: TechniqueUse): GameState | 
       if (hasLine(x[board]!) && hasLine(o[board]!)) return null;
     }
   }
-  if (target === game.activeBoard && x.every((m, i) => m === game.x[i]) && o.every((m, i) => m === game.o[i])) return null;
+  if (target === game.activeBoard && sealed === (game.sealed ?? 0) && x.every((m, i) => m === game.x[i]) && o.every((m, i) => m === game.o[i])) return null;
 
   // O destino é a posição: se o conteúdo novo dela já está resolvido, a jogada fica livre.
   const closed = target !== null && (hasLine(x[target]!) || hasLine(o[target]!) || isFull(x[target]! | o[target]!));
-  const next = stateFromBoards({ x, o, activeBoard: closed ? null : target, player: game.player, moveCount: game.moveCount });
+  const next = stateFromBoards({ x, o, activeBoard: closed ? null : target, player: game.player, moveCount: game.moveCount, sealed });
   return next.status === 'in_progress' ? next : { ...next, activeBoard: null };
 }
 

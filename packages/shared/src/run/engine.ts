@@ -44,7 +44,9 @@ function settle(run: RunState, battle: BattleState): RunState {
   const lastIncome = incomeOf(run, node, battle.purse, battle.playerLife === battle.config.startLife);
   const loot = lootOf(run);
   // O Café empresta vida só para a luta: a run nunca sai dela com mais do que entrou.
-  const paid: RunState = { ...run, gold: battle.purse + totalIncome(lastIncome), lastIncome, supplies: loot === null ? [] : [loot], life: Math.min(run.life, battle.playerLife) };
+  // O Mata-moscas leva a conta de bloqueios de uma luta para a outra.
+  const relics = run.loadout.relics.map((r) => { const stack = battle.relics.find((b) => b.id === r.id)?.stack; return stack === undefined ? r : { ...r, stack }; });
+  const paid: RunState = { ...run, loadout: { ...run.loadout, relics }, gold: battle.purse + totalIncome(lastIncome), lastIncome, supplies: loot === null ? [] : [loot], life: Math.min(run.life, battle.playerLife) };
   return node.rank === 'boss' && run.place.stage === STAGE_COUNT - 1 ? { ...paid, stage: 'turn' } : advance(paid);
 }
 

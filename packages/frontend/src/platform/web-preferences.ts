@@ -6,6 +6,7 @@ import {
   DEFAULT_PREFERENCES,
   DEFAULT_STATS,
   isLanguageChoice,
+  VOLUME_STEPS,
   isSkinId,
   parsePieceColors,
   type LocalStats,
@@ -23,7 +24,7 @@ function systemThemeFallback(): ThemeId {
   if (typeof window !== 'undefined' && typeof window.matchMedia === 'function') {
     return window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
   }
-  return DEFAULT_PREFERENCES.theme;
+  return 'light';
 }
 
 function safeReadJson<T>(key: string): Partial<T> | null {
@@ -54,7 +55,7 @@ export function createWebPreferences(): PreferencesPort {
       const fallbackTheme = systemThemeFallback();
       if (saved === null) return { ...DEFAULT_PREFERENCES, theme: fallbackTheme };
       return {
-        theme: saved.theme === 'dark' || saved.theme === 'light' ? saved.theme : fallbackTheme,
+        theme: saved.theme === 'dark' || saved.theme === 'light' || saved.theme === 'auto' ? saved.theme : fallbackTheme,
         soundEnabled: typeof saved.soundEnabled === 'boolean' ? saved.soundEnabled : DEFAULT_PREFERENCES.soundEnabled,
         hapticsEnabled: typeof saved.hapticsEnabled === 'boolean' ? saved.hapticsEnabled : DEFAULT_PREFERENCES.hapticsEnabled,
         mobileInputMode:
@@ -72,7 +73,9 @@ export function createWebPreferences(): PreferencesPort {
         pieceColors: parsePieceColors(saved.pieceColors),
         language: isLanguageChoice(saved.language) ? saved.language : DEFAULT_PREFERENCES.language,
         reducedMotion: saved.reducedMotion === 'on' || saved.reducedMotion === 'off' ? saved.reducedMotion : DEFAULT_PREFERENCES.reducedMotion,
-        hitPace: saved.hitPace === 'slow' ? 'slow' : DEFAULT_PREFERENCES.hitPace,
+        hitPace: saved.hitPace === 'slow' || saved.hitPace === 'fast' ? saved.hitPace : DEFAULT_PREFERENCES.hitPace,
+        volume: VOLUME_STEPS.find((v) => v === saved.volume) ?? DEFAULT_PREFERENCES.volume,
+        textSize: saved.textSize === 'large' ? 'large' : DEFAULT_PREFERENCES.textSize,
       };
     },
     savePreferences: (prefs) => safeWriteJson(PREFS_KEY, { ...prefs, skinEra: SKIN_ERA }),

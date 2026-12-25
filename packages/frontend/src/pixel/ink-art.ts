@@ -1,6 +1,6 @@
 /**
  * A tinta do jogo nas escolhas (SPEC-025 §2.2): o escolhido leva uma mancha, ou uma borda pincelada
- * quando há desenho dentro, e um X carimbado no canto, como quem marca um X na prova.
+ * quando há desenho dentro, e um visto carimbado no canto, como na prova corrigida.
  */
 
 import { pixelImage, type PixelArt } from './pixel-image';
@@ -25,22 +25,22 @@ export function inkBlot(ring?: number): PixelArt {
   return { rows: Array.from({ length: SIZE }, (_, y) => Array.from({ length: SIZE }, (_, x) => at(x, y)).join('')), colors: { k: 'ink', w: 'white', v: 'lilac2', L: 'lilac' } };
 }
 
-/** Quadradinho da prova marcado com X. */
+/** Quadradinho da prova com o visto da professora: X, num jogo de X, parecia peça ou "fechar". */
 export const BALLOT: PixelArt = {
   rows: [
     '.kkkkkkkkk.',
-    'kwwwwwwwwwk',
-    'kwkkwwwkkwk',
-    'kwkvkwkvkwk',
-    'kwwkvkvkwwk',
-    'kwwwkLkwwwk',
-    'kwwkvkvkwwk',
-    'kwkvkwkvkwk',
-    'kwkkwwwkkwk',
-    'kwwwwwwwwwk',
+    'keeeeeeeeek',
+    'keeeeeeewek',
+    'keeeeeewwek',
+    'keweeewweek',
+    'kewweewweek',
+    'keewwwweeek',
+    'keeewwweeek',
+    'keeeeweeeek',
+    'kgggggggggk',
     '.kkkkkkkkk.',
   ],
-  colors: { k: 'ink', w: 'white', v: 'lilac2', L: 'lilac' },
+  colors: { k: 'ink', w: 'white', e: 'green', g: 'green2' },
 };
 
 /** Variáveis do documento usadas por `styles/ink.css`. */

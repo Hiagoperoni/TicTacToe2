@@ -10,7 +10,7 @@ import { mildCards } from './combo';
 import { FINISH_PRICE, RELIC_PRICE, RUN_CONFIG as C, SHEET_PRICE, SUPPLY_PRICE } from './config';
 import { placeKey } from './map';
 import { rulesOf } from './notebooks';
-import { canHeal, hasRoom, stallCards } from './stalls';
+import { canHeal, drawStalls, hasRoom, stallCards } from './stalls';
 import { takeCard } from './take-card';
 
 type Kind = ShopCard['kind'];
@@ -39,16 +39,20 @@ const FIXED: Readonly<Partial<Record<StallId, readonly Kind[]>>> = { novelty: ['
 
 const keyOf = (card: ShopCard): string => `${card.kind}:${'id' in card ? card.id : ''}`;
 
-/** `taken`: o que a outra banca já mostra, pois material pode estar nas duas. */
-function drawStall(run: RunState, stall: StallId, all: readonly ShopCard[], size: number, rng: Rng, taken: readonly ShopCard[]): readonly ShopCard[] {
+/** `taken`: o que a outra banca já mostra, pois material pode estar nas duas. `seen`: o que acabou de sair. */
+function drawStall(run: RunState, stall: StallId, all: readonly ShopCard[], size: number, rng: Rng, taken: readonly ShopCard[], seen: readonly string[]): readonly ShopCard[] {
   let pool = all.filter((c) => !taken.some((t) => keyOf(t) === keyOf(c)));
   const cards: ShopCard[] = [];
   // A primeira loja apresenta os dois tipos de poder.
   const fixed = run.place.stage === 0 && stall === 'novelty' ? (['relic', 'technique'] as const) : (FIXED[stall] ?? []);
   while (cards.length < size && pool.length > 0) {
     const wanted = fixed[cards.length];
-    const kind = wanted !== undefined && pool.some((c) => c.kind === wanted) ? wanted : pickKind(pool, rng);
-    const same = pool.filter((c) => c.kind === kind);
+    const must = wanted !== undefined && pool.some((c) => c.kind === wanted) ? wanted : null;
+    const able = must === null ? pool : pool.filter((c) => c.kind === must);
+    const fresh = able.filter((c) => !seen.includes(keyOf(c)));
+    const from = fresh.length > 0 ? fresh : able;
+    const kind = must ?? pickKind(from, rng);
+    const same = from.filter((c) => c.kind === kind);
     const card = same[rng.nextInt(same.length)]!;
     cards.push(card);
     pool = pool.filter((c) => c !== card);
@@ -60,19 +64,20 @@ function drawStall(run: RunState, stall: StallId, all: readonly ShopCard[], size
   return cards;
 }
 
-export function drawOffers(run: RunState): readonly ShopOffer[] {
+/** `seen`: as cartas que acabaram de sair; só voltam quando a banca não tem mais nada novo. */
+export function drawOffers(run: RunState, seen: readonly ShopOffer[] = []): readonly ShopOffer[] {
   const rng = createRng(run.seed + placeKey(run.place, run.place.branch ?? 0) * PLACE_STRIDE + run.rerolls * REROLL_STRIDE);
   const rules = rulesOf(run);
   const pools = run.stalls.map((stall) => mildCards(run, stallCards(run, stall)));
   // Banca pequena deixa as suas vagas para a outra.
-  const room = pools.map((cards) => cards.length);
+  const room = pools.map((cards) => (cards.every((c) => c.kind === 'sheet') ? Math.min(C.sheetMax, cards.length) : cards.length));
   const half = Math.ceil(rules.shopSize / 2);
   const [first = 0, second = 0] = room;
   const top = Math.min(first, Math.max(half, rules.shopSize - second), C.stallMax);
   const sizes = [top, Math.min(second, rules.shopSize - top, C.stallMax)];
   const offers: ShopOffer[] = [];
   run.stalls.forEach((stall, i) => {
-    const cards = drawStall(run, stall, pools[i]!, sizes[i]!, rng, offers.map((o) => o.card));
+    const cards = drawStall(run, stall, pools[i]!, sizes[i]!, rng, offers.map((o) => o.card), seen.map((o) => keyOf(o.card)));
     offers.push(...cards.map((card) => ({ card, price: priceOf(card, rules), sold: false, stall })));
   });
   return offers;
@@ -125,5 +130,6 @@ export function rerollPrice(run: RunState): number {
 export function reroll(run: RunState): RunState {
   if (run.stage !== 'shop' || run.gold < rerollPrice(run)) throw new RangeError('troca de cartas ilegal');
   const next = { ...run, gold: run.gold - rerollPrice(run), rerolls: run.rerolls + 1 };
-  return { ...next, offers: drawOffers(next) };
+  const open = { ...next, stalls: drawStalls(next) };
+  return { ...open, offers: drawOffers(open, run.offers) };
 }

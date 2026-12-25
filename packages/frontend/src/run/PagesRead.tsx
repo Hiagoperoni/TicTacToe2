@@ -2,14 +2,18 @@
 
 import type { Progress } from '@ttt/shared/contracts';
 import { progressEngine } from '@ttt/shared/progress';
-import { inkName, unlockName } from '../i18n/names';
+import { ENEMY_SPRITES } from '../characters/enemies';
+import { PixelSprite } from '../characters/PixelSprite';
+import { ItemIcon } from '../items/ItemIcon';
+import { inkName, relicText, unlockName } from '../i18n/names';
 import { useT } from '../i18n/use-i18n';
 import type { Gains } from './gains';
 
 export function PagesRead({ progress, gains }: { readonly progress: Progress; readonly gains?: Gains }) {
   const t = useT();
   const next = progressEngine.pending(progress)[0];
-  const news = gains === undefined ? [] : [...gains.opened.map((u) => t('progress.opened', { name: unlockName(t, u) })), ...(gains.ink === null ? [] : [t('progress.openedInk', { ink: inkName(t, gains.ink) })])];
+  const opened = gains?.opened ?? [];
+  const ink = gains?.ink ?? null;
   const share = next === undefined ? 1 : progress.pagesRead / (progress.pagesRead + next.missing);
   return (
     <section className="pages" data-testid="pages-read">
@@ -19,12 +23,16 @@ export function PagesRead({ progress, gains }: { readonly progress: Progress; re
         <span>{t('progress.total', { n: progress.pagesRead })}</span>
       </p>
       <span className="pages__bar" aria-hidden="true"><i style={{ transform: `scaleX(${share})` }} /></span>
-      {news.map((text) => (
-        <p key={text} className="pages__news">{text}</p>
+      {opened.map((u) => (
+        <p key={u.id} className="pages__news">
+          {u.kind === 'relic' ? <ItemIcon id={u.id} /> : u.kind === 'enemy' ? <PixelSprite sprite={ENEMY_SPRITES[u.id]} pose="idle" /> : null}
+          <span>{t('progress.opened', { name: unlockName(t, u) })}{u.kind === 'relic' ? <small>{relicText(t, { id: u.id, level: 1 })}</small> : null}</span>
+        </p>
       ))}
-      {gains !== undefined && gains.opened.length > 0 ? <small>{t('progress.when')}</small> : null}
+      {ink === null ? null : <p className="pages__news">{t('progress.openedInk', { ink: inkName(t, ink) })}</p>}
+      {opened.length > 0 ? <small>{t('progress.when')}</small> : null}
       {next !== undefined ? <p>{t('progress.next', { n: next.missing, name: unlockName(t, next.unlock) })}</p> : null}
-      {next === undefined && news.length === 0 ? <p>{t('progress.all')}</p> : null}
+      {next === undefined && opened.length === 0 && ink === null ? <p>{t('progress.all')}</p> : null}
     </section>
   );
 }

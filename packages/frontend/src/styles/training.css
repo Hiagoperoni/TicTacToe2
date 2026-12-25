@@ -44,13 +44,14 @@
 
 /* A casa pedida e o quadrante perigoso piscam. */
 .training__board[data-mark] .ttt-cell[data-board='4'][data-cell='2'],
+.training__board[data-help] .ttt-cell[data-board='0'][data-cell='4'],
 .training__board[data-danger] .ttt-quadrant[data-board='6'] {
   outline: calc(var(--u) * 1.5) dashed var(--px-ink);
   outline-offset: -3px;
   animation: lesson-blink 1s steps(1) infinite;
 }
 
-.training__board[data-mark] .ttt-cell[data-board='4'][data-cell='2'] { background: var(--px-glow); }
+:is(.training__board[data-mark] .ttt-cell[data-board='4'][data-cell='2'], .training__board[data-help] .ttt-cell[data-board='0'][data-cell='4']) { background: var(--px-glow); }
 .training__board[data-danger] .ttt-quadrant[data-board='6'] { outline-color: var(--px-red); animation-name: route-danger; }
 
 /* ——— Seta ——— */

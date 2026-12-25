@@ -13,7 +13,7 @@ describe('prévia do quadrante do adversário, sem sair da ampliação', () => {
     const state = [{ board: 4, cell: 2 }, { board: 2, cell: 6 }, { board: 6, cell: 0 }].reduce(applyMove, createInitialState());
     render(<Board state={state} inputMode="zoom-two-step" onPlay={() => undefined} />);
     fireEvent.click(cell(0, 2));
-    expect([marks(), screen.getByTestId('next-board').getAttribute('aria-label')]).toEqual(['......O..', 'Próximo quadrante do adversário: canto superior direito. X: 0. O: 1.']);
+    expect([marks(), screen.getByTestId('next-board').getAttribute('aria-label')]).toEqual(['......O..', 'Próximo quadrante do adversário: superior direito. X: 0. O: 1.']);
     fireEvent.click(cell(0, 4));
     expect(marks()).toBe('..X......');
     // Mandar para o próprio quadrante já conta a peça escolhida.

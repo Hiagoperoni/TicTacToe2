@@ -4,18 +4,10 @@ import { afterEach, describe, expect, it } from 'vitest';
 import { cleanup, fireEvent, render, screen } from '@testing-library/react';
 import type { RunState } from '@ttt/shared/contracts';
 import { NO_SHEETS, simpleLoadout } from '@ttt/shared/battle';
-import { Announcer } from '../../src/a11y/announcer';
 import { Shop } from '../../src/run/Shop';
 import { offer, shopping } from './kit';
 
 afterEach(cleanup);
-/** O que o leitor de tela já ouviu. */
-const heard = (): string => {
-  const { container, unmount } = render(<Announcer />);
-  const text = container.textContent ?? '';
-  unmount();
-  return text;
-};
 const at = (id: string) => screen.getByTestId(id) as HTMLButtonElement;
 
 function open(patch: Partial<RunState>) {
@@ -30,11 +22,11 @@ describe('SPEC-015 I10–I11: loja', () => {
   it('saldo, juros de agora e quanto falta mudam com a compra', () => {
     open({ offers: [offer({ kind: 'technique', id: 'swap' }, 4)] });
     expect(at('gold').textContent).toBe('8');
-    expect(at('interest').textContent).toBe('Guardando isto, você ganha +1 de juros ao vencer o chefe. Faltam 2 para o próximo +1.');
+    expect(at('interest').textContent).toBe('Guardando isto, você ganha +1 de juros do próximo Grande Borrão ou chefe. Faltam 2 para o próximo +1.');
     fireEvent.click(at('offer-0'));
     expect(at('gold').textContent).toBe('4');
     expect(at('interest').textContent).toContain('ainda não ganha juros');
-    expect([at('offer-0').disabled, at('offer-0').textContent]).toEqual([true, expect.stringMatching(/seus\. 1 uso por luta.*Comprada/)]);
+    expect([at('offer-0').disabled, at('offer-0').textContent]).toEqual([true, expect.stringContaining('Comprada')]);
     expect(at('shop-techniques').textContent).toBe('Permuta: 1 uso por luta');
   });
 
@@ -45,9 +37,11 @@ describe('SPEC-015 I10–I11: loja', () => {
       spent: { esquadro: 5 },
       offers: [offer({ kind: 'upgrade', id: 'esquadro', to: 2 }, 4), offer({ kind: 'relic', id: 'cantoneira' }, 5), offer({ kind: 'upgrade', id: 'brasa', to: 2 }, 6)],
     });
-    expect(at('offer-0').textContent).toMatch(/Esquadro II.*\+4 Mult.*\+6 Mult/);
+    expect(at('preview-0').textContent).toMatch(/Esquadro II.*\+4 Mult.*\+6 Mult/);
     expect(at('offer-1').textContent).toContain('Espaços cheios');
     expect(at('offer-2').textContent).toContain('Falta 1 de ouro');
+    fireEvent.click(at('sell-esquadro'));
+    expect([at('gold').textContent, at('sell-esquadro').textContent]).toEqual(['5', expect.stringContaining('Vender')]);
     fireEvent.click(at('sell-esquadro'));
     expect(at('gold').textContent).toBe('7');
     expect(at('offer-0').textContent).toContain('Sem efeito agora');
@@ -92,7 +86,7 @@ describe('SPEC-015 I10–I11: loja', () => {
       offers: [offer({ kind: 'sheet', id: 'double', to: 2 }, 4, 'plays'), offer({ kind: 'heal' }, 4, 'care')],
     });
     expect([at('stall-plays').contains(at('offer-0')), at('stall-care').contains(at('offer-1'))]).toEqual([true, true]);
-    expect(at('offer-0').textContent).toMatch(/Folha Dupla II.*\+4 Mult.*\+8 Mult/);
+    expect(at('preview-0').textContent).toMatch(/Folha Dupla II.*\+4 Mult.*\+8 Mult/);
     expect(at('shop-sheets').textContent).toContain('Folha Dupla: Trinca dupla: +4 Mult');
     fireEvent.click(at('offer-0'));
     fireEvent.click(at('offer-1'));
@@ -100,23 +94,21 @@ describe('SPEC-015 I10–I11: loja', () => {
   });
 });
 
-describe('SPEC-024 I5: aviso de combo afiado', () => {
-  const strong = { relics: [{ id: 'cantoneira', level: 3 }, { id: 'regua', level: 3 }], techniques: simpleLoadout([], 0).techniques } as const;
-
-  it('aparece e é anunciado só com o combo afiado', () => {
-    open({});
-    expect(screen.queryByTestId('shop-combo')).toBeNull();
-    cleanup();
-    open({ loadout: strong });
-    expect(at('shop-combo').textContent).toBe('Combo afiado! Você já bate forte, então a loja traz outras ideias.');
-    expect(heard()).toMatch(/outras ideias\.$/);
+describe('SPEC-030 §2.2: prévia e balcão', () => {
+  it('tocar na carta mostra a prévia e não gasta; comprar é outro botão', () => {
+    open({ offers: [offer({ kind: 'relic', id: 'cantoneira' }, 5)] });
+    fireEvent.click(at('preview-0'));
+    expect([at('gold').textContent, at('preview').textContent]).toEqual(['8', expect.stringContaining('Cantoneira')]);
+    expect(at('preview-left').textContent).toBe('3');
+    fireEvent.click(at('preview-buy'));
+    expect([at('gold').textContent, screen.queryByTestId('preview'), at('shop-relics').textContent]).toEqual(['3', null, expect.stringContaining('Cantoneira')]);
   });
 
-  it('comprar a carta que afia o combo não muda o aviso; trocar as cartas, sim', () => {
-    open({ gold: 60, offers: [offer({ kind: 'relic', id: 'cantoneira' }, 1), offer({ kind: 'relic', id: 'regua' }, 1), offer({ kind: 'relic', id: 'lupa' }, 1), offer({ kind: 'sheet', id: 'straight', to: 1 }, 1), offer({ kind: 'sheet', id: 'diagonal', to: 1 }, 1)] });
-    for (const i of [0, 1, 2, 3, 4]) fireEvent.click(at(`offer-${i}`));
-    expect(screen.queryByTestId('shop-combo')).toBeNull();
-    fireEvent.click(at('reroll'));
-    expect(at('shop-combo')).toBeTruthy();
+  it('Seu Clipe comenta a compra; sem ouro, a troca diz quanto falta', () => {
+    open({ gold: 5, rerolls: 1, offers: [offer({ kind: 'relic', id: 'cantoneira' }, 5)] });
+    const before = at('counter').textContent;
+    fireEvent.click(at('offer-0'));
+    expect(at('counter').textContent).not.toBe(before);
+    expect([at('reroll').disabled, at('reroll').textContent]).toEqual([true, expect.stringContaining('Falta 1 de ouro')]);
   });
 });

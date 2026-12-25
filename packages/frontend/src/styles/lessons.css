@@ -81,7 +81,7 @@
 
 .lesson__text {
   margin: 0;
-  font-size: 16px;
+  font-size: calc(16px * var(--type, 1));
   line-height: 1.45;
 }
 
@@ -151,7 +151,7 @@
 
 @media (max-height: 480px) {
   .lesson { gap: 6px; padding: 8px 12px; }
-  .lesson__text { font-size: 15px; line-height: 1.35; }
+  .lesson__text { font-size: calc(15px * var(--type, 1)); line-height: 1.35; }
   .lesson-grid { grid-template-columns: repeat(3, 18px); grid-auto-rows: 18px; }
   .lesson-grid .ttt-mark { width: 16px; height: 16px; }
 }

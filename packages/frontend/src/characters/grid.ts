@@ -28,6 +28,26 @@ export class Grid {
     return this;
   }
 
+  /** Elipse cheia, com centro e raios em pontos. */
+  disc(cx: number, cy: number, rx: number, ry: number, letter: string): this {
+    for (let y = Math.floor(cy - ry); y <= Math.ceil(cy + ry); y++) for (let x = Math.floor(cx - rx); x <= Math.ceil(cx + rx); x++) if (((x - cx) / rx) ** 2 + ((y - cy) / ry) ** 2 <= 1) this.dot(x, y, letter);
+    return this;
+  }
+
+  /** Cola outro desenho por cima; `.` deixa ver o que está embaixo. */
+  put(rows: readonly string[], x: number, y: number): this {
+    rows.forEach((row, j) => Array.from(row, (letter, i) => letter !== '.' && this.dot(x + i, y + j, letter)));
+    return this;
+  }
+
+  /** Contorno em volta de tudo o que já está desenhado. */
+  outline(letter = 'k'): this {
+    const full = (x: number, y: number): boolean => (this.cells[y]?.[x] ?? '.') !== '.';
+    const edge = this.cells.flatMap((row, y) => row.flatMap((c, x) => (c === '.' && (full(x - 1, y) || full(x + 1, y) || full(x, y - 1) || full(x, y + 1)) ? [[x, y] as const] : [])));
+    for (const [x, y] of edge) this.dot(x, y, letter);
+    return this;
+  }
+
   get rows(): readonly string[] {
     return this.cells.map((row) => row.join(''));
   }

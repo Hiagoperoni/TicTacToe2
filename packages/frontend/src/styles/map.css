@@ -51,7 +51,7 @@
   max-width: calc(100% - var(--u) * 6);
   background: var(--px-night1);
   color: var(--px-paper);
-  font-size: 13px;
+  font-size: calc(13px * var(--type, 1));
   font-weight: 700;
 }
 
@@ -65,7 +65,7 @@
   background: var(--px-gold);
   color: var(--px-ink);
   font-family: var(--font-pixel);
-  font-size: 16px;
+  font-size: calc(16px * var(--type, 1));
 }
 
 .map-side {
@@ -79,7 +79,7 @@
   padding: 8px 10px;
   background: var(--px-night1);
   color: var(--px-paper);
-  font-size: 13px;
+  font-size: calc(13px * var(--type, 1));
   line-height: 1.4;
 }
 
@@ -103,11 +103,11 @@
   padding: 8px;
   background: var(--px-paper);
   color: var(--px-ink);
-  box-shadow: 0 calc(var(--u) * 1.5) 0 var(--px-paper2), calc(var(--u) * 2) calc(var(--u) * 3) 0 rgb(23 17 31 / 0.5);
-  font-size: 13px;
+  box-shadow: 0 calc(var(--u) * 1.5) 0 var(--px-paper2), calc(var(--u) * var(--cast, 2)) calc(var(--u) * 3) 0 rgb(23 17 31 / 0.5);
+  font-size: calc(13px * var(--type, 1));
   line-height: 1.35;
   text-align: start;
-  overflow-wrap: anywhere;
+  overflow-wrap: break-word;
 }
 
 .map-choice--shop { --band: var(--px-glow); }
@@ -116,13 +116,14 @@
 .map-choice[data-risk='dangerous'] { --band: var(--px-pink); }
 
 .map-choice:focus-visible {
-  outline: 3px solid var(--px-glow);
-  outline-offset: 3px;
+  outline: 3px solid var(--px-white);
+  outline-offset: 5px;
+  box-shadow: 0 0 0 5px var(--px-navy);
 }
 
 .map-choice strong {
   font-family: var(--font-pixel);
-  font-size: 16px;
+  font-size: calc(16px * var(--type, 1));
   font-weight: 400;
   line-height: 1.15;
   text-transform: uppercase;
@@ -158,7 +159,7 @@
 
 .map-detail,
 .boss-card {
-  font-size: 13px;
+  font-size: calc(13px * var(--type, 1));
   line-height: 1.4;
 }
 
@@ -222,7 +223,7 @@
   background: var(--px-paper1);
   color: var(--px-ink);
   margin-inline-end: calc(var(--u) * 2);
-  font-size: 13px;
+  font-size: calc(13px * var(--type, 1));
 }
 
 .map-setup summary {
@@ -246,7 +247,7 @@
   flex: 0 1 auto;
   max-width: 100px;
   padding-inline: 8px;
-  font-size: 13px;
+  font-size: calc(13px * var(--type, 1));
   line-height: 1.2;
 }
 
@@ -284,7 +285,7 @@
     repeating-linear-gradient(90deg, var(--cloth) 0 calc(var(--u) * 8), var(--px-paper) 0 calc(var(--u) * 16)) 0 100% / 100% calc(var(--u) * 5) no-repeat border-box,
     linear-gradient(var(--cloth), var(--cloth)) padding-box;
   color: var(--px-white);
-  font-size: 13px;
+  font-size: calc(13px * var(--type, 1));
   box-shadow: inset 0 var(--u) 0 rgb(255 255 255 / 0.25);
 }
 
@@ -303,7 +304,7 @@
   font-weight: 700;
 }
 
-@media (min-width: 700px) {
+@media (min-width: 700px), (min-width: 560px) and (max-height: 480px) {
   .run-page--map {
     grid-template: auto minmax(0, 1fr) auto / minmax(0, 1fr) minmax(300px, 36%);
     max-width: none;
@@ -341,17 +342,17 @@
   }
 
   :is(.map-choice, .map-detail, .boss-card, .map-note) {
-    font-size: 14px;
+    font-size: calc(14px * var(--type, 1));
   }
 }
 
 :is(:lang(zh), :lang(ko), :lang(ja), :lang(ru), :lang(am), :lang(ar), :lang(fa), :lang(he), :lang(hi)) :is(.map-choice strong, .boss-card__name strong) {
-  font-size: 16px;
+  font-size: calc(16px * var(--type, 1));
   font-weight: 800;
 }
 
-/* No celular são duas opções lado a lado: o nome ganha a linha inteira. */
-@media (max-width: 699.98px) {
+/* Com duas opções lado a lado em pouco espaço, o nome ganha a linha inteira. */
+@media (max-width: 1099.98px) {
   .map-choice strong {
     grid-area: 1 / 1 / auto / -1;
   }
@@ -363,7 +364,7 @@
 
   .map-choice__lines {
     grid-area: 2 / 2;
-    font-size: 12px;
+    font-size: calc(13px * var(--type, 1));
   }
 
   .map-choice__lines .item-icon {
@@ -374,4 +375,19 @@
     margin-inline-end: 6px;
     vertical-align: middle;
   }
+}
+
+.life { flex-wrap: nowrap; }
+
+.boss-card__half { grid-column: 1 / -1; }
+
+/* Deitado e baixo: a carta escolhida já traz nome e retrato; a ficha vai direto ao que importa. */
+@media (min-width: 560px) and (max-height: 480px) {
+  .map-side { gap: 6px; }
+  .map-detail :is(.boss-card__face, .boss-card__name) { display: none; }
+  .map-detail { padding: 7px 10px; }
+  /* O retrato já está no mapa ao lado: as linhas da carta ganham a largura toda. */
+  .map-choice { grid-template-columns: minmax(0, 1fr); padding: 6px 8px; }
+  .map-choice__art { display: none; }
+  .map-choice__lines { grid-area: auto / 1; }
 }

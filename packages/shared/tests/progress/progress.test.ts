@@ -37,13 +37,13 @@ describe('SPEC-018 I6: páginas lidas', () => {
     expect([engine.record(p, turn, shop), engine.record(p, shop, shop), engine.record(p, shop, runEngine.leaveShop(shop)), engine.record(p, turn, turn)]).toEqual([p, p, p, p]);
   });
   it('a escada da SPEC, do primeiro ao último', () => {
-    expect([names(pages(2)), names(pages(3)), names(pages(6))]).toEqual([[], ['miolo'], ['miolo', 'receitas']]);
-    expect([names(pages(84)).length, names(pages(85)).length, engine.pending(pages(85))]).toEqual([14, 15, []]);
-    expect(engine.pending(pages(4))[0]).toEqual({ unlock: { kind: 'notebook', id: 'receitas' }, missing: 2 });
+    expect([names(pages(2)), names(pages(3)), names(pages(6))]).toEqual([[], ['miolo'], ['miolo', 'compasso', 'receitas']]);
+    expect([names(pages(84)).length, names(pages(85)).length, engine.pending(pages(85))]).toEqual([20, 21, []]);
+    expect(engine.pending(pages(4))[0]).toEqual({ unlock: { kind: 'relic', id: 'compasso' }, missing: 1 });
   });
   it('a primeira vitória adianta um caderno; as relíquias não mudam', () => {
     const p = play(pages(4), 5);
-    expect([engine.notebooks(p), engine.relicPool(p).length]).toEqual([['velho', 'receitas'], 10]);
+    expect([engine.notebooks(p), engine.relicPool(p).length]).toEqual([['velho', 'receitas'], 11]);
     expect(engine.pending(p)[0]).toEqual({ unlock: { kind: 'notebook', id: 'contas' }, missing: 1 });
     expect(engine.notebooks(pages(60, p.notebooks))).toHaveLength(7);
   });
@@ -101,15 +101,15 @@ describe('SPEC-019 I6: inimigos abertos', () => {
     expect([once.beaten, engine.enemies(once), names(once)]).toEqual([['moinho'], [...BASE, 'traca'], ['traca']]);
     const twice = play(once, 3);
     expect([twice.beaten, names(twice)]).toEqual([['moinho'], ['traca']]);
-    expect(engine.enemies(beaten('aprendiz'))).toEqual(BASE);
+    expect(engine.enemies(beaten('aprendiz'))).toEqual([...BASE, 'gato', 'panela']);
   });
 
   it('o recém-aberto deixa de ser novidade depois da primeira campanha com ele', () => {
     const p = beaten('moinho', 'espelho');
-    expect(engine.fresh(p)).toEqual(['traca', 'autor']);
+    expect(engine.fresh(p)).toEqual(['traca', 'autor', 'trofeu']);
     const run = runEngine.start(1, { enemyPool: engine.enemies(p), fresh: engine.fresh(p) });
     const shown = run.map.flatMap((s) => s.islands.map((i) => i.boss));
-    expect(shown).toEqual(expect.arrayContaining(['aprendiz', 'traca', 'espelho', 'autor']));
+    expect(shown).toEqual(expect.arrayContaining(['aprendiz', 'traca', 'trofeu', 'espelho', 'autor']));
     expect(engine.fresh(engine.begin(p, run))).toEqual([]);
   });
 

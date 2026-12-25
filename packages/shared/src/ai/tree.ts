@@ -94,7 +94,7 @@ export class SearchTree {
 }
 
 const samePosition = (a: GameState, b: GameState): boolean => {
-  if (a.player !== b.player || a.activeBoard !== b.activeBoard || a.moveCount !== b.moveCount) return false;
+  if (a.player !== b.player || a.activeBoard !== b.activeBoard || a.moveCount !== b.moveCount || (a.sealed ?? 0) !== (b.sealed ?? 0)) return false;
   for (let i = 0; i < 9; i++) if (a.x[i] !== b.x[i] || a.o[i] !== b.o[i]) return false;
   return true;
 };

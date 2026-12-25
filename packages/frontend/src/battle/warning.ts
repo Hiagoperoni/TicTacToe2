@@ -16,12 +16,15 @@ export const targetsOf = (plan: StrikePlan | null): readonly number[] => (plan =
 export function strikeWarning(t: Translate, battle: BattleState, plan: StrikePlan | null): Warning {
   const { strike } = battle.config.phases[battle.boardNumber - 1]!;
   if (strike === 'none') {
-    const { greed, repeatDivisor } = battle.config;
+    const { greed, repeatDivisor, quirk } = battle.config;
+    if (quirk !== null) return { what: t(`quirk.${quirk}.name`), where: t(`quirk.${quirk}.text`) };
     if (repeatDivisor > 1) return { what: t('battle.repeat', { n: repeatDivisor }), where: battle.lastKind === null ? '' : t('battle.repeatLast', { kind: t(`battle.kind.${battle.lastKind}`) }) };
     return { what: greed === null ? t('battle.noStrike') : t('battle.greed', { n: greed.steal }), where: '' };
   }
   const what = t(`battle.strike.${strike}`, { n: battle.strikeIn });
   if (strike === 'rush') return { what, where: '' };
+  if (strike === 'shine') return { what, where: battle.shine ? t('battle.shineNow') : '' };
+  if (strike === 'redo') return { what, where: plan?.id === 'redo' ? t('battle.redoNow', { n: plan.amount }) : t('battle.noTarget') };
   const [a, b] = targetsOf(plan).map((board) => quadrantName(t, board));
   const target = plan?.id === 'carousel' ? t('battle.targetAll') : a === undefined ? t('battle.noTarget') : b === undefined ? t('battle.target', { quadrant: a }) : t('battle.targets', { a, b });
   if (strike !== 'echo') return { what, where: target };

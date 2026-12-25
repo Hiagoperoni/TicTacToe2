@@ -8,6 +8,7 @@ import type { Box, Crew } from './crew';
 import type { Point } from './debris';
 import { castMoves } from './moves';
 import { ACTS } from './props';
+import { POWER_SCORE, claimScore, playScore } from './score';
 import { SHOWS } from './shows';
 import { STAR, stageOf } from './stage';
 
@@ -51,7 +52,7 @@ export function foeCast(crew: Crew, scene: Scene, { enemy, rank, coins, layer, s
   const [use, ms] = [scene.use, castMs(scene)];
   const from = scene.from ?? null;
   const target =
-    use !== null && 'board' in use ? (use.id === 'nibble' ? crew.cell(use.board, use.cell) : crew.quadrant(use.board))
+    use !== null && 'board' in use ? (use.id === 'nibble' || use.id === 'paw' ? crew.cell(use.board, use.cell) : crew.quadrant(use.board))
     : from !== null ? crew.quadrant(from)
     : crew.board();
   if (face === null || star === null || target === null) return castMoves(crew, scene);
@@ -68,6 +69,7 @@ export function foeCast(crew: Crew, scene: Scene, { enemy, rank, coins, layer, s
     light(attack.from, size * 0.8, 0.44); // apaga quando o golpe parte: agora importa a Dona Ana
     crew.play(star, starFrames(attack, claimOf(enemy, rank)), ms, { fill: 'forwards' });
     chatter(crew, star, ms, 0.34, 0.72, rank === 'boss' && enemy === 'moinho' ? 1 : 4);
+    playScore(crew, claimScore(claimOf(enemy, rank).bit), ms);
     return claimMoves(crew, attack, enemy, rank, prop, ana);
   }
 
@@ -80,6 +82,7 @@ export function foeCast(crew: Crew, scene: Scene, { enemy, rank, coins, layer, s
     crew.debris.dust({ x: s.anchor.x, y: s.anchor.y + s.star * 0.45 }, s.star, 18);
     crew.shake(2.6);
   });
+  playScore(crew, POWER_SCORE[enemy], ms, 0.2);
   SHOWS[enemy](crew, { ...s, purse: purse === null ? to : crew.box(purse), coins });
 
   const act = ACTS[enemy]({ home: s.anchor, to, size: to.w, star: s.star });

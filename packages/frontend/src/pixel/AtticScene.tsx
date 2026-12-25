@@ -2,6 +2,7 @@
 
 import { useEffect, useRef } from 'react';
 import { drawAttic, drawDesk, drawStall, type Light } from './attic';
+import { useSky } from './sky';
 
 /** Quantos px de tela cada pixel do jogo ocupa. O CSS usa a mesma regra em `--u`. */
 export const PIXEL_WIDE = '(min-width: 1100px) and (min-height: 700px)';
@@ -14,6 +15,7 @@ export const lightNow = (): Light => (document.documentElement.dataset['theme'] 
 
 export function AtticScene({ light = lightNow(), scene = 'attic' }: { readonly light?: Light; readonly scene?: keyof typeof SCENES }) {
   const canvas = useRef<HTMLCanvasElement>(null);
+  const sky = useSky();
   useEffect(() => {
     let frame = 0;
     const draw = () => {
@@ -23,7 +25,7 @@ export function AtticScene({ light = lightNow(), scene = 'attic' }: { readonly l
       if (target === null) return;
       target.style.width = `${width * size}px`;
       target.style.height = `${height * size}px`;
-      SCENES[scene](width, height, light).paint(target);
+      SCENES[scene](width, height, light, sky).paint(target);
     };
     const onResize = () => {
       cancelAnimationFrame(frame);
@@ -35,6 +37,6 @@ export function AtticScene({ light = lightNow(), scene = 'attic' }: { readonly l
       cancelAnimationFrame(frame);
       window.removeEventListener('resize', onResize);
     };
-  }, [light, scene]);
+  }, [light, scene, sky]);
   return <canvas ref={canvas} className="attic" aria-hidden="true" />;
 }

@@ -5,6 +5,7 @@
 
 import { z } from 'zod';
 import { ENEMY_IDS, type EnemyId } from './enemies';
+import type { QuirkId } from './battle';
 import type { SupplyId } from './supplies';
 
 /** Bancas da loja: cada loja abre com duas. */
@@ -55,8 +56,8 @@ export interface MapPlace {
 }
 
 export type MapChoice =
-  | { readonly kind: 'island'; readonly boss: EnemyId; readonly risk: IslandRisk; readonly life: number }
-  | (FightNode & { readonly life: number; readonly prize: number; readonly loot: SupplyId | null })
+  | { readonly kind: 'island'; readonly boss: EnemyId; readonly risk: IslandRisk; readonly life: number; /** Quem paga o ouro da ilha perigosa. */ readonly payer: FoeRank }
+  | (FightNode & { readonly life: number; readonly prize: number; readonly loot: SupplyId | null; /** Mania do lacaio. */ readonly quirk: QuirkId | null })
   | { readonly kind: 'shop'; readonly stalls: readonly StallId[] };
 
 export interface MapView {

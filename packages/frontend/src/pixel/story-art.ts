@@ -16,22 +16,22 @@ export type StoryFrame = (typeof STORY_FRAMES)[number];
 
 const MIDDLE = STORY_WIDTH / 2;
 
-const hero = (s: Surface, pose: HeroPose, x: number, y = STORY_HEIGHT - 48) => stamp(s, HERO, pose, x, y, 2);
+export const hero = (s: Surface, pose: HeroPose, x: number, y = STORY_HEIGHT - 48) => stamp(s, HERO, pose, x, y, 2);
 
-function page(s: Surface, x: number, y: number, width: number, height: number): void {
+export function page(s: Surface, x: number, y: number, width: number, height: number): void {
   s.rect(x, y, width, height, 'paper');
   for (let line = y + 9; line < y + height; line += 9) s.rect(x, line, width, 1, 'rule');
 }
 
 /** X e bola em blocos de 1 px, `size` de lado. */
-function cross(s: Surface, x: number, y: number, size: number, color: Color): void {
+export function cross(s: Surface, x: number, y: number, size: number, color: Color): void {
   for (let i = 0; i < size; i++) {
     s.rect(x + i, y + i, 2, 1, color);
     s.rect(x + size - 1 - i, y + i, 2, 1, color);
   }
 }
 
-function ring(s: Surface, x: number, y: number, size: number, color: Color): void {
+export function ring(s: Surface, x: number, y: number, size: number, color: Color): void {
   s.rect(x + 2, y, size - 4, 2, color);
   s.rect(x + 2, y + size - 2, size - 4, 2, color);
   s.rect(x, y + 2, 2, size - 4, color);

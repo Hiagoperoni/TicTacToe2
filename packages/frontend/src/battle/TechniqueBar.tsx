@@ -38,27 +38,31 @@ export interface TechniqueBarProps {
   readonly onChoose: (id: TechniqueId) => void;
 }
 
+/** O Atalho troca o destino: em jogada livre não há o que trocar. */
+const idle = (battle: BattleState, id: TechniqueId): boolean => id === 'detour' && battle.game.activeBoard === null;
+
 /** Por que a técnica pode ou não ser usada agora. */
-function availability(t: Translate, battle: BattleState, enabled: boolean, uses: number): string {
-  if (uses === 0) return t('technique.spent');
+function availability(t: Translate, battle: BattleState, enabled: boolean, id: TechniqueId): string {
+  if (battle.techniques[id].uses === 0) return t('technique.spent');
   if (!enabled) return t('technique.wait');
-  return battle.techniqueUsedThisTurn ? t('technique.oncePerTurn') : t('technique.ready');
+  if (battle.techniqueUsedThisTurn) return t('technique.oncePerTurn');
+  return idle(battle, id) ? t('technique.detour.free') : t('technique.ready');
 }
 
 export function TechniqueBar({ battle, owned, enabled, onChoose }: TechniqueBarProps) {
   const t = useT();
-  if (owned.length === 0) return <p className="techniques__none" data-testid="techniques">{t('technique.none')}</p>;
+  if (owned.length === 0) return null;
   return (
     <div className="techniques tip-row" data-testid="techniques">
       {owned.map((id) => {
         const { uses, sharp } = battle.techniques[id];
         return (
-          <Tip key={id} title={t(`technique.${id}.name`)} lines={[t(`technique.${id}.text`), ...(sharp ? [t('technique.sharpText', { n: SHARP_MULT })] : []), t('technique.when'), availability(t, battle, enabled, uses)]}>
+          <Tip key={id} title={t(`technique.${id}.name`)} lines={[t(`technique.${id}.text`), ...(sharp ? [t('technique.sharpText', { n: SHARP_MULT })] : []), t('technique.when'), availability(t, battle, enabled, id)]}>
           <button
             type="button"
             className="secondary-btn"
             data-testid={`technique-${id}`}
-            disabled={!enabled || uses === 0 || battle.techniqueUsedThisTurn}
+            disabled={!enabled || uses === 0 || battle.techniqueUsedThisTurn || idle(battle, id)}
             onClick={() => onChoose(id)}
           >
             <ItemIcon id={id} />

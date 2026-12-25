@@ -1,6 +1,7 @@
 /** Os inimigos da SPEC-019, em 24×24: o segundo de cada luta. */
 
 import { palette } from './palette';
+import { professora } from './remade';
 import type { Drawn } from './casts';
 
 const traca: Drawn = {
@@ -114,64 +115,6 @@ const carteiro: Drawn = {
       '.......k........k.......',
       '.......k........k.......',
       '.....BBk........kBB.....',
-      '........................',
-    ],
-  },
-};
-
-const professora: Drawn = {
-  palette: palette('ESegkprsw'),
-  poses: {
-    idle: [
-      '..........kkkk..........',
-      '.........kssSSk.........',
-      '........ksSSSSSk........',
-      '........kSSSSSSkkkk..kk.',
-      '.......kkSSSSSSkeeekkrrk',
-      '......kSssSSSSSSeeEkrrk.',
-      '......kSSSSSSSSSkkkrrk..',
-      '....kkrrrrrkkrrrrrkwk...',
-      '...krrrrrrrrrrrrrrkkk...',
-      '...krpprrrrrrrrrrrrrk...',
-      '..krggggggrrggggggrrrk..',
-      '.krrgkkwwggggwwkkgrrrrk.',
-      '.krrgwkkwgrrgwkkwgrrrrk.',
-      '.krrgwkkwgrrgwkkwgrrrrk.',
-      '.krrggggggrrggggggrrrrk.',
-      '.krrrrrrrrrrrrrrrrrrrrk.',
-      '.krrrrrrrrrrrrrrrrrrrrk.',
-      '.krrrrrrrrrrrrrrrrrrrrk.',
-      '..krrrrrrrkkkkrrrrrrrk..',
-      '...krrrrrkrrrrkrrrrrk...',
-      '...krrrrrrrrrrrrrrrrk...',
-      '....kkrrrrrkkrrrrrkk....',
-      '......kkkkk..kkkkk......',
-      '........................',
-    ],
-    hit: [
-      '..........kkkk....kk....',
-      '.........kssSSk...krrk..',
-      '........ksSSSSSk...krrk.',
-      '........kSSSSSSkkkk.krwk',
-      '.......kkSSSSSSkeeek.kk.',
-      '......kSssSSSSSSeeEk....',
-      '......kSSSSSSSSSkkk.....',
-      '....kkrrrrrkkrrrrrkk....',
-      '...krrrrrrrrrrrrrrrrk...',
-      '...krpprrrrrrrrrrrrrk...',
-      '..krggggggrrggggggrrrk..',
-      '.krrgkwwkggggkwwkgrrrrk.',
-      '.krrgwkkwgrrgwkkwgrrrrk.',
-      '.krrgkwwkgrrgkwwkgrrrrk.',
-      '.krrggggggrrggggggrrrrk.',
-      '.krrrrrrrrrrrrrrrrrrrrk.',
-      '.krrrrrrrrrrrrrrrrrrrrk.',
-      '.krrrrrrrrkkkkrrrrrrrrk.',
-      '..krrrrrrkwwwwkrrrrrrk..',
-      '...krrrrrrkkkkrrrrrrk...',
-      '...krrrrrrrrrrrrrrrrk...',
-      '....kkrrrrrkkrrrrrkk....',
-      '......kkkkk..kkkkk......',
       '........................',
     ],
   },

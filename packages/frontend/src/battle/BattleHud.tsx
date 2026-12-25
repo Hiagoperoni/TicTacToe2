@@ -1,7 +1,7 @@
 /** Placar da luta (SPEC-014 I12): vidas, golpe anunciado, corrente e relíquias em ordem. */
 
 import type { ReactNode } from 'react';
-import type { BattleState, StrikePlan, SupplyId } from '@ttt/shared/contracts';
+import type { BattleState, ScoreStep, StrikePlan, SupplyId } from '@ttt/shared/contracts';
 import { relicLines, relicName, supplyText } from '../i18n/names';
 import type { EnemyPose, HeroPose, Sprite } from '../characters/types';
 import { HERO } from '../characters/hero';
@@ -54,11 +54,12 @@ export function BossBar({ battle, enemy, about, sprite, pose, plan, life, boardN
         {piece}
         <div className="boss__line">
           <h2>{enemy}</h2>
-          <span data-testid="board-number">{t('battle.board', { n: boardNumber, total: config.phases.length })}</span>
+          {boardNumber > 1 ? <span data-testid="board-number">{t('battle.board', { n: boardNumber, total: config.phases.length })}</span> : null}
         </div>
         <div dir="ltr" className={`boss__bar${landed !== null ? ' boss__bar--hit' : ''}`} role="meter" aria-label={t('battle.bossLife', { now: life, max: config.bossLife })} aria-valuemin={0} aria-valuemax={config.bossLife} aria-valuenow={life}>
           <span className="boss__ghost" style={{ transform: `scaleX(${life / config.bossLife})` }} />
           <span className="boss__fill" style={{ transform: `scaleX(${life / config.bossLife})` }} />
+          {config.secondPage && battle.turned !== true ? <i className="boss__half" data-testid="half" aria-hidden="true" /> : null}
           <b data-testid="boss-life">{life}</b>
         </div>
         {/* No celular em pé, o botão fica no lugar do aviso por extenso: conta os turnos e explica ao toque. */}
@@ -89,9 +90,11 @@ export interface PlayerBarProps {
   /** Vida e ouro perdidos na última jogada do chefe. */
   readonly lost: number;
   readonly stolen: number;
+  /** O que age na jogada apontada: acende antes de jogar. */
+  readonly lit?: ReadonlySet<ScoreStep['source']>;
 }
 
-export function PlayerBar({ battle, supplies, pose, frame, lost, stolen, piece }: PlayerBarProps) {
+export function PlayerBar({ battle, supplies, pose, frame, lost, stolen, piece, lit }: PlayerBarProps) {
   const t = useT();
   /** Quem está agindo na conta agora: a relíquia (ou a corrente) acende. */
   const { playerLife, config, chain, relics, shield } = battle;
@@ -130,6 +133,7 @@ export function PlayerBar({ battle, supplies, pose, frame, lost, stolen, piece }
             <Tip key={relic.id} title={relicName(t, relic)} lines={[...relicLines(t, relic), t('battle.relicAlways')]}>
               <button type="button" className={acting === relic.id || polishing === relic.id ? 'is-acting' : undefined} aria-label={relicName(t, relic)} data-testid={`my-${relic.id}`}>
                 <ItemIcon id={relic.id} finish={relic.finish} />
+                {lit?.has(relic.id) === true ? <i className="me__lit" aria-hidden="true" /> : null}
                 {relic.level > 1 ? <i className="me__level" aria-hidden="true">{'I'.repeat(relic.level)}</i> : null}
                 {relic.id === 'fita' ? <i className="me__shield" data-testid="shield" aria-hidden="true">{shield}</i> : null}
               </button>

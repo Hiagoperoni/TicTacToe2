@@ -21,8 +21,8 @@ describe('SPEC-019 I3: a Professora', () => {
 
   it('o corte é o último passo, depois das relíquias, e fica em número inteiro', () => {
     const { steps, damage } = hit(close({ lastKind: 'straight', playerLife: 3, config: { ...config, repeatDivisor: 3 } }, mask(0, 1), 2, ['cicatriz', 'miolo']));
-    expect(steps.map((s) => [s.source, s.force, s.mult])).toEqual([['base', 30, 1], ['cicatriz', 40, 1], ['miolo', 40, 2], ['repeat', 14, 2]]);
-    expect(damage).toBe(28);
+    expect(steps.map((s) => [s.source, s.force, s.mult])).toEqual([['base', 30, 1], ['cicatriz', 40, 1], ['miolo', 40, 4], ['repeat', 14, 4]]);
+    expect(damage).toBe(56);
   });
 
   it('guarda o último jeito entre golpes e tabuleiros; turno sem fechar não apaga', () => {

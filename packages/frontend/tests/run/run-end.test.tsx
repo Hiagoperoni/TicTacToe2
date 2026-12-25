@@ -13,7 +13,7 @@ afterEach(cleanup);
 
 function view(patch: Partial<RunState>, progress: Partial<Progress>, ink: Ink | null = null) {
   const on = { onTurn: vi.fn(), onNewRun: vi.fn(), onHome: vi.fn() };
-  render(<RunEnd settled={{ ...runEngine.start(1), ...patch }} progress={{ ...progressEngine.empty, ...progress }} ink={ink} {...on} />);
+  render(<RunEnd settled={{ ...runEngine.start(1), ...patch }} progress={{ ...progressEngine.empty, ...progress }} foe={{ enemy: 'espelho', rank: patch.stage === 'lost' ? 'minion' : 'boss' }} memory={null} ink={ink} {...on} />);
   return on;
 }
 const text = (id: string) => screen.getByTestId(id).textContent;
@@ -23,9 +23,9 @@ describe('SPEC-018 I7: fim de run', () => {
   it('derrota diz onde parou, quantas páginas valeu, o que abriu e o próximo', () => {
     const on = view({ ...placed(START, 2, 1), stage: 'lost' }, { pagesRead: 6 });
     expect(text('run-lost')).toContain('etapa 3 de 3');
-    expect(text('story-line')).toContain('A tinta seca');
-    expect(text('pages-read')).toContain('+3Total: 6Abriu: MioloAbriu: Caderno de Receitas');
-    expect(text('pages-read')).toContain('Próximo: Clipe · páginas que faltam: 4');
+    expect(text('story-line')).not.toBe('');
+    expect(text('pages-read')).toMatch(/\+3Total: 6Abriu: Miolo.*Abriu: Compasso.*Abriu: Caderno de Receitas/);
+    expect(text('pages-read')).toContain('Próximo: Rabisco · páginas que faltam: 2');
     click('run-again');
     click('run-home');
     expect([on.onNewRun.mock.calls.length, on.onHome.mock.calls.length]).toEqual([1, 1]);

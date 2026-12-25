@@ -1,8 +1,8 @@
 /** Nomes formados a partir de índices e ids do motor. */
 
-import type { EnemyId, FinishId, FoeRank, Ink, OwnedRelic, SheetId, SupplyId, Unlock } from '@ttt/shared/contracts';
+import type { EnemyId, FinishId, FoeRank, Ink, OwnedRelic, QuirkId, SheetId, SupplyId, Unlock } from '@ttt/shared/contracts';
 import { BATTLE_CONFIG, FINISHES, RELIC_LEVELS, SHEET_STEP } from '@ttt/shared/battle';
-import { FOES, SUPPLIES } from '@ttt/shared/run';
+import { ENEMIES, FOES, SUPPLIES } from '@ttt/shared/run';
 import type { MessageKey, Translate } from './types';
 
 /** Nome espacial do quadrante, índice = `board` (0..8, linha a linha). */
@@ -45,8 +45,11 @@ export const sheetText = (t: Translate, id: SheetId, level: number): string => t
 export const foeName = (t: Translate, enemy: EnemyId, rank: FoeRank): string => (rank === 'boss' ? t(`enemy.${enemy}.name`) : t(`foe.${rank}.name`));
 
 /** O que este adversário faz, em frases. O golpe do Agiota tem números próprios no miniboss. */
-export function foeAbout(t: Translate, enemy: EnemyId, rank: FoeRank): readonly string[] {
-  if (rank === 'boss') return [t(`enemy.${enemy}.text`)];
-  if (rank === 'minion') return [t('foe.minion.text')];
+/** O que muda na metade da vida do chefe; sem golpe por turnos, ele só segura. */
+export const halfText = (t: Translate, enemy: EnemyId): string => (ENEMIES[enemy].phases[0]!.strike === 'none' ? t('boss.half') : `${t('boss.half')} ${t('boss.halfPower')}`);
+
+export function foeAbout(t: Translate, enemy: EnemyId, rank: FoeRank, quirk: QuirkId | null = null): readonly string[] {
+  if (rank === 'boss') return [t(`enemy.${enemy}.text`), halfText(t, enemy)];
+  if (rank === 'minion') return [quirk === null ? t('foe.minion.text') : `${t(`quirk.${quirk}.name`)}: ${t(`quirk.${quirk}.text`)}`];
   return [t('foe.elite.text'), enemy === 'agiota' ? t('battle.greed', { n: FOES.elite.steal }) : t(`enemy.${enemy}.text`)];
 }

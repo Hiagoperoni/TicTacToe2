@@ -10,6 +10,7 @@ import { Coach } from '../lessons/Coach';
 import { mapLessons } from '../lessons/lessons';
 import { SettingsButton } from '../app/SettingsButton';
 import { useT } from '../i18n/use-i18n';
+import { motionReduced } from '../platform/motion';
 import { AtticScene } from '../pixel/AtticScene';
 import { Icon } from '../ui/icons';
 import { BossCard } from './BossCard';
@@ -43,6 +44,12 @@ export function MapScreen({ run, view = engine.view(run), onBack, onChoose, onRe
   const [chosen, setChosen] = useState<number | null>(choices.length === 1 ? 0 : null);
   useEffect(() => setChosen(choices.length === 1 ? 0 : null), [run.place]);
 
+  const detail = useRef<HTMLDivElement>(null);
+  // Coluna baixa (celular deitado): a ficha da escolha entra à vista, sem ninguém precisar adivinhar que há mais.
+  useEffect(() => {
+    if (chosen !== null) detail.current?.scrollIntoView?.({ block: 'nearest', behavior: motionReduced() ? 'auto' : 'smooth' });
+  }, [chosen, run.place]);
+
   const { playerLife } = engine.rules(run);
   const page = pageOf(run);
   const turning = run.stage === 'turn';
@@ -54,9 +61,13 @@ export function MapScreen({ run, view = engine.view(run), onBack, onChoose, onRe
     : stepsToBoss === 0 ? t('map.bossNext')
     : t('map.toBoss', { n: stepsToBoss });
   const go = choice === undefined ? t(boss === null ? 'map.pickIsland' : 'map.pickPath') : choice.kind === 'island' ? t('map.goIsland') : choice.kind === 'shop' ? t('map.goShop') : t('run.fight');
+  const [walking, setWalking] = useState(false);
   const take = (i: number) => {
+    if (walking) return;
     setSure(false);
-    onChoose(i as Branch);
+    // Dona Ana vai até lá; sem animação ou sem desenho na tela, entra direto.
+    if (motionReduced() || (screen.current?.querySelector('.map-picture')?.clientWidth ?? 0) === 0) onChoose(i as Branch);
+    else setWalking(true);
   };
 
   /** Setas andam entre as opções; Enter na que já está marcada segue em frente. */
@@ -73,7 +84,7 @@ export function MapScreen({ run, view = engine.view(run), onBack, onChoose, onRe
     }
   };
 
-  const danger = t('map.dangerousText', { life: Math.round((RISK.dangerous.life - 1) * 100), gold: RISK.dangerous.prize });
+  const danger = t(choice?.kind === 'island' && choice.payer === 'boss' ? 'map.dangerousBoss' : 'map.dangerousText', { life: Math.round((RISK.dangerous.life - 1) * 100), gold: RISK.dangerous.prize });
   const rival = locked === null ? undefined : RIVALS.find(([, id]) => id === locked)?.[0];
 
   return (
@@ -90,7 +101,7 @@ export function MapScreen({ run, view = engine.view(run), onBack, onChoose, onRe
       </header>
 
       <div className="notebook map-sheet">
-        <MapPicture view={view} resting={run.stage === 'fight' || run.stage === 'shop'} chosen={chosen} onPick={setChosen} />
+        <MapPicture view={view} resting={run.stage === 'fight' || run.stage === 'shop'} chosen={chosen} walking={walking} onArrive={() => { setWalking(false); onChoose(chosen as Branch); }} onPick={setChosen} />
         <p className="map-way" data-testid="map-way">
           <span>{way}</span>
           {boss === null || turning ? null : <button type="button" className="map-about" aria-label={t('map.about', { enemy: t(`enemy.${boss}.name`) })} data-testid="map-about" onClick={() => setAbout(true)}>?</button>}
@@ -102,32 +113,34 @@ export function MapScreen({ run, view = engine.view(run), onBack, onChoose, onRe
         {choices.length === 0 ? null : (
           <div ref={options} className="map-choices" role="radiogroup" aria-label={t(choices.length === 1 ? 'map.next' : boss === null ? 'map.pickIsland' : 'map.pickPath')}>
             {choices.map((c, i) => (
-              <MapChoiceCard key={i} choice={c} index={i} total={choices.length} chosen={chosen === i} tabbable={chosen === null ? i === 0 : chosen === i} onChoose={() => setChosen(i)} onKeyDown={(e) => onKeyDown(e, i)} />
+              <MapChoiceCard key={i} choice={c} index={i} total={choices.length} chosen={chosen === i} tabbable={chosen === null ? i === 0 : chosen === i} onChoose={() => (walking ? undefined : setChosen(i))} onKeyDown={(e) => onKeyDown(e, i)} />
             ))}
           </div>
         )}
         {locked === null || rival === undefined ? null : <p className="map-note" data-testid="map-locked">{t('map.locked', { enemy: t(`enemy.${locked}.name`), rival: t(`enemy.${rival}.name`) })}</p>}
-        <div className="map-detail" aria-live="polite" data-testid="map-detail">
+        <div ref={detail} className="map-detail" aria-live="polite" data-testid="map-detail">
           {choice?.kind === 'island' ? <BossCard boss={choice.boss} life={choice.life} {...(choice.risk === 'dangerous' ? { note: danger } : {})} /> : null}
           {choice?.kind === 'fight' && choice.rank === 'boss' ? <BossCard boss={choice.enemy} /> : null}
-          {choice?.kind === 'fight' && choice.rank !== 'boss' ? foeAbout(t, choice.enemy, choice.rank).map((line) => <p key={line}>{line}</p>) : null}
+          {choice?.kind === 'fight' && choice.rank !== 'boss' ? foeAbout(t, choice.enemy, choice.rank, choice.quirk).map((line) => <p key={line}>{line}</p>) : null}
         </div>
         <details className="map-setup" data-testid="run-setup">
           <summary>{t('run.setup', { notebook: t(`notebook.${run.notebook}.name`), ink: inkName(t, run.ink) })}</summary>
           <Facts facts={factsOf(t, BASE_RULES, engine.rules(run))} />
           <p>{t('run.rule.life')}</p>
           <p>{t('run.rule.restart')}</p>
+          {/* Longe de Lutar: desistir não é o caminho de ninguém com pressa. */}
+          {turning ? null : (
+            <button type="button" className="text-btn" data-testid="path-abandon" onClick={() => (sure ? onClose() : setSure(true))} onBlur={() => setSure(false)}>
+              {sure ? t('run.abandonSure') : t('run.abandon')}
+            </button>
+          )}
         </details>
       </div>
 
       <div className="run-actions map-actions">
         {turning ? (
           <button type="button" className="secondary-btn" data-testid="path-finish" onClick={onClose}>{t('run.finish')}</button>
-        ) : (
-          <button type="button" className="secondary-btn" data-testid="path-abandon" onClick={() => (sure ? onClose() : setSure(true))} onBlur={() => setSure(false)}>
-            {sure ? t('run.abandonSure') : t('run.abandon')}
-          </button>
-        )}
+        ) : null}
         {run.stage === 'map' ? (
           <button type="button" className="primary-btn" data-testid="path-go" disabled={chosen === null} onClick={() => chosen !== null && take(chosen)}>{go}</button>
         ) : (

@@ -39,7 +39,8 @@ export function comboPower(run: RunState): number {
 
 /** Nas páginas em branco a loja não reage: lá a vida dos chefes já cresce sozinha. */
 export function combo(run: RunState): ComboInfo {
-  const power = comboPower(run);
+  // Caderno e tinta que engordam o chefe pedem mais força: ela não conta como excesso (SPEC-030).
+  const power = comboPower(run) / Math.max(1, rulesOf(run).bossLifeFactor);
   const { stage } = run.place;
   return { power, sharp: stage < STAGE_COUNT && power >= COMBO.sharpAt[stage]! };
 }
@@ -49,10 +50,11 @@ export function combo(run: RunState): ComboInfo {
  * com as menos fortes: loja vazia pareceria castigo.
  */
 export function mildCards(run: RunState, cards: readonly ShopCard[]): readonly ShopCard[] {
-  const { power, sharp } = combo(run);
-  if (!sharp) return cards;
+  if (!combo(run).sharp) return cards;
+  const power = comboPower(run);
   const after = new Map(cards.map((card) => [card, comboPower(takeCard(run, card))]));
   const mildest = [...after.values()].sort((a, b) => a - b);
   const limit = Math.max(power * (1 + COMBO.maxGain), mildest[Math.min(COMBO.stallMin, cards.length) - 1] ?? 0);
-  return cards.filter((card) => after.get(card)! <= limit);
+  // O que melhora uma relíquia que já é sua nunca some: crescer com o que se tem é o jogo.
+  return cards.filter((card) => card.kind === 'upgrade' || card.kind === 'finish' || after.get(card)! <= limit);
 }

@@ -21,14 +21,14 @@
 
 .replay__title h2 {
   margin: 0;
-  font-size: 18px;
+  font-size: calc(18px * var(--type, 1));
   font-weight: 800;
   letter-spacing: -0.01em;
 }
 
 .replay__title p {
   margin: 2px 0 0;
-  font-size: 13px;
+  font-size: calc(13px * var(--type, 1));
   font-weight: 600;
   color: var(--text-secondary);
 }
@@ -49,7 +49,7 @@
   justify-content: center;
   gap: 4px 10px;
   min-height: 22px;
-  font-size: 14px;
+  font-size: calc(14px * var(--type, 1));
   color: var(--text-secondary);
   font-variant-numeric: tabular-nums;
 }
@@ -87,7 +87,7 @@
   border-radius: var(--radius-md);
   background: var(--bg-surface);
   box-shadow: var(--shadow-sm);
-  font-size: 13px;
+  font-size: calc(13px * var(--type, 1));
   font-variant-numeric: tabular-nums;
 }
 
@@ -137,7 +137,7 @@
 }
 
 .move-list__capture {
-  font-size: 9px;
+  font-size: calc(9px * var(--type, 1));
   opacity: 0.75;
 }
 
@@ -154,7 +154,7 @@
 .replay__notice,
 .app-toast {
   margin: 0;
-  font-size: 13px;
+  font-size: calc(13px * var(--type, 1));
   font-weight: 600;
   text-align: center;
   color: var(--text-secondary);
@@ -204,7 +204,7 @@
 
 .result-replay__why {
   margin: 6px 0 0;
-  font-size: 12px;
+  font-size: calc(12px * var(--type, 1));
   color: var(--text-secondary);
   text-align: center;
 }

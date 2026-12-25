@@ -9,7 +9,7 @@ import { boardOrigins, cellOrigins } from '@ttt/shared/battle/techniques';
 import type { GameState, Move } from '@ttt/shared/domain';
 import { hitFrames, type HitFrame } from './sequence';
 
-export type SceneId = StrikePlan['id'] | 'rush' | 'greed' | 'claim' | 'defeat';
+export type SceneId = StrikePlan['id'] | 'rush' | 'greed' | 'claim' | 'defeat' | 'lost';
 /** `banner`: o nome do poder. `cast`: ainda o tabuleiro de antes. `act`: já o de depois, caindo. */
 export type ScenePhase = 'banner' | 'cast' | 'act';
 
@@ -41,32 +41,42 @@ export const LEAD_MS = 440;
 /** Tempo de cada poder. O do inimigo tem mais preparo: é o número dele. */
 export const FOE_CAST_MS = 1_500;
 export const SCENE_MS: Readonly<Record<SceneId, { readonly cast: number; readonly act: number }>> = {
-  invert: { cast: 420, act: 720 },
-  rotate: { cast: 320, act: 980 },
-  shuffle: { cast: 320, act: 1_080 },
-  gravity: { cast: 320, act: 820 },
-  swap: { cast: 340, act: 1_080 },
-  carousel: { cast: 340, act: 1_160 },
-  tear: { cast: 620, act: 560 },
-  detour: { cast: 60, act: 760 },
+  invert: { cast: 720, act: 720 },
+  rotate: { cast: 760, act: 980 },
+  shuffle: { cast: 760, act: 1_080 },
+  gravity: { cast: 860, act: 820 },
+  swap: { cast: 760, act: 1_080 },
+  carousel: { cast: 760, act: 1_160 },
+  tear: { cast: 900, act: 560 },
+  detour: { cast: 700, act: 760 },
   nibble: { cast: 1_750, act: 420 },
   redirect: { cast: 1_500, act: 560 },
   erase: { cast: 1_750, act: 460 },
+  paw: { cast: 1_900, act: 640 },
+  bomb: { cast: 900, act: 620 },
+  lock: { cast: 900, act: 420 },
+  blank: { cast: 1_800, act: 420 },
+  shine: { cast: 1_900, act: 0 },
+  redo: { cast: 1_900, act: 0 },
   rush: { cast: 1_700, act: 0 },
   greed: { cast: 1_800, act: 0 },
   claim: { cast: 1_300, act: 0 },
-  defeat: { cast: 2_200, act: 1_400 },
+  defeat: { cast: 2_600, act: 1_500 },
+  lost: { cast: 3_000, act: 0 },
 };
 export const BRIEF_DEFEAT = { cast: 850, act: 900 } as const;
+/** Perder para um lacaio também é rápido. */
+export const BRIEF_LOST = { cast: 1_700, act: 0 } as const;
 /** Com movimento reduzido fica só a faixa com o nome, parada. */
 const STILL_MS = 1_100;
 
-const OWN: ReadonlySet<SceneId> = new Set(['nibble', 'redirect', 'erase', 'rush', 'greed', 'claim', 'defeat']);
-export const defeatMs = ({ brief }: Scene): { readonly cast: number; readonly act: number } => (brief === true ? BRIEF_DEFEAT : SCENE_MS.defeat);
+const OWN: ReadonlySet<SceneId> = new Set(['paw', 'blank', 'shine', 'redo', 'nibble', 'redirect', 'erase', 'rush', 'greed', 'claim', 'defeat', 'lost']);
+export const defeatMs = ({ id, brief }: Scene): { readonly cast: number; readonly act: number } => (id === 'lost' ? (brief === true ? BRIEF_LOST : SCENE_MS.lost) : brief === true ? BRIEF_DEFEAT : SCENE_MS.defeat);
 export const castMs = ({ id, by }: Scene): number => SCENE_MS[id].cast + (by === 'foe' && !OWN.has(id) ? FOE_CAST_MS : 0);
 
 function sceneBeats(scene: Scene, still: boolean): Beat[] {
   const beat = (phase: ScenePhase, ms: number): Beat => ({ ms, phase, scene, frame: null });
+  if (scene.id === 'lost') return still ? [] : [beat('cast', defeatMs(scene).cast)];
   if (scene.id === 'defeat') return still ? [] : [beat('cast', defeatMs(scene).cast), beat('act', defeatMs(scene).act)];
   // Fechar quadrante não é poder: vai direto ao ataque, sem faixa.
   if (scene.id === 'claim') return still ? [] : [beat('cast', SCENE_MS.claim.cast)];
@@ -104,7 +114,7 @@ export function beatsOf(battle: BattleState, side: 'mine' | 'boss', before: Game
   return [
     ...scenesIn(battle.events, before, after, last).flatMap((s) => sceneBeats(s, still)),
     ...frames.map((frame): Beat => ({ ms: frame.ms, frame, scene: null, phase: null })),
-    ...(battle.status === 'won' ? sceneBeats({ id: 'defeat', by: 'foe', use: null, before: after, brief }, still) : []),
+    ...(battle.status === 'won' ? sceneBeats({ id: 'defeat', by: 'foe', use: null, before: after, brief }, still) : battle.status === 'lost' ? sceneBeats({ id: 'lost', by: 'foe', use: null, before: after, brief }, still) : []),
   ];
 }
 
@@ -123,7 +133,8 @@ export function carried(move: Move | null, use: StrikePlan | null, before: GameS
   const boards = boardOrigins(use);
   if (boards !== null) return { ...move, board: boards.indexOf(move.board) };
   if (!('board' in use) || use.board !== move.board) return move;
-  if (use.id === 'erase' || use.id === 'tear' || (use.id === 'nibble' && use.cell === move.cell)) return null;
-  const cells = use.id === 'nibble' || use.id === 'redirect' ? null : cellOrigins(before, use as TechniqueUse);
+  if (use.id === 'paw') return use.cell === move.cell ? { ...move, board: use.to } : move;
+  if (use.id === 'erase' || use.id === 'bomb' || use.id === 'tear' || (use.id === 'nibble' && use.cell === move.cell)) return null;
+  const cells = use.id === 'nibble' || use.id === 'redirect' || use.id === 'blank' ? null : cellOrigins(before, use as TechniqueUse);
   return cells === null ? move : { ...move, cell: cells.indexOf(move.cell) };
 }

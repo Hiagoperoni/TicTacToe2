@@ -13,7 +13,7 @@ import {
   type SkinId,
   type UserPreferences,
 } from '@ttt/shared/contracts';
-import { ownsPieceColor, ownsSkin, UNLOCK_ALL } from '../skins/entitlements';
+import { ownsPieceColor, ownsSkin } from '../skins/entitlements';
 import { tintVars } from '../skins/piece-colors';
 import { SkinScope } from '../skins/skin-context';
 import { Mark } from '../ui/marks';
@@ -50,6 +50,8 @@ function ColorRow({ side, prefs, onPick }: { readonly side: 'x' | 'o'; readonly 
       <div className="home__field-label">{label}</div>
       <div className="color-picker" role="radiogroup" aria-label={label} onKeyDown={radioKeys}>
         {PIECE_COLOR_IDS.map((color) => {
+          // Duas peças da mesma cor: ninguém saberia de quem é qual.
+          const taken = color !== 'default' && prefs.pieceColors[side === 'x' ? 'o' : 'x'] === color;
           const owned = ownsPieceColor(side, color);
           return (
             <button
@@ -58,10 +60,11 @@ function ColorRow({ side, prefs, onPick }: { readonly side: 'x' | 'o'; readonly 
               role="radio"
               aria-checked={prefs.pieceColors[side] === color}
               tabIndex={prefs.pieceColors[side] === color ? 0 : -1}
-              aria-label={`${label}: ${t(`color.${color}`)}`}
+              aria-label={`${label}: ${t(`color.${color}`)}${taken ? `. ${t('skins.taken')}` : ''}`}
               className="color-swatch"
               data-testid={`color-${side}-${color}`}
-              disabled={!owned}
+              disabled={!owned || taken}
+              title={taken ? t('skins.taken') : undefined}
               onClick={() => onPick(color)}
             >
               <Preview skin={prefs.skin} colors={{ ...prefs.pieceColors, [side]: color }} only={side} />
@@ -86,7 +89,7 @@ export function SkinsModal({ prefs, onUpdate, onClose }: SkinsModalProps) {
             {t('common.close')}
           </button>
         </div>
-        {UNLOCK_ALL ? <p className="skins-note">{t('skins.note')}</p> : null}
+        <p className="skins-note">{t('skins.storyColors')}</p>
 
         <div>
           <div className="home__field-label">{t('skins.board')}</div>

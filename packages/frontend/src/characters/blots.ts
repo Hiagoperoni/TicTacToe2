@@ -23,13 +23,19 @@ const PROPS: Readonly<Record<EnemyId, (g: Grid, t: number, r: number) => void>> 
   traca: (g, t) => g.line(CX - 3, t + 1, CX - 6, t - 4, 'o').line(CX + 3, t + 1, CX + 6, t - 4, 'o').rect(CX - 7, t - 5, 2, 2, 'o').rect(CX + 6, t - 5, 2, 2, 'o'),
   agiota: (g, t) => g.rect(CX - 6, t, 13, 2, 'E').rect(CX - 4, t - 5, 9, 5, 'e').rect(CX - 4, t - 1, 9, 1, 'g'),
   carteiro: (g, t) => g.rect(CX - 5, t - 3, 11, 4, 'n').rect(CX - 5, t, 14, 2, 'N').rect(CX - 1, t - 2, 3, 2, 'g'),
-  apressado: (g, t, r) => g.rect(CX - r - 3, t + 5, 3, 1, 'C').rect(CX - r - 4, t + 8, 3, 1, 'C').rect(CX - r - 3, t + 11, 3, 1, 'C').rect(CX - 1, t - 3, 3, 4, 'C').rect(CX + 2, t - 1, 2, 2, 'C'),
+  apressado: (g, t, r) => g.rect(CX - r - 3, t + 5, 3, 1, 'C').rect(CX - r - 4, t + 8, 3, 1, 'C').rect(CX - r - 3, t + 11, 3, 1, 'C').rect(CX - 5, t - 3, 4, 3, 'g').rect(CX + 2, t - 3, 4, 3, 'g').rect(CX, t - 5, 1, 5, 'S').rect(CX - 1, t - 5, 3, 1, 'S'),
   professora: (g, t) => {
     g.rect(CX - 6, t - 4, 13, 2, 'o').rect(CX - 2, t - 2, 5, 3, 'r');
     for (let i = 0; i < 13; i += 3) g.dot(CX - 6 + i, t - 4, 'B');
   },
   espelho: (g, t, r) => g.frame(CX - r - 1, t - 2, r * 2 + 3, 18, 'S').rect(CX - r - 1, t - 2, 5, 1, 'w'),
   autor: (g, t) => g.line(CX + 1, t + 2, CX + 7, t - 5, 'S', 2).rect(CX + 5, t - 5, 4, 3, 'w'),
+  gato: (g, t, r) => g.line(CX - r + 2, t + 3, CX - r + 2, t - 2, 'N', 3).line(CX + r - 4, t + 3, CX + r - 4, t - 2, 'N', 3).rect(CX - r + 3, t, 1, 2, 'p').rect(CX + r - 3, t, 1, 2, 'p').rect(CX - r - 3, t + 9, 3, 1, 'w').rect(CX + r + 1, t + 9, 3, 1, 'w'),
+  panela: (g, t) => g.rect(CX - 7, t, 15, 2, 'S').rect(CX - 5, t - 2, 11, 2, 's').rect(CX - 2, t - 4, 5, 2, 'B').rect(CX, t - 6, 1, 2, 'r').dot(CX - 7, t - 2, 'w').dot(CX + 7, t - 2, 'w'),
+  diario: (g, t, r) => g.rect(CX - 3, t + 2 * r - 4, 7, 5, 'g').frame(CX - 2, t + 2 * r - 7, 5, 4, 'S').rect(CX, t + 2 * r - 3, 1, 2, 'k').rect(CX - 5, t - 2, 11, 3, 'p').rect(CX - 5, t, 11, 1, 'R'),
+  branco: (g, t) => g.rect(CX - 5, t - 5, 11, 7, 'w').rect(CX - 5, t - 3, 11, 1, 's').rect(CX - 5, t - 1, 11, 1, 's').rect(CX + 4, t - 5, 2, 2, 'S'),
+  trofeu: (g, t) => g.rect(CX - 4, t - 5, 9, 4, 'g').rect(CX - 2, t - 1, 5, 2, 'g').rect(CX + 3, t - 5, 2, 4, 'G').rect(CX - 6, t - 4, 2, 1, 'g').rect(CX + 5, t - 4, 2, 1, 'g').rect(CX - 3, t - 4, 1, 2, 'w'),
+  bicho: (g, t) => g.disc(CX - 4, t - 1, 2.4, 2.4, 'w').disc(CX + 4, t - 1, 2.4, 2.4, 'w').dot(CX - 4, t - 1, 'k').dot(CX + 4, t - 1, 'k').rect(CX - 8, t - 4, 2, 4, 'o').rect(CX + 7, t - 4, 2, 4, 'o').rect(CX - 1, t - 2, 3, 3, 'e'),
 };
 
 function body(g: Grid, rank: Rank, letter: string, [dx, dy]: readonly [number, number]): void {
@@ -61,7 +67,7 @@ function blot(boss: EnemyId, rank: Rank, pose: EnemyPose): readonly string[] {
   return g.rows;
 }
 
-const INKS = palette('agkloprBCELNRSewyn');
+const INKS = palette('agklopsrBCEGLNRSewyn');
 
 const drawn = (rank: Rank): Readonly<Record<EnemyId, Sprite<EnemyPose>>> =>
   Object.fromEntries(ENEMY_IDS.map((id) => [id, { palette: INKS, poses: { idle: blot(id, rank, 'idle'), hit: blot(id, rank, 'hit'), cast: blot(id, rank, 'cast') } }])) as Record<EnemyId, Sprite<EnemyPose>>;

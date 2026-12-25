@@ -30,6 +30,8 @@ export const BATTLE_CONFIG: BattleConfig = {
   greed: null,
   repeatDivisor: 1,
   boons: { velha: 0, strikeDelay: 0, firstHit: 1 },
+  quirk: null,
+  secondPage: false,
   phases: [
     { strike: 'invert', strikeEvery: 4, difficulty: 'casual' },
     { strike: 'invert', strikeEvery: 3, difficulty: 'competitivo' },
@@ -44,19 +46,25 @@ export const RELIC_LEVELS: Readonly<Record<RelicId, Readonly<Record<RelicLevel, 
   emboscada: { 1: 2, 2: 4, 3: 7 },
   brasa: { 1: 2, 2: 3, 3: 5 },
   cicatriz: { 1: 10, 2: 20, 3: 35 },
-  miolo: { 1: 2, 2: 3, 3: 4 },
-  clipe: { 1: 2, 2: 3, 3: 5 },
+  miolo: { 1: 4, 2: 5, 3: 6 },
+  clipe: { 1: 3, 2: 4, 3: 6 },
   margem: { 1: 2, 2: 4, 3: 7 },
   cofrinho: { 1: 1, 2: 2, 3: 3 },
-  borracha: { 1: 40, 2: 65, 3: 100 },
+  borracha: { 1: 50, 2: 80, 3: 120 },
   ultimafolha: { 1: 3, 2: 4, 3: 5 },
   regua: { 1: 20, 2: 35, 3: 55 },
-  lupa: { 1: 5, 2: 9, 3: 14 },
+  lupa: { 1: 3, 2: 6, 3: 10 },
   fita: { 1: 1, 2: 2, 3: 3 },
   bilhete: { 1: 3, 2: 5, 3: 7 },
   elastico: { 1: 2, 2: 3, 3: 5 },
   carimbo: { 1: 2, 2: 3, 3: 5 },
   grampeador: { 1: 2, 2: 4, 3: 7 },
+  carbono: { 1: 1, 2: 2, 3: 3 },
+  compasso: { 1: 10, 2: 20, 3: 35 },
+  tesoura: { 1: 1, 2: 2, 3: 3 },
+  matamoscas: { 1: 5, 2: 4, 3: 3 },
+  caneta: { 1: 3, 2: 5, 3: 7 },
+  rabisco: { 1: 1, 2: 2, 3: 3 },
 };
 
 /** Número de cada acabamento (SPEC-020 §2.2); o Papel Vegetal só libera o espaço. */
@@ -66,7 +74,14 @@ export const FINISHES: Readonly<Record<FinishId, number>> = { verniz: 10, purpur
 export const slotsUsed = (relics: readonly OwnedRelic[]): number => relics.filter((r) => r.finish !== 'vegetal').length;
 
 /** Ouro guardado por ponto de Mult do Cofrinho. */
-export const COFRINHO_STEP = 5;
+export const COFRINHO_STEP = 4;
+
+/** Bombinha: dano por peça que ela explode. */
+export const BLAST_PER_PIECE = 20;
+/** Rodadas de tranca (a do jogador e a do chefe) e de quadrante escondido. */
+export const TURNS = { lock: 2, bossLock: 3, blank: 3, quirk: 3 } as const;
+/** Fechar o quadrante em que a panela ia estourar. */
+export const DEFUSE_MULT = 2;
 
 /** Mult extra ao fechar no turno em que usou uma técnica afiada. */
 export const SHARP_MULT = 3;

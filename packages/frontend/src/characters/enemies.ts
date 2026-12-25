@@ -1,6 +1,7 @@
 /** Os inimigos da campanha, em 24×24 (SPEC-017 §2.5). */
 
 import { palette } from './palette';
+import { apressado } from './remade';
 import { RIVAL_SPRITES } from './enemies-2';
 import { withCasts, type Drawn } from './casts';
 
@@ -174,64 +175,6 @@ const agiota: Drawn = {
       '..keeeeeewwwwwweeeEEEk..',
       '.keeeeeeewwggwweeeEEEek.',
       '.keeeeeeewwwwwweeeEEEek.',
-    ],
-  },
-};
-
-const apressado: Drawn = {
-  palette: palette('CNcknrw'),
-  poses: {
-    idle: [
-      '........................',
-      '........................',
-      '....k...................',
-      '...knkk.................',
-      '....knnk.kk.............',
-      '.....knnknnkkk..........',
-      '......knnnnknnkkk.......',
-      '.......knnnnnnnnnkk.....',
-      '.......knCNNnnnnnNNk....',
-      'CCC...knCcnwNwnwNwnk....',
-      '.....knnCnnwkknwkknnk...',
-      '.....knnnnnwkknwkknnk...',
-      '.....knnnnnwwwnwwwnNk...',
-      '.CCC.knnnnnnnnnnnnnNk...',
-      '.....knnnnnnwnnnnwnNk...',
-      '.....knnnnnnwkwkwnNnk...',
-      '......knnnnnnnnnnnNk....',
-      'CCC....knnnnnnnnnNk.....',
-      '.....kk.knnnnnNNNk......',
-      '....knnkknkknnknk..k....',
-      '.....kknnk..kk.knkknk...',
-      '.......kk.......knnk....',
-      '.................kk.....',
-      '........................',
-    ],
-    hit: [
-      '........................',
-      '........................',
-      '....k...................',
-      '...knkk.................',
-      '....knnk.kk.............',
-      '.....knnknnkkk.......n..',
-      '......knnnnknnkkk....nn.',
-      '.......knnnnnnnnnk......',
-      '..n....knCnnnnnnnnk.....',
-      '.nn...knCcnwnnnnnnwk....',
-      '.....knnCnnnwwnnwwnnk...',
-      '.....knnnnnwnnnnnnwnk...',
-      '.....knnnnnnnnnnnnnNk...',
-      '.....knnnnnnnwwwnnnNk...',
-      '.....knnnnnnnwrwnnnNk...',
-      '.....knnnnnnnwwwnnNnk...',
-      '......knnnnnnnnnnnNk....',
-      '..n....knnnnnnnnnNk.....',
-      '........knnnnnNNNk...nn.',
-      '........knkknnknk.......',
-      '.......kknk.kkknkk......',
-      '......knnk.....knnk.....',
-      '.......kk.......kk......',
-      '........................',
     ],
   },
 };

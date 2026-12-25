@@ -25,7 +25,7 @@ export function fightOf(run: RunState): FightNode {
 export function battleConfig(run: RunState): BattleConfig {
   const rules = rulesOf(run);
   const node = fightOf(run);
-  const { phases, headStart, greed = null, repeatDivisor = 1 } = foeOf(run, node);
+  const { phases, headStart, quirk, secondPage, greed = null, repeatDivisor = 1 } = foeOf(run, node);
   const sooner = rules.strikeSooner + Math.floor(pageOf(run) / RUN_CONFIG.endless.soonerEvery);
   const { base, velha } = BATTLE_CONFIG;
   const config: BattleConfig = {
@@ -33,6 +33,8 @@ export function battleConfig(run: RunState): BattleConfig {
     playerLife: rules.playerLife,
     startLife: run.life,
     headStart,
+    quirk,
+    secondPage,
     relicSlots: rules.relicSlots,
     chainMult: rules.chainMult,
     startChain: run.sheets.chainStart * SHEET_STEP.chainStart,

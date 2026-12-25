@@ -8,10 +8,10 @@ import type { Difficulty } from '@ttt/shared/ai/difficulty';
 import type { AiPort, HapticsPort, MatchMode, PreferencesPort, UserPreferences } from '@ttt/shared/contracts';
 import { DEFAULT_TIME_CONTROL, type TimeControlId } from '@ttt/shared/contracts';
 import type { Move, Player } from '@ttt/shared/domain';
+import { useAppliedPrefs } from './app/use-applied-prefs';
 import { createSynth } from './audio/synth';
 import { CampaignCard, useCampaignRoute } from './battle/Campaign';
 import { createPlatform } from './platform/create-platform';
-import { applyMotion } from './platform/motion';
 import { LOCKED_MODES, type LockableMode } from './home/LockedItem';
 import { GameScreen } from './screens/GameScreen';
 import { HomeScreen, type HomePage } from './screens/HomeScreen';
@@ -50,16 +50,7 @@ export function App(props: AppProps = {}) {
   const haptics = useMemo(() => props.haptics ?? platform.haptics, [props.haptics, platform]);
 
   const synth = useMemo(() => createSynth({ initialMuted: !prefs.soundEnabled }), []);
-  useEffect(() => {
-    synth.setMuted(!prefs.soundEnabled);
-  }, [prefs.soundEnabled, synth]);
-
-  useEffect(() => {
-    document.documentElement.dataset.theme = prefs.theme;
-    platform.syncSystemTheme(prefs.theme);
-  }, [prefs.theme, platform]);
-
-  useEffect(() => applyMotion(prefs.reducedMotion), [prefs.reducedMotion]);
+  const theme = useAppliedPrefs(prefs, synth, platform.syncSystemTheme);
   const aiPort = useAiPort(props.ai);
 
   const [screen, setScreen] = useState<'home' | 'game' | 'online'>('home');
@@ -236,7 +227,7 @@ export function App(props: AppProps = {}) {
           onInvite={() => online.startOnline({ kind: 'invite-host', timeControl })}
           difficulty={setupDifficulty}
           humanPlayer={setupSide}
-          theme={prefs.theme}
+          theme={theme}
           soundEnabled={prefs.soundEnabled}
           stats={stats}
           onModeChange={changeHomeMode}
@@ -249,7 +240,7 @@ export function App(props: AppProps = {}) {
           onOpenTutorial={() => setShowTutorial(true)}
           onOpenSettings={openSettings}
           onOpenSkins={() => setShowSettings('skins')}
-          onToggleTheme={() => updatePrefs({ theme: prefs.theme === 'light' ? 'dark' : 'light' })}
+          onToggleTheme={() => updatePrefs({ theme: theme === 'light' ? 'dark' : 'light' })}
           onToggleSound={() => updatePrefs({ soundEnabled: !prefs.soundEnabled })}
         />
       ) : screen === 'online' ? (

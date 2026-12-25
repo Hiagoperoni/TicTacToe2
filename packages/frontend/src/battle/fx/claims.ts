@@ -7,7 +7,7 @@ import type { EnemyId, FoeRank } from '@ttt/shared/contracts';
 import { ELEMENT, type BitId } from './bits';
 import type { Box, Crew } from './crew';
 import type { Point } from './debris';
-import { mix, off, pose } from './props';
+import { mix, off, pose } from './place';
 import { zigzag } from './shows';
 import { body, enter, leave } from './stage';
 
@@ -40,6 +40,21 @@ export const CLAIMS: Readonly<Record<EnemyId, Claim>> = {
   traca: { bit: 'moth', count: 26 },
   carteiro: { bit: 'letter', count: 18, prop: 'throw' },
   professora: { bit: 'chalk', count: 8, prop: 'throw', mark: cross('r', 2.5) },
+  // Três riscos na cara, sem tirar os olhos dela.
+  gato: { bit: 'fur', count: 12, charge: true, mark: (crew, _, ana, ms) => [-0.35, 0, 0.35].forEach((d) => crew.debris.draw([off(ana, (d - 0.3) * ana.w, -ana.h * 0.6), off(ana, (d + 0.3) * ana.w, ana.h * 0.6)], 'w', ms * 0.07, 2.4, ms * IMPACT, 34)) },
+  panela: { bit: 'bean', count: 34, mark: (crew, _, ana, ms) => crew.after(ms * IMPACT, () => crew.debris.burst('steam', ana, 26, 4)) },
+  diario: { bit: 'heart', count: 16, prop: 'throw' },
+  branco: { bit: 'blank', count: 36, mark: (crew, _, ana, ms) => crew.debris.draw(zigzag(ana, ana.w * 1.2, ana.h * 1.2, 6), 'w', ms * 0.2, 5, ms * 0.62, 26) },
+  // Não encosta nela: o reflexo faz o serviço.
+  trofeu: { bit: 'foil', count: 12, mark: (crew, from, ana, ms) => {
+    [-9, -3, 3, 9].forEach((d) => crew.debris.draw([off(from, d * 0.4, 0), off(ana, d * 1.6, d)], Math.abs(d) === 3 ? 'w' : 'y', ms * 0.2, 3, ms * (IMPACT - 0.2), 20));
+    crew.after(ms * IMPACT, () => crew.glow(ana, ana.w * 1.4, 'y', 380));
+  } },
+  // Rabisca a cara dela com giz de cera.
+  bicho: { bit: 'crayon', count: 20, charge: true, mark: (crew, _, ana, ms) => {
+    crew.debris.draw(zigzag(ana, ana.w, ana.h * 0.9, 5), 'e', ms * 0.12, 3, ms * IMPACT, 40);
+    crew.debris.draw(zigzag(ana, ana.w * 0.8, ana.h * -0.9, 5), 'p', ms * 0.12, 3, ms * (IMPACT + 0.06), 40);
+  } },
   autor: { bit: 'rubber', count: 12, prop: 'scrub', mark: (crew, _, ana, ms) => crew.debris.draw(zigzag(ana, ana.w * 1.1, ana.h * 1.1, 7), 'w', ms * 0.24, 3.5, ms * 0.62, 24) },
 };
 /** O lacaio não tem objeto: cospe tinta. */

@@ -68,15 +68,12 @@
   top: 0;
   left: 0;
   transform-origin: 50% 85%;
-  filter: drop-shadow(0 calc(var(--u) * 2) 0 rgb(23 17 31 / 0.4));
+  filter: drop-shadow(calc(var(--u) * 0.8 * var(--cast, 0)) calc(var(--u) * 2) 0 rgb(23 17 31 / 0.4));
 }
 
-.battle .foe-actor > .pixel-sprite {
+.foe-actor {
   width: calc(var(--u) * 28);
   height: calc(var(--u) * 28);
-  border-radius: 0;
-  background: none;
-  box-shadow: none;
 }
 
 /* Mira: antes da peça, já se vê a casa. */
@@ -92,7 +89,7 @@
 }
 
 /* Celular deitado: retrato menor. */
-@media (min-width: 700px) and (max-height: 480px) and (orientation: landscape) {
+@media (min-width: 560px) and (max-height: 480px) and (orientation: landscape) {
   .battle .piece-badge {
     margin-block-start: calc(var(--u) * 11);
   }
