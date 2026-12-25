@@ -123,6 +123,70 @@ export const HURTS: Readonly<Record<EnemyId, Skit>> = {
       splash(crew, s, 'rubber', 6, 3, 0.2);
     },
   },
+  // Salta de costas, de pelo eriçado, e cai em pé. Sempre em pé.
+  gato: {
+    parts: (sprite) => [part(sprite, sprite.poses.hit)],
+    frames: (s) => [trip(s, [[0.29, 0, 0.1, 0, 1.2, 0.74], [0.42, -0.1, -0.62, -150, 0.94, 1.08], [0.54, -0.04, -0.5, -300], [0.64, 0, 0.08, -360, 1.2, 0.76], [0.72, 0, -0.03, -360, 0.96, 1.06], [0.8, 0, 0, -360]], -360)],
+    show: (crew, s) => {
+      splash(crew, s, 'fur', 22, 4.6);
+      crew.after(s.ms * 0.64, () => crew.debris.dust(spotAt(s, 0, 0.44), s.w * 1.2, 10));
+    },
+  },
+  // A tampa pula, o vapor escapa, e ela tampa correndo.
+  panela: {
+    parts: (sprite) => [part(sprite, band(sprite.poses.hit, 9)), part(sprite, band(sprite.poses.hit, 0, 9))],
+    frames: (s) => [
+      trip(s, [[0.3, 0, 0.08, 0, 1.14, 0.8], [0.4, 0, 0, 5], [0.5, 0, 0, -5], [0.6, 0, 0, 4], [0.72, 0, 0.05, 0, 1.1, 0.88], [0.8, 0, 0]]),
+      trip(s, [[0.36, 0.08, -0.5, 60], [0.5, 0.14, -0.62, 200], [0.62, 0.05, -0.3, 330], [0.72, 0, 0.06, 360], [0.8, 0, 0, 360]], 360),
+    ],
+    show: (crew, s) => {
+      for (let i = 0; i < 5; i++) splash(crew, s, 'steam', 8, 3 + i * 0.4, -0.3, HIT + i * 0.08);
+      splash(crew, s, 'bean', 12, 5, -0.2);
+      crew.after(s.ms * 0.72, () => crew.shake(1.2));
+    },
+  },
+  // O livro escancara e fecha de vergonha, mastigando as próprias folhas.
+  diario: {
+    parts: (sprite) => [part(sprite, slice(sprite.poses.hit, 0, 12)), part(sprite, slice(sprite.poses.hit, 12, 24))],
+    frames: (s) => [-1, 1].map((side) => trip(s, [[0.31, side * 0.16, 0, side * 14], [0.38, side * 0.02, 0, 0, 0.94, 1.06], [0.46, side * 0.13, 0, side * 10], [0.54, side * 0.01, 0, 0, 0.96, 1.04], [0.62, side * 0.08, 0, side * 6], [0.7, 0, 0.02, 0, 1.05, 0.94]])),
+    show: (crew, s) => {
+      splash(crew, s, 'scrap', 16, 5);
+      splash(crew, s, 'heart', 9, 4, 0, 0.42);
+    },
+  },
+  // Fura como papel, ondula e esquece que doeu.
+  branco: {
+    parts: (sprite) => [part(sprite, sprite.poses.hit)],
+    frames: (s) => {
+      const fade = (opacity: number): Keyframe => ({ opacity });
+      return [trip(s, [[0.3, 0.06, 0, 6, 0.7, 1.1, fade(1)], [0.4, -0.1, -0.1, -9, 1.12, 0.9, fade(0.5)], [0.5, 0.12, -0.16, 9, 0.9, 1.08, fade(0.75)], [0.6, -0.08, -0.12, -6, 1.06, 0.95, fade(0.4)], [0.7, 0.04, -0.04, 3, 1, 1, fade(0.85)], [0.8, 0, 0, 0, 1, 1, fade(1)]])];
+    },
+    show: (crew, s) => {
+      splash(crew, s, 'blank', 24, 4.4);
+      splash(crew, s, 'scrap', 6, 3, 0, 0.4);
+    },
+  },
+  // Roda no pé como moeda, e o dourado descasca.
+  trofeu: {
+    parts: (sprite) => [part(sprite, sprite.poses.hit)],
+    frames: (s) => [trip(s, [[0.29, 0.06, 0, 16], [0.36, 0, 0, 0, 0.2, 1], [0.42, -0.04, 0, -8, -1, 1], [0.48, 0, 0, 0, 0.2, 1], [0.54, 0.03, 0, 12, 1, 1], [0.62, 0, 0.02, -10], [0.7, 0, 0.02, 7], [0.78, 0, 0, -3]])],
+    show: (crew, s) => {
+      splash(crew, s, 'foil', 24, 5);
+      splash(crew, s, 'spark', 8, 3.4, -0.2);
+    },
+  },
+  // O capuz escorrega para os olhos dela; tateia, tropeça e arruma.
+  bicho: {
+    parts: (sprite) => [part(sprite, band(sprite.poses.hit, 14)), part(sprite, band(sprite.poses.hit, 0, 14))],
+    frames: (s) => [
+      trip(s, [[0.3, 0, 0.05, 0, 1.1, 0.86], [0.42, -0.16, 0, -9], [0.54, 0.14, 0, 9], [0.64, -0.05, 0, -4], [0.76, 0, 0]]),
+      trip(s, [[0.3, 0, 0.12, 0, 1.1, 0.86], [0.42, -0.16, 0.1, -16], [0.54, 0.14, 0.1, 16], [0.64, -0.05, 0.08, -6], [0.7, 0, -0.1, 0, 0.96, 1.06], [0.76, 0, 0.02], [0.82, 0, 0]]),
+    ],
+    show: (crew, s) => {
+      splash(crew, s, 'crayon', 20, 5);
+      splash(crew, s, 'heart', 5, 3, -0.2, 0.7);
+    },
+  },
 };
 
 /** Borrão é gelatina: afunda, treme e respinga. */

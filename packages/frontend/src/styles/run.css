@@ -22,7 +22,7 @@
 .run-page h3 {
   margin: 0;
   font-family: var(--font-pixel);
-  font-size: 16px;
+  font-size: calc(16px * var(--type, 1));
   font-weight: 400;
   line-height: 1.3;
   text-transform: uppercase;
@@ -33,7 +33,7 @@
 }
 
 .run-note {
-  font-size: 13px;
+  font-size: calc(13px * var(--type, 1));
   line-height: 1.45;
   color: var(--text-secondary);
 }
@@ -90,7 +90,7 @@
 }
 
 .run-top .gold {
-  font-size: 22px;
+  font-size: calc(22px * var(--type, 1));
 }
 
 .run-line {
@@ -130,7 +130,7 @@
 }
 
 .me__empty {
-  font-size: 12px;
+  font-size: calc(13px * var(--type, 1));
   color: var(--text-secondary);
 }
 
@@ -169,7 +169,7 @@
   display: flex;
   flex-direction: column;
   gap: 8px;
-  font-size: 13px;
+  font-size: calc(13px * var(--type, 1));
   line-height: 1.4;
 }
 
@@ -258,7 +258,7 @@
   align-items: center;
   gap: 2px 14px;
   padding: 6px;
-  font-size: 13px;
+  font-size: calc(13px * var(--type, 1));
   line-height: 1.35;
 }
 
@@ -275,7 +275,7 @@
 
 .path__step strong {
   font-family: var(--font-pixel);
-  font-size: 16px;
+  font-size: calc(16px * var(--type, 1));
   font-weight: 400;
   text-transform: uppercase;
 }
@@ -314,13 +314,13 @@
   min-height: 22px;
   background: var(--px-ink);
   color: var(--px-white);
-  font-size: 13px;
+  font-size: calc(13px * var(--type, 1));
 }
 
 .path__state {
   padding: 3px 8px;
   background: var(--px-paper1);
-  font-size: 12px;
+  font-size: calc(13px * var(--type, 1));
   font-weight: 700;
 }
 
@@ -363,7 +363,7 @@
 }
 
 .reward h3 {
-  font-size: 15px;
+  font-size: calc(15px * var(--type, 1));
 }
 
 .reward__row {
@@ -371,7 +371,7 @@
   justify-content: space-between;
   gap: 12px;
   padding: 5px 2px;
-  font-size: 14px;
+  font-size: calc(14px * var(--type, 1));
   animation: callout-in var(--dur-standard) var(--ease-pop) backwards;
 }
 
@@ -393,7 +393,7 @@
 }
 
 .reward__total .gold {
-  font-size: 20px;
+  font-size: calc(20px * var(--type, 1));
 }
 
 /* ——— Loja ——— */
@@ -403,13 +403,88 @@
   align-items: center;
   gap: 12px;
   padding: 9px 12px 10px;
-  font-size: 13px;
+  font-size: calc(13px * var(--type, 1));
   line-height: 1.35;
 }
 
-/* Aviso de combo afiado (SPEC-024): o apontador ao lado da frase. */
-.interest > .item-icon {
-  flex: none;
+/* Balcão: Seu Clipe, a fala e os juros. */
+.counter {
+  display: grid;
+  grid-template-columns: 72px minmax(0, 1fr);
+  align-items: center;
+  gap: 8px 14px;
+}
+
+.pixel-sprite.counter__who {
+  width: 72px;
+  height: 72px;
+  animation: talk-in 240ms steps(3);
+}
+
+.counter__say strong {
+  display: block;
+  color: var(--px-red2);
+  font-size: calc(13px * var(--type, 1));
+}
+
+.counter .interest {
+  grid-column: 1 / -1;
+}
+
+@media (min-width: 700px), (min-width: 560px) and (max-height: 480px) {
+  .counter {
+    grid-template-columns: 72px minmax(0, 1.2fr) minmax(0, 1fr);
+  }
+
+  .counter .interest {
+    grid-column: auto;
+  }
+}
+
+/* O topo da loja acompanha a rolagem: ouro e poderes sempre à vista. */
+.run-top--shop {
+  position: sticky;
+  top: 0;
+  z-index: 4;
+  flex-wrap: wrap;
+}
+
+.run-top__bag {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 8px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.run-top__bag:empty {
+  display: none;
+}
+
+.run-top__bag .item-icon {
+  display: block;
+  width: 24px;
+  height: 24px;
+}
+
+@media (max-width: 699.98px) and (min-height: 480.02px), (max-width: 559.98px) {
+  .run-top__bag {
+    order: 9;
+    flex-basis: 100%;
+    padding-inline-start: 6px;
+  }
+}
+
+.run-line .secondary-btn small {
+  display: block;
+  font-size: calc(13px * var(--type, 1));
+  font-weight: 600;
+}
+
+.shop-relic__actions button[data-asked] {
+  background: var(--px-margin);
+  color: var(--px-white);
 }
 
 .interest__pips {
@@ -448,19 +523,19 @@
   overflow-wrap: anywhere;
   background: var(--px-paper);
   color: var(--px-ink);
-  box-shadow: 0 calc(var(--u) * 1.5) 0 var(--px-paper2), calc(var(--u) * 2) calc(var(--u) * 3) 0 rgb(23 17 31 / 0.5);
+  box-shadow: 0 calc(var(--u) * 1.5) 0 var(--px-paper2), calc(var(--u) * var(--cast, 2)) calc(var(--u) * 3) 0 rgb(23 17 31 / 0.5);
   text-align: center;
-  font-size: 13px;
+  font-size: calc(13px * var(--type, 1));
   line-height: 1.35;
   animation: callout-in 200ms steps(3) backwards;
 }
 
-.shop-card:not(.shop-card--off):has(.shop-card__buy:hover) {
+.shop-card:not(.shop-card--off):has(.shop-card__look:hover) {
   background: var(--px-white);
   transform: translateY(calc(var(--u) * -1));
 }
 
-.shop-card:not(.shop-card--off):has(.shop-card__buy:active) {
+.shop-card:not(.shop-card--off):has(.shop-card__look:active) {
   transform: translateY(var(--u));
 }
 
@@ -492,13 +567,13 @@
 
 .shop-card strong {
   font-family: var(--font-pixel);
-  font-size: 16px;
+  font-size: calc(16px * var(--type, 1));
   font-weight: 400;
   line-height: 1.2;
   text-transform: uppercase;
 }
 
-.shop-card__buy {
+.shop-card__look {
   flex: 1 1 auto;
   display: flex;
   flex-direction: column;
@@ -508,7 +583,7 @@
   padding: 0;
   color: inherit;
   text-align: center;
-  font-size: 14px;
+  font-size: calc(14px * var(--type, 1));
   line-height: 1.35;
 }
 
@@ -526,7 +601,7 @@
   padding: 4px 6px;
   background: var(--band);
   color: var(--px-ink);
-  font-size: 14px;
+  font-size: calc(14px * var(--type, 1));
   font-weight: 800;
   line-height: 1.15;
 }
@@ -539,7 +614,7 @@
   height: 18px;
   background: var(--px-ink);
   color: var(--px-white);
-  font-size: 13px;
+  font-size: calc(13px * var(--type, 1));
   font-style: normal;
 }
 
@@ -558,7 +633,7 @@
   max-width: none;
   margin: 0 4px;
   text-align: start;
-  font-size: 14px;
+  font-size: calc(14px * var(--type, 1));
 }
 
 .shop-card s {
@@ -574,34 +649,42 @@
   text-transform: uppercase;
 }
 
-/* O preço é a etiqueta dourada: ouro é o que se toca ou se ganha. */
-.shop-card__foot {
+/* O preço é a etiqueta dourada: ouro é o que se toca ou se ganha. Só este botão gasta. */
+.shop-card__buy {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
   justify-content: center;
   gap: 2px 8px;
-  min-height: 34px;
-  margin-top: auto;
+  min-height: 44px;
   padding: 4px 6px;
   background: var(--px-gold);
+  color: var(--px-ink);
   box-shadow: inset 0 var(--u) 0 var(--px-glow), inset 0 calc(var(--u) * -1) 0 var(--px-gold2);
 }
 
-.shop-card__foot .gold {
-  color: var(--px-ink);
-  font-size: 18px;
+.shop-card__buy:not(:disabled):hover {
+  background: var(--px-glow);
 }
 
-.shop-card__foot .gold::before {
+.shop-card__buy:not(:disabled):active {
+  box-shadow: inset 0 var(--u) 0 var(--px-gold2);
+}
+
+.shop-card__buy .gold {
+  color: var(--px-ink);
+  font-size: calc(18px * var(--type, 1));
+}
+
+.shop-card__buy .gold::before {
   background: var(--px-glow);
   box-shadow: inset -2px -2px 0 var(--px-gold2), inset 2px 2px 0 var(--px-white);
   outline: 1px solid var(--px-brown);
 }
 
-.shop-card__foot em {
+.shop-card__buy em {
   font-style: normal;
-  font-size: 12px;
+  font-size: calc(14px * var(--type, 1));
   font-weight: 700;
 }
 
@@ -610,7 +693,7 @@
   background: var(--px-paper1);
 }
 
-.shop-card--off .shop-card__foot {
+.shop-card--off .shop-card__buy {
   background: var(--px-paper2);
   box-shadow: none;
 }
@@ -631,7 +714,7 @@
   margin-right: calc(var(--u) * 2);
   padding: 12px;
   background: var(--px-paper1);
-  box-shadow: 0 calc(var(--u) * 1.5) 0 var(--px-paper3), calc(var(--u) * 2) calc(var(--u) * 3) 0 rgb(23 17 31 / 0.5);
+  box-shadow: 0 calc(var(--u) * 1.5) 0 var(--px-paper3), calc(var(--u) * var(--cast, 2)) calc(var(--u) * 3) 0 rgb(23 17 31 / 0.5);
 }
 
 .shop-relics {
@@ -657,7 +740,7 @@
   overflow-wrap: anywhere;
   background: var(--px-paper);
   box-shadow: inset 0 0 0 1px var(--px-paper3);
-  font-size: 14px;
+  font-size: calc(14px * var(--type, 1));
   font-weight: 600;
   line-height: 1.35;
   text-align: center;
@@ -665,7 +748,7 @@
 
 .shop-relic strong {
   font-family: var(--font-pixel);
-  font-size: 16px;
+  font-size: calc(16px * var(--type, 1));
   font-weight: 400;
   line-height: 1.2;
   text-transform: uppercase;
@@ -677,7 +760,7 @@
 }
 
 .shop-bag__slots {
-  font-size: 15px;
+  font-size: calc(15px * var(--type, 1));
   font-weight: 600;
 }
 
@@ -686,7 +769,7 @@
   display: flex;
   flex-wrap: wrap;
   gap: 8px;
-  font-size: 15px;
+  font-size: calc(15px * var(--type, 1));
   font-weight: 600;
   line-height: 1.3;
 }
@@ -734,7 +817,7 @@
   min-width: 44px;
   min-height: 44px;
   color: var(--px-navy);
-  font-size: 12px;
+  font-size: calc(13px * var(--type, 1));
   font-weight: 700;
 }
 
@@ -745,14 +828,14 @@
 .shop-supplies {
   display: grid;
   gap: 6px;
-  font-size: 15px;
+  font-size: calc(15px * var(--type, 1));
   line-height: 1.4;
 }
 
 /* No celular só o botão fica preso embaixo: as cartas ganham a tela. */
 .shop-next {
   display: contents;
-  font-size: 13px;
+  font-size: calc(13px * var(--type, 1));
   line-height: 1.35;
 }
 
@@ -764,7 +847,7 @@
   padding: 10px 12px;
   background: var(--px-paper);
   color: var(--px-ink);
-  box-shadow: 0 calc(var(--u) * 1.5) 0 var(--px-paper3), calc(var(--u) * 2) calc(var(--u) * 3) 0 rgb(23 17 31 / 0.5);
+  box-shadow: 0 calc(var(--u) * 1.5) 0 var(--px-paper3), calc(var(--u) * var(--cast, 2)) calc(var(--u) * 3) 0 rgb(23 17 31 / 0.5);
 }
 
 .pixel-sprite.shop-next__face {
@@ -780,11 +863,11 @@
 }
 
 /* No celular são duas colunas: a quinta carta deita na linha inteira. E cada relíquia vira uma linha. */
-@media (max-width: 699.98px) {
+@media (max-width: 699.98px) and (min-height: 480.02px), (max-width: 559.98px) {
   .shop-card__kind {
     gap: 5px;
     padding-inline: 2px;
-    font-size: 13px;
+    font-size: calc(13px * var(--type, 1));
   }
 
   .shop-bag .shop-relics {
@@ -832,7 +915,7 @@
 
 /* ——— PC e telas deitadas ——— */
 
-@media (min-width: 700px) {
+@media (min-width: 700px), (min-width: 560px) and (max-height: 480px) {
   .run-page {
     max-width: 1100px;
     padding-inline: max(16px, env(safe-area-inset-left)) max(16px, env(safe-area-inset-right));
@@ -901,10 +984,61 @@
 }
 
 /* Celular deitado: o resumo do próximo chefe não cobre as cartas. */
-@media (min-width: 700px) and (max-height: 599.98px) {
+@media (min-width: 560px) and (max-height: 480px), (min-width: 700px) and (max-height: 599.98px) {
   .shop-next {
     position: static;
   }
+
+  /* A loja abre já com cartas à vista: quatro por linha e o balcão numa linha só. */
+  .run-page--shop { gap: 6px; }
+  .run-page--shop .counter { grid-template-columns: 32px minmax(0, 1.2fr) minmax(0, 1fr); padding-block: 4px; }
+  .run-page--shop .pixel-sprite.counter__who { width: 32px; height: 32px; }
+  .stalls { gap: 8px; }
+  .stall { gap: 6px; }
+  .stall__awning { display: flex; align-items: baseline; flex-wrap: wrap; gap: 0 10px; padding-block: 3px 1px; border-bottom-width: calc(var(--u) * 3); }
+  .run-page--shop > .run-line { flex-wrap: nowrap; }
+  .shop-card:not(.shop-card--sold) .shop-card__type { margin-bottom: -4px; }
+  .stalls .shop-cards { gap: 8px; }
+  .shop-card .item-icon { width: 32px; height: 32px; }
+  .shop-card__art { padding-bottom: 5px; }
+}
+
+/* Celular deitado: Clipe, juros e troca numa linha só, para nome e preço das cartas caberem na primeira tela. */
+@media (min-width: 560px) and (max-height: 480px) {
+  .run-page--shop { grid-template-columns: minmax(0, 1fr) auto; }
+  .run-page--shop > :is(.stalls, .shop-bag, .shop-next) { grid-column: 1 / -1; }
+  .run-page--shop > .counter { grid-area: 2 / 1; grid-template-columns: 32px minmax(0, 1fr) auto; }
+  .run-page--shop > .run-line { grid-area: 2 / 2; align-self: center; }
+  .run-page--shop > .run-line > .plaque,
+  .run-page--shop .interest > p { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+  .run-page--shop .interest { padding: 8px; }
+  .run-page--shop .stall__awning { padding-block: 2px 5px; }
+  .run-page--shop .stall__awning > p { display: none; }
+  .shop-card__head { grid-template-columns: 40px minmax(0, 1fr); gap: 0; }
+  .shop-card:last-child:nth-child(odd) .shop-card__head { grid-template-columns: 40px minmax(0, 1fr); }
+  .shop-card__art { order: -1; padding: 0; background: var(--band); }
+  .shop-card:not(.shop-card--sold) .shop-card__type { margin-bottom: 0; }
+  .shop-card__look { font-size: calc(13px * var(--type, 1)); gap: 3px; }
+}
+
+@media (min-width: 560px) and (max-width: 699.98px) and (max-height: 480px) {
+  .shop-card__head { grid-template-columns: minmax(0, 1fr); }
+  .shop-card:last-child:nth-child(odd) .shop-card__head { grid-template-columns: minmax(0, 1fr); }
+  .shop-card__art { order: 0; }
+}
+
+/* Celular baixo em pé: o preço das primeiras cartas fica acima do botão de sair. */
+@media (max-width: 480px) and (max-height: 700px) {
+  .run-page--shop { gap: 7px; }
+  .run-page--shop .counter { grid-template-columns: 48px minmax(0, 1fr); }
+  .run-page--shop .pixel-sprite.counter__who { width: 48px; height: 48px; }
+  .run-page--shop .stall { gap: 7px; }
+  .run-page--shop .stall__awning { display: flex; align-items: baseline; flex-wrap: wrap; gap: 0 10px; padding-block: 4px 2px; }
+  .run-page--shop .shop-card .item-icon { width: 36px; height: 36px; }
+  .shop-card__art { padding-bottom: 6px; }
+  .run-page--shop .counter__say strong { display: none; }
+  .run-page--shop .interest { padding-block: 4px 6px; }
+  .shop-next .primary-btn { min-height: 44px; padding-block: 6px; }
 }
 
 /* PC: a letra cresce com o pixel. */
@@ -925,6 +1059,10 @@
 }
 
 :is(:lang(zh), :lang(ko), :lang(ja), :lang(ru), :lang(am), :lang(ar), :lang(fa), :lang(he), :lang(hi)) .run-page :is(h2, h3, .primary-btn, .path__step strong, .shop-card strong, .shop-relic strong) {
-  font-size: 16px;
+  font-size: calc(16px * var(--type, 1));
   font-weight: 800;
 }
+
+/* A frase da prévia e a da carta começam com maiúscula. */
+.preview .lesson__text::first-letter { text-transform: uppercase; }
+.preview__fact { margin: 0; font-weight: 700; }

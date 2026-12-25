@@ -24,7 +24,7 @@
 
 .tag {
   padding: 4px 12px;
-  font-size: 13px;
+  font-size: calc(13px * var(--type, 1));
   font-weight: 700;
 }
 
@@ -96,7 +96,7 @@
 .home__tagline {
   grid-column: 1 / -1;
   margin: 0;
-  font-size: 14px;
+  font-size: calc(14px * var(--type, 1));
   font-weight: 600;
 }
 
@@ -113,7 +113,7 @@
 .home__stats {
   display: none;
   margin: 0;
-  font-size: 13px;
+  font-size: calc(13px * var(--type, 1));
   font-weight: 600;
   color: var(--px-night4);
 }
@@ -148,13 +148,13 @@
 }
 
 .menu-item__meta {
-  font-size: 13px;
+  font-size: calc(13px * var(--type, 1));
   font-weight: 600;
 }
 
 .menu-item--small,
 .menu-item--quiet {
-  font-size: 14px;
+  font-size: calc(14px * var(--type, 1));
   font-weight: 700;
 }
 
@@ -243,7 +243,7 @@
   padding: 3px 12px;
   background: var(--px-red2);
   color: var(--px-white);
-  font-size: 14px;
+  font-size: calc(14px * var(--type, 1));
 }
 
 /* Porta trancada: apagada, com cadeado; "Em breve" cobre o botão ao mouse, ao foco e ao toque. */
@@ -310,7 +310,7 @@
 
 .menu-item--quiet {
   padding-inline: 5px;
-  font-size: 13px;
+  font-size: calc(13px * var(--type, 1));
   overflow-wrap: break-word;
 }
 
@@ -342,7 +342,7 @@
 
 .setup__hint {
   margin: 0;
-  font-size: 14px;
+  font-size: calc(14px * var(--type, 1));
 }
 
 .notebook .home__field-label {
@@ -410,11 +410,11 @@
 
   .menu-item__meta,
   .menu-item--quiet {
-    font-size: 14px;
+    font-size: calc(14px * var(--type, 1));
   }
 
   .menu-item--small {
-    font-size: 16px;
+    font-size: calc(16px * var(--type, 1));
   }
 }
 
@@ -436,6 +436,38 @@
 }
 
 /* Celular deitado: duas páginas e nada de folga. */
+/* Deitado, clássico e online dividem a linha: o menu inteiro cabe sem rolar. */
+
+@media (min-width: 640px) and (max-height: 480px) {
+  .notebook__page--menu[data-page='menu'] {
+    grid-template-columns: 1fr 1fr;
+  }
+
+  .notebook__page--menu[data-page='menu'] > :not(.menu-item--classic, .menu-item--online) {
+    grid-column: 1 / -1;
+  }
+
+  .notebook__page--menu[data-page='menu'] > :is(.menu-item--classic, .menu-item--online) {
+    padding-inline: 8px;
+    font-size: calc(var(--u) * 8);
+  }
+}
+
+/* Coluna estreita: "Clássico" cabe inteiro numa linha. */
+@media (min-width: 640px) and (max-width: 759.98px) and (max-height: 480px) {
+  .notebook__page--menu[data-page='menu'] > :is(.menu-item--classic, .menu-item--online) {
+    gap: 6px;
+    padding-inline: 6px;
+    font-size: 14px;
+  }
+
+  .notebook__page--menu[data-page='menu'] > :is(.menu-item--classic, .menu-item--online) > :first-child {
+    flex: none;
+    width: 26px;
+    height: 26px;
+  }
+}
+
 @media (min-width: 640px) and (max-height: 480px) {
   .home {
     gap: 6px;
@@ -470,4 +502,4 @@
 }
 
 .menu-item--daily > .menu-item__art { grid-row: 1 / span 2; }
-.menu-item--daily > .menu-item__meta { font-size: 12px; font-weight: 600; }
+.menu-item--daily > .menu-item__meta { font-size: calc(13px * var(--type, 1)); font-weight: 600; }

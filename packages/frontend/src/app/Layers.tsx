@@ -27,6 +27,8 @@ export interface LayersProps {
   readonly haptics: HapticsPort;
 }
 
+const PACE: Readonly<Record<HitPace, number>> = { slow: 2, normal: 1, fast: 0.6 };
+
 export function Layers({ replay, puzzles, campaign, ai, inputMode, hitPace, synth, haptics }: LayersProps) {
   const t = useT();
   const session = puzzles.session;
@@ -37,7 +39,7 @@ export function Layers({ replay, puzzles, campaign, ai, inputMode, hitPace, synt
   };
   return (
     <>
-      {campaign.active ? <CampaignLayer pace={hitPace === 'slow' ? 2 : 1} ai={ai} inputMode={inputMode} synth={synth} haptics={haptics} onClose={campaign.close} /> : null}
+      {campaign.active ? <CampaignLayer pace={PACE[hitPace]} ai={ai} inputMode={inputMode} synth={synth} haptics={haptics} onClose={campaign.close} /> : null}
       {session !== null ? (
         <Layer className="puzzle-layer">
           <PuzzleScreen

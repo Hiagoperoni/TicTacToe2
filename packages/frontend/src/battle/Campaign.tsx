@@ -1,6 +1,6 @@
 /** Entrada da campanha (SPEC-014 A4 · SPEC-015 A3): ação principal da entrada, rota e camada da run. */
 
-import { useCallback, useState } from 'react';
+import { useCallback, useEffect, useMemo, useState } from 'react';
 import { STAGE_COUNT, type AiPort, type Branch, type HapticEvent, type HapticsPort, type MobileInputMode } from '@ttt/shared/contracts';
 import { nodeOf, pageOf, runEngine } from '@ttt/shared/run';
 import type { SoundEvent } from '../audio/recipes';
@@ -22,7 +22,11 @@ import type { Choice } from '../run/NotebookPicker';
 import { useRun } from '../run/use-run';
 import { BattleScreen, type BattleFeedback } from '../screens/BattleScreen';
 import { Intro } from '../story/Intro';
-import { introSeen, markIntroSeen } from '../story/story-storage';
+import { Epilogue } from '../story/Epilogue';
+import { taleSeed } from '../story/lines';
+import { hasFaced, introSeen, markFaced, markIntroSeen } from '../story/story-storage';
+import { isEnding } from '../pixel/epilogue-art';
+import { loadBattle, saveBattle } from '../run/battle-storage';
 import { randomSeed } from '../session/use-ai-port';
 
 export interface CampaignRoute {
@@ -92,9 +96,9 @@ export function CampaignLayer({ ai, inputMode, pace, synth, haptics, onClose }: 
   const [intro, setIntro] = useState(() => run === null && !introSeen());
 
   const feedback = useCallback(
-    (event: BattleFeedback | ShopFeedback) => {
+    (event: BattleFeedback | ShopFeedback, pitch = 1) => {
       const [sound, haptic] = FEEDBACK[event];
-      synth.play(sound);
+      synth.play(sound, pitch);
       haptics.trigger(haptic);
     },
     [synth, haptics],
@@ -109,9 +113,15 @@ export function CampaignLayer({ ai, inputMode, pace, synth, haptics, onClose }: 
     void synth.resume();
     session.start(randomSeed(), choice);
   };
+  const [told, setTold] = useState(false);
+  /** A página nova volta a ter fala de queda: a já contada era a do final. */
+  const turnPage = () => {
+    setTold(false);
+    session.turnPage();
+  };
   const resume = () => {
     void synth.resume();
-    if (run?.stage === 'turn') session.turnPage();
+    if (run?.stage === 'turn') turnPage();
     setPlaying(true);
   };
   const endIntro = () => {
@@ -121,15 +131,27 @@ export function CampaignLayer({ ai, inputMode, pace, synth, haptics, onClose }: 
   const toMap = () => setPlaying(false);
   /** Run encerrada: volta à escolha de caderno e tinta. */
   const newRun = () => {
+    setTold(false);
     session.close();
     toMap();
   };
   const node = run === null ? null : nodeOf(run);
+  const seed = run === null ? 0 : runEngine.battleSeed(run);
+  /** Lido uma vez por luta: a marca de enfrentado é gravada logo em seguida. */
+  const known = useMemo(() => {
+    if (!playing || node?.kind !== 'fight' || node.rank !== 'boss') return false;
+    return hasFaced(node.enemy);
+  }, [playing, seed, run?.stage]);
+  useEffect(() => {
+    if (playing && node?.kind === 'fight' && node.rank === 'boss') markFaced(node.enemy);
+  }, [playing, seed, run?.stage]);
+  const saved = useMemo(() => loadBattle(seed), [seed, playing]);
+  const ending = settled?.stage === 'turn' && !told && node?.kind === 'fight' && isEnding(node.enemy) && pageOf(settled) === 0 ? node.enemy : null;
   const result =
     settled === null ? null : settled.stage === 'map' && run !== null ? (
       <Reward fought={run} settled={settled} progress={session.progress} gains={session.gains} onMap={session.advance} />
     ) : (
-      <RunEnd settled={settled} progress={session.progress} ink={session.gains.ink} onTurn={session.turnPage} onNewRun={newRun} onHome={onClose} />
+      <RunEnd told={told} foe={node?.kind === 'fight' ? node : { enemy: 'aprendiz', rank: 'minion' }} memory={session.gains.memory} settled={settled} progress={session.progress} ink={session.gains.ink} onTurn={turnPage} onNewRun={newRun} onHome={onClose} />
     );
 
   return (
@@ -155,7 +177,13 @@ export function CampaignLayer({ ai, inputMode, pace, synth, haptics, onClose }: 
           config={runEngine.battleConfig(run)}
           supplies={run.supplies}
           gold={run.gold}
-          seed={runEngine.battleSeed(run)}
+          seed={seed}
+          tale={taleSeed(run)}
+          known={known}
+          first={session.progress.pagesRead === 0 && run.place.stage === 0 && run.place.trail.length <= 1}
+          saved={saved}
+          onAct={(actions) => saveBattle(seed, actions)}
+          epilogue={ending === null ? undefined : <Epilogue boss={ending} onDone={() => setTold(true)} />}
           ai={ai}
           inputMode={inputMode}
           pace={pace}

@@ -62,7 +62,6 @@ export function NotebookPicker({ progress, choice, onChoose }: NotebookPickerPro
       <div className="nb__card" data-testid="notebook-card" aria-live="polite">
         <h3>{t(`notebook.${notebook}.name`)}</h3>
         <Facts facts={book} />
-        {book.every((f) => f.good) ? <p className="nb__free">{t('fact.free')}</p> : null}
         <small>
           {locked ?? (record === undefined || record.bestInk === 0 ? t('notebook.unbeaten') : t('notebook.beaten', { ink: inkName(t, record.bestInk) }))}
           {record !== undefined && record.bestPage > 0 ? ` · ${t('notebook.best', { n: record.bestPage })}` : ''}

@@ -4,8 +4,8 @@
  */
 
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { battleEngine } from '@ttt/shared/battle';
-import type { AiPort, BattleEngine, BattleConfig, BattleEvent, BattleLoadout, BattleState, TechniqueUse } from '@ttt/shared/contracts';
+import { act, battleEngine } from '@ttt/shared/battle';
+import type { AiPort, BattleAction, BattleEngine, BattleConfig, BattleEvent, BattleLoadout, BattleState, TechniqueUse } from '@ttt/shared/contracts';
 import { applyMove, type GameState, type Move } from '@ttt/shared/domain';
 import { motionReduced } from '../platform/motion';
 import { beatsOf, carried, hurtAhead, nextPart, type Beat, type Scene, type ScenePhase } from './scene';
@@ -68,6 +68,10 @@ export interface BattleOptions {
   readonly pace?: number;
   /** Derrota curta: é um lacaio. */
   readonly brief?: boolean;
+  /** Ações já feitas nesta luta, para continuar de onde parou. */
+  readonly saved?: readonly BattleAction[];
+  /** Chamado a cada ação, com a lista inteira. */
+  readonly onAct?: (actions: readonly BattleAction[]) => void;
 }
 
 export interface BattleSession extends View {
@@ -118,9 +122,32 @@ function advance(view: View, battle: BattleState, side: 'mine' | 'boss', lastMov
   };
 }
 
-export function useBattle({ loadout, config, purse, seed, ai, engine = battleEngine, pace = 1, brief = false }: BattleOptions): BattleSession {
+const NO_STATS: BattleStats = { moves: 0, damage: 0, best: 0 };
+
+/** Refaz a luta salva, com a contagem dela; se alguma ação não valer mais, começa do início. */
+function restore(start: BattleState, saved: readonly BattleAction[]): readonly [BattleState, readonly BattleAction[], BattleStats] {
+  try {
+    let [battle, stats] = [start, NO_STATS];
+    for (const action of saved) {
+      battle = act(battle, action);
+      const hits = hitsIn(battle.events).map((h) => h.damage);
+      stats = { moves: stats.moves + (action.by === 'player' ? 1 : 0), damage: hits.reduce((a, b) => a + b, stats.damage), best: Math.max(stats.best, ...hits) };
+    }
+    return [battle, saved, stats];
+  } catch {
+    return [start, [], NO_STATS];
+  }
+}
+
+export function useBattle({ loadout, config, purse, seed, ai, engine = battleEngine, pace = 1, brief = false, saved = [], onAct }: BattleOptions): BattleSession {
+  const [[opening, past, counted]] = useState(() => restore(engine.start(loadout, seed, config, purse), saved));
+  const log = useRef(past);
+  const note = useCallback((action: BattleAction) => {
+    log.current = [...log.current, action];
+    onAct?.(log.current);
+  }, [onAct]);
   const [view, setView] = useState<View>(() => ({
-    battle: engine.start(loadout, seed, config, purse),
+    battle: opening,
     lastMove: null,
     mine: [],
     boss: [],
@@ -130,7 +157,7 @@ export function useBattle({ loadout, config, purse, seed, ai, engine = battleEng
     mineStep: 0,
     lifeBefore: 0,
     closing: null,
-    stats: { moves: 0, damage: 0, best: 0 },
+    stats: counted,
   }));
   const [aiError, setAiError] = useState(false);
   const [foe, setFoe] = useState<FoeMove | null>(null);
@@ -194,6 +221,7 @@ export function useBattle({ loadout, config, purse, seed, ai, engine = battleEng
           if (!alive) return;
           setFoe(null);
         }
+        note({ by: 'boss', ...move });
         setView((v) => advance(v, next, 'boss', move, game, game, pace, brief));
       } catch {
         if (alive) setAiError(true);
@@ -206,7 +234,7 @@ export function useBattle({ loadout, config, purse, seed, ai, engine = battleEng
       hurry.current = null;
       clearTimeout(timer);
     };
-  }, [ai, aiError, battle, bossTurn, brief, engine, pace, playing, seed]);
+  }, [ai, aiError, battle, bossTurn, brief, engine, note, pace, playing, seed]);
 
   const myTurn = battle.status === 'fighting' && battle.game.player === 1 && !view.interlude && !playing;
 
@@ -214,15 +242,18 @@ export function useBattle({ loadout, config, purse, seed, ai, engine = battleEng
     (move: Move) => {
       if (!myTurn) return;
       const game = applyMove(battle.game, move);
+      note({ by: 'player', ...move });
       setView((v) => (v.battle === battle ? advance(v, engine.playMove(battle, move), 'mine', move, game, game, pace, brief) : v));
     },
-    [battle, brief, engine, myTurn, pace],
+    [battle, brief, engine, myTurn, note, pace],
   );
   const technique = useCallback(
     (use: TechniqueUse) => {
-      if (myTurn && engine.canUse(battle, use)) setView((v) => (v.battle === battle ? advance(v, engine.useTechnique(battle, use), 'mine', null, battle.game, engine.previewTechnique(battle, use), pace, brief) : v));
+      if (!myTurn || !engine.canUse(battle, use)) return;
+      note({ by: 'technique', use });
+      setView((v) => (v.battle === battle ? advance(v, engine.useTechnique(battle, use), 'mine', null, battle.game, engine.previewTechnique(battle, use), pace, brief) : v));
     },
-    [battle, brief, engine, myTurn, pace],
+    [battle, brief, engine, myTurn, note, pace],
   );
 
   return {

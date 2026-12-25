@@ -11,6 +11,7 @@
 @import './battle.css';
 @import './battle-fx.css';
 @import './foe.css';
+@import './entrance.css';
 @import './scene.css';
 @import './desk.css';
 @import './run.css';
@@ -20,7 +21,9 @@
 @import './ink.css';
 @import './characters.css';
 @import './story.css';
+@import './tale.css';
 @import './lessons.css';
 @import './training.css';
+@import './preview.css';
 @import './atmosphere.css';
 @import './motion.css';

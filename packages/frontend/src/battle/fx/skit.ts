@@ -7,6 +7,7 @@ import type { EnemyPose, Sprite } from '../../characters/types';
 import type { Box, Crew } from './crew';
 import type { Point } from './debris';
 import { body } from './stage';
+import { FLOOR_KEY } from './troupe';
 
 export type Rows = readonly string[];
 export type Part = Sprite<'item'>;
@@ -21,6 +22,9 @@ export interface Spot {
   readonly ms: number;
   /** De 0 a 1: quanto o golpe tirou. */
   readonly power: number;
+  /** Retrato da Dona Ana, de onde ela salta; e o quadrante em jogo, se houver. */
+  readonly ana?: Box;
+  readonly to?: Box;
 }
 
 export interface Skit {
@@ -29,6 +33,9 @@ export interface Skit {
   readonly frames: (s: Spot) => readonly Keyframe[][];
   readonly show?: (crew: Crew, s: Spot, sprite: Sprite<EnemyPose>) => void;
 }
+
+/** Corpo é todo desenho a partir deste lado; menor é objeto. */
+export const RIGID = { body: 40, foe: 24 } as const;
 
 const EMPTY = /[^.]/g;
 /** Só as linhas de `from` até antes de `to`; o resto fica vazio, para as partes se encaixarem. */
@@ -70,6 +77,7 @@ export function playSkit(crew: Crew, skit: Skit, s: Spot, sprite: Sprite<EnemyPo
     const el = cast?.children[i] as HTMLElement | undefined;
     if (el === undefined) return;
     el.style.width = `${s.w}px`;
+    el.dataset[FLOOR_KEY] = `${s.at.y + s.w * 0.53}`;
     crew.play(el, frames, s.ms, { fill: 'both' });
   });
   skit.show?.(crew, s, sprite);

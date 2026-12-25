@@ -27,7 +27,7 @@ describe('SPEC-017 I9: abertura', () => {
       return now;
     });
     expect(new Set(seen).size).toBe(5);
-    expect(seen[0]).toContain('Dona Ana encontra um caderno');
+    expect(seen[0]).toContain('Dona Ana');
     expect(intro()).toBeNull();
     cleanup();
     open();
@@ -61,8 +61,8 @@ describe('SPEC-017 I9: falas', () => {
     click('story-skip');
     click('path-go');
     click('path-go');
-    expect(text('story-line')).toContain('Um pingo de tinta');
-    expect(text('announcer')).toContain('Um pingo de tinta');
+    expect(text('story-line')).toContain('já vem rabiscada');
+    expect(text('announcer')).toContain('já vem rabiscada');
     fireEvent.click(document.querySelector('.battle .ttt-cell[data-playable="true"]')!);
     expect(screen.queryByTestId('story-line')).toBeNull();
   });

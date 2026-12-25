@@ -8,6 +8,9 @@ import type { BattleEvent, ScoredHit, ScoreStep } from '@ttt/shared/contracts';
 /** `slash`: a Professora corta a jogada repetida, e isso se vê acontecer. */
 export const SEQUENCE_MS = { step: 520, slash: 1_000, land: 950 } as const;
 
+/** Conta comprida acelera sozinha: do quarto passo em diante, cada um é mais rápido que o anterior. */
+export const stepMs = (i: number): number => Math.round(SEQUENCE_MS.step * Math.max(0.38, 1 - Math.max(0, i - 2) * 0.16));
+
 export interface HitFrame {
   readonly hit: ScoredHit;
   /** Passos da conta já revelados. */
@@ -24,7 +27,7 @@ export const hitsIn = (events: readonly BattleEvent[]): ScoredHit[] => events.fl
 export function hitFrames(events: readonly BattleEvent[]): HitFrame[] {
   let dealt = 0;
   return hitsIn(events).flatMap((hit) => {
-    const steps = hit.steps.map(({ source }, i): HitFrame => ({ hit, shown: i + 1, landed: false, dealt, ms: SEQUENCE_MS[source === 'repeat' ? 'slash' : 'step'] }));
+    const steps = hit.steps.map(({ source }, i): HitFrame => ({ hit, shown: i + 1, landed: false, dealt, ms: source === 'repeat' ? SEQUENCE_MS.slash : stepMs(i) }));
     dealt += hit.damage;
     return [...steps, { hit, shown: hit.steps.length, landed: true, dealt, ms: SEQUENCE_MS.land }];
   });
@@ -39,7 +42,7 @@ export interface StepGain {
 }
 
 /** Relíquias que multiplicam em vez de somar. */
-const TIMES: ReadonlySet<ScoreStep['source']> = new Set(['cantoneira', 'miolo', 'ultimafolha', 'apontador']);
+const TIMES: ReadonlySet<ScoreStep['source']> = new Set(['cantoneira', 'miolo', 'ultimafolha', 'apontador', 'defuse']);
 
 export function gainOf(steps: readonly ScoreStep[], i: number): StepGain {
   const step = steps[i]!;

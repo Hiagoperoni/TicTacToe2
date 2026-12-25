@@ -23,7 +23,7 @@
   width: auto;
   min-height: 46px;
   font-family: var(--font-pixel);
-  font-size: 16px;
+  font-size: calc(16px * var(--type, 1));
   font-weight: 400;
   text-transform: uppercase;
 }
@@ -33,7 +33,7 @@
   min-height: 4.5em;
   margin: 0;
   background: var(--px-paper);
-  font-size: 17px;
+  font-size: calc(17px * var(--type, 1));
   line-height: 1.5;
 }
 
@@ -75,7 +75,7 @@
   padding: 6px 12px;
   background: var(--px-paper);
   color: var(--px-ink);
-  font-size: 13px;
+  font-size: calc(13px * var(--type, 1));
   font-style: italic;
   line-height: 1.35;
 }

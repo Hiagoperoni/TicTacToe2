@@ -24,14 +24,20 @@ export const BOSS_COLORS: Readonly<Record<EnemyId, string>> = {
   carteiro: '#2878cf',
   professora: '#dd2f6f',
   autor: '#7a45c0',
+  gato: '#2b1d80',
+  panela: '#c93400',
+  diario: '#b1488a',
+  branco: '#80785f',
+  trofeu: '#8c6a00',
+  bicho: '#3c7d2a',
 };
 
 /** Cada skin pinta a mesma tinta no seu material; na de pixel o fundo é escuro. */
 const MATERIAL: Readonly<Record<SkinId, (hex: string) => string>> = {
   classic: (hex) => hex,
   wood: (hex) => `color-mix(in oklab, ${hex} 55%, #2a1608)`,
-  // Nanquim é quase preto: na tela escura precisa de mais luz que as outras.
-  pixel: (hex) => `color-mix(in oklab, ${hex} ${hex === INK_COLORS[4] ? 44 : 66}%, #ffffff)`,
+  // Nanquim e o Gato são quase pretos: na tela escura precisam de mais luz que os outros.
+  pixel: (hex) => `color-mix(in oklab, ${hex} ${hex === INK_COLORS[4] || hex === BOSS_COLORS.gato ? 44 : 66}%, #ffffff)`,
   paper: (hex) => hex,
 };
 

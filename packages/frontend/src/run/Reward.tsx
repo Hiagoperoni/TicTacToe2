@@ -1,12 +1,15 @@
 /** Renda da luta vencida (SPEC-015 I10): de onde veio cada moeda e a página lida. */
 
 import type { Progress, RunState } from '@ttt/shared/contracts';
-import { ENEMIES, nodeOf } from '@ttt/shared/run';
+import { nodeOf } from '@ttt/shared/run';
 import { useT } from '../i18n/use-i18n';
 import { ItemIcon } from '../items/ItemIcon';
-import { Line } from '../story/Line';
+import { FOE_SPRITES } from '../characters/blots';
+import { Memory } from '../story/Memory';
+import { Talk } from '../story/Talk';
+import { taleSeed, victoryTalk } from '../story/lines';
 import type { Gains } from './gains';
-import { Gold } from './Gold';
+import { IncomeList } from './IncomeList';
 import { PagesRead } from './PagesRead';
 
 export interface RewardProps {
@@ -24,27 +27,12 @@ export function Reward({ fought, settled, progress, gains, onMap }: RewardProps)
   const node = nodeOf(fought);
   if (node?.kind !== 'fight') return null;
   const { enemy, rank } = node;
-  const income = settled.lastIncome!;
-  // O que sobrou da luta, depois do que o Agiota levou.
-  const kept = settled.gold - income.prize - income.flawless - income.interest - income.items;
-  const doubled = (ENEMIES[enemy].interestFactor ?? 1) > 1;
-  const rows = [[t('reward.prize'), income.prize], [t('reward.flawless'), income.flawless], ...(rank === 'boss' ? [[t(doubled ? 'reward.interestDouble' : 'reward.interest', { n: kept }), income.interest] as const] : []), ...(income.items > 0 ? [[t('reward.items'), income.items] as const] : [])] as const;
   return (
     <div className="reward" data-testid="reward">
-      <Line text={t(`story.after.${rank === 'boss' ? enemy : rank}`)} />
+      <Talk lines={victoryTalk(t, enemy, rank, taleSeed(fought, 'after'))} sprite={FOE_SPRITES[rank][enemy]} pose="hit" />
+      {gains.memory === null ? null : <Memory enemy={gains.memory} fresh />}
       <h3>{t('reward.title')}</h3>
-      <dl>
-        {rows.map(([label, value], i) => (
-          <div key={label} className={value === 0 ? 'reward__row reward__row--zero' : 'reward__row'} style={{ animationDelay: `${i * 160}ms` }}>
-            <dt>{label}</dt>
-            <dd dir="ltr">+{value}</dd>
-          </div>
-        ))}
-        <div className="reward__row reward__total" style={{ animationDelay: `${rows.length * 160}ms` }}>
-          <dt>{t('reward.total')}</dt>
-          <dd><Gold value={settled.gold} testId="reward-total" /></dd>
-        </div>
-      </dl>
+      <IncomeList settled={settled} enemy={enemy} />
       {settled.supplies.map((id) => (
         <p key={id} className="reward__loot" data-testid="loot"><ItemIcon id={id} /> {t('reward.loot', { item: t(`supply.${id}.name`) })}</p>
       ))}

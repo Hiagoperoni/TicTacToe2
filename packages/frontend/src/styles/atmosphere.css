@@ -9,6 +9,12 @@
 [data-enemy='carteiro'] { --mood: var(--px-navy); }
 [data-enemy='professora'] { --mood: var(--px-red2); }
 [data-enemy='autor'] { --mood: var(--px-lilac); }
+[data-enemy='gato'] { --mood: var(--px-night4); }
+[data-enemy='panela'] { --mood: var(--px-red); }
+[data-enemy='diario'] { --mood: var(--px-pink); }
+[data-enemy='branco'] { --mood: var(--px-paper); }
+[data-enemy='trofeu'] { --mood: var(--px-gold); }
+[data-enemy='bicho'] { --mood: var(--px-green); }
 
 /* Respiro em passos, como em jogo de pixel. */
 .boss__face[data-pose='idle'] > *,

@@ -3,7 +3,8 @@
 export { ENEMIES, FINISH_PRICE, FOES, RELIC_PRICE, RISK, RIVALS, RUN_CONFIG, SHEET_PRICE, STAGE_BOSSES, SUPPLY_PRICE } from './config';
 export { totalIncome } from './economy';
 export { FIRST_RELICS, runEngine } from './engine';
-export { SUPPLIES } from './items';
+export { isLastShop } from './view';
+export { SUPPLIES, itemGold, withSupplies } from './items';
 export { FIRST_ENEMIES, isConsistent, nodeOf, pageOf, pagesWon } from './map';
 export { BASE_RULES } from './notebooks';
 export { convertRun, type RunFive } from './convert';

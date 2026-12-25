@@ -37,6 +37,14 @@ export function isBoardResolved(state: GameState, board: number): boolean {
   return microStatus(state, board) !== 'active';
 }
 
+/** Trancado: não se joga nele por enquanto. */
+export const isSealed = (state: GameState, board: number): boolean => (((state.sealed ?? 0) >> board) & 1) === 1;
+
+/** Encerrado ou trancado: quem for mandado para cá joga onde quiser. */
+export function isShut(state: GameState, board: number): boolean {
+  return ((state.macroX | state.macroO | state.macroTied | (state.sealed ?? 0)) & BOARD_BIT[board]) !== 0;
+}
+
 /** Máscara de ocupação de um micro-tabuleiro (ambos os jogadores). */
 export function occupiedMask(state: GameState, board: number): number {
   return (state.x[board] | state.o[board]) & FULL_BOARD;
@@ -51,7 +59,7 @@ export function legalMoveCount(state: GameState): number {
   }
   let total = 0;
   for (let board = 0; board < BOARD_COUNT; board++) {
-    if (isBoardResolved(state, board)) continue;
+    if (isShut(state, board)) continue;
     total += CELL_BITS - bitCount(occupiedMask(state, board));
   }
   return total;
@@ -75,7 +83,7 @@ export function legalMoveAt(state: GameState, k: number): Move {
     throw new RangeError(`índice de jogada fora do intervalo: ${k}`);
   }
   for (let board = 0; board < BOARD_COUNT; board++) {
-    if (isBoardResolved(state, board)) continue;
+    if (isShut(state, board)) continue;
     const occupied = occupiedMask(state, board);
     for (let cell = 0; cell < CELL_BITS; cell++) {
       if (((occupied >> cell) & 1) === 0) {
@@ -101,7 +109,7 @@ export function isLegalMove(state: GameState, move: Move): boolean {
   const { board, cell } = move;
   if (!Number.isInteger(board) || board < 0 || board >= BOARD_COUNT) return false;
   if (!Number.isInteger(cell) || cell < 0 || cell >= CELL_BITS) return false;
-  if (isBoardResolved(state, board)) return false;
+  if (isShut(state, board)) return false;
   if (state.activeBoard !== null && board !== state.activeBoard) return false;
   return ((occupiedMask(state, board) >> cell) & 1) === 0;
 }

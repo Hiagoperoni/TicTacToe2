@@ -9,7 +9,8 @@ import type { Sprite } from '../../characters/types';
 import { ENVELOPE } from '../../items/envelope';
 import { ITEM_ART } from '../../items/ItemIcon';
 import { item } from '../../items/item';
-import type { Point } from './debris';
+import { ACTS_2, PROP_2 } from './acts-2';
+import { mix, off, pose, type Act, type Path } from './place';
 
 const ball = item('asSkn', [
   '................',
@@ -120,32 +121,8 @@ export const PROP: Readonly<Record<EnemyId, Any>> = {
   carteiro: ENVELOPE,
   professora: pen,
   autor: ITEM_ART.borracha,
+  ...PROP_2,
 };
-
-interface Path {
-  readonly home: Point;
-  readonly to: Point;
-  /** Lado do alvo. */
-  readonly size: number;
-  /** Tamanho do chefe no palco. */
-  readonly star: number;
-}
-
-export interface Act {
-  readonly frames: Keyframe[];
-  /** Em que momento (0 a 1) caem pedaços do objeto. */
-  readonly drops: readonly number[];
-  /** Tamanho do objeto em relação ao alvo. */
-  readonly scale: number;
-  /** Largura certa, quando o objeto acompanha o chefe e não o alvo. */
-  readonly width?: number;
-  /** Quem está em cena não cobre o alvo o tempo todo. */
-  readonly thud?: number;
-}
-
-export const pose = ({ x, y }: Point, scale: number, turn = 0, sx = 1): string => `translate(${x}px, ${y}px) translate(-50%, -50%) rotate(${turn}deg) scale(${scale * sx}, ${scale})`;
-export const mix = (a: Point, b: Point, k: number, up = 0): Point => ({ x: a.x + (b.x - a.x) * k, y: a.y + (b.y - a.y) * k - up });
-export const off = ({ x, y }: Point, dx: number, dy: number): Point => ({ x: x + dx, y: y + dy });
 
 export const ACTS: Readonly<Record<EnemyId, (p: Path) => Act>> = {
   // Tropeça, cai em cima do quadrante, e o rascunho amassado salta de baixo dele.
@@ -275,4 +252,5 @@ export const ACTS: Readonly<Record<EnemyId, (p: Path) => Act>> = {
       { offset: 1, opacity: 0, transform: pose(off(to, 0, size * 0.6), 0.8) },
     ],
   }),
+  ...ACTS_2,
 };

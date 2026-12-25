@@ -33,26 +33,26 @@ describe('SPEC-019 I9: cada inimigo novo avisa e narra', () => {
 
   it('Carteiro: o envelope mostra o endereço e a vez vai para lá', async () => {
     const boss = fight('carteiro', { 4: PAIR }, {}, 0, { strikeIn: 1, envelope: 6 });
-    expect([text('strike'), screen.getByTestId('strike-mark')]).toEqual(['Troca o destino em 1 turno · alvo: canto inferior esquerdo', expect.anything()]);
+    expect([text('strike'), screen.getByTestId('strike-mark')]).toEqual(['Troca o destino em 1 turno · alvo: inferior esquerdo', expect.anything()]);
     fireEvent.click(cell(0, 8));
     await boss(8, 0);
-    expect(text('battle-news')).toContain('O Carteiro trocou o seu destino: canto inferior esquerdo');
+    expect(text('battle-news')).toContain('O Carteiro trocou o seu destino: inferior esquerdo');
     expect(cell(6, 0).getAttribute('aria-disabled')).not.toBe('true');
   });
 
   it('Professora: diz o último jeito e corta a Força na conta', () => {
     fight('professora', { 4: PAIR }, {}, 4, { lastKind: 'straight' });
-    expect(text('strike')).toBe('Trinca repetida: Força ÷2 · última: Trinca reta');
+    expect(text('strike')).toBe('Trinca repetida: Força ÷1.5 · última: Trinca reta');
     fireEvent.click(cell(4, 2));
     expect(text('score-hit')).toContain('Repetida Força →');
   });
 
   it('Autor: anuncia e apaga o último quadrante fechado', async () => {
     const boss = fight('autor', { 2: TOP }, {}, 0, { strikeIn: 1, closed: [2] });
-    expect(text('strike')).toBe('Apaga em 1 turno · alvo: canto superior direito');
+    expect(text('strike')).toBe('Apaga em 1 turno · alvo: superior direito');
     fireEvent.click(cell(0, 8));
     await boss(8, 0);
-    expect(text('battle-news')).toContain('O Autor apagou o quadrante: canto superior direito');
+    expect(text('battle-news')).toContain('O Autor apagou o quadrante: superior direito');
     expect(cell(2, 0).dataset.status).toBe('active');
   });
 });

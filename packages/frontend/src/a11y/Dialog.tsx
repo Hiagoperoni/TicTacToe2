@@ -24,6 +24,8 @@ export function Dialog({ labelledBy, testId, onClose, outcome, className, childr
   useEffect(() => {
     const dialog = root.current!;
     if (!dialog.contains(document.activeElement)) (focusablesIn(dialog)[0] ?? dialog).focus();
+    // O foco num botão lá de baixo puxava a rolagem: a janela abre sempre pelo título.
+    for (const el of [dialog, ...Array.from(dialog.children)]) el.scrollTop = 0;
 
     const onKey = (event: KeyboardEvent) => {
       if (event.key === 'Escape' && close.current !== undefined) {

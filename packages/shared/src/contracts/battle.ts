@@ -7,7 +7,7 @@ import type { Difficulty } from '../ai/difficulty';
 import type { GameState, Move } from '../domain';
 
 /** Quais já estão abertas no começo: `run/engine.ts`; as outras se abrem lendo páginas (SPEC-018 §2.4). */
-export const RELIC_IDS = ['esquadro', 'cantoneira', 'emboscada', 'brasa', 'cicatriz', 'miolo', 'clipe', 'margem', 'cofrinho', 'borracha', 'ultimafolha', 'regua', 'lupa', 'fita', 'bilhete', 'elastico', 'carimbo', 'grampeador'] as const;
+export const RELIC_IDS = ['esquadro', 'cantoneira', 'emboscada', 'brasa', 'cicatriz', 'miolo', 'clipe', 'margem', 'cofrinho', 'borracha', 'ultimafolha', 'regua', 'lupa', 'fita', 'bilhete', 'elastico', 'carimbo', 'grampeador', 'carbono', 'compasso', 'tesoura', 'matamoscas', 'caneta', 'rabisco'] as const;
 export type RelicId = (typeof RELIC_IDS)[number];
 
 /** Acabamentos: melhoram uma relíquia que já se tem (SPEC-020 §2.2). */
@@ -17,8 +17,9 @@ export type FinishId = (typeof FINISH_IDS)[number];
 /**
  * No quadrante: `rotate` anda uma casa em volta do centro, `shuffle` espalha, `gravity` derruba.
  * No tabuleiro: `carousel` anda os quadrantes, `tear` reabre um fechado, `detour` troca o seu destino (SPEC-027 §2.1).
+ * `lock` tranca um quadrante por algumas rodadas; `bomb` explode um aberto e fere (SPEC-030 §2.3).
  */
-export const TECHNIQUE_IDS = ['invert', 'rotate', 'swap', 'shuffle', 'gravity', 'carousel', 'tear', 'detour'] as const;
+export const TECHNIQUE_IDS = ['invert', 'rotate', 'swap', 'shuffle', 'gravity', 'carousel', 'tear', 'detour', 'lock', 'bomb'] as const;
 export type TechniqueId = (typeof TECHNIQUE_IDS)[number];
 
 /** Folhas de exercício: valem a run inteira, sem ocupar espaço (SPEC-023 §2.6). */
@@ -33,6 +34,8 @@ export interface OwnedRelic {
   readonly id: RelicId;
   readonly level: RelicLevel;
   readonly finish?: FinishId;
+  /** Mata-moscas: bloqueios desde que foi comprado. */
+  readonly stack?: number;
 }
 export interface OwnedTechnique {
   /** Usos por luta (no estado da luta: usos que restam). */
@@ -52,11 +55,14 @@ export interface BattleLoadout {
  * `rush`: joga duas vezes; `echo`: repete a última técnica do jogador (SPEC-017 §2.3).
  * `rotate`: o giro que mais atrapalha, de um quadrante ou do tabuleiro; `shuffle`: espalha as peças (SPEC-027 §2.2).
  * `nibble`: come uma peça; `redirect`: troca o destino; `erase`: apaga um quadrante (SPEC-019 §2.2).
+ * SPEC-030 §2.4 — `paw`: empurra uma peça para o quadrante ao lado; `bomb`: explode um quadrante marcado dois
+ * turnos antes; `lock`: tranca; `blank`: esconde as peças; `shine`: o próximo golpe vale metade; `redo`: devolve
+ * metade da vida que o seu último golpe tirou.
  */
-export type StrikeKind = 'none' | 'rotate' | 'shuffle' | 'invert' | 'rush' | 'echo' | 'nibble' | 'redirect' | 'erase';
+export type StrikeKind = 'none' | 'rotate' | 'shuffle' | 'invert' | 'rush' | 'echo' | 'nibble' | 'redirect' | 'erase' | 'paw' | 'bomb' | 'lock' | 'blank' | 'shine' | 'redo';
 
 export type TechniqueUse =
-  | { readonly id: 'invert' | 'rotate' | 'shuffle' | 'gravity' | 'tear' | 'detour'; readonly board: number }
+  | { readonly id: 'invert' | 'rotate' | 'shuffle' | 'gravity' | 'tear' | 'detour' | 'lock' | 'bomb'; readonly board: number }
   | { readonly id: 'carousel' }
   | { readonly id: 'swap'; readonly a: number; readonly b: number };
 
@@ -64,20 +70,33 @@ export type TechniqueUse =
 export type StrikePlan =
   | TechniqueUse
   | { readonly id: 'nibble'; readonly board: number; readonly cell: number }
-  | { readonly id: 'redirect' | 'erase'; readonly board: number };
+  | { readonly id: 'redirect' | 'erase' | 'blank'; readonly board: number }
+  | { readonly id: 'paw'; readonly board: number; readonly cell: number; readonly to: number }
+  | { readonly id: 'shine' }
+  | { readonly id: 'redo'; readonly amount: number };
+
+/** Mania de um borrão lacaio (SPEC-030 §2.5): casca no 1º golpe, poça que esconde, cola que tranca, só gosta de diagonal. */
+export const QUIRK_IDS = ['shell', 'puddle', 'glue', 'slant'] as const;
+export type QuirkId = (typeof QUIRK_IDS)[number];
+
+/** Quadrante com prazo: `turns` rodadas até voltar ao normal. */
+export interface Timed {
+  readonly board: number;
+  readonly turns: number;
+}
 
 export type HitKind = 'straight' | 'diagonal' | 'double' | 'execution';
 
 /** Um passo da conta, para a tela animar de onde veio o dano. */
 export interface ScoreStep {
-  readonly source: 'base' | 'chain' | 'velha' | 'sharp' | 'apontador' | 'repeat' | RelicId | FinishId | SheetId;
+  readonly source: 'base' | 'chain' | 'velha' | 'sharp' | 'apontador' | 'repeat' | 'defuse' | 'shine' | 'shell' | 'slant' | 'blast' | RelicId | FinishId | SheetId;
   readonly force: number; // valores acumulados DEPOIS deste passo
   readonly mult: number;
 }
 
 export interface ScoredHit {
-  /** `tie`: dano da Borracha, fora da conta de Força × Mult. */
-  readonly kind: HitKind | 'tie';
+  /** `tie`: dano da Borracha; `blast`: da Bombinha. Os dois ficam fora da conta de Força × Mult. */
+  readonly kind: HitKind | 'tie' | 'blast';
   readonly board: number | null; // null na Execução
   readonly steps: readonly ScoreStep[]; // só passos que mudaram a conta; o 1º é 'base' (ou 'borracha')
   readonly damage: number;
@@ -88,9 +107,12 @@ export type BattleEvent =
   | { readonly type: 'playerHit'; readonly amount: number; readonly cause: 'quadrant' | 'line' }
   | { readonly type: 'blocked'; readonly amount: number } // a Fita Adesiva segurou
   | { readonly type: 'techniqueUsed'; readonly use: TechniqueUse }
-  | { readonly type: 'strike'; readonly kind: StrikeKind; readonly use: StrikePlan | null } // null: falhou, ou `rush`
+  | { readonly type: 'strike'; readonly kind: StrikeKind; readonly use: StrikePlan | null; readonly open?: boolean } // null: falhou, ou `rush`; `open`: falhou com o alvo ainda aberto
   | { readonly type: 'velha'; readonly gained: number; readonly cause: 'block' | 'tie' }
   | { readonly type: 'goldStolen'; readonly amount: number }
+  /** Passou da metade da vida: o chefe vira a página; `gained`: Velhas em que virou o que sobrou do golpe. */
+  | { readonly type: 'secondPage'; readonly gained: number }
+  | { readonly type: 'techniqueBack'; readonly id: TechniqueId } // a Tesoura devolveu o uso
   | { readonly type: 'nextBoard'; readonly boardNumber: number }
   | { readonly type: 'ended'; readonly result: 'won' | 'lost' };
 
@@ -143,6 +165,9 @@ export interface BattleConfig {
   /** Fechar do mesmo jeito que no golpe anterior divide a Força por isto; 1 = sem efeito. */
   readonly repeatDivisor: number;
   readonly boons: Boons;
+  readonly quirk: QuirkId | null;
+  /** Chefe: um golpe só não o leva de mais da metade a menos de um quarto da vida. */
+  readonly secondPage: boolean;
   /** Uma entrada por tabuleiro; o tamanho é o máximo de tabuleiros. */
   readonly phases: readonly BattlePhase[];
 }
@@ -167,8 +192,20 @@ export interface BattleState {
   readonly lastKind: HitKind | null;
   /** Quadrantes do jogador neste tabuleiro, na ordem em que fecharam: o Autor apaga o último. */
   readonly closed: readonly number[];
-  /** Destino já lacrado pelo Carteiro, um turno antes do golpe. */
+  /** Alvo já marcado: pelo Carteiro, um turno antes; pela Panela, dois. */
   readonly envelope: number | null;
+  /** Quadrantes trancados, com o prazo de cada um; o motor da partida só conhece `game.sealed`. */
+  readonly seals: readonly Timed[];
+  /** Quadrante com as peças escondidas: só a tela muda. */
+  readonly blank: Timed | null;
+  /** O próximo golpe no chefe vale metade. */
+  readonly shine: boolean;
+  /** Dano do seu último golpe desde o último poder do chefe: é o que o Bicho Ruim desfaz. */
+  readonly lastDamage: number;
+  /** Já virou a segunda página. */
+  readonly turned: boolean;
+  /** Usos que a Tesoura ainda devolve nesta luta. */
+  readonly snips: number;
   /** Falta o segundo lance seguido do chefe. */
   readonly rushing: boolean;
   readonly techniques: Techniques;
@@ -187,6 +224,11 @@ export interface BattleState {
   /** Eventos da última ação, em ordem. */
   readonly events: readonly BattleEvent[];
 }
+
+/** Uma ação da luta: a lista delas, desde o começo, refaz a luta inteira (é o que fica salvo). */
+export type BattleAction =
+  | { readonly by: 'player' | 'boss'; readonly board: number; readonly cell: number }
+  | { readonly by: 'technique'; readonly use: TechniqueUse };
 
 /** Fronteira tela ↔ motor. Ações ilegais lançam RangeError, como `applyMove`. */
 export interface BattleEngine {

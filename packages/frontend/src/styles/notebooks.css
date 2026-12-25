@@ -75,7 +75,7 @@
   display: flex;
   flex-direction: column;
   gap: 8px;
-  font-size: 14px;
+  font-size: calc(14px * var(--type, 1));
   line-height: 1.35;
 }
 
@@ -155,7 +155,7 @@
   min-height: 52px;
   padding: 6px 2px;
   background: var(--px-paper1);
-  font-size: 12px;
+  font-size: calc(13px * var(--type, 1));
   font-weight: 700;
   overflow-wrap: anywhere;
 }
@@ -211,7 +211,7 @@
   display: flex;
   flex-direction: column;
   gap: 6px;
-  font-size: 13px;
+  font-size: calc(13px * var(--type, 1));
 }
 
 .modal-card .pages {
@@ -259,3 +259,16 @@
 [dir='rtl'] .pages__bar i {
   transform-origin: 100% 50%;
 }
+
+.pages__news {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.pages__news > :is(.item-icon, .pixel-sprite) { flex: none; width: 32px; height: 32px; }
+.pages__news small { display: block; font-weight: 400; color: var(--px-ink); }
+
+/* Nome de tinta nunca quebra no meio; com texto grande, duas por linha. */
+.nb__inks button { overflow-wrap: normal; }
+:root[data-text='large'] .nb__inks { grid-template-columns: repeat(2, minmax(0, 1fr)); }

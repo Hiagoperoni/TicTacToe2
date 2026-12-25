@@ -5,7 +5,7 @@
 
 import type { EnemyId } from '@ttt/shared/contracts';
 
-export type BitId = 'ink' | 'scrap' | 'blade' | 'coin' | 'dash' | 'shard' | 'crumb' | 'wing' | 'letter' | 'chalk' | 'rubber' | 'spark' | 'gust' | 'leaf' | 'moth' | 'pulp' | 'flame';
+export type BitId = 'ink' | 'scrap' | 'blade' | 'coin' | 'dash' | 'shard' | 'crumb' | 'wing' | 'letter' | 'chalk' | 'rubber' | 'spark' | 'gust' | 'leaf' | 'moth' | 'pulp' | 'flame' | 'fur' | 'steam' | 'bean' | 'heart' | 'blank' | 'foil' | 'crayon';
 
 export interface Bit {
   readonly frames: readonly (readonly string[])[];
@@ -30,6 +30,13 @@ export const BITS: Readonly<Record<BitId, Bit>> = {
   moth: { gravity: 0, frames: [['oO.Oo', 'OokoO', '.OkO.'], ['.O.O.', '.oko.', '.OkO.']] },
   pulp: { gravity: 0.2, frames: [['rrr', 'rww', '.w.'], ['.rr', 'wwr'], ['ww', 'Rw']] },
   flame: { gravity: -0.05, frames: [['.y.', 'ygy', 'grg'], ['.g', 'gy', 'rg'], ['r.', 'rR']] },
+  fur: { gravity: 0.015, frames: [['.N.', 'NnN', '.N.'], ['NN', '.n'], ['n..', '.N.', '..N']] },
+  steam: { gravity: -0.07, frames: [['.ww.', 'wwws', '.ss.'], ['.w', 'ws'], ['www', 'sws', '.s.']] },
+  bean: { gravity: 0.2, frames: [['BB.', 'BOB', '.BB'], ['BO', 'BB'], ['rB', 'Br']] },
+  heart: { gravity: 0.05, frames: [['p.p', 'ppp', '.p.'], ['r.r', 'rrr', '.r.'], ['pp', '.p']] },
+  blank: { gravity: 0.03, frames: [['wwww', 'wwws', 'wwss'], ['www', 'wss'], ['.ww', 'ww.']] },
+  foil: { gravity: 0.06, frames: [['yg', 'gG'], ['ygg', '.G.'], ['g', 'y', 'G']] },
+  crayon: { gravity: 0.17, frames: [['eee', 'EEE'], ['pp', 'pp', 'RR'], ['cc', 'CC'], ['g.', 'gg', '.G']] },
   spark: { gravity: 0.02, frames: [['.y.', 'yyy', '.y.'], ['y']] },
 };
 
@@ -44,7 +51,13 @@ export const ELEMENT: Readonly<Record<EnemyId, BitId>> = {
   carteiro: 'letter',
   professora: 'chalk',
   autor: 'rubber',
+  gato: 'fur',
+  panela: 'steam',
+  diario: 'heart',
+  branco: 'blank',
+  trofeu: 'foil',
+  bicho: 'crayon',
 };
 
 /** O que cai dele enquanto usa o golpe. */
-export const CRUMBS: Readonly<Partial<Record<EnemyId, BitId>>> = { traca: 'crumb' };
+export const CRUMBS: Readonly<Partial<Record<EnemyId, BitId>>> = { traca: 'crumb', panela: 'bean' };

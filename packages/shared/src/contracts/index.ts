@@ -38,8 +38,9 @@ export { MATCH_TERMINATIONS, MatchTerminationSchema, endingFromOnline } from './
 export type { MatchEnding, MatchKind, MatchMeta, MatchRecord, MatchTermination } from './match-record';
 export { PUZZLE_LEVELS, isPuzzleLevel } from './puzzle';
 export type { Puzzle, PuzzleLevel, PuzzleRunState, PuzzleRunStatus } from './puzzle';
-export { FINISH_IDS, RELIC_IDS, SHEET_IDS, TECHNIQUE_IDS } from './battle';
+export { FINISH_IDS, QUIRK_IDS, RELIC_IDS, SHEET_IDS, TECHNIQUE_IDS } from './battle';
 export type {
+  BattleAction,
   BattleConfig,
   BattleLoadout,
   BattleEngine,
@@ -47,6 +48,8 @@ export type {
   BattlePhase,
   BattleState,
   HitKind,
+  QuirkId,
+  Timed,
   OwnedRelic,
   OwnedTechnique,
   FinishId,
@@ -74,7 +77,7 @@ export type {
   GameSession,
   ResetOptions,
 } from './game-session';
-export { DEFAULT_PREFERENCES, DEFAULT_STATS, LANGUAGE_CODES, isLanguageChoice } from './preferences';
+export { DEFAULT_PREFERENCES, DEFAULT_STATS, LANGUAGE_CODES, VOLUME_STEPS, isLanguageChoice } from './preferences';
 export { SKIN_IDS, DEFAULT_SKIN, isSkinId } from './skins';
 export type { SkinId } from './skins';
 export { PIECE_COLOR_IDS, DEFAULT_PIECE_COLORS, isPieceColorId, parsePieceColors } from './piece-colors';
@@ -84,6 +87,7 @@ export type {
   LanguageChoice,
   LanguageCode,
   ReducedMotionChoice,
+  ThemeChoice,
   ThemeId,
   MobileInputMode,
   UserPreferences,

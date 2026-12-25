@@ -2,8 +2,9 @@
 
 import type { EnemyId } from '@ttt/shared/contracts';
 import type { Crew } from './crew';
+import { SHOWS_2 } from './shows-2';
 import type { Point } from './debris';
-import { mix, off } from './props';
+import { mix, off } from './place';
 import { LAPS, lapAt, type Stage } from './stage';
 
 export interface Cast extends Stage {
@@ -100,4 +101,5 @@ export const SHOWS: Readonly<Record<EnemyId, (crew: Crew, s: Cast) => void>> = {
       crew.shake(1.2);
     });
   },
+  ...SHOWS_2,
 };
