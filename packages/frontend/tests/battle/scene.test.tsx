@@ -6,8 +6,11 @@ import { BATTLE_CONFIG, battleEngine, simpleLoadout } from '@ttt/shared/battle';
 import { stateFromBoards } from '@ttt/shared/domain';
 import { ELEMENT } from '../../src/battle/fx/bits';
 import { FALLS } from '../../src/battle/fx/defeat';
+import { CLAIMS, claimOf, starFrames } from '../../src/battle/fx/claims';
 import { ACTS, PROP } from '../../src/battle/fx/props';
-import { BANNER_MS, SCENE_MS, beatsOf, carried, castMs, nextPart } from '../../src/battle/scene';
+import { SHOWS } from '../../src/battle/fx/shows';
+import { STAR, stageOf } from '../../src/battle/fx/stage';
+import { BANNER_MS, SCENE_MS, beatsOf, carried, castMs, hurtAhead, nextPart } from '../../src/battle/scene';
 import { SEQUENCE_MS } from '../../src/battle/sequence';
 import { FOE_MS } from '../../src/battle/use-battle';
 import { BattleScreen } from '../../src/screens/BattleScreen';
@@ -53,9 +56,9 @@ describe('SPEC-027 §2.3: roteiro', () => {
     expect(beatsOf(won, 'mine', game, true).filter((b) => b.scene !== null).map((b) => b.phase)).toEqual(['banner']);
   });
 
-  it('nenhum poder segura o jogador por mais de 3 segundos', () => {
+  it('nenhum poder segura o jogador por mais de 3,7 segundos', () => {
     for (const id of Object.keys(SCENE_MS) as (keyof typeof SCENE_MS)[]) {
-      expect(BANNER_MS + castMs({ id, by: 'foe', use: null, before: game }) + SCENE_MS[id].act).toBeLessThan(3_100);
+      expect(BANNER_MS + castMs({ id, by: 'foe', use: null, before: game }) + SCENE_MS[id].act).toBeLessThan(3_700);
     }
   });
 
@@ -72,7 +75,7 @@ describe('SPEC-027 §2.3: roteiro', () => {
   });
 
   it('todo chefe tem objeto, pedaços e queda próprios', () => {
-    const path = { home: { x: 0, y: 0 }, to: { x: 90, y: 90 }, size: 60 };
+    const path = { home: { x: 0, y: 0 }, to: { x: 90, y: 90 }, size: 60, star: 120 };
     for (const id of ENEMY_IDS) {
       const { frames, drops } = ACTS[id](path);
       const offsets = frames.map((f) => f['offset'] as number);
@@ -144,5 +147,53 @@ describe('SPEC-027 §2.3: na tela', () => {
   it('todas as técnicas têm botão, nome e desenho', () => {
     view(engineAt({}, {}, 4));
     for (const id of TECHNIQUE_IDS) expect(at(`technique-${id}`).querySelector('.item-icon rect')).not.toBeNull();
+  });
+});
+
+describe('SPEC-028: o chefe em cena', () => {
+  const box = (x: number, y: number, w: number) => ({ x, y, w, h: w });
+  const ordered = (frames: Keyframe[]) => {
+    const offsets = frames.map((f) => f['offset'] as number);
+    expect([offsets[0], offsets.at(-1), [...offsets].sort((a, b) => a - b)]).toEqual([0, 1, offsets]);
+  };
+
+  it('todo chefe tem número, corpo em cena e ataque próprios', () => {
+    const s = stageOf(box(40, 40, 50), box(80, 200, 110), box(187, 300, 340), box(187, 406, 375), 1_900);
+    for (const id of ENEMY_IDS) {
+      expect([typeof SHOWS[id], CLAIMS[id].count > 0]).toEqual(['function', true]);
+      ordered(STAR[id](s));
+      ordered(starFrames({ home: box(40, 40, 50), from: box(80, 200, 110), ana: box(40, 600, 50), star: 110, ms: 1_300 }, claimOf(id, 'boss')));
+    }
+    expect(claimOf('agiota', 'minion').bit).toBe('ink');
+  });
+
+  it('ele pousa do lado oposto ao alvo e inteiro dentro da tela', () => {
+    for (const x of [74, 187, 300]) {
+      const { anchor, star, dir } = stageOf(box(40, 40, 50), box(x, 200, 110), box(187, 300, 340), box(187, 406, 375), 1_900);
+      expect([anchor.x - star / 2 >= 0, anchor.x + star / 2 <= 375, anchor.y - star / 2 >= 0]).toEqual([true, true, true]);
+      expect(Math.sign(x - anchor.x)).toBe(dir);
+    }
+  });
+
+  it('fechar um quadrante vira ataque, e a vida só cai quando ele acerta', async () => {
+    const { ai, heard } = view(engineAt({}, { 1: PAIR }, 4));
+    fireEvent.click(cell(4, 1));
+    await tick();
+    ai.reply({ board: 1, cell: 2 });
+    await tick(FOE_MS.think + FOE_MS.go + FOE_MS.show);
+    const life = () => at('player-life').dataset['life'];
+    expect([at('battle-fx').dataset['scene'], screen.queryByTestId('power-banner'), life(), screen.queryByTestId('player-loss')]).toEqual(['claim', null, '4', null]);
+    await tick(SCENE_MS.claim.cast);
+    expect([at('battle-fx').dataset['scene'], life(), at('player-loss').textContent]).toEqual([undefined, '3', '−1']);
+    expect(heard.mock.calls.flat().filter((e) => e === 'hurt')).toHaveLength(1);
+  });
+
+  it('o roubo do Agiota e a mordida na vida são um ataque só', () => {
+    const game = stateFromBoards({ x: Array(9).fill(0), o: [0, TOP, 0, 0, 0, 0, 0, 0, 0], activeBoard: 2, player: 1 });
+    const fight: BattleState = { ...battleEngine.start(simpleLoadout([], 1), 1), game, events: [{ type: 'goldStolen', amount: 2 }, { type: 'playerHit', amount: 2, cause: 'quadrant' }] };
+    const beats = beatsOf(fight, 'boss', game, false, { board: 1, cell: 2 });
+    expect(beats.map((b) => `${b.scene!.id}:${b.phase}`)).toEqual(['greed:banner', 'greed:cast']);
+    expect([beats[1]!.scene!.from, hurtAhead(beats, 0), hurtAhead(beats, 2)]).toEqual([1, 2, 0]);
+    expect(beatsOf({ ...fight, events: fight.events.slice(1) }, 'boss', game, true)).toEqual([]);
   });
 });

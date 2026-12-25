@@ -8,7 +8,7 @@ import { battleEngine } from '@ttt/shared/battle';
 import type { AiPort, BattleEngine, BattleConfig, BattleEvent, BattleLoadout, BattleState, TechniqueUse } from '@ttt/shared/contracts';
 import { applyMove, type GameState, type Move } from '@ttt/shared/domain';
 import { motionReduced } from '../platform/motion';
-import { beatsOf, carried, nextPart, type Beat, type Scene, type ScenePhase } from './scene';
+import { beatsOf, carried, hurtAhead, nextPart, type Beat, type Scene, type ScenePhase } from './scene';
 import { hitsIn, type HitFrame } from './sequence';
 
 /** Faixa de ids própria: a porta da IA é a mesma da partida local. */
@@ -81,6 +81,8 @@ export interface BattleSession extends View {
   readonly frame: HitFrame | null;
   /** Vida do chefe a exibir: só cai quando o dano chega. */
   readonly shownBossLife: number;
+  /** Vida da Dona Ana a exibir: só cai quando o ataque chega. */
+  readonly shownPlayerLife: number;
   /** Lance do inimigo em cena; `null` = nenhum. */
   readonly foe: FoeMove | null;
   readonly skip: () => void;
@@ -98,7 +100,7 @@ function advance(view: View, battle: BattleState, side: 'mine' | 'boss', lastMov
   return {
     battle,
     lastMove: carried(lastMove, strike?.use ?? null, before),
-    beats: pace === 0 ? [] : beatsOf(battle, side, before, motionReduced()),
+    beats: pace === 0 ? [] : beatsOf(battle, side, before, motionReduced(), lastMove, nextBoard && closed !== null ? closed : battle.game),
     mine: side === 'mine' ? battle.events : view.mine,
     boss: side === 'boss' ? battle.events : [],
     step: view.step + 1,
@@ -230,6 +232,7 @@ export function useBattle({ loadout, config, purse, seed, ai, engine = battleEng
     phase: beat?.phase ?? null,
     frame,
     shownBossLife: frame !== null ? Math.max(0, view.lifeBefore - frame.dealt) : pending && step > 0 ? view.lifeBefore : battle.bossLife,
+    shownPlayerLife: Math.min(battle.config.playerLife, battle.playerLife + hurtAhead(beats, at)),
     foe,
     skip: () => (playing ? setCursor({ step, at: nextPart(beats, at) }) : hurry.current?.()),
     play,

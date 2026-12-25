@@ -12,6 +12,6 @@ describe('SPEC-015 B4: simulação da run', () => {
   });
   it('o Poupador guarda reserva, menos na última loja', () => {
     expect(shopFor(shopAt({ gold: 9 }), 'saver').gold).toBeGreaterThanOrEqual(5);
-    expect(shopFor(shopAt({ gold: 9 }, { stage: 2, step: 4 }), 'saver').gold).toBeLessThan(9);
+    expect(shopFor(shopAt({ gold: 9 }, { stage: 2, step: 2 }), 'saver').gold).toBeLessThan(9);
   });
 });

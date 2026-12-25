@@ -5,7 +5,8 @@
 
 import type { BattleEvent, ScoredHit, ScoreStep } from '@ttt/shared/contracts';
 
-export const SEQUENCE_MS = { step: 520, land: 950 } as const;
+/** `slash`: a Professora corta a jogada repetida, e isso se vê acontecer. */
+export const SEQUENCE_MS = { step: 520, slash: 1_000, land: 950 } as const;
 
 export interface HitFrame {
   readonly hit: ScoredHit;
@@ -23,7 +24,7 @@ export const hitsIn = (events: readonly BattleEvent[]): ScoredHit[] => events.fl
 export function hitFrames(events: readonly BattleEvent[]): HitFrame[] {
   let dealt = 0;
   return hitsIn(events).flatMap((hit) => {
-    const steps = hit.steps.map((_, i): HitFrame => ({ hit, shown: i + 1, landed: false, dealt, ms: SEQUENCE_MS.step }));
+    const steps = hit.steps.map(({ source }, i): HitFrame => ({ hit, shown: i + 1, landed: false, dealt, ms: SEQUENCE_MS[source === 'repeat' ? 'slash' : 'step'] }));
     dealt += hit.damage;
     return [...steps, { hit, shown: hit.steps.length, landed: true, dealt, ms: SEQUENCE_MS.land }];
   });

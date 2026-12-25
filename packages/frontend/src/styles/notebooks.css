@@ -189,13 +189,18 @@
 .nb [data-ink='3'] { --drop: var(--ink-3); }
 .nb [data-ink='4'] { --drop: var(--ink-4); }
 
-/* Tinta fechada: gota vazia. */
-.nb__inks [data-locked='true'] i::after {
-  left: 4px;
-  top: 8px;
-  width: 8px;
-  height: 8px;
-  background: var(--px-paper1);
+/* Tinta fechada: a gota continua inteira, com um cadeado ao lado. */
+.nb__pot {
+  position: relative;
+  display: grid;
+}
+
+.nb__pot > .pixel-sprite {
+  position: absolute;
+  bottom: -4px;
+  inset-inline-start: 12px;
+  width: 16px;
+  height: 16px;
 }
 
 .nb__inks [data-locked='true'] {

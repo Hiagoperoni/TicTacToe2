@@ -2,9 +2,9 @@
 
 import { palette } from './palette';
 import { RIVAL_SPRITES } from './enemies-2';
-import type { EnemyPose, Sprite } from './types';
+import { withCasts, type Drawn } from './casts';
 
-const aprendiz: Sprite<EnemyPose> = {
+const aprendiz: Drawn = {
   palette: palette('GOSbgkoprsw'),
   poses: {
     idle: [
@@ -62,7 +62,7 @@ const aprendiz: Sprite<EnemyPose> = {
   },
 };
 
-const moinho: Sprite<EnemyPose> = {
+const moinho: Drawn = {
   palette: palette('BOgkorsw'),
   poses: {
     idle: [
@@ -120,7 +120,7 @@ const moinho: Sprite<EnemyPose> = {
   },
 };
 
-const agiota: Sprite<EnemyPose> = {
+const agiota: Drawn = {
   palette: palette('BEFGNbcefgknrw'),
   poses: {
     idle: [
@@ -178,7 +178,7 @@ const agiota: Sprite<EnemyPose> = {
   },
 };
 
-const apressado: Sprite<EnemyPose> = {
+const apressado: Drawn = {
   palette: palette('CNcknrw'),
   poses: {
     idle: [
@@ -236,7 +236,7 @@ const apressado: Sprite<EnemyPose> = {
   },
 };
 
-const espelho: Sprite<EnemyPose> = {
+const espelho: Drawn = {
   palette: palette('CGcgknrsw'),
   poses: {
     idle: [
@@ -294,4 +294,4 @@ const espelho: Sprite<EnemyPose> = {
   },
 };
 
-export const ENEMY_SPRITES = { aprendiz, moinho, agiota, apressado, espelho, ...RIVAL_SPRITES } as const;
+export const ENEMY_SPRITES = withCasts({ aprendiz, moinho, agiota, apressado, espelho, ...RIVAL_SPRITES });

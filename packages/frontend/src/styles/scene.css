@@ -21,14 +21,41 @@
   top: 0;
   left: 0;
   z-index: 1;
+  opacity: 0;
   filter: drop-shadow(0 calc(var(--u) * 3) 0 rgb(23 17 31 / 0.4));
 }
 
-.fx-prop[hidden] {
+:is(.fx-prop, .fx-star)[hidden] {
   display: none;
 }
 
-.battle .fx-prop > .pixel-sprite {
+/* O chefe em pessoa (SPEC-028): duas poses no mesmo lugar, uma à mostra por vez. */
+.fx-star {
+  position: absolute;
+  top: 0;
+  left: 0;
+  display: grid;
+  opacity: 0;
+  filter: drop-shadow(0 calc(var(--u) * 4) 0 rgb(23 17 31 / 0.4));
+}
+
+.fx-star > * {
+  grid-area: 1 / 1;
+}
+
+.fx-star > :last-child {
+  opacity: 0;
+}
+
+/* Luz no alvo, sombra no resto. */
+.fx-dim {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  background: radial-gradient(circle at var(--x, 50%) var(--y, 50%), transparent var(--r, 50%), rgb(23 17 31 / 0.55) calc(var(--r, 50%) + 2px));
+}
+
+.battle :is(.fx-prop, .fx-star) > .pixel-sprite {
   display: block;
   width: 100%;
   height: auto;
@@ -43,6 +70,7 @@
 
 /* Derrotado: o retrato fica vazio, o corpo está em pedaços pela mesa. */
 .battle:has(.battle-fx[data-scene='defeat']) .boss__face > g,
+.battle:has(.battle-fx[data-star='true']) .boss__face > g,
 .battle:has(.battle-fx[data-gone='true']) .boss__face > g {
   opacity: 0;
 }

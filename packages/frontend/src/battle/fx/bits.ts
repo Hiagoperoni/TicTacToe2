@@ -5,7 +5,7 @@
 
 import type { EnemyId } from '@ttt/shared/contracts';
 
-export type BitId = 'ink' | 'scrap' | 'blade' | 'coin' | 'dash' | 'shard' | 'crumb' | 'wing' | 'letter' | 'chalk' | 'rubber' | 'spark';
+export type BitId = 'ink' | 'scrap' | 'blade' | 'coin' | 'dash' | 'shard' | 'crumb' | 'wing' | 'letter' | 'chalk' | 'rubber' | 'spark' | 'gust' | 'leaf' | 'moth';
 
 export interface Bit {
   readonly frames: readonly (readonly string[])[];
@@ -25,6 +25,9 @@ export const BITS: Readonly<Record<BitId, Bit>> = {
   letter: { gravity: 0.07, frames: [['wwwww', 'wsrsw', 'wwwww'], ['wwwww', 'sssss'], ['www', 'srs', 'www']] },
   chalk: { gravity: 0.13, frames: [['www', 'sss'], ['rr', 'RR'], ['ww', 'ws', 'ws']] },
   rubber: { gravity: 0.2, frames: [['pp', 'pR'], ['ppn', '.nn'], ['ppp', 'RR.']] },
+  gust: { gravity: 0, frames: [['..CCCCCCCCCC', 'SSSSSSSS....'], ['CCCCCCCCCC..', '....SSSSSSSS']] },
+  leaf: { gravity: 0.01, frames: [['..ee', '.eeE', 'eeE.'], ['eee.', '.eEE'], ['.e', 'ee', 'eE', 'E.']] },
+  moth: { gravity: 0, frames: [['oO.Oo', 'OokoO', '.OkO.'], ['.O.O.', '.oko.', '.OkO.']] },
   spark: { gravity: 0.02, frames: [['.y.', 'yyy', '.y.'], ['y']] },
 };
 
