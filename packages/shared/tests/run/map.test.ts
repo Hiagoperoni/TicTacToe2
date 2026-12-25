@@ -8,12 +8,15 @@ const mapOf = (seed: number, pool: readonly EnemyId[] = ENEMY_IDS, fresh: readon
 const bosses = (stage: MapStage) => stage.islands.map((i) => i.boss);
 
 describe('SPEC-023 I1: o mapa', () => {
-  it('três etapas, 9 lutas fixas, no máximo 2 desvios por ilha', () => {
+  it('três etapas, 7 lutas fixas e 1 desvio por ilha; entre dois chefes, no máximo 4 pontos (SPEC-028)', () => {
     for (const seed of seeds) {
       const map = mapOf(seed);
       const fixed = map.map(({ islands: [first] }) => first.steps.filter((s) => s.length === 1 && s[0].kind === 'fight').length);
-      expect(fixed).toEqual([2, 3, 4]);
-      for (const { islands } of map) for (const { steps } of islands) expect(steps.filter((s) => s.length === 2).length).toBeLessThanOrEqual(2);
+      expect(fixed).toEqual([2, 2, 3]);
+      // Loja depois do chefe mais o que vem antes do próximo.
+      const before = map.map(({ islands: [first] }) => first.steps.findIndex(([n]) => n.kind === 'fight' && n.rank === 'boss'));
+      expect(before).toEqual([2, 2, 3]);
+      for (const { islands } of map) for (const { steps } of islands) expect(steps.filter((s) => s.length === 2).length).toBeLessThanOrEqual(1);
       map.forEach((stage, n) => bosses(stage).forEach((id) => expect(STAGE_BOSSES[n]).toContain(id)));
     }
   });
@@ -77,7 +80,7 @@ describe('SPEC-023 I2 e I3: o que se vê e se escolhe', () => {
       walk(5, branch, (run) => run.stage !== 'map' && kinds.push(run.stage));
       return [kinds.filter((k) => k === 'fight').length, kinds.filter((k) => k === 'shop').length];
     };
-    expect([count(0), count(1)]).toEqual([[13, 3], [9, 7]]);
+    expect([count(0), count(1)]).toEqual([[9, 3], [7, 5]]);
   });
   it('a loja prometida no mapa é a que abre', () => {
     for (const seed of seeds) {
@@ -92,9 +95,9 @@ describe('SPEC-023 I2 e I3: o que se vê e se escolhe', () => {
     const promised = engine.view(run).choices[0]!;
     const fight = engine.choose(run, 0);
     const paid = engine.settle(fight, ended(fight));
-    expect(promised).toMatchObject({ kind: 'fight', rank: 'minion', prize: 4, life: engine.battleConfig(fight).bossLife });
+    expect(promised).toMatchObject({ kind: 'fight', rank: 'minion', prize: 5, life: engine.battleConfig(fight).bossLife });
     expect(promised.kind === 'fight' && promised.loot).toBe(paid.supplies[0]);
-    expect([paid.gold - fight.gold, paid.supplies.length, paid.lastIncome!.interest]).toEqual([4, 1, 0]);
+    expect([paid.gold - fight.gold, paid.supplies.length, paid.lastIncome!.interest]).toEqual([5, 1, 0]);
     expect(engine.view(engine.start(3)).choices[0]).toMatchObject({ loot: null });
   });
   it('opção ou ação fora de hora é ilegal', () => {
@@ -121,18 +124,18 @@ describe('SPEC-023 I4: lacaio e miniboss', () => {
   };
   it('lacaio não tem golpe e abre com vantagem do jogador', () => {
     for (const boss of STAGE_BOSSES[1]!) {
-      const c = engine.battleConfig(facing(boss, 0));
+      const c = engine.battleConfig(facing(boss, 1));
       expect([c.phases[0]!.strike, c.greed, c.repeatDivisor, c.headStart, c.bossLife]).toEqual(['none', null, 1, FOES.minion.headStart, FOES.minion.life[1]]);
     }
   });
   it('miniboss tem o golpe do chefe, 2 turnos mais lento, ou metade da regra dele', () => {
     for (const boss of STAGE_BOSSES[1]!) {
-      const c = engine.battleConfig(facing(boss, 2));
+      const c = engine.battleConfig(facing(boss, 0));
       const real = ENEMIES[boss].phases[0]!;
       expect([c.phases[0]!.strike, c.phases[0]!.strikeEvery]).toEqual([real.strike, real.strike === 'none' ? 0 : real.strikeEvery + 2]);
     }
-    expect(engine.battleConfig(facing('agiota', 2)).greed).toEqual({ steal: 1, brokeDamage: 0 });
-    expect(engine.battleConfig(facing('professora', 2)).repeatDivisor).toBe(1.5);
+    expect(engine.battleConfig(facing('agiota', 0)).greed).toEqual({ steal: 1, brokeDamage: 0 });
+    expect(engine.battleConfig(facing('professora', 0)).repeatDivisor).toBe(1.5);
   });
   it('ilha perigosa: chefe com 20% mais vida e 3 de ouro a mais no miniboss', () => {
     const [calm, hot] = (['calm', 'dangerous'] as const).map((risk) => start.map[1]!.islands.findIndex((i) => i.risk === risk) as Branch);
@@ -142,7 +145,7 @@ describe('SPEC-023 I4: lacaio e miniboss', () => {
       const run = placed(start, { stage: 1, step, island });
       return engine.settle(run, ended(run)).lastIncome!.prize;
     };
-    expect([prize(calm!, 2), prize(hot!, 2), prize(calm!, 4), prize(hot!, 4)]).toEqual([5, 8, 8, 8]);
+    expect([prize(calm!, 0), prize(hot!, 0), prize(calm!, 2), prize(hot!, 2)]).toEqual([8, 11, 8, 8]);
   });
 });
 
@@ -153,7 +156,7 @@ describe('SPEC-023 I6: vida', () => {
     expect([run.life, run.stage]).toEqual([2, 'map']);
     run = engine.choose(run, 0);
     expect(engine.battleConfig(run)).toMatchObject({ startLife: 2, playerLife: 4 });
-    const shop = placed(run, { stage: 1, step: 5, branch: 0 });
+    const shop = placed(run, { stage: 1, step: 3, branch: 0 });
     expect(engine.leaveShop({ ...shop, healed: true })).toMatchObject({ life: 4, healed: false, place: { stage: 2, trail: [], branch: null } });
   });
   it('sem perder vida NESTA luta, o bônus vem mesmo para quem entrou ferido', () => {

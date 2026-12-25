@@ -127,6 +127,8 @@ interface Path {
   readonly to: Point;
   /** Lado do alvo. */
   readonly size: number;
+  /** Tamanho do chefe no palco. */
+  readonly star: number;
 }
 
 export interface Act {
@@ -135,54 +137,63 @@ export interface Act {
   readonly drops: readonly number[];
   /** Tamanho do objeto em relação ao alvo. */
   readonly scale: number;
+  /** Largura certa, quando o objeto acompanha o chefe e não o alvo. */
+  readonly width?: number;
   /** Quem está em cena não cobre o alvo o tempo todo. */
   readonly thud?: number;
 }
 
-const pose = ({ x, y }: Point, scale: number, turn = 0, sx = 1): string => `translate(${x}px, ${y}px) translate(-50%, -50%) rotate(${turn}deg) scale(${scale * sx}, ${scale})`;
-const mix = (a: Point, b: Point, k: number, up = 0): Point => ({ x: a.x + (b.x - a.x) * k, y: a.y + (b.y - a.y) * k - up });
-const off = ({ x, y }: Point, dx: number, dy: number): Point => ({ x: x + dx, y: y + dy });
+export const pose = ({ x, y }: Point, scale: number, turn = 0, sx = 1): string => `translate(${x}px, ${y}px) translate(-50%, -50%) rotate(${turn}deg) scale(${scale * sx}, ${scale})`;
+export const mix = (a: Point, b: Point, k: number, up = 0): Point => ({ x: a.x + (b.x - a.x) * k, y: a.y + (b.y - a.y) * k - up });
+export const off = ({ x, y }: Point, dx: number, dy: number): Point => ({ x: x + dx, y: y + dy });
 
 export const ACTS: Readonly<Record<EnemyId, (p: Path) => Act>> = {
-  // Atira uma bola de papel, que quica no quadrante e some.
-  aprendiz: ({ home, to, size }) => ({
-    scale: 0.55,
-    drops: [0.52, 0.76],
-    thud: 0.52,
+  // Tropeça, cai em cima do quadrante, e o rascunho amassado salta de baixo dele.
+  aprendiz: ({ to, size }) => ({
+    scale: 0.5,
+    drops: [0.7, 0.86],
     frames: [
-      { offset: 0, transform: pose(home, 0.4), easing: 'ease-out' },
-      { offset: 0.28, transform: pose(mix(home, to, 0.5, 60), 1, 260), easing: 'ease-in' },
-      { offset: 0.52, transform: pose(to, 1.15, 520, 1.25), easing: 'ease-out' },
-      { offset: 0.64, transform: pose(off(to, size * 0.16, -size * 0.3), 0.95, 640), easing: 'ease-in' },
-      { offset: 0.76, transform: pose(off(to, size * 0.28, size * 0.1), 0.9, 760) },
-      { offset: 1, opacity: 0, transform: pose(off(to, size * 0.6, size * 0.2), 0.5, 980) },
+      { offset: 0, opacity: 0, transform: pose(to, 0.3) },
+      { offset: 0.69, opacity: 0, transform: pose(to, 0.3) },
+      { offset: 0.7, transform: pose(to, 0.8), easing: 'ease-out' },
+      { offset: 0.8, transform: pose(off(to, size * 0.3, -size * 0.7), 1.1, 260), easing: 'ease-in' },
+      { offset: 0.9, transform: pose(off(to, size * 0.55, size * 0.1), 1, 420, 1.2) },
+      { offset: 1, opacity: 0, transform: pose(off(to, size * 0.9, 0), 0.7, 560) },
     ],
   }),
-  // As pás crescem sobre o alvo e giram cada vez mais rápido.
-  moinho: ({ home, to }) => ({
-    scale: 1.05,
-    drops: [0.45, 0.6, 0.75, 0.9],
-    frames: [
-      { offset: 0, transform: pose(home, 0.3), easing: 'ease-out' },
-      { offset: 0.3, transform: pose(to, 1, 120), easing: 'ease-in' },
-      { offset: 0.88, transform: pose(to, 1.08, 1_200) },
-      { offset: 1, opacity: 0, transform: pose(to, 1.35, 1_440) },
-    ],
-  }),
-  // O cofre se abre no jogador e puxa as moedas.
-  agiota: ({ home, to }) => ({
-    scale: 0.6,
-    drops: [],
-    frames: [
-      { offset: 0, transform: pose(home, 0.4), easing: 'ease-out' },
-      { offset: 0.25, transform: pose(home, 1.2, -12) },
-      { offset: 0.4, transform: pose(home, 1.1, 12) },
-      { offset: 0.55, transform: pose(home, 1.25, -12) },
-      { offset: 0.7, transform: pose(home, 1.15, 12) },
-      { offset: 0.85, transform: pose(mix(home, to, 0.02), 1.35) },
-      { offset: 1, opacity: 0, transform: pose(home, 0.5) },
-    ],
-  }),
+  // As pás giram no eixo do moinho, cada vez mais rápido.
+  moinho: ({ home, star }) => {
+    const hub = off(home, 0, -star * 0.11);
+    return {
+      scale: 1,
+      width: star * 1.05,
+      drops: [],
+      frames: [
+        { offset: 0, transform: pose(hub, 0.5, 0), easing: 'cubic-bezier(0.6, 0, 0.9, 0.7)' },
+        { offset: 0.9, transform: pose(hub, 1.1, 2_160) },
+        { offset: 1, opacity: 0, transform: pose(hub, 0.3, 2_300) },
+      ],
+    };
+  },
+  // O cofre fica ao lado dele e engorda a cada moeda.
+  agiota: ({ home, to, star }) => {
+    const spot = off(home, (to.x < home.x ? -1 : 1) * star * 0.62, star * 0.24);
+    return {
+      scale: 1,
+      width: star * 0.62,
+      drops: [],
+      thud: 0.92,
+      frames: [
+        { offset: 0, transform: pose(off(spot, 0, -40), 0.4), easing: 'ease-in' },
+        ...[0.12, 0.24, 0.36, 0.48, 0.6, 0.72, 0.84].flatMap((offset, i) => [
+          { offset, transform: pose(spot, 0.7 + i * 0.09, i % 2 === 0 ? -9 : 9, 1.14) },
+          { offset: offset + 0.05, transform: pose(off(spot, 0, -6), 0.72 + i * 0.09, 0) },
+        ]),
+        { offset: 0.95, transform: pose(spot, 1.45) },
+        { offset: 1, opacity: 0, transform: pose(home, 0.5) },
+      ],
+    };
+  },
   // O despertador cai no meio do tabuleiro e toca.
   apressado: ({ home, to }) => ({
     scale: 0.6,

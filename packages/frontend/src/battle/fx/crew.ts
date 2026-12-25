@@ -63,6 +63,13 @@ export class Crew {
     this.play(this.stage, [at(0, 0), at(-1, 2), at(1.5, -1), at(-1, 1), at(0.5, -0.5), at(0, 0)], 170 + power * 45, { easing: 'steps(6)' });
   }
 
+  /** Toda peça do tabuleiro balança no vento e volta. */
+  sway(dir: number, ms: number, wait: number, power = 1): void {
+    const glyphs = this.stage.querySelectorAll('.ttt-cell__glyph:has(.ttt-mark)');
+    const lean = (offset: number, k: number): Keyframe => ({ offset, transform: `translateX(${dir * k * 5 * power}px) skewX(${-dir * k * 16 * power}deg) rotate(${dir * k * 7 * power}deg)` });
+    glyphs.forEach((el, i) => this.play(el, [lean(0, 0), lean(0.15, 0.6), lean(0.3, 1), lean(0.42, 0.6), lean(0.55, 1.2), lean(0.68, 0.7), lean(0.82, 1.3), lean(0.92, -0.4), lean(1, 0)], ms * 0.85, { delay: wait + ((i * 37) % 100) * ms * 0.0015 }));
+  }
+
   /** Impacto no chão: poeira embaixo de quem caiu, e o tabuleiro treme se for pesado. */
   slam(el: Element | null, power: number): void {
     if (el === null) return;
@@ -72,6 +79,7 @@ export class Crew {
   }
 
   cancel(): void {
+    this.debris.forget();
     this.timers.forEach(clearTimeout);
     this.timers.clear();
     this.running.forEach((motion) => motion.cancel());

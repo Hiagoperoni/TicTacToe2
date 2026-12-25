@@ -10,7 +10,7 @@ import { shopAt } from './helpers';
 
 const having = (...relics: BattleLoadout['relics']): Partial<RunState> => ({ loadout: { ...simpleLoadout([]), relics } });
 const STRONG = having({ id: 'cantoneira', level: 3 }, { id: 'regua', level: 3 }, { id: 'lupa', level: 2 });
-const place = { stage: 1, step: 3 };
+const place = { stage: 1, step: 1 };
 const names = (cards: readonly ShopCard[]) => cards.map((c) => JSON.stringify(c));
 
 describe('SPEC-024 I1: força do combo', () => {
