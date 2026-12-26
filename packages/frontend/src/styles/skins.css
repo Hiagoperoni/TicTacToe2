@@ -1,0 +1,390 @@
+/**
+ * Skins do tabuleiro (SPEC-012 · SPEC-025 §2.4): só variáveis, escopadas ao tabuleiro e às prévias.
+ * Superfícies em pixels do jogo (`--tex-*`, desenhadas em `skins/textures.ts`), bordas em `--u` e
+ * animação em quadros. O que é comum às três fica no primeiro bloco; cada skin traz o seu material.
+ */
+
+:is([data-skin='wood'], [data-skin='pixel'], [data-skin='paper']) .ttt-board,
+.skin-preview:is([data-skin='wood'], [data-skin='pixel'], [data-skin='paper']) {
+  --tex: none;
+  --bleed: calc(var(--u) * 5);
+  --frame-out: calc(var(--u) * 4);
+  --surface-radius: 0;
+  --surface-bg: var(--tex) 0 0 / calc(var(--u) * 232) auto, var(--base);
+  --surface-shadow: none;
+  --grid-macro-width: calc(var(--u) * 2);
+  --grid-micro-width: calc(var(--u) * 0.75);
+  --grid-cap: square;
+  --grid-rendering: crispEdges;
+  --q-radius: 0;
+  --cell-radius: 0;
+  /* Onde não se joga: o quadrante escurece, mas a peça continua legível. */
+  --dim-inactive: 1;
+  --dim-finalized-cells: 0.22;
+  --lift: 0px;
+  --lift-shadow: 0 0 0 var(--u) var(--px-glow), 0 0 0 calc(var(--u) * 2.5) var(--px-gold2);
+  --last-move-bg: rgb(240 184 60 / 0.45);
+  --fx-shape: square;
+  --piece-shadow-opacity: 0;
+  --anim-piece-shadow: none;
+  --anim-stroke: none;
+  --anim-stamp-shadow: none;
+  --anim-sway: none;
+}
+
+.ttt-board__grid::before,
+.ttt-quadrant--focused,
+.skin-preview {
+  image-rendering: pixelated;
+}
+
+/* Na prévia, só um contorno: a espessura da tábua ou do bloco cairia em cima do nome. */
+.skin-preview:not([data-notebook]) {
+  box-shadow: 0 0 0 var(--u) var(--px-ink);
+}
+
+/* O aviso desce abaixo da borda. */
+.skin-frame ~ .ttt-board__bar {
+  margin-top: calc(var(--bleed) + var(--u) * 4);
+}
+
+.ttt-mark:not(.ttt-mark--classic) {
+  stroke: none;
+}
+
+:is([data-skin='wood'], [data-skin='pixel'], [data-skin='paper']) :is(.ttt-winline, .ttt-gridlines) {
+  shape-rendering: crispEdges;
+}
+
+.ttt-board:has(.skin-frame) .ttt-quadrant:not(.ttt-quadrant--playable, .ttt-quadrant--finalized) .ttt-quadrant__grid {
+  --q-tint: var(--q-shade);
+}
+
+:is([data-skin='wood'], [data-skin='pixel'], [data-skin='paper']) .ttt-quadrant--active .ttt-quadrant__grid::before {
+  animation: none;
+}
+
+/* ——— Madeira: tábua de carvalho, sulcos entalhados, peças de nogueira e cerejeira ——— */
+
+[data-skin='wood'] .ttt-board,
+.skin-preview[data-skin='wood'] {
+  --tex: var(--tex-wood, none);
+  --base: var(--px-wood);
+  --surface-edge:
+    inset 0 var(--u) 0 var(--px-glow),
+    inset calc(var(--u) * -1) calc(var(--u) * -2) 0 var(--px-wood2),
+    0 0 0 var(--u) var(--px-brown3),
+    0 calc(var(--u) * 3) 0 var(--u) var(--px-brown),
+    0 calc(var(--u) * 4) 0 var(--u) var(--px-brown3),
+    calc(var(--u) * 3) calc(var(--u) * 7) 0 var(--u) rgb(23 17 31 / 0.5);
+  --grid-macro: var(--px-brown3);
+  --grid-micro: var(--px-brown2);
+  --grid-micro-active: var(--px-brown3);
+  /* O lado do sulco que pega luz */
+  --grid-filter: drop-shadow(calc(var(--u) * 0.5) calc(var(--u) * 0.75) 0 rgb(255 230 163 / 0.75));
+  --q-playable: rgb(255 230 163 / 0.5);
+  --q-shade: rgb(87 52 55 / 0.14);
+  --piece-x: var(--tint-x, #3b2233);
+  --piece-o: var(--tint-o, #96301f);
+  --piece-x-soft: var(--tint-x-soft, rgb(58 36 48 / 0.34));
+  --piece-o-soft: var(--tint-o-soft, rgb(150 48 31 / 0.3));
+  --piece-d: var(--px-brown);
+  --anim-piece: wood-knock 420ms steps(1, end) both;
+  --anim-stamp: wood-slam 560ms steps(1, end) both;
+  --burst: var(--px-glow);
+  --burst-2: var(--px-brown);
+  --anim-burst: chips-fall 460ms steps(6, end) 140ms both;
+}
+
+.ttt-board .ttt-mark--wood {
+  filter: drop-shadow(calc(var(--u) * 0.5) calc(var(--u) * 0.75) 0 rgb(58 36 48 / 0.55));
+}
+
+/* ——— Pixel Art: tela de fliperama ——— */
+
+[data-skin='pixel'] .ttt-board,
+.skin-preview[data-skin='pixel'] {
+  --tex: var(--tex-pixel, none);
+  --base: var(--px-night1);
+  --surface-edge:
+    inset 0 0 0 var(--u) var(--px-night0),
+    0 0 0 calc(var(--u) * 2) var(--px-lilac2),
+    0 calc(var(--u) * -1) 0 calc(var(--u) * 2) var(--px-lilac),
+    0 0 0 calc(var(--u) * 3) var(--px-night0),
+    calc(var(--u) * 3) calc(var(--u) * 5) 0 calc(var(--u) * 3) rgb(23 17 31 / 0.55);
+  --grid-macro: #a99cf2;
+  --grid-micro: #4d5799;
+  --grid-micro-active: var(--px-sky);
+  --q-playable: rgb(95 168 216 / 0.3);
+  --q-shade: rgb(23 17 31 / 0.42);
+  --last-move-bg: rgb(240 184 60 / 0.34);
+  --lift-shadow: 0 0 0 var(--u) var(--px-sky), 0 0 0 calc(var(--u) * 2) var(--px-navy);
+  --mini-bg: var(--px-night1);
+  --piece-x: var(--tint-x, #5fd0ff);
+  --piece-o: var(--tint-o, #ff7185);
+  --piece-x-soft: var(--tint-x-soft, rgb(95 208 255 / 0.24));
+  --piece-o-soft: var(--tint-o-soft, rgb(255 113 133 / 0.24));
+  --piece-d: var(--px-silver2);
+  --anim-piece: arcade-in 320ms steps(1, end) both;
+  --anim-stamp: arcade-stamp 640ms steps(1, end) both;
+  --burst: var(--px-white);
+  --burst-2: var(--px-gold);
+  --anim-burst: spark-out 360ms steps(5, end) 60ms both;
+}
+
+/* As linhas da tela, por cima de tudo, e a faixa que desce de tempos em tempos. */
+.skin-frame--pixel::before,
+.skin-frame--pixel::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: repeating-linear-gradient(transparent 0 calc(var(--u) * 2), rgb(23 17 31 / 0.09) 0 calc(var(--u) * 3));
+}
+
+.skin-frame--pixel::after {
+  inset: 0 0 auto;
+  height: 12%;
+  background: rgb(169 220 245 / 0.09);
+  animation: screen-sweep 7s steps(48, end) infinite;
+}
+
+/* ——— Papel e Lápis: bloco de espiral, grafite e lápis vermelho ——— */
+
+[data-skin='paper'] .ttt-board,
+.skin-preview[data-skin='paper'] {
+  --tex: var(--tex-paper, none);
+  --base: var(--px-white);
+  --bleed: calc(var(--u) * 7);
+  --frame-out: calc(var(--u) * 3);
+  --surface-edge:
+    0 0 0 var(--u) var(--px-paper3),
+    0 calc(var(--u) * 2) 0 0 var(--px-paper1),
+    0 calc(var(--u) * 2) 0 var(--u) var(--px-paper3),
+    0 calc(var(--u) * 4) 0 0 var(--px-paper1),
+    0 calc(var(--u) * 4) 0 var(--u) var(--px-paper3),
+    calc(var(--u) * 3) calc(var(--u) * 7) 0 0 rgb(23 17 31 / 0.5);
+  --grid-macro: #4a4854;
+  --grid-macro-width: calc(var(--u) * 1.5);
+  --grid-micro: #9a98a6;
+  --grid-micro-active: #4a4854;
+  /* O segundo risco, falhado, de quem passa o lápis duas vezes */
+  --grid-filter: drop-shadow(var(--u) calc(var(--u) * 0.5) 0 rgb(74 72 84 / 0.28));
+  --q-playable: rgb(255 230 163 / 0.24);
+  --q-shade: rgb(74 72 84 / 0.12);
+  --last-move-bg: rgb(255 196 40 / 0.55);
+  --piece-x: var(--tint-x, #34353f);
+  --piece-o: var(--tint-o, #b52f42);
+  --piece-x-soft: var(--tint-x-soft, rgb(52 53 63 / 0.16));
+  --piece-o-soft: var(--tint-o-soft, rgb(181 47 66 / 0.18));
+  --piece-d: var(--px-night5);
+  --anim-piece: none;
+  --anim-stamp: none;
+  --burst: var(--px-paper3);
+  --burst-2: var(--px-pink);
+  --anim-burst: chips-fall 420ms steps(5, end) 380ms both;
+}
+
+.ttt-mark__sketch { opacity: 0.4; }
+
+/* O risco aparece aos pedaços, na ordem da mão; no carimbo, mais devagar. */
+.ttt-cell--last .ttt-cell__glyph--played .ttt-mark__seg {
+  animation: seg-on 1ms steps(1, end) calc(var(--i) * 32ms) backwards;
+}
+
+.ttt-stamp .ttt-mark__seg {
+  animation: seg-on 1ms steps(1, end) calc(120ms + var(--i) * 55ms) backwards;
+}
+
+/* ——— Lascas, faíscas e farelo da última jogada ——— */
+
+.ttt-board:has(.skin-frame) .ttt-cell--last .ttt-cell__glyph--played::after,
+.ttt-board:has(.skin-frame) .ttt-stamp::after {
+  --s: var(--u);
+  content: '';
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  z-index: 2;
+  width: var(--s);
+  height: var(--s);
+  opacity: 0;
+  background: var(--burst);
+  box-shadow:
+    calc(var(--s) * -6) calc(var(--s) * -3) 0 var(--burst),
+    calc(var(--s) * 6) calc(var(--s) * -4) 0 var(--burst-2),
+    calc(var(--s) * -4) calc(var(--s) * 5) 0 var(--burst-2),
+    calc(var(--s) * 5) calc(var(--s) * 5) 0 var(--burst),
+    calc(var(--s) * 1) calc(var(--s) * -7) 0 var(--burst),
+    calc(var(--s) * -8) calc(var(--s) * 1) 0 var(--burst-2),
+    calc(var(--s) * 8) calc(var(--s) * 1) 0 var(--burst);
+  animation: var(--anim-burst, none);
+}
+
+.ttt-board:has(.skin-frame) .ttt-stamp::after { --s: calc(var(--u) * 2.5); }
+
+/* ——— Enfeites da borda ——— */
+
+.skin-frame {
+  position: absolute;
+  top: calc(var(--bleed) * -1);
+  left: calc(var(--bleed) * -1);
+  right: calc(var(--bleed) * -1);
+  aspect-ratio: 1;
+  z-index: 2;
+  pointer-events: none;
+  transform: perspective(1400px) rotateX(calc(var(--ty) * -2.4deg)) rotateY(calc(var(--tx) * 2.4deg));
+  transition: transform var(--dur-slow) var(--ease-signature);
+  animation: frame-in 240ms steps(3, end) 180ms backwards;
+}
+
+.skin-art {
+  position: absolute;
+  display: block;
+  width: calc(var(--u) * var(--w));
+  height: calc(var(--u) * var(--h));
+  background: center / 100% 100% no-repeat;
+  image-rendering: pixelated;
+}
+
+.skin-frame__branch {
+  position: absolute;
+  width: calc(var(--u) * 24);
+  height: calc(var(--u) * 12);
+}
+
+.skin-frame__branch--tl { left: calc(var(--u) * -6); top: calc(var(--u) * -6); }
+.skin-frame__branch--br { right: calc(var(--u) * -6); bottom: calc(var(--u) * -7); transform: rotate(180deg); }
+
+.skin-frame__leaf { animation: leaf-nod 2.4s steps(1, end) infinite; }
+.skin-frame__leaf--1 { left: calc(var(--u) * 1); top: calc(var(--u) * -4); }
+.skin-frame__leaf--2 { left: calc(var(--u) * 14); top: calc(var(--u) * 0); animation-delay: -0.8s; }
+.skin-frame__leaf--3 { left: calc(var(--u) * 1); top: calc(var(--u) * 9); animation-delay: -1.5s; }
+.skin-frame__leaf--4 { left: calc(var(--u) * 9); top: calc(var(--u) * -3); animation-delay: -2s; }
+
+.skin-frame__falling {
+  left: calc(var(--u) * -4);
+  top: calc(var(--u) * 8);
+  opacity: 0;
+  animation: leaf-fall 16s steps(1, end) 6s infinite;
+}
+
+.skin-frame__rings {
+  position: absolute;
+  inset: calc(var(--u) * -3) calc(var(--u) * 6) auto;
+  display: flex;
+  justify-content: space-between;
+}
+
+.skin-frame__ring { position: static; }
+
+.skin-frame__tape {
+  right: calc(var(--u) * -6);
+  bottom: calc(var(--u) * 12);
+  opacity: 0.85;
+}
+
+.skin-frame__pencil {
+  left: calc(var(--u) * 12);
+  bottom: calc(var(--u) * -1);
+  filter: drop-shadow(var(--u) var(--u) 0 rgb(23 17 31 / 0.35));
+}
+
+.skin-frame__px {
+  position: absolute;
+  width: calc(var(--u) * 9);
+  height: calc(var(--u) * 9);
+}
+
+.skin-frame__px--tl { left: calc(var(--u) * -5); top: calc(var(--u) * -5); }
+.skin-frame__px--tr { right: calc(var(--u) * -5); top: calc(var(--u) * -5); }
+.skin-frame__px--br { right: calc(var(--u) * -5); bottom: calc(var(--u) * -5); }
+.skin-frame__px--bl { left: calc(var(--u) * -5); bottom: calc(var(--u) * -5); }
+
+.skin-frame__lamp--on { animation: lamp-blink 1.6s steps(1, end) infinite; }
+:is(.skin-frame__px--tr, .skin-frame__px--bl) .skin-frame__lamp--on { animation-delay: -0.8s; }
+
+/* ——— Quadros ——— */
+
+@keyframes frame-in {
+  from { opacity: 0; }
+}
+
+@keyframes wood-knock {
+  0% { opacity: 0; transform: translateY(-46%) scale(1.3); }
+  12% { opacity: 1; transform: translateY(-34%) scale(1.25); }
+  34% { transform: translateY(-12%) scale(1.12); }
+  48% { transform: translateY(6%) scale(1.14, 0.8); }
+  66% { transform: translateY(-7%); }
+  82%, 100% { opacity: 1; transform: none; }
+}
+
+@keyframes wood-slam {
+  0% { opacity: 0; transform: translateY(-40%) scale(1.5); }
+  16% { opacity: 1; transform: translateY(-28%) scale(1.4); }
+  38% { transform: translateY(-10%) scale(1.2); }
+  50% { transform: translateY(5%) scale(1.16, 0.82); }
+  66% { transform: translateY(-5%); }
+  80%, 100% { opacity: 1; transform: none; }
+}
+
+@keyframes arcade-in {
+  0% { opacity: 1; transform: scale(0.25); }
+  20% { transform: scale(0.25, 1.4); }
+  40% { transform: scale(1.4, 0.5); }
+  60% { transform: scale(1.2); }
+  80%, 100% { transform: none; }
+}
+
+@keyframes arcade-stamp {
+  0% { opacity: 1; transform: scale(0.3); }
+  12% { transform: scale(0.7); }
+  24% { transform: scale(1.2); }
+  38% { opacity: 0; transform: none; }
+  50% { opacity: 1; }
+  62% { opacity: 0; }
+  74%, 100% { opacity: 1; transform: none; }
+}
+
+@keyframes seg-on {
+  from { opacity: 0; }
+}
+
+@keyframes chips-fall {
+  from { opacity: 1; transform: scale(0.4); }
+  70% { opacity: 1; }
+  to { opacity: 0; transform: translateY(calc(var(--u) * 7)) scale(1.5); }
+}
+
+@keyframes spark-out {
+  from { opacity: 1; transform: scale(0.3); }
+  70% { opacity: 1; }
+  to { opacity: 0; transform: scale(2); }
+}
+
+@keyframes screen-sweep {
+  0%, 40% { transform: translateY(-20%); opacity: 0; }
+  42% { opacity: 1; }
+  98% { opacity: 1; }
+  100% { transform: translateY(733%); opacity: 0; }
+}
+
+@keyframes leaf-nod {
+  0%, 100% { transform: none; }
+  30% { transform: translate(var(--u), var(--u)); }
+  60% { transform: translateY(var(--u)); }
+}
+
+@keyframes leaf-fall {
+  0% { opacity: 1; transform: none; }
+  4% { transform: translate(calc(var(--u) * -2), calc(var(--u) * 12)); }
+  8% { transform: translate(calc(var(--u) * 1), calc(var(--u) * 26)) scaleX(-1); }
+  12% { transform: translate(calc(var(--u) * -3), calc(var(--u) * 42)); }
+  16% { transform: translate(0, calc(var(--u) * 58)) scaleX(-1); }
+  20% { opacity: 1; transform: translate(calc(var(--u) * -3), calc(var(--u) * 74)); }
+  24%, 100% { opacity: 0; transform: translate(calc(var(--u) * -3), calc(var(--u) * 80)); }
+}
+
+@keyframes lamp-blink {
+  0% { opacity: 1; }
+  50%, 100% { opacity: 0; }
+}

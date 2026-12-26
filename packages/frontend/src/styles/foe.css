@@ -1,0 +1,96 @@
+/** Quem é X e quem é O, e o inimigo que pula do retrato para jogar (SPEC-022 §2.11). */
+
+.battle .piece-badge {
+  --badge: calc(var(--u) * 13);
+  position: relative;
+  z-index: 1;
+  grid-area: face;
+  align-self: start;
+  justify-self: end;
+  display: grid;
+  place-items: center;
+  width: var(--badge);
+  height: var(--badge);
+  margin-block-start: calc(var(--u) * 19);
+  margin-inline-end: calc(var(--u) * -1);
+  border: var(--u) solid var(--px-ink);
+  background: var(--px-white);
+}
+
+.battle .piece-badge[data-skin-dark='true'] {
+  background: var(--px-night1);
+  border-color: var(--px-paper);
+}
+
+/* Centrado, metade da margem vira deslocamento para baixo. */
+.battle .me > .piece-badge {
+  align-self: center;
+}
+
+.piece-badge--x { color: var(--piece-x); }
+.piece-badge--o { color: var(--piece-o); }
+
+.piece-badge > .ttt-mark {
+  width: 86%;
+  height: 86%;
+  stroke: none;
+}
+
+.piece-badge .ttt-mark__px-shadow {
+  display: none;
+}
+
+/* Na vez de cada um, a etiqueta acende. */
+.battle .piece-badge[data-turn='true'] {
+  outline: var(--u) solid var(--px-gold);
+}
+
+.me > .piece-badge,
+.me > .me__face {
+  grid-area: 1 / 1;
+}
+
+.battle__sides {
+  font-weight: 700;
+}
+
+/* ——— O inimigo em cena ——— */
+
+.foe-layer {
+  position: absolute;
+  z-index: 6;
+  inset: 0;
+  pointer-events: none;
+}
+
+.foe-actor {
+  position: absolute;
+  top: 0;
+  left: 0;
+  transform-origin: 50% 85%;
+  filter: drop-shadow(calc(var(--u) * 0.8 * var(--cast, 0)) calc(var(--u) * 2) 0 rgb(23 17 31 / 0.4));
+}
+
+.foe-actor {
+  width: calc(var(--u) * 28);
+  height: calc(var(--u) * 28);
+}
+
+/* Mira: antes da peça, já se vê a casa. */
+.foe-aim {
+  position: absolute;
+  border: calc(var(--u) * 1.5) dashed var(--px-ink);
+  background: rgb(240 184 60 / 0.45);
+  outline: var(--u) solid var(--px-white);
+}
+
+.foe-layer [hidden] {
+  display: none;
+}
+
+/* Celular deitado: retrato menor. */
+@media (min-width: 560px) and (max-height: 480px) and (orientation: landscape) {
+  .battle .piece-badge {
+    margin-block-start: calc(var(--u) * 11);
+  }
+}

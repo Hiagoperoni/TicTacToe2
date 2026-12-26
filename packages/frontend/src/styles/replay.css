@@ -1,0 +1,216 @@
+/**
+ * Replay (SPEC-009 §4.3): camada de tela cheia sobre a partida/resultado, tabuleiro
+ * protagonista, controles na zona do polegar e lista de lances compacta.
+ * Desktop: tabuleiro à esquerda, lances e ações à direita. Só tokens (Claro/Escuro).
+ */
+
+.replay-layer {
+  position: fixed;
+  inset: 0;
+  z-index: 40;
+  background: var(--bg-canvas);
+  animation: fade-in 160ms var(--ease-out) both;
+}
+
+.replay__hud {
+  grid-area: hud;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.replay__title h2 {
+  margin: 0;
+  font-size: calc(18px * var(--type, 1));
+  font-weight: 800;
+  letter-spacing: -0.01em;
+}
+
+.replay__title p {
+  margin: 2px 0 0;
+  font-size: calc(13px * var(--type, 1));
+  font-weight: 600;
+  color: var(--text-secondary);
+}
+
+.replay__x {
+  color: var(--mark-x);
+}
+
+.replay__o {
+  color: var(--mark-o-text);
+}
+
+.replay__status {
+  grid-area: status;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: center;
+  gap: 4px 10px;
+  min-height: 22px;
+  font-size: calc(14px * var(--type, 1));
+  color: var(--text-secondary);
+  font-variant-numeric: tabular-nums;
+}
+
+.replay__status strong {
+  color: var(--text-primary);
+}
+
+.replay__controls {
+  grid-area: controls;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+}
+
+.replay__slider {
+  flex: 1 0 100%;
+  accent-color: var(--accent-active);
+  height: 24px;
+}
+
+.move-list {
+  grid-area: moves;
+  position: relative;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 2px 10px;
+  max-height: 98px;
+  margin: 0;
+  padding: 6px 8px;
+  overflow-y: auto;
+  list-style: none;
+  border-radius: var(--radius-md);
+  background: var(--bg-surface);
+  box-shadow: var(--shadow-sm);
+  font-size: calc(13px * var(--type, 1));
+  font-variant-numeric: tabular-nums;
+}
+
+.move-list__row {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+}
+
+.move-list__num {
+  min-width: 2.2em;
+  text-align: end;
+  color: var(--text-secondary);
+}
+
+.move-list__move {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  min-width: 4.4em;
+  height: 26px;
+  padding: 0 6px;
+  border: 0;
+  border-radius: var(--radius-sm);
+  background: transparent;
+  color: var(--text-primary);
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.move-list__move--x {
+  color: var(--mark-x);
+}
+
+.move-list__move--o {
+  color: var(--mark-o-text);
+}
+
+.move-list__move--current {
+  background: var(--accent-active-soft);
+  outline: 1.5px solid var(--accent-active);
+}
+
+.move-list__move--empty {
+  cursor: default;
+}
+
+.move-list__capture {
+  font-size: calc(9px * var(--type, 1));
+  opacity: 0.75;
+}
+
+.replay__actions {
+  grid-area: actions;
+  display: flex;
+  gap: 8px;
+}
+
+.replay__actions > * {
+  flex: 1 1 0;
+}
+
+.replay__notice,
+.app-toast {
+  margin: 0;
+  font-size: calc(13px * var(--type, 1));
+  font-weight: 600;
+  text-align: center;
+  color: var(--text-secondary);
+}
+
+.replay__notice {
+  grid-column: 1 / -1;
+}
+
+.replay__manual {
+  grid-column: 1 / -1;
+  width: 100%;
+  min-height: 72px;
+  max-height: 140px;
+  padding: 8px 10px;
+  border: 1px solid var(--line-micro);
+  border-radius: var(--radius-md);
+  background: var(--bg-surface);
+  color: var(--text-primary);
+  font: 12px/1.4 ui-monospace, 'SFMono-Regular', Consolas, monospace;
+  resize: vertical;
+}
+
+.replay__error {
+  margin: 24px 0 12px;
+  text-align: center;
+}
+
+.app-toast {
+  position: fixed;
+  left: 50%;
+  bottom: max(18px, env(safe-area-inset-bottom));
+  z-index: 50;
+  transform: translateX(-50%);
+  padding: 10px 16px;
+  border-radius: var(--radius-pill);
+  background: var(--text-primary);
+  color: var(--bg-surface);
+  box-shadow: var(--shadow-modal);
+}
+
+/* Botão "Rever partida" nos resultados. */
+.result-replay {
+  width: 100%;
+  margin-top: 12px;
+}
+
+.result-replay__why {
+  margin: 6px 0 0;
+  font-size: calc(12px * var(--type, 1));
+  color: var(--text-secondary);
+  text-align: center;
+}
+
+:root[data-motion='reduce'] {
+  .replay-layer {
+    animation: none;
+  }
+}

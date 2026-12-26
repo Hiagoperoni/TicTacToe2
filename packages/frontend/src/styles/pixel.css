@@ -1,0 +1,246 @@
+/**
+ * Peças de interface em pixel art (SPEC-022): letra, cores que faltavam, caderno e etiquetas.
+ * `--u` é um pixel do jogo na tela; toda medida de contorno e sombra é múltiplo dele.
+ */
+
+@font-face {
+  font-family: 'Last Cross Pixel';
+  src: url('../pixel/last-cross.ttf') format('truetype');
+  font-display: block;
+}
+
+:root {
+  --px-night0: #17111f;
+  --px-night1: #241a30;
+  --px-night2: #35263f;
+  --px-night3: #4c3650;
+  --px-night4: #6b4a5c;
+  --px-night5: #8a6470;
+  --px-brown2: #573437;
+  --px-brown3: #3a2430;
+  --px-paper1: #e6d9bd;
+  --px-paper2: #cdb995;
+  --px-paper3: #a08a74;
+  --px-margin: #e0a9a0;
+
+  --u: 2px;
+  --font-pixel: 'Last Cross Pixel', var(--font-sans);
+}
+
+/* Mesma regra de `PIXEL_WIDE` em AtticScene.tsx. */
+@media (min-width: 1100px) and (min-height: 700px) {
+  :root {
+    --u: 3px;
+  }
+}
+
+/* Escritas sem letra de pixel usam a fonte de leitura inteira, sem misturar algarismos. */
+:root:is(:lang(zh), :lang(ko), :lang(ja), :lang(ru), :lang(am), :lang(ar), :lang(fa), :lang(he), :lang(hi)) {
+  --font-pixel: var(--font-sans);
+}
+
+.pixel-title {
+  font-family: var(--font-pixel);
+  font-size: calc(var(--u) * 8);
+  font-weight: 400;
+  line-height: 1.5;
+  letter-spacing: 0;
+  text-transform: uppercase;
+  -webkit-font-smoothing: none;
+}
+
+.attic {
+  position: fixed;
+  top: 0;
+  left: 0;
+  z-index: -1;
+  background: var(--px-night1);
+  image-rendering: pixelated;
+  pointer-events: none;
+}
+
+/* ——— Caderno: capa, folha pautada, margem e sombra dura ——— */
+
+/* Tudo que se lê no papel usa estas cores, no tema claro e no escuro. */
+.notebook,
+.run-page,
+.story,
+.modal-card,
+.battle :is(.modal-card, .tip, .callout),
+.board-stage[data-notebook],
+.skin-preview[data-notebook] {
+  --text-primary: var(--px-ink);
+  --text-secondary: var(--px-night4);
+  --bg-surface: var(--px-paper);
+  --bg-elevated: var(--px-paper1);
+  --line-micro: var(--px-paper3);
+  --mark-x: var(--px-navy);
+  --mark-o: var(--px-red2);
+  --mark-o-text: var(--px-red2);
+  --accent-active: var(--px-navy);
+  --accent-active-text: var(--px-navy);
+  --accent-active-soft: rgb(95 168 216 / 0.3);
+  --accent-preview: var(--px-gold2);
+  --accent-preview-soft: rgb(240 184 60 / 0.4);
+  --accent-preview-text: var(--px-brown);
+  --danger: var(--px-red2);
+  --focus-ring: 3px solid var(--px-navy);
+}
+
+/* Painel de madeira escura: a mesma leitura de dia e de noite. */
+.battle,
+.desk,
+.plank,
+.run-top,
+.interest,
+.plaque {
+  --text-primary: var(--px-paper);
+  --text-secondary: var(--px-paper2);
+  --bg-surface: var(--px-night2);
+  --bg-elevated: var(--px-night3);
+  --line-micro: var(--px-night5);
+  --mark-x: var(--px-sky);
+  --mark-o: var(--px-pink);
+  --mark-o-text: var(--px-pink);
+  --accent-active: var(--px-sky2);
+  --accent-active-text: var(--px-sky);
+  --accent-active-soft: rgb(95 168 216 / 0.3);
+  --accent-preview: var(--px-gold);
+  --accent-preview-soft: rgb(240 184 60 / 0.25);
+  --accent-preview-text: var(--px-gold);
+  --danger: var(--px-pink);
+  --focus-ring: 3px solid var(--px-glow);
+}
+
+.notebook {
+  display: grid;
+  color: var(--px-ink);
+  background: var(--px-red2);
+  padding: calc(var(--u) * 3);
+  box-shadow:
+    inset 0 var(--u) 0 var(--px-red),
+    calc(var(--u) * 1.5 * var(--cast, 2)) calc(var(--u) * 4) 0 rgb(23 17 31 / 0.55);
+}
+
+.notebook__page {
+  position: relative;
+  min-width: 0;
+  background:
+    linear-gradient(90deg, transparent calc(var(--u) * 7), var(--px-margin) 0 calc(var(--u) * 8), transparent 0),
+    repeating-linear-gradient(transparent 0 calc(var(--u) * 11), var(--px-rule) 0 calc(var(--u) * 12)),
+    var(--px-paper);
+  box-shadow: inset calc(var(--u) * -1) calc(var(--u) * -1) 0 var(--px-paper2);
+}
+
+[dir='rtl'] .notebook__page {
+  background:
+    linear-gradient(-90deg, transparent calc(var(--u) * 7), var(--px-margin) 0 calc(var(--u) * 8), transparent 0),
+    repeating-linear-gradient(transparent 0 calc(var(--u) * 11), var(--px-rule) 0 calc(var(--u) * 12)),
+    var(--px-paper);
+}
+
+/* ——— Etiqueta: canto de um pixel, luz em cima e espessura embaixo ——— */
+
+.menu-item,
+.tag,
+.px-ui :is(.primary-btn, .secondary-btn, .icon-btn) {
+  --face: var(--px-paper);
+  --edge: var(--px-paper2);
+  --shine: var(--px-white);
+  position: relative;
+  min-width: 0;
+  min-height: 44px;
+  border: 0;
+  border-radius: 0;
+  background: var(--face);
+  color: var(--px-ink);
+  box-shadow:
+    inset 0 var(--u) 0 var(--shine),
+    calc(var(--u) * -1) 0 0 var(--face),
+    var(--u) 0 0 var(--edge),
+    0 calc(var(--u) * 2) 0 var(--edge),
+    calc(var(--u) * 2) calc(var(--u) * 3) 0 rgb(58 36 48 / 0.5);
+  opacity: 1;
+  transition: none;
+}
+
+:is(.menu-item, .tag, .px-ui :is(.primary-btn, .secondary-btn, .icon-btn)):hover {
+  --face: var(--px-white);
+  opacity: 1;
+}
+
+/* Apertar afunda a etiqueta na própria espessura. */
+:is(.menu-item, .tag, .px-ui :is(.primary-btn, .secondary-btn, .icon-btn)):active {
+  transform: translateY(calc(var(--u) * 2));
+  box-shadow:
+    inset 0 var(--u) 0 var(--shine),
+    calc(var(--u) * -1) 0 0 var(--face),
+    var(--u) 0 0 var(--edge);
+}
+
+.menu-item--gold,
+.px-ui .primary-btn {
+  --face: var(--px-gold);
+  --edge: var(--px-gold2);
+  --shine: var(--px-glow);
+}
+
+/* O que não dá para fazer agora não brilha como ouro. */
+.px-ui .primary-btn:disabled,
+.px-ui .primary-btn:disabled:hover {
+  --face: var(--px-paper2);
+  --edge: var(--px-paper3);
+  --shine: var(--px-paper1);
+  color: var(--px-ink);
+  opacity: 1;
+}
+
+:is(.menu-item--gold, .px-ui .primary-btn):not(:disabled):hover {
+  --face: var(--px-glow);
+}
+
+.menu-item--quiet,
+.px-ui .icon-btn,
+.tag {
+  --face: var(--px-paper1);
+  --edge: var(--px-paper3);
+  --shine: var(--px-paper);
+}
+
+:is(.notebook, .modal-card) .segmented {
+  gap: calc(var(--u) * 2);
+  padding: 0;
+  border-radius: 0;
+  background: none;
+}
+
+:is(.notebook, .modal-card) .segmented__item {
+  border-radius: 0;
+  background: var(--px-paper1);
+  color: var(--px-ink);
+  transition: none;
+}
+
+/* ——— Luz sobre o papel: passa por cima de tudo, multiplicada. Tinge sem esconder ——— */
+
+.notebook {
+  position: relative;
+  isolation: isolate;
+}
+
+.page-light {
+  position: absolute;
+  top: 0;
+  left: 0;
+  z-index: 1;
+  image-rendering: pixelated;
+  mix-blend-mode: multiply;
+  pointer-events: none;
+}
+
+/* Foco nas casas: anel escuro com fio claro por dentro, visível em papel, madeira e tela acesa. */
+:is(.battle, .desk, .training) .ttt-cell:focus-visible {
+  outline: 3px solid var(--px-ink);
+  outline-offset: -3px;
+  box-shadow: inset 0 0 0 5px var(--px-white), inset 0 0 0 7px var(--px-navy);
+}

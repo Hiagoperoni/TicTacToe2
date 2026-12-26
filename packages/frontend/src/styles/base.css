@@ -1,0 +1,231 @@
+/**
+ * Base — reset mínimo, estrutura em 100dvh sem rolagem e botões utilitários.
+ */
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+/* Ajuste "Tamanho do texto": toda letra de leitura multiplica por aqui. */
+:root[data-text='large'] {
+  --type: 1.2;
+}
+
+html,
+body,
+#root {
+  height: 100%;
+  margin: 0;
+}
+
+body {
+  font-family: var(--font-sans);
+  color: var(--text-primary);
+  background: var(--bg-canvas);
+  -webkit-font-smoothing: antialiased;
+  -webkit-tap-highlight-color: transparent;
+  overscroll-behavior: none;
+  transition: background-color var(--dur-mid) var(--ease-out), color var(--dur-mid) var(--ease-out);
+}
+
+button {
+  font: inherit;
+  color: inherit;
+  border: 0;
+  background: none;
+  cursor: pointer;
+}
+
+button:disabled {
+  cursor: default;
+}
+
+:focus-visible {
+  outline: var(--focus-ring);
+  outline-offset: 2px;
+}
+
+.ttt-visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  padding: 0;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+.app-shell {
+  display: flex;
+  flex-direction: column;
+  height: 100vh;
+  height: 100dvh;
+  max-width: 780px;
+  margin: 0 auto;
+  padding: max(10px, env(safe-area-inset-top)) max(14px, env(safe-area-inset-right))
+    max(10px, env(safe-area-inset-bottom)) max(14px, env(safe-area-inset-left));
+  overflow: hidden;
+}
+
+.icon-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  min-width: 44px;
+  min-height: 36px;
+  padding: 0 10px;
+  border-radius: var(--radius-sm);
+  background: var(--bg-surface);
+  color: var(--text-primary);
+  border: 1px solid var(--line-micro);
+  box-shadow: var(--shadow-sm);
+  font-size: calc(13px * var(--type, 1));
+  font-weight: 600;
+  transition: transform var(--dur-fast) var(--ease-out), background-color var(--dur-fast) var(--ease-out);
+}
+
+.icon-btn:not(:disabled):hover {
+  background: var(--bg-elevated);
+}
+
+.icon-btn:not(:disabled):active {
+  transform: scale(0.96);
+}
+
+.icon-btn:disabled {
+  opacity: 0.42;
+}
+
+.primary-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 46px;
+  padding: 4px 20px;
+  border-radius: var(--radius-md);
+  background: var(--text-primary);
+  color: var(--bg-surface);
+  font-size: calc(15px * var(--type, 1));
+  font-weight: 700;
+  letter-spacing: -0.01em;
+  box-shadow: var(--shadow-sm);
+  transition: transform var(--dur-fast) var(--ease-out), opacity var(--dur-fast) var(--ease-out);
+}
+
+.primary-btn:hover {
+  opacity: 0.92;
+}
+
+.primary-btn:active {
+  transform: scale(0.98);
+}
+
+.secondary-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 44px;
+  padding: 4px 18px;
+  border-radius: var(--radius-md);
+  background: var(--bg-surface);
+  color: var(--text-primary);
+  border: 1px solid var(--line-micro);
+  font-size: calc(14px * var(--type, 1));
+  font-weight: 600;
+  transition: transform var(--dur-fast) var(--ease-out), background-color var(--dur-fast) var(--ease-out);
+}
+
+.secondary-btn:hover {
+  background: var(--bg-elevated);
+}
+
+.secondary-btn:active {
+  transform: scale(0.98);
+}
+
+.icon-btn--square {
+  width: 44px;
+  height: 44px;
+  padding: 0;
+}
+
+.ttt-icon {
+  width: 20px;
+  height: 20px;
+  flex: none;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+/* ——— Acessibilidade (SPEC-016 §2.5) ——— */
+
+/* Telas recebem o foco só para o leitor de tela se situar. */
+[data-screen]:focus,
+.modal-backdrop:focus {
+  outline: none;
+}
+
+.ttt-cell[aria-disabled='true'] {
+  cursor: default;
+}
+
+/* Botão compacto com área de toque de 44 px. */
+.icon-btn,
+.me__relics button {
+  position: relative;
+}
+
+.icon-btn::after,
+.me__relics button::after {
+  content: '';
+  position: absolute;
+  inset-inline: 0;
+  top: 50%;
+  height: 44px;
+  transform: translateY(-50%);
+}
+
+[dir='rtl'] .back-arrow,
+[dir='rtl'] [data-icon='menu'] {
+  display: inline-block;
+  transform: scaleX(-1);
+}
+
+.language {
+  display: grid;
+  gap: 6px;
+}
+
+.language__select {
+  width: 100%;
+  height: 46px;
+  padding: 0 12px;
+  border-radius: var(--radius-md);
+  border: 1px solid var(--line-micro);
+  background: var(--bg-surface);
+  color: var(--text-primary);
+  font: inherit;
+  font-size: calc(16px * var(--type, 1)); /* abaixo disso o iOS dá zoom ao focar */
+}
+
+.language__failed {
+  margin: 0;
+  color: var(--danger);
+  font-size: calc(13px * var(--type, 1));
+  font-weight: 600;
+}
+
+/* Barra de rolagem fina e da cor do tema: no computador a coluna do jogo fica no meio da tela. */
+* {
+  scrollbar-width: thin;
+  scrollbar-color: var(--line-micro) transparent;
+}

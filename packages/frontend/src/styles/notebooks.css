@@ -1,0 +1,274 @@
+/** Cadernos, tintas e páginas lidas (SPEC-018), nas cores da paleta (SPEC-022 §2.2). */
+
+/* As mesmas de skins/campaign-colors.ts: a gota escolhida é a cor da sua peça. */
+:root {
+  --ink-1: #5b6878;
+  --ink-2: #2f4d8c;
+  --ink-3: #9c2f48;
+  --ink-4: #2b2136;
+}
+
+.cover {
+  --cover: var(--px-brown);
+  display: block;
+  width: 100%;
+}
+
+.cover--receitas { --cover: var(--px-red); }
+.cover--contas { --cover: var(--px-green); }
+.cover--caligrafia { --cover: var(--px-navy); }
+.cover--rascunho { --cover: var(--px-gold2); }
+.cover--capadura { --cover: var(--px-night3); }
+.cover--rasgado { --cover: var(--px-lilac2); }
+
+.cover__front { fill: var(--cover); }
+.cover__spine { fill: color-mix(in srgb, var(--cover) 68%, #000); }
+.cover__shine { fill: color-mix(in srgb, var(--cover) 72%, #fff); }
+.cover__pages,
+.cover__label { fill: var(--px-paper); }
+.cover__motif { fill: var(--px-ink); }
+
+.cover__lock {
+  fill: var(--px-gold);
+  fill-rule: evenodd;
+}
+
+.cover__seal { stroke: var(--px-paper); stroke-width: 0.5; }
+
+.cover[data-locked='true'] :is(.cover__front, .cover__spine, .cover__shine) {
+  filter: grayscale(0.85) brightness(0.85);
+}
+
+.cover__seal[data-ink='1'] { fill: var(--ink-1); }
+.cover__seal[data-ink='2'] { fill: var(--ink-2); }
+.cover__seal[data-ink='3'] { fill: var(--ink-3); }
+.cover__seal[data-ink='4'] { fill: var(--ink-4); }
+
+.nb {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.nb__books {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  gap: 4px;
+  padding-top: 6px;
+}
+
+.nb__books button {
+  min-height: 52px;
+  padding: 3px;
+}
+
+.nb__books button:hover {
+  background: var(--px-paper1);
+}
+
+/* O escolhido sai da estante e fica na luz. */
+.nb__books button[aria-checked='true'] {
+  transform: translateY(-5px);
+}
+
+.nb__card {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  font-size: calc(14px * var(--type, 1));
+  line-height: 1.35;
+}
+
+.nb__card small,
+.nb__free {
+  color: var(--text-secondary);
+}
+
+.nb__card h3 {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.nb__card .nb__locked {
+  color: var(--mark-o-text);
+  font-weight: 700;
+}
+
+/* A cor da tinta corre pela borda, como uma folha manchada. */
+.nb__card--ink {
+  padding-inline-start: 12px;
+  border-inline-start: calc(var(--u) * 2) solid var(--drop);
+}
+
+/* Vantagens primeiro, preços depois. */
+.facts,
+.facts ul {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.facts ul {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.facts li {
+  display: grid;
+  grid-template-columns: 18px 1fr;
+  gap: 8px;
+}
+
+.facts li::before {
+  display: grid;
+  place-items: center;
+  width: 18px;
+  height: 18px;
+  font-weight: 800;
+  line-height: 1;
+  color: var(--px-white);
+}
+
+.facts__good li::before {
+  content: '+' / '';
+  background: var(--px-navy);
+}
+
+.facts__bad li::before {
+  content: '−' / '';
+  background: var(--px-red2);
+}
+
+.nb__inks {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 8px;
+}
+
+.nb__inks button {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  min-height: 52px;
+  padding: 6px 2px;
+  background: var(--px-paper1);
+  font-size: calc(13px * var(--type, 1));
+  font-weight: 700;
+  overflow-wrap: anywhere;
+}
+
+.nb__inks button:hover {
+  background: var(--px-paper2);
+}
+
+/* Gota de tinta, em degraus de 2 px numa grade de 8×10. */
+.ink-drop {
+  position: relative;
+  flex: none;
+  width: 16px;
+  height: 20px;
+  background: var(--drop);
+  clip-path: polygon(38% 0, 62% 0, 62% 20%, 75% 20%, 75% 40%, 88% 40%, 88% 50%, 100% 50%, 100% 80%, 88% 80%, 88% 90%, 75% 90%, 75% 100%, 25% 100%, 25% 90%, 12% 90%, 12% 80%, 0 80%, 0 50%, 12% 50%, 12% 40%, 25% 40%, 25% 20%, 38% 20%);
+}
+
+.ink-drop::after {
+  content: '';
+  position: absolute;
+  left: 4px;
+  top: 10px;
+  width: 2px;
+  height: 4px;
+  background: var(--px-white);
+}
+
+.nb [data-ink='1'] { --drop: var(--ink-1); }
+.nb [data-ink='2'] { --drop: var(--ink-2); }
+.nb [data-ink='3'] { --drop: var(--ink-3); }
+.nb [data-ink='4'] { --drop: var(--ink-4); }
+
+/* Tinta fechada: a gota continua inteira, com um cadeado ao lado. */
+.nb__pot {
+  position: relative;
+  display: grid;
+}
+
+.nb__pot > .pixel-sprite {
+  position: absolute;
+  bottom: -4px;
+  inset-inline-start: 12px;
+  width: 16px;
+  height: 16px;
+}
+
+.nb__inks [data-locked='true'] {
+  color: var(--text-secondary);
+}
+
+.pages {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  font-size: calc(13px * var(--type, 1));
+}
+
+.modal-card .pages {
+  padding: 10px 12px;
+  background: var(--bg-elevated);
+}
+
+.pages p {
+  margin: 0;
+}
+
+.pages__top {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+}
+
+.pages__top span {
+  margin-inline-start: auto;
+  color: var(--text-secondary);
+}
+
+.pages__gain,
+.pages__news {
+  font-weight: 800;
+  color: var(--accent-active-text);
+  animation: callout-in 200ms steps(3) backwards;
+}
+
+.pages__bar {
+  overflow: hidden;
+  height: 12px;
+  border: 2px solid var(--px-ink);
+  background: var(--px-paper2);
+}
+
+.pages__bar i {
+  display: block;
+  height: 100%;
+  background: linear-gradient(var(--px-sky2) 0 2px, var(--px-navy) 0);
+  transform-origin: 0 50%;
+  transition: transform 600ms steps(8);
+}
+
+[dir='rtl'] .pages__bar i {
+  transform-origin: 100% 50%;
+}
+
+.pages__news {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.pages__news > :is(.item-icon, .pixel-sprite) { flex: none; width: 32px; height: 32px; }
+.pages__news small { display: block; font-weight: 400; color: var(--px-ink); }
+
+/* Nome de tinta nunca quebra no meio; com texto grande, duas por linha. */
+.nb__inks button { overflow-wrap: normal; }
+:root[data-text='large'] .nb__inks { grid-template-columns: repeat(2, minmax(0, 1fr)); }

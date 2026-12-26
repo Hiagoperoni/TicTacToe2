@@ -1,0 +1,319 @@
+/** Falas, memórias e finais (SPEC-030 §2.8). */
+
+.talk {
+  display: grid;
+  gap: 8px;
+  width: 100%;
+}
+
+.talk__line {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 0;
+  animation: talk-in 260ms steps(3) backwards;
+  /* O mesmo intervalo da voz, em `Talk.tsx`. */
+  animation-delay: calc(var(--at, 0) * 1300ms);
+}
+
+.talk__line--ana {
+  flex-direction: row-reverse;
+}
+
+.pixel-sprite.talk__face {
+  flex: none;
+  width: 48px;
+  height: 48px;
+}
+
+/* Balão recortado em pixel, com a ponta do lado de quem fala. */
+.talk__text {
+  position: relative;
+  min-width: 0;
+  padding: 6px 12px;
+  background: var(--px-paper);
+  color: var(--px-ink);
+  font-size: calc(14px * var(--type, 1));
+  line-height: 1.35;
+  text-align: start;
+  box-shadow: 0 var(--u) 0 var(--px-night0);
+}
+
+.talk__text::before {
+  content: '';
+  position: absolute;
+  inset-inline-start: calc(var(--u) * -2);
+  top: 50%;
+  width: calc(var(--u) * 2);
+  height: calc(var(--u) * 2);
+  background: inherit;
+}
+
+.talk__line--ana .talk__text {
+  background: var(--px-lilac);
+  color: var(--px-white);
+}
+
+.talk__line--ana .talk__text::before {
+  inset-inline: auto calc(var(--u) * -2);
+}
+
+.modal-card .talk__text {
+  background: var(--px-white);
+}
+
+.modal-card .talk__line--ana .talk__text {
+  background: var(--px-lilac2);
+}
+
+@keyframes talk-in {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+}
+
+/* Papel colado com fita. */
+.memory {
+  position: relative;
+  margin: 10px 0 4px;
+  padding: 14px 16px 10px;
+  background: var(--px-paper1);
+  color: var(--px-ink);
+  text-align: start;
+  transform: rotate(-0.7deg);
+  box-shadow: var(--u) var(--u) 0 rgb(23 17 31 / 0.22);
+}
+
+.memory::before {
+  content: '';
+  position: absolute;
+  top: -8px;
+  left: calc(50% - 32px);
+  width: 64px;
+  height: 14px;
+  background: var(--px-glow);
+  opacity: 0.8;
+}
+
+.memory figcaption {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 10px;
+  font-size: calc(13px * var(--type, 1));
+  font-weight: 700;
+}
+
+.memory figcaption b {
+  padding: 0 6px;
+  background: var(--px-lilac2);
+  color: var(--px-white);
+}
+
+.memory blockquote {
+  margin: 4px 0 0;
+  color: var(--px-navy);
+  font-size: calc(15px * var(--type, 1));
+  line-height: 1.4;
+}
+
+.memory[data-fresh] {
+  animation: talk-in 420ms steps(4) backwards;
+}
+
+/* ——— Finais ——— */
+
+.epilogue {
+  display: grid;
+  gap: 12px;
+}
+
+.last-game {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 3px;
+  width: min(210px, 60vw);
+  margin-inline: auto;
+  background: var(--px-ink);
+}
+
+.last-game > * {
+  display: grid;
+  place-items: center;
+  aspect-ratio: 1;
+  padding: 12px;
+  border: 0;
+  background: var(--px-paper);
+}
+
+.last-game .ttt-mark {
+  width: 100%;
+  height: 100%;
+}
+
+.last-game__cell--x { color: var(--px-navy); }
+.last-game__cell--o { color: var(--px-red); }
+
+.last-game button {
+  color: var(--px-lilac2);
+  cursor: pointer;
+  animation: last-call 1.4s steps(2) infinite;
+}
+
+.last-game button .ttt-mark {
+  opacity: 0.25;
+}
+
+.last-game button:is(:hover, :focus-visible) .ttt-mark {
+  opacity: 0.8;
+}
+
+@keyframes last-call {
+  50% {
+    background: var(--px-glow);
+  }
+}
+
+/* ——— Quadrante trancado ou com as peças escondidas ——— */
+
+.ttt-quadrant__hold {
+  position: absolute;
+  z-index: 3;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  pointer-events: none;
+}
+
+.ttt-quadrant__hold .pixel-sprite {
+  width: 58%;
+  height: auto;
+  border-radius: 0;
+  background: none;
+  box-shadow: none;
+}
+
+.ttt-quadrant__hold--seal {
+  background: color-mix(in srgb, var(--px-night2) 62%, transparent);
+}
+
+.ttt-quadrant__hold--blank {
+  background: repeating-linear-gradient(135deg, color-mix(in srgb, var(--px-white) 60%, transparent) 0 6px, transparent 6px 12px);
+}
+
+.ttt-quadrant__hold--blank .pixel-sprite {
+  position: absolute;
+  inset: 3px 3px auto auto;
+  width: 26%;
+}
+
+.ttt-quadrant__hold b {
+  position: absolute;
+  inset: auto 3px 3px auto;
+  min-width: 1.5em;
+  padding: 0 4px;
+  background: var(--px-ink);
+  color: var(--px-white);
+  font-family: var(--font-pixel);
+  font-size: clamp(12px, 2.4vmin, 18px);
+  font-weight: 400;
+  text-align: center;
+}
+
+/* ——— Quanto a jogada vai doer ——— */
+
+.forecast {
+  position: absolute;
+  z-index: 6;
+  inset-block-start: calc(var(--u) * 2);
+  left: 50%;
+  margin: 0;
+  padding: 3px 10px;
+  background: var(--px-ink);
+  color: var(--px-white);
+  font-size: calc(14px * var(--type, 1));
+  white-space: nowrap;
+  transform: translateX(-50%);
+  pointer-events: none;
+}
+
+.forecast strong { color: var(--px-gold); }
+.forecast[data-lethal] { background: var(--px-red2); }
+.forecast[data-lethal] strong { color: var(--px-white); }
+
+.me__relics button .me__lit {
+  background: none;
+  position: absolute;
+  inset: -3px;
+  outline: 3px solid var(--px-gold);
+}
+
+/* Álbum: lista que rola dentro do papel. */
+.album__tabs {
+  display: flex;
+  gap: 4px;
+}
+
+.album__tabs button {
+  flex: 1 1 0;
+  min-height: 44px;
+  padding: 4px 8px;
+  background: var(--px-paper2);
+  color: var(--px-ink);
+  font-size: calc(15px * var(--type, 1));
+  font-weight: 700;
+}
+
+.album__tabs button[aria-checked='true'] {
+  background: var(--px-navy);
+  color: var(--px-white);
+  box-shadow: inset 0 calc(var(--u) * -1) 0 var(--px-glow);
+}
+
+.album__count {
+  margin: 0;
+  font-size: calc(14px * var(--type, 1));
+}
+
+.album__list {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 320px), 1fr));
+  gap: 8px;
+  min-height: 0;
+  max-height: 60dvh;
+  margin: 0;
+  padding: 2px;
+  overflow-y: auto;
+  list-style: none;
+}
+
+.album__item {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  padding: 10px 12px;
+  background: var(--px-paper1);
+  color: var(--px-ink);
+  font-size: calc(15px * var(--type, 1));
+  line-height: 1.4;
+}
+
+.album__item p { margin: 0; }
+.album__text { display: block; }
+.album__text::first-letter { text-transform: uppercase; }
+.album__item strong { display: block; }
+.album__item > .pixel-sprite { flex: none; width: 48px; height: 48px; }
+.album__item > .item-icon { flex: none; width: 40px; height: 40px; }
+.album__item[data-locked] { background: var(--px-paper2); }
+.album__item[data-locked] > .item-icon { filter: grayscale(1) opacity(0.45); }
+.album__item > .album__shadow { background: none; box-shadow: none; filter: brightness(0) opacity(0.35); }
+.album__item--memory:not([data-locked]) p { color: var(--px-navy); }
+.album-open { width: 100%; }
+
+.home__line {
+  text-wrap: balance;
+  margin: 0;
+  max-width: 30ch;
+  font-size: calc(15px * var(--type, 1));
+  line-height: 1.35;
+}

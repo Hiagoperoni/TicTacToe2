@@ -1,0 +1,145 @@
+/**
+ * O escolhido leva tinta (SPEC-025 §2.2): mancha nos botões de texto, borda pincelada nos que têm
+ * desenho, e nos dois um X carimbado no canto. As imagens vêm de `pixel/ink-art.ts`.
+ */
+
+:is(
+  .segmented__item[aria-pressed='true'],
+  .setting-row .icon-btn[aria-pressed='true'],
+  .picker__map button[aria-pressed='true'],
+  .skin-card[aria-checked='true'],
+  .color-swatch[aria-checked='true'],
+  .map-choice[aria-checked='true'],
+  .nb__books button[aria-checked='true'],
+  .nb__inks [aria-checked='true']
+) {
+  position: relative;
+  isolation: isolate;
+}
+
+:is(
+  .segmented__item[aria-pressed='true'],
+  .setting-row .icon-btn[aria-pressed='true'],
+  .picker__map button[aria-pressed='true'],
+  .skin-card[aria-checked='true'],
+  .color-swatch[aria-checked='true'],
+  .map-choice[aria-checked='true'],
+  .nb__books button[aria-checked='true'],
+  .nb__inks [aria-checked='true']
+)::before {
+  content: '';
+  position: absolute;
+  inset: calc(var(--u) * -2);
+  z-index: -1;
+  border: calc(var(--u) * 8) solid transparent;
+  /* O miolo por baixo tapa a emenda entre os nove pedaços da imagem. */
+  background: linear-gradient(var(--ink-core, var(--px-white)) 0 0) center / calc(100% - var(--u) * 8) calc(100% - var(--u) * 8) no-repeat border-box;
+  border-image: var(--ink-ring) 8 fill / calc(var(--u) * 8) round;
+  image-rendering: pixelated;
+  pointer-events: none;
+  animation: ink-spread 200ms steps(1, end) both;
+}
+
+:is(
+  .segmented__item[aria-pressed='true'],
+  .setting-row .icon-btn[aria-pressed='true'],
+  .picker__map button[aria-pressed='true'],
+  .skin-card[aria-checked='true'],
+  .color-swatch[aria-checked='true'],
+  .map-choice[aria-checked='true'],
+  .nb__books button[aria-checked='true'],
+  .nb__inks [aria-checked='true']
+)::after {
+  content: '';
+  position: absolute;
+  top: calc(var(--u) * -4);
+  inset-inline: auto calc(var(--u) * -3);
+  z-index: 1;
+  width: calc(var(--u) * 11);
+  height: calc(var(--u) * 11);
+  background: var(--ink-mark) center / 100% 100% no-repeat;
+  image-rendering: pixelated;
+  pointer-events: none;
+  animation: ink-stamp 260ms steps(1, end) 80ms both;
+}
+
+/* ——— Mancha cheia: só texto dentro ——— */
+
+:is(.notebook, .modal-card) .segmented__item[aria-pressed='true'],
+.modal-card .setting-row .icon-btn[aria-pressed='true'],
+.modal-card .setting-row .icon-btn[aria-pressed='true']:hover {
+  background: none;
+  color: var(--px-white);
+  box-shadow: none;
+}
+
+:is(.segmented__item, .setting-row .icon-btn)[aria-pressed='true']::before {
+  --ink-core: var(--px-ink);
+  border-image: var(--ink-fill) 8 fill / calc(var(--u) * 8) round;
+}
+
+/* Embaixo, para não cobrir o rótulo da linha nem o texto do botão. */
+:is(.segmented__item, .setting-row .icon-btn)[aria-pressed='true']::after {
+  top: auto;
+  bottom: calc(var(--u) * -4);
+  width: calc(var(--u) * 11 * 0.75);
+  height: calc(var(--u) * 11 * 0.75);
+}
+
+.modal-card .setting-row .icon-btn[aria-pressed='true'] { padding-inline: 18px; }
+
+/* O que ainda pode ser escolhido: papel com um risco a lápis embaixo. */
+:is(.notebook, .modal-card) .segmented__item[aria-pressed='false'] {
+  box-shadow: inset 0 calc(var(--u) * -1) 0 var(--px-paper2);
+}
+
+:is(.notebook, .modal-card) .segmented__item[aria-pressed='false']:hover {
+  background: var(--px-white);
+  box-shadow: inset 0 calc(var(--u) * -1) 0 var(--px-lilac);
+}
+
+/* ——— Borda pincelada: o desenho continua à vista ——— */
+
+.modal-card :is(.skin-card, .color-swatch)[aria-checked='true'],
+.map-choice[aria-checked='true'],
+.nb__books button[aria-checked='true'],
+.nb__inks [aria-checked='true'],
+.picker__map button[aria-pressed='true'] {
+  outline: none;
+  background: none;
+  box-shadow: none;
+}
+
+:is(.map-choice, .nb__books button, .nb__inks button)[aria-checked='true']:focus-visible {
+  /* Dois anéis: um deles aparece em qualquer fundo. */
+  outline: 3px solid var(--px-white);
+  outline-offset: 7px;
+  box-shadow: 0 0 0 7px var(--px-navy);
+}
+
+/* No livro e no mapa da técnica cabe só um carimbo menor. */
+:is(.nb__books button[aria-checked='true'], .picker__map button[aria-pressed='true'])::after {
+  top: calc(var(--u) * -3);
+  width: calc(var(--u) * 11 * 0.75);
+  height: calc(var(--u) * 11 * 0.75);
+}
+
+@keyframes ink-spread {
+  0% { opacity: 0; transform: scale(0.7); }
+  30% { opacity: 1; transform: scale(0.92, 0.8); }
+  65% { transform: scale(1.03, 1.08); }
+  100% { opacity: 1; transform: none; }
+}
+
+@keyframes ink-stamp {
+  0% { opacity: 0; transform: scale(2); }
+  30% { opacity: 1; transform: scale(1.6); }
+  60% { transform: scale(0.85); }
+  100% { opacity: 1; transform: none; }
+}
+
+/* A coluna do mapa rola e corta o que passa da borda: aqui o carimbo fica dentro do cartão. */
+.map-choices[role] .map-choice[role][aria-checked='true']::after {
+  top: 0;
+  inset-inline-end: 0;
+}

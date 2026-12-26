@@ -1,0 +1,31 @@
+/** Quanto a casa apontada vai doer (SPEC-030 §2.9), pela conta do próprio motor: planejar deixa de ser chute. */
+
+import type { BattleEngine, BattleState, ScoredHit } from '@ttt/shared/contracts';
+import { isLegalMove, type Move } from '@ttt/shared/domain';
+import { useT } from '../i18n/use-i18n';
+import { hitsIn } from './sequence';
+
+export interface Outlook {
+  readonly hits: readonly ScoredHit[];
+  /** O golpe vence a luta: o chefe que ainda vai virar a página se segura, por maior que seja a conta. */
+  readonly lethal: boolean;
+}
+
+export function forecastOf(engine: BattleEngine, battle: BattleState, move: Move | null): Outlook {
+  if (move === null || battle.status !== 'fighting' || battle.game.player !== 1 || !isLegalMove(battle.game, move)) return { hits: [], lethal: false };
+  const after = engine.playMove(battle, move);
+  return { hits: hitsIn(after.events), lethal: after.status === 'won' };
+}
+
+export function Forecast({ hits, lethal }: Outlook) {
+  const t = useT();
+  if (hits.length === 0) return null;
+  const total = hits.reduce((n, h) => n + h.damage, 0);
+  const last = hits.length === 1 ? hits[0]!.steps[hits[0]!.steps.length - 1]! : null;
+  return (
+    <p className="forecast" data-testid="forecast" data-lethal={lethal ? 'true' : undefined} role="status">
+      {last === null ? null : <bdi dir="ltr">{last.force}×{last.mult} = </bdi>}
+      <strong>{t('battle.damage', { n: total })}</strong>
+    </p>
+  );
+}

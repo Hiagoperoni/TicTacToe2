@@ -1,0 +1,33 @@
+# Worker + Durable Objects da sala e do lobby (SPEC-004 B7 · SPEC-008 · ADR-009/010).
+# Plano Free: só classes SQLite. Segredo NUNCA aqui: `wrangler secret put RESUME_SECRET`
+# (produção) ou `.dev.vars` (local, ignorado pelo git; ver .dev.vars.example).
+name = "ttt-room"
+main = "src/index.ts"
+compatibility_date = "2026-11-01"
+workers_dev = true
+send_metrics = false
+
+[alias]
+"@ttt/shared" = "../shared/src"
+
+[vars]
+DEFAULT_TIME_CONTROL = "blitz"
+# Origens aceitas no upgrade WebSocket: site no Pages, apps Capacitor (iOS/Android) e Vite local.
+ALLOWED_ORIGINS = "https://ultimate-ttt-2st.pages.dev,https://quality.ultimate-ttt-2st.pages.dev,capacitor://localhost,https://localhost,http://localhost:5173,http://127.0.0.1:5173"
+
+[[durable_objects.bindings]]
+name = "ROOM"
+class_name = "RoomDO"
+
+# SPEC-008 · ADR-010: lobby de matchmaking, um DO por modo de tempo.
+[[durable_objects.bindings]]
+name = "LOBBY"
+class_name = "LobbyDO"
+
+[[migrations]]
+tag = "v1"
+new_sqlite_classes = ["RoomDO"]
+
+[[migrations]]
+tag = "v2"
+new_sqlite_classes = ["LobbyDO"]

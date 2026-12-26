@@ -1,0 +1,1128 @@
+/**
+ * Luta contra chefe (SPEC-014) na mesa de Dona Ana (SPEC-022 §2): painéis de madeira escura,
+ * tabuleiro no papel do caderno e a luz no quadrante em que se pode jogar.
+ * Celular: tudo numa coluna. Deitado ou PC: você à esquerda, tabuleiro no centro, chefe à direita.
+ */
+
+.battle {
+  height: 100%;
+  max-width: 780px;
+  margin: 0 auto;
+  padding: max(10px, env(safe-area-inset-top)) max(14px, env(safe-area-inset-right))
+    max(12px, env(safe-area-inset-bottom)) max(14px, env(safe-area-inset-left));
+}
+
+.battle {
+  --threat: var(--px-lilac2);
+  --radius-sm: 0;
+  --radius-md: 0;
+  --radius-lg: 0;
+  --radius-pill: 0;
+  position: relative;
+  display: grid;
+  color: var(--text-primary);
+  padding-inline: max(8px, env(safe-area-inset-left)) max(8px, env(safe-area-inset-right));
+  /* O tabuleiro cresce primeiro e o painel fica com o resto: recado comprido rola, e o tabuleiro não muda de tamanho no meio da luta. */
+  grid-template: 'top' auto 'stage' minmax(min(70vw, 300px), calc(100vw - 16px)) 'me' auto 'panel' minmax(188px, 1fr) / minmax(0, 1fr);
+  gap: 8px;
+}
+
+.battle__board { grid-area: stage; }
+.me { grid-area: me; }
+.battle__panel { grid-area: panel; }
+
+/* ——— Painel de madeira: luz em cima, espessura embaixo ——— */
+
+.battle__top,
+.me,
+.battle__panel {
+  background: var(--px-night1);
+  box-shadow:
+    inset 0 var(--u) 0 var(--px-night4),
+    0 var(--u) 0 var(--px-night0),
+    calc(var(--u) * 0.7 * var(--cast, 2)) calc(var(--u) * 2) 0 rgb(23 17 31 / 0.45);
+}
+
+.battle .pixel-sprite.boss__face,
+.battle .pixel-sprite.me__face {
+  width: calc(var(--u) * 28);
+  height: calc(var(--u) * 28);
+  border: calc(var(--u) * 2) solid var(--px-paper);
+  border-radius: 0;
+  background: linear-gradient(var(--mood) 0 55%, color-mix(in srgb, var(--mood) 45%, var(--px-night2)) 0);
+  box-shadow: calc(var(--u) * var(--cast, 1)) calc(var(--u) * 2) 0 var(--px-night0);
+}
+
+.battle .pixel-sprite.me__face {
+  --mood: var(--px-navy);
+}
+
+.battle .item-icon > .pixel-sprite,
+.battle .ttt-quadrant__threat .pixel-sprite {
+  border-radius: 0;
+  background: none;
+  box-shadow: none;
+}
+
+/* ——— Chefe ——— */
+
+.battle__top {
+  position: relative;
+  grid-area: top;
+  display: grid;
+  grid-template: 'face line line back help gear' auto 'face info bar bar bar bar' auto / auto auto minmax(0, 1fr) auto auto auto;
+  align-items: center;
+  gap: 4px 8px;
+  padding: 8px 8px 7px;
+}
+
+.boss { display: contents; }
+.battle__top > [data-testid='battle-back'] { grid-area: back; }
+.battle__help { grid-area: help; }
+.battle .settings-btn { grid-area: gear; }
+
+.battle__top .icon-btn--square {
+  width: 44px;
+  height: 44px;
+  min-height: 44px;
+}
+
+.battle__help {
+  font-size: calc(18px * var(--type, 1));
+  font-weight: 800;
+}
+
+.boss__face {
+  grid-area: face;
+  align-self: start;
+}
+
+.boss__line {
+  grid-area: line;
+  min-width: 0;
+  font-size: calc(13px * var(--type, 1));
+  color: var(--text-secondary);
+}
+
+.boss__line h2 {
+  margin: 0;
+  font-family: var(--font-pixel);
+  font-size: calc(var(--u) * 8);
+  font-weight: 400;
+  line-height: 1.15;
+  text-transform: uppercase;
+  overflow-wrap: anywhere;
+  color: var(--text-primary);
+}
+
+.boss__bar {
+  position: relative;
+  grid-area: bar;
+  height: calc(var(--u) * 9);
+  overflow: hidden;
+  border: var(--u) solid var(--px-ink);
+  outline: var(--u) solid var(--px-night4);
+  margin: var(--u);
+  background: var(--px-night3);
+}
+
+.boss__fill,
+.boss__ghost {
+  position: absolute;
+  inset: 0;
+  transform-origin: left;
+}
+
+.boss__fill {
+  background: linear-gradient(var(--px-pink) 0 var(--u), var(--px-red) 0 55%, var(--px-red2) 0);
+  transition: transform var(--dur-slow) steps(8);
+}
+
+/* A vida perdida fica dourada por um instante, antes de sumir. */
+.boss__ghost {
+  background: var(--px-gold);
+  transition: transform 320ms steps(8) 280ms;
+}
+
+.boss__bar b {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  font-size: calc(13px * var(--type, 1));
+  line-height: 1;
+  font-variant-numeric: tabular-nums;
+  color: var(--px-white);
+  text-shadow: 1px 0 var(--px-ink), -1px 0 var(--px-ink), 0 1px var(--px-ink), 0 -1px var(--px-ink), 1px 1px var(--px-ink), -1px -1px var(--px-ink);
+}
+
+/* O aviso é um bilhete manchado de tinta: violeta é sempre regra mudada. */
+.boss__strike {
+  grid-area: strike;
+  margin: 0;
+  padding: 4px 8px;
+  border-inline-start: calc(var(--u) * 3) solid var(--px-lilac);
+  background: var(--px-paper1);
+  color: var(--px-ink);
+  font-size: calc(13px * var(--type, 1));
+  line-height: 1.35;
+}
+
+/* Em pé, o aviso por extenso fica só para o leitor de tela; quem joga usa o botão ao lado da foto. */
+@media (max-width: 559.98px), (orientation: portrait) {
+  .boss__strike {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    padding: 0;
+    border: 0;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+}
+
+.boss__info {
+  grid-area: info;
+}
+
+.boss__info .tip {
+  top: calc(100% + 6px);
+  bottom: auto;
+}
+
+.boss__about {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  position: relative;
+  min-width: 48px;
+  height: 36px;
+  padding: 0 8px;
+  background: var(--px-lilac2);
+  box-shadow: inset 0 var(--u) 0 var(--px-lilac), 0 var(--u) 0 var(--px-ink);
+  color: var(--px-white);
+  font-size: calc(18px * var(--type, 1));
+  font-weight: 800;
+}
+
+/* Área de toque de 44 px sem crescer o desenho. */
+.boss__about::after {
+  content: '';
+  position: absolute;
+  width: 48px;
+  height: 44px;
+}
+
+.boss__about--soon {
+  background: var(--px-red2);
+  box-shadow: inset 0 var(--u) 0 var(--px-red), 0 var(--u) 0 var(--px-ink);
+}
+
+.boss__strike--soon {
+  background: var(--px-paper);
+  border-color: var(--px-red2);
+}
+
+.boss__strike--soon strong {
+  color: var(--px-red2);
+}
+
+/* ——— Tabuleiro no papel do caderno ——— */
+
+.board-stage[data-notebook],
+.skin-preview[data-notebook] {
+  --bleed: calc(var(--u) * 3);
+  --frame-out: calc(var(--u) * 4);
+  --surface-radius: 0;
+  --surface-bg: var(--px-paper);
+  --surface-edge:
+    0 0 0 calc(var(--u) * 3) var(--px-red2),
+    0 calc(var(--u) * -1) 0 calc(var(--u) * 3) var(--px-red),
+    calc(var(--u) * 3) calc(var(--u) * 4) 0 calc(var(--u) * 3) rgb(23 17 31 / 0.55);
+  --surface-shadow: none;
+  --grid-macro: var(--px-ink);
+  --grid-macro-width: calc(var(--u) * 2);
+  --grid-micro: var(--px-night5);
+  --grid-micro-active: var(--px-brown);
+  --grid-micro-width: calc(var(--u) * 0.75);
+  --grid-cap: square;
+  --grid-rendering: crispEdges;
+  --q-radius: 0;
+  --cell-radius: 0;
+  --q-playable: var(--px-white);
+  --q-shade: var(--px-paper1);
+  --dim-inactive: 1;
+  --dim-finalized-cells: 0.22;
+  --lift: 0px;
+  --lift-shadow: 0 0 0 var(--u) var(--px-glow), 0 0 0 calc(var(--u) * 2.5) var(--px-gold2);
+  --last-move-bg: rgb(240 184 60 / 0.45);
+  --fx-shape: square;
+  --piece-x: var(--tint-x, var(--px-navy));
+  --piece-o: var(--tint-o, var(--px-red2));
+  --piece-x-soft: var(--px-sky);
+  --piece-o-soft: var(--px-margin);
+  --piece-d: var(--px-night4);
+  --piece-shadow-opacity: 0;
+  --anim-piece: piece-pixel 240ms steps(1, end) both;
+  --anim-piece-shadow: none;
+  --anim-stroke: none;
+  --anim-stamp: stamp-pixel 360ms steps(1, end) both;
+  --anim-stamp-shadow: none;
+  --anim-sway: none;
+}
+
+/* Skin escolhida mantém a própria superfície; só o anúncio do golpe muda onde o violeta some. */
+[data-skin='pixel'] .battle__board {
+  --threat: var(--px-pink);
+}
+
+.board-stage[data-notebook] .skin-frame {
+  display: none;
+}
+
+/* Com destino obrigatório, quem brilha é o quadrante liberado: a luz da janela recua. */
+.board-stage:has(.ttt-quadrant--active) > .page-light {
+  opacity: 0.35;
+}
+
+/* Penumbra: fora da luz o papel escurece, mas a peça continua legível. */
+.board-stage[data-notebook] .ttt-quadrant:not(.ttt-quadrant--playable, .ttt-quadrant--finalized) .ttt-quadrant__grid {
+  --q-tint: var(--q-shade);
+}
+
+.board-stage[data-notebook] .ttt-quadrant--active .ttt-quadrant__grid::before {
+  animation: none;
+}
+
+.board-stage[data-notebook] .ttt-mark__px-shadow {
+  display: none;
+}
+
+.board-stage[data-notebook] .ttt-mark {
+  stroke: none;
+}
+
+.board-stage[data-notebook] .ttt-quadrant--focused {
+  box-shadow: inset 0 0 0 calc(var(--u) * 2) var(--px-gold2);
+}
+
+/* Quadrante ampliado: o topo e o aviso usam a largura toda, não a do quadrante; assim a
+   frase de confirmar cabe em duas linhas e nunca entra embaixo do painel. */
+:is(.battle, .desk) .ttt-board--focused {
+  --focus-chrome: 142px;
+}
+
+:is(.battle, .desk) .ttt-board--focused .ttt-focus-top {
+  width: max(100%, min(100cqw, 300px));
+}
+
+:is(.battle, .desk) .ttt-board--focused .ttt-board__bar {
+  flex: none;
+  width: 100cqw;
+  margin-top: 0;
+  text-align: center;
+}
+
+:is(.battle, .desk) .ttt-board__hint {
+  padding: 3px 10px;
+  border: 0;
+  border-radius: 0;
+  background: var(--px-night1);
+  color: var(--px-paper);
+}
+
+:is(.battle, .desk) .ttt-board__hint[data-free='true'] {
+  color: var(--px-gold);
+}
+
+/* ——— Marcação de quadrantes ——— */
+
+/* Por cima do papel e do "#": a ameaça e a mira nunca ficam escondidas. */
+.battle__board .ttt-quadrant::after {
+  content: '';
+  position: absolute;
+  z-index: 4;
+  inset: calc(var(--quadrant-pad) * 0.4);
+  border: calc(var(--u) * 1.5) dashed transparent;
+  pointer-events: none;
+}
+
+.battle__board[data-strike='0'] .ttt-quadrant[data-board='0']::after,
+.battle__board[data-strike-b='0'] .ttt-quadrant[data-board='0']::after,
+.battle__board[data-strike='1'] .ttt-quadrant[data-board='1']::after,
+.battle__board[data-strike-b='1'] .ttt-quadrant[data-board='1']::after,
+.battle__board[data-strike='2'] .ttt-quadrant[data-board='2']::after,
+.battle__board[data-strike-b='2'] .ttt-quadrant[data-board='2']::after,
+.battle__board[data-strike='3'] .ttt-quadrant[data-board='3']::after,
+.battle__board[data-strike-b='3'] .ttt-quadrant[data-board='3']::after,
+.battle__board[data-strike='4'] .ttt-quadrant[data-board='4']::after,
+.battle__board[data-strike-b='4'] .ttt-quadrant[data-board='4']::after,
+.battle__board[data-strike='5'] .ttt-quadrant[data-board='5']::after,
+.battle__board[data-strike-b='5'] .ttt-quadrant[data-board='5']::after,
+.battle__board[data-strike='6'] .ttt-quadrant[data-board='6']::after,
+.battle__board[data-strike-b='6'] .ttt-quadrant[data-board='6']::after,
+.battle__board[data-strike='7'] .ttt-quadrant[data-board='7']::after,
+.battle__board[data-strike-b='7'] .ttt-quadrant[data-board='7']::after,
+.battle__board[data-strike='8'] .ttt-quadrant[data-board='8']::after,
+.battle__board[data-strike-b='8'] .ttt-quadrant[data-board='8']::after {
+  border-color: var(--threat);
+}
+
+.battle__board[data-soon='true'][data-strike='0'] .ttt-quadrant[data-board='0']::after,
+.battle__board[data-soon='true'][data-strike-b='0'] .ttt-quadrant[data-board='0']::after,
+.battle__board[data-soon='true'][data-strike='1'] .ttt-quadrant[data-board='1']::after,
+.battle__board[data-soon='true'][data-strike-b='1'] .ttt-quadrant[data-board='1']::after,
+.battle__board[data-soon='true'][data-strike='2'] .ttt-quadrant[data-board='2']::after,
+.battle__board[data-soon='true'][data-strike-b='2'] .ttt-quadrant[data-board='2']::after,
+.battle__board[data-soon='true'][data-strike='3'] .ttt-quadrant[data-board='3']::after,
+.battle__board[data-soon='true'][data-strike-b='3'] .ttt-quadrant[data-board='3']::after,
+.battle__board[data-soon='true'][data-strike='4'] .ttt-quadrant[data-board='4']::after,
+.battle__board[data-soon='true'][data-strike-b='4'] .ttt-quadrant[data-board='4']::after,
+.battle__board[data-soon='true'][data-strike='5'] .ttt-quadrant[data-board='5']::after,
+.battle__board[data-soon='true'][data-strike-b='5'] .ttt-quadrant[data-board='5']::after,
+.battle__board[data-soon='true'][data-strike='6'] .ttt-quadrant[data-board='6']::after,
+.battle__board[data-soon='true'][data-strike-b='6'] .ttt-quadrant[data-board='6']::after,
+.battle__board[data-soon='true'][data-strike='7'] .ttt-quadrant[data-board='7']::after,
+.battle__board[data-soon='true'][data-strike-b='7'] .ttt-quadrant[data-board='7']::after,
+.battle__board[data-soon='true'][data-strike='8'] .ttt-quadrant[data-board='8']::after,
+.battle__board[data-soon='true'][data-strike-b='8'] .ttt-quadrant[data-board='8']::after {
+  border: calc(var(--u) * 2) solid var(--threat);
+}
+
+.battle__board[data-pick-a='0'] .ttt-quadrant[data-board='0']::after,
+.battle__board[data-pick-a='1'] .ttt-quadrant[data-board='1']::after,
+.battle__board[data-pick-a='2'] .ttt-quadrant[data-board='2']::after,
+.battle__board[data-pick-a='3'] .ttt-quadrant[data-board='3']::after,
+.battle__board[data-pick-a='4'] .ttt-quadrant[data-board='4']::after,
+.battle__board[data-pick-a='5'] .ttt-quadrant[data-board='5']::after,
+.battle__board[data-pick-a='6'] .ttt-quadrant[data-board='6']::after,
+.battle__board[data-pick-a='7'] .ttt-quadrant[data-board='7']::after,
+.battle__board[data-pick-a='8'] .ttt-quadrant[data-board='8']::after,
+.battle__board[data-pick-b='0'] .ttt-quadrant[data-board='0']::after,
+.battle__board[data-pick-b='1'] .ttt-quadrant[data-board='1']::after,
+.battle__board[data-pick-b='2'] .ttt-quadrant[data-board='2']::after,
+.battle__board[data-pick-b='3'] .ttt-quadrant[data-board='3']::after,
+.battle__board[data-pick-b='4'] .ttt-quadrant[data-board='4']::after,
+.battle__board[data-pick-b='5'] .ttt-quadrant[data-board='5']::after,
+.battle__board[data-pick-b='6'] .ttt-quadrant[data-board='6']::after,
+.battle__board[data-pick-b='7'] .ttt-quadrant[data-board='7']::after,
+.battle__board[data-pick-b='8'] .ttt-quadrant[data-board='8']::after {
+  border: calc(var(--u) * 2) solid var(--px-gold);
+}
+
+/* Mirando, todo quadrante é alvo possível: nada fica apagado. */
+.battle__board[data-aiming='true'] {
+  --dim-inactive: 1;
+  cursor: pointer;
+}
+
+/* ——— Você ——— */
+
+.me {
+  position: relative;
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  align-items: center;
+  gap: 10px;
+  padding: 7px 8px;
+}
+
+.me__line {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 5px 10px;
+  font-size: calc(13px * var(--type, 1));
+}
+
+.me__life {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+}
+
+.me__life b {
+  margin-inline-start: 3px;
+  font-size: calc(14px * var(--type, 1));
+}
+
+.pixel-sprite.me__heart {
+  width: 16px;
+  height: 16px;
+  border-radius: 0;
+  background: none;
+  box-shadow: none;
+}
+
+.me__chain {
+  padding: 2px 7px;
+  background: var(--px-night3);
+  color: var(--px-paper1);
+  font-weight: 700;
+}
+
+.me__chain--on {
+  background: var(--px-gold);
+  color: var(--px-ink);
+}
+
+.me__velha {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.me__velha i {
+  width: 8px;
+  height: 8px;
+  box-shadow: inset 0 0 0 2px currentColor;
+}
+
+.me__velha i.on {
+  background: currentColor;
+}
+
+.me__gold {
+  position: relative;
+}
+
+.battle__good {
+  color: var(--accent-preview-text);
+  font-weight: 700;
+}
+
+.me__relics {
+  display: inline-flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+/* ——— Painel ——— */
+
+.battle__panel {
+  display: grid;
+  grid-template-rows: minmax(0, 1fr) auto;
+  gap: 6px;
+  min-height: 0;
+  padding: 8px;
+}
+
+.battle__news {
+  display: flex;
+  flex-direction: column;
+  justify-content: safe center;
+  align-items: center;
+  gap: 4px;
+  min-height: 0;
+  overflow-y: auto;
+  text-align: center;
+  font-size: calc(14px * var(--type, 1));
+  color: var(--text-secondary);
+}
+
+.battle__news p,
+.battle-dialog p {
+  margin: 0;
+}
+
+.battle__sides {
+  text-wrap: balance;
+}
+
+.battle__stage {
+  font-size: calc(13px * var(--type, 1));
+  font-weight: 700;
+}
+
+.battle .story-line {
+  border-radius: 0;
+}
+
+.battle__bad,
+.battle-dialog__bad {
+  color: var(--danger);
+  font-weight: 700;
+}
+
+.battle__error {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+}
+
+.score__hit {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 3px 6px;
+  font-size: calc(13px * var(--type, 1));
+}
+
+.score__step {
+  padding: 2px 7px;
+  background: var(--bg-elevated);
+  color: var(--text-primary);
+  animation: score-in var(--dur-standard) steps(3) backwards;
+}
+
+.score__total {
+  color: var(--accent-preview-text);
+  font-size: calc(19px * var(--type, 1));
+  font-weight: 800;
+  animation: score-in var(--dur-standard) steps(3) backwards;
+}
+
+@keyframes score-in {
+  from {
+    opacity: 0;
+    transform: scale(0.7);
+  }
+}
+
+.techniques {
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: minmax(0, 1fr);
+  gap: 10px;
+  padding: 0 2px calc(var(--u) * 2);
+}
+
+.techniques__none {
+  margin: 0;
+  text-align: center;
+  font-size: calc(13px * var(--type, 1));
+  color: var(--text-secondary);
+}
+
+/* Etiqueta de papel com a faixa azul de quem joga. */
+.techniques .secondary-btn {
+  --shine: var(--px-navy);
+  min-width: 0;
+  padding: 5px 6px 2px;
+  overflow-wrap: anywhere;
+}
+
+@media (max-width: 480px) {
+  .techniques .secondary-btn {
+    flex-direction: column;
+    gap: 0;
+    padding: 5px 4px 2px;
+    font-size: calc(13px * var(--type, 1));
+    line-height: 1.2;
+    white-space: normal;
+  }
+}
+
+.techniques small {
+  color: var(--px-night4);
+  font-weight: 600;
+}
+
+/* Fora da vez a etiqueta escurece, mas continua legível. */
+.techniques .secondary-btn:disabled {
+  --face: var(--px-paper2);
+  --edge: var(--px-paper3);
+  --shine: var(--px-paper3);
+}
+
+.techniques .secondary-btn:disabled .item-icon {
+  opacity: 0.55;
+}
+
+.picker {
+  grid-row: 1 / -1;
+  display: grid;
+  grid-template-columns: 112px 1fr;
+  gap: 14px;
+  align-items: center;
+  overflow-wrap: anywhere;
+}
+
+.picker__map {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 3px;
+  height: 112px;
+}
+
+.picker__map button {
+  background: var(--bg-elevated);
+  box-shadow: inset 0 0 0 1px var(--line-micro);
+}
+
+.picker__side p {
+  margin: 0 0 8px;
+  font-size: calc(13px * var(--type, 1));
+}
+
+.picker__actions {
+  display: flex;
+  gap: 8px;
+}
+
+.picker__actions > * {
+  flex: 1 1 0;
+  min-height: 44px;
+  padding: 0 8px;
+}
+
+.picker .primary-btn:disabled {
+  opacity: 0.45;
+}
+
+/* ——— Janelas: uma folha do caderno ——— */
+
+.modal-backdrop {
+  background: rgb(23 17 31 / 0.72);
+  backdrop-filter: none;
+}
+
+.modal-card {
+  color: var(--px-ink);
+  border: calc(var(--u) * 3) solid var(--px-red2);
+  border-radius: 0;
+  background: repeating-linear-gradient(transparent 0 calc(var(--u) * 11), var(--px-rule) 0 calc(var(--u) * 12)) local, var(--px-paper);
+  box-shadow: calc(var(--u) * var(--cast, 2)) calc(var(--u) * 3) 0 var(--px-night0);
+}
+
+.modal-card__title {
+  font-family: var(--font-pixel);
+  font-size: calc(var(--u) * 8);
+  font-weight: 400;
+  line-height: 1.35;
+  letter-spacing: 0;
+  text-transform: uppercase;
+}
+
+.result-stat {
+  border-radius: 0;
+}
+
+.battle-dialog {
+  text-align: center;
+}
+
+.battle-dialog--won .modal-card__title {
+  color: var(--px-navy);
+}
+
+.battle-dialog--lost .modal-card__title {
+  color: var(--px-red2);
+}
+
+/* Escritas sem letra de pixel: título em corpo comum. */
+:is(:lang(zh), :lang(ko), :lang(ja), :lang(ru), :lang(am), :lang(ar), :lang(fa), :lang(he), :lang(hi)) :is(.modal-card__title, .boss__line h2, .desk__title) {
+  font-size: calc(var(--u) * 4 + 8px);
+  font-weight: 800;
+}
+
+/* ——— Celular ——— */
+
+@media (max-width: 480px) {
+  .me__relics .item-icon {
+    width: 28px;
+    height: 28px;
+  }
+}
+
+/* Tela baixa em pé: o quadrante aceso já diz onde jogar, então a dica escrita cede o lugar. */
+@media (max-height: 480px), (max-height: 740px) and (orientation: portrait) {
+  .board-stage .ttt-board:not(.ttt-board--focused) {
+    width: min(calc(100cqh - (var(--bleed) + var(--frame-out)) * 2), calc(100cqw - (var(--bleed) + var(--frame-out)) * 2), 640px);
+    gap: 0;
+  }
+
+  .board-stage .ttt-board:not(.ttt-board--focused) .ttt-board__bar {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    min-height: 0;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+}
+
+/* Ampliado em tela baixa: voltar e mini-mapa vão para os lados, e a altura fica com o quadrante. */
+@media (max-height: 740px) and (orientation: portrait) {
+  :is(.battle, .desk) .ttt-board--focused {
+    width: min(calc(100cqh - 66px), calc(100cqw - 144px), 640px);
+  }
+
+  :is(.battle, .desk) .ttt-board--focused .ttt-focus-top {
+    position: absolute;
+    top: 0;
+    left: calc(50% - 50cqw);
+    width: 100cqw;
+    align-items: flex-start;
+    pointer-events: none;
+  }
+
+  :is(.battle, .desk) .ttt-board--focused .ttt-focus-top > * {
+    pointer-events: auto;
+  }
+
+  /* Só a seta; o nome do botão continua para o leitor de tela. */
+  :is(.battle, .desk) .ttt-focus-top .icon-btn {
+    width: 48px;
+    min-width: 0;
+    min-height: 44px;
+    padding: 0;
+    gap: 0;
+    font-size: 0;
+  }
+
+  :is(.battle, .desk) .ttt-focus-top .back-arrow {
+    font-size: calc(18px * var(--type, 1));
+  }
+}
+
+@media (max-height: 740px) and (orientation: portrait) {
+  .battle {
+    grid-template-rows: auto minmax(min(66vw, 280px), calc(100vw - 16px)) auto minmax(164px, 1fr);
+    gap: 6px;
+  }
+}
+
+/* ——— Deitado e PC: três colunas ——— */
+
+@media (min-width: 560px) and (orientation: landscape) {
+  .battle {
+    max-width: 1280px;
+    grid-template:
+      'back stage boss' auto
+      '. stage boss' minmax(0, 1fr)
+      'me stage news' auto
+      'tools stage news' auto / calc(var(--u) * 88) minmax(0, 1fr) calc(var(--u) * 100);
+    gap: 12px 16px;
+    padding-inline: max(14px, env(safe-area-inset-left)) max(14px, env(safe-area-inset-right));
+  }
+
+  .battle__top,
+  .battle__panel {
+    display: contents;
+  }
+
+  .battle__top > .icon-btn {
+    align-self: start;
+    z-index: 1;
+  }
+
+  .battle__top > [data-testid='battle-back'] {
+    justify-self: start;
+  }
+
+  .battle__help {
+    grid-area: back;
+    justify-self: end;
+  }
+
+  .battle .settings-btn {
+    grid-area: back;
+    justify-self: end;
+    margin-inline-end: 50px;
+  }
+
+  .boss,
+  .me,
+  .battle__news,
+  .picker,
+  .techniques,
+  .techniques__none,
+  .battle__error {
+    background: var(--px-night1);
+    box-shadow:
+      inset 0 var(--u) 0 var(--px-night4),
+      0 var(--u) 0 var(--px-night0),
+      calc(var(--u) * 0.7 * var(--cast, 2)) calc(var(--u) * 2) 0 rgb(23 17 31 / 0.45);
+  }
+
+  .boss {
+    position: relative;
+    grid-area: boss;
+    align-self: start;
+    display: grid;
+    grid-template: 'face line' auto 'bar bar' auto 'strike strike' auto / auto minmax(0, 1fr);
+    align-items: center;
+    gap: 8px 10px;
+    padding: 12px;
+  }
+
+  .battle .boss__info {
+    display: none;
+  }
+
+  .boss__line h2 {
+    line-height: 1.25;
+  }
+
+  .boss__strike {
+    padding: 6px 10px;
+    font-size: calc(13px * var(--type, 1));
+  }
+
+  .me {
+    padding: 12px;
+  }
+
+  .battle__news {
+    grid-area: news;
+    align-self: stretch;
+    min-height: calc(var(--u) * 50);
+    padding: 12px;
+  }
+
+  .techniques,
+  .techniques__none,
+  .battle__error {
+    grid-area: tools;
+    padding: 12px;
+  }
+
+  .techniques {
+    grid-auto-flow: row;
+    gap: 12px;
+    padding-bottom: 16px;
+  }
+
+  .techniques .secondary-btn {
+    justify-content: flex-start;
+    text-align: start;
+  }
+
+  .techniques small {
+    margin-inline-start: auto;
+  }
+
+  .picker {
+    grid-area: tools;
+    grid-template-columns: minmax(0, 1fr);
+    justify-items: center;
+    padding: 12px 12px 16px;
+  }
+
+  .picker__map {
+    width: 112px;
+  }
+
+  .picker__side {
+    width: 100%;
+  }
+}
+
+/* Celular deitado: menos folga. */
+@media (min-width: 560px) and (max-height: 480px) and (orientation: landscape) {
+  /* O chefe empurra só o recado; você e as técnicas se apoiam embaixo, sem depender dele. */
+  .battle {
+    grid-template: 'back stage boss' auto 'left stage news' minmax(0, 1fr) / calc(var(--u) * 106) minmax(0, 1fr) calc(var(--u) * 100);
+    gap: 6px 10px;
+  }
+
+  .me,
+  .techniques,
+  .techniques__none,
+  .battle__error,
+  .picker {
+    grid-area: 1 / 1 / -1 / 2;
+    align-self: end;
+  }
+
+  .me {
+    margin-bottom: 96px;
+  }
+
+  .techniques,
+  .techniques__none {
+    box-sizing: border-box;
+    height: 88px;
+  }
+
+  .picker {
+    z-index: 2;
+  }
+
+  .boss,
+  .me,
+  .techniques,
+  .battle__news {
+    padding: 7px 8px 9px;
+  }
+
+  .boss {
+    gap: 5px 8px;
+  }
+
+  .boss__strike {
+    margin: 0;
+    padding: 3px 8px;
+    font-size: calc(13px * var(--type, 1));
+    line-height: 1.25;
+  }
+
+  .battle__news {
+    min-height: 0;
+  }
+
+  .battle :is(.pixel-sprite.boss__face, .pixel-sprite.me__face) {
+    width: 44px;
+    height: 44px;
+  }
+
+  .me {
+    gap: 6px;
+  }
+
+  .me__line {
+    font-size: calc(13px * var(--type, 1));
+  }
+
+  .me__chain {
+    padding-inline: 4px;
+  }
+
+  /* Lado a lado, só com o desenho e o nome: cabem as três sem rolar. */
+  .techniques {
+    grid-auto-flow: column;
+    gap: 5px;
+    padding-inline: 5px;
+  }
+
+  .techniques .secondary-btn {
+    flex-direction: column;
+    justify-content: center;
+    gap: 0;
+    padding: 4px 0 1px;
+    font-size: calc(13px * var(--type, 1));
+    line-height: 1.15;
+    text-align: center;
+  }
+
+  .techniques small {
+    margin: 0;
+    font-size: calc(13px * var(--type, 1));
+  }
+
+  .me__relics button {
+    min-width: 34px;
+    min-height: 34px;
+  }
+
+  .me__relics .item-icon {
+    width: 26px;
+    height: 26px;
+  }
+}
+
+/* O aviso do golpe por extenso, quando falta pouco: só onde a barra do chefe não tem espaço para ele. */
+.battle__soon {
+  display: none;
+}
+
+@media (max-width: 559.98px), (orientation: portrait) {
+  .battle__news .battle__soon {
+    display: block;
+    margin: 0;
+    padding: 3px 8px;
+    border-inline-start: calc(var(--u) * 3) solid var(--px-lilac2);
+    background: var(--px-paper1);
+    color: var(--px-ink);
+  }
+
+  .battle__news .battle__soon[data-now] {
+    border-color: var(--px-red2);
+  }
+
+  .battle__soon[data-now] b {
+    color: var(--px-red2);
+  }
+}
+
+/* O resultado da luta abre no topo, com o botão sempre à vista embaixo. */
+.battle-dialog .reward > :is(.primary-btn, .modal-card__actions) {
+  position: sticky;
+  bottom: -20px;
+  z-index: 1;
+}
+
+/* Dois botões: o papel atrás deles não deixa o texto aparecer no vão. */
+.battle-dialog .reward > .modal-card__actions { padding-top: 6px; background: var(--px-paper); }
+
+/* Celular pequeno deitado: as mesmas três colunas, mais estreitas. */
+@media (min-width: 560px) and (max-width: 699.98px) and (max-height: 480px) and (orientation: landscape) {
+  .battle {
+    grid-template-columns: 176px minmax(0, 1fr) 152px;
+    gap: 6px 8px;
+    padding-inline: max(8px, env(safe-area-inset-left)) max(8px, env(safe-area-inset-right));
+  }
+
+  /* Retrato pequeno na primeira linha; o resto usa a largura toda. */
+  .me { display: flex; flex-wrap: wrap; gap: 4px 6px; margin-bottom: 94px; }
+  .battle .pixel-sprite.me__face { width: 34px; height: 34px; }
+  .battle .me > .piece-badge { position: absolute; inset-block-start: 0; inset-inline-start: 22px; margin-block-start: 22px; }
+  .me__line { display: contents; }
+  .me__life { flex: 1 1 100px; }
+  /* Os poderes numa fileira só: o cartão nunca sobe até os botões do topo. */
+  .me__relics { flex: 1 0 100%; flex-wrap: nowrap; gap: 3px; }
+  .me__relics > * { flex: 0 1 34px; min-width: 0; }
+  .me__relics button { width: 100%; min-width: 0; padding: 0; }
+  .techniques { gap: 3px; padding-inline: 4px; }
+  .techniques .secondary-btn { font-size: min(13px * var(--type, 1), 13px); letter-spacing: -0.02em; }
+}
+
+/* O "!" é baixo, mas o toque pega 44 px. */
+.boss__about::after {
+  content: '';
+  position: absolute;
+  inset: -4px 0;
+}
+
+/* Painel baixo: o total do golpe vem antes da conta, que pode rolar. */
+@media (max-height: 740px) and (orientation: portrait), (max-height: 480px) {
+  .battle__news .score__total { order: -1; flex-basis: 100%; }
+}
+
+/* Metade da vida: dali em diante, a segunda página. */
+.boss__half {
+  position: absolute;
+  inset-block: 0;
+  left: 50%;
+  width: var(--u);
+  background: var(--px-glow);
+}
+
+/* A mania do borrão, dita antes do primeiro lance. */
+.battle__quirk { padding: 2px 8px; background: var(--threat); color: var(--px-white); }
+
+/* Deitado, a placa do borrão já diz a mania: não precisa dizer de novo embaixo. */
+@media (min-width: 560px) and (max-height: 480px) and (orientation: landscape) { .battle__quirk { display: none; } }
+
+/* Celular em pé: a conversa vem primeiro no painel, que tem altura fixa; quem é quem espera embaixo dela. */
+@media (max-width: 599.98px) and (orientation: portrait) {
+  .battle__news > :is(.talk, .battle__turned) { order: -1; }
+  .battle__news:has(> .talk) > .battle__stage { display: none; }
+  .battle__news { justify-content: safe center; scroll-padding: 0; }
+}
+
+/* Celular baixo: retratos menores, para as duas falas caberem juntas. */
+@media (max-width: 599.98px) and (max-height: 740px) and (orientation: portrait) {
+  .battle__news .talk { gap: 3px; }
+  .battle__news .pixel-sprite.talk__face { width: 28px; height: 28px; }
+  .battle__news .talk__text { padding: 3px 8px; font-size: calc(13px * var(--type, 1)); line-height: 1.25; }
+}
+
+/* Tela larga em pé: os recados dividem as linhas e o painel tem altura fixa, para o tabuleiro nunca mudar de tamanho no meio da luta. */
+@media (min-width: 600px) and (max-width: 1099.98px) and (min-height: 741px) {
+  .battle { grid-template-rows: auto minmax(300px, 1fr) auto 200px; }
+
+  .battle__news {
+    flex-flow: row wrap;
+    align-content: safe center;
+    gap: 4px 18px;
+  }
+
+  .battle__news > :is(.story-line, .talk) { flex: 1 1 100%; }
+  .battle__news .talk { width: auto; grid-auto-flow: column; justify-content: center; }
+}

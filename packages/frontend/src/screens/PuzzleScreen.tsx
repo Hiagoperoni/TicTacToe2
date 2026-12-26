@@ -1,0 +1,138 @@
+/**
+ * Tela do puzzle (SPEC-010 R10.5): objetivo claro ("X joga e vence em k"), lances
+ * restantes em pastilhas, o tabuleiro de sempre e um painel de fim que explica o
+ * acerto ou o erro, com "Tentar de novo" e "Ver solução".
+ */
+
+import { useEffect, useRef } from 'react';
+import type { MobileInputMode, Puzzle, PuzzleRunStatus } from '@ttt/shared/contracts';
+import { useT } from '../i18n/use-i18n';
+import { useMoveAnnouncer } from '../a11y/use-move-announcer';
+import { useScreenFocus } from '../a11y/focus';
+import { usePuzzle } from '../puzzles/use-puzzle';
+import type { TimerPort } from '../replay/use-replay';
+import { Board } from '../ui/board';
+import { Icon } from '../ui/icons';
+import { HERO } from '../characters/hero';
+import { PixelSprite } from '../characters/PixelSprite';
+import { AtticScene } from '../pixel/AtticScene';
+import { PieceTile, Sheet, useSheet } from '../pixel/Sheet';
+
+export type PuzzleFeedback = 'move' | 'reply' | 'solved' | 'failed';
+
+export interface PuzzleScreenProps {
+  readonly puzzle: Puzzle;
+  readonly title: string;
+  readonly inputMode: MobileInputMode;
+  readonly onBack: () => void;
+  readonly onSolution: () => void;
+  readonly onFinish: (result: Exclude<PuzzleRunStatus, 'playing'>) => void;
+  /** Só no treino: abre o próximo puzzle. */
+  readonly onNext?: () => void;
+  readonly onFeedback?: (event: PuzzleFeedback) => void;
+  readonly timers?: TimerPort;
+}
+
+export function PuzzleScreen({ puzzle, title, inputMode, onBack, onSolution, onFinish, onNext, onFeedback, timers }: PuzzleScreenProps) {
+  const t = useT();
+  const screen = useScreenFocus<HTMLElement>();
+  const view = usePuzzle(puzzle, timers);
+  const { run } = view;
+  const mark = run.attacker === 1 ? 'X' : 'O';
+  const reported = useRef(false);
+  useMoveAnnouncer(view.state, view.lastMove, (p) => (p === run.attacker ? t('common.you') : t('common.opponent')));
+
+  useEffect(() => {
+    if (run.status === 'playing' || reported.current) return;
+    reported.current = true;
+    onFinish(run.status);
+    onFeedback?.(run.status);
+  }, [run.status, onFinish, onFeedback]);
+
+  useEffect(() => {
+    if (run.played.length > 0 && run.status === 'playing') onFeedback?.('reply');
+  }, [run.played.length, run.status, onFeedback]);
+
+  const retry = () => {
+    reported.current = false;
+    view.retry();
+  };
+
+  const play = (move: Parameters<typeof view.play>[0]) => {
+    onFeedback?.('move');
+    view.play(move);
+  };
+
+  return (
+    <section ref={screen} tabIndex={-1} data-screen className="desk desk--puzzle px-ui" data-testid="puzzle-screen" aria-label={title}>
+      <AtticScene scene="desk" />
+      <header className="puzzle__hud">
+        <button type="button" className="icon-btn icon-btn--square" aria-label={t('common.back')} data-testid="puzzle-back" onClick={onBack}>
+          <Icon id="menu" />
+        </button>
+        <div className="puzzle__title plank">
+          <h2>{title}</h2>
+          <span className={`puzzle__level puzzle__level--${puzzle.winIn}`}>{t(`puzzles.level.${puzzle.winIn}`)}</span>
+        </div>
+      </header>
+
+      <div className="puzzle__goal plank" role="status" data-testid="puzzle-goal">
+        <PieceTile mark={mark} />
+        <strong>{t('puzzles.goal', { mark, n: puzzle.winIn })}</strong>
+        {run.status === 'playing' ? (
+          <span className="puzzle__pips" role="img" aria-label={t('puzzles.left', { n: run.movesLeft })} title={t('puzzles.left', { n: run.movesLeft })} data-testid="puzzle-left">
+            {Array.from({ length: puzzle.winIn }, (_, i) => (
+              <span key={i} className={`puzzle__pip${i < run.movesLeft ? ' puzzle__pip--on' : ''}`} />
+            ))}
+          </span>
+        ) : null}
+      </div>
+
+      <div className="board-stage" data-notebook={useSheet()}>
+        <Sheet>
+        <Board
+          state={view.state}
+          inputMode={inputMode}
+          disabled={view.replying || run.status !== 'playing'}
+          lastMove={view.lastMove}
+          onPlay={play}
+        />
+        </Sheet>
+      </div>
+
+      <div className={`puzzle__panel plank puzzle__panel--${run.status}`} data-testid="puzzle-panel" data-status={run.status}>
+        <PixelSprite sprite={HERO} pose={run.status === 'solved' ? 'happy' : run.status === 'failed' ? 'hurt' : 'clever'} className="puzzle__face" />
+        {run.status === 'playing' ? (
+          <p className="puzzle__hint">{view.replying ? t('puzzles.replying') : t('puzzles.find')}</p>
+        ) : (
+          <>
+            <div className="puzzle__verdict" role="alert">
+              <strong>{run.status === 'solved' ? t('puzzles.solved') : t('puzzles.failed')}</strong>
+              <span>{run.status === 'solved' ? t('puzzles.solvedHow', { n: puzzle.winIn }) : t('puzzles.failedHow')}</span>
+            </div>
+            <div className="puzzle__actions">
+              <button type="button" className="secondary-btn" data-testid="puzzle-solution" onClick={onSolution}>
+                <Icon id="replay" />
+                {t('puzzles.solution')}
+              </button>
+              {run.status === 'failed' ? (
+                <button type="button" className="primary-btn" data-testid="puzzle-retry" onClick={retry}>
+                  <Icon id="reset" />
+                  {t('common.retry')}
+                </button>
+              ) : onNext !== undefined ? (
+                <button type="button" className="primary-btn" data-testid="puzzle-next" onClick={onNext}>
+                  {t('puzzles.next')}
+                </button>
+              ) : (
+                <button type="button" className="primary-btn" data-testid="puzzle-done" onClick={onBack}>
+                  {t('common.back')}
+                </button>
+              )}
+            </div>
+          </>
+        )}
+      </div>
+    </section>
+  );
+}

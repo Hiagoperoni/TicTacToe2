@@ -1,0 +1,165 @@
+/** Tutorial da História (SPEC-026): a tela escurece, menos o que está sendo explicado. */
+
+.modal-backdrop.lesson-layer {
+  display: block;
+  padding: 0;
+  overflow: hidden;
+  background: none;
+  backdrop-filter: none;
+}
+
+.modal-backdrop.lesson-layer--plain { background: rgb(23 17 31 / 0.72); }
+
+.lesson-spot,
+.lesson-mark {
+  position: absolute;
+  pointer-events: none;
+}
+
+.lesson-spot {
+  outline: var(--u) solid var(--px-glow);
+  box-shadow: 0 0 0 200vmax rgb(23 17 31 / 0.72);
+}
+
+.lesson-mark {
+  border: var(--u) dashed var(--px-ink);
+  outline: var(--u) solid var(--px-glow);
+  animation: lesson-blink 1s steps(1) infinite;
+}
+
+.lesson {
+  position: absolute;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  width: min(360px, calc(100vw - 16px));
+  max-height: calc(100dvh - 16px);
+  padding: 12px 14px;
+  overflow-y: auto;
+  border: var(--u) solid var(--px-ink);
+  background: var(--px-paper);
+  box-shadow: var(--u) calc(var(--u) * 2) 0 rgb(23 17 31 / 0.6);
+  color: var(--px-ink);
+  animation: lesson-in 180ms steps(3) both;
+}
+
+.lesson__top {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.lesson .pixel-sprite.lesson__face {
+  flex: none;
+  width: calc(var(--u) * 20);
+  height: calc(var(--u) * 20);
+  border: var(--u) solid var(--px-ink);
+  border-radius: 0;
+  background: var(--px-navy);
+  box-shadow: none;
+}
+
+.lesson__top h2 {
+  flex: 1;
+  min-width: 0;
+  margin: 0;
+  font-family: var(--font-pixel);
+  font-size: calc(var(--u) * 7 + 2px);
+  font-weight: 400;
+  line-height: 1.15;
+  text-transform: uppercase;
+  text-wrap: balance;
+  color: var(--px-ink);
+}
+
+.lesson__top small {
+  flex: none;
+  align-self: flex-start;
+  font-weight: 700;
+  color: var(--px-brown);
+}
+
+.lesson__text {
+  margin: 0;
+  font-size: calc(16px * var(--type, 1));
+  line-height: 1.45;
+}
+
+.lesson__foot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.lesson__foot .text-btn {
+  min-height: 44px;
+  padding-inline: 0;
+  text-align: start;
+  color: var(--px-ink);
+}
+
+.lesson__foot .primary-btn {
+  width: auto;
+  min-width: 120px;
+  min-height: 46px;
+  font-family: var(--font-pixel);
+  font-size: calc(var(--u) * 6 + 2px);
+  font-weight: 400;
+  text-transform: uppercase;
+}
+
+/* ——— Desenhos ——— */
+
+.lesson__art {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 14px;
+}
+
+.lesson-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 24px);
+  grid-auto-rows: 24px;
+  gap: var(--u);
+  background: var(--px-ink);
+}
+
+.lesson-grid i {
+  display: grid;
+  place-items: center;
+  background: var(--px-paper1);
+}
+
+.lesson-grid i.on { background: var(--px-glow); }
+
+.lesson-grid .ttt-mark {
+  width: 20px;
+  height: 20px;
+}
+
+.lesson-grid [data-mark='X'] { color: var(--piece-x); }
+.lesson-grid [data-mark='O'] { color: var(--piece-o); }
+
+.lesson__arrow {
+  width: calc(var(--u) * 7);
+  height: calc(var(--u) * 7);
+  background: var(--px-ink);
+  clip-path: polygon(0 35%, 50% 35%, 50% 0, 100% 50%, 50% 100%, 50% 65%, 0 65%);
+}
+
+@media (max-height: 480px) {
+  .lesson { gap: 6px; padding: 8px 12px; }
+  .lesson__text { font-size: calc(15px * var(--type, 1)); line-height: 1.35; }
+  .lesson-grid { grid-template-columns: repeat(3, 18px); grid-auto-rows: 18px; }
+  .lesson-grid .ttt-mark { width: 16px; height: 16px; }
+}
+
+@keyframes lesson-in {
+  from { opacity: 0; transform: translateY(calc(var(--u) * 4)); }
+}
+
+@keyframes lesson-blink {
+  50% { opacity: 0.35; }
+}

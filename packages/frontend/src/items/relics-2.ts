@@ -1,0 +1,138 @@
+/** Relíquias da SPEC-020 em 16×16. */
+
+import { item } from './item';
+
+const regua = item('BOgko', [
+  '................',
+  '................',
+  '................',
+  '................',
+  '.kkkkkkkkkkkkkk.',
+  'kgkgkgkgkgkgkgkk',
+  'kokokokokokokokk',
+  'kokoooookoooookk',
+  'kooooooooooooook',
+  'kooBoooooBoooook',
+  'kOOOOOOOOOOOOOOk',
+  '.kkkkkkkkkkkkkk.',
+  '................',
+  '................',
+  '................',
+  '................',
+]);
+
+const lupa = item('BCOcgkw', [
+  '.....kkk........',
+  '...kkgggkk......',
+  '..kgggggggk.....',
+  '.kggcccccggk....',
+  '.kgcwwccccgk....',
+  'kggcwcccccggk...',
+  'kggcccccccggk...',
+  'kggcccccCcggk...',
+  '.kgccccCCcgk....',
+  '.kggcccccggk....',
+  '..kgggggggOOk...',
+  '...kkgggkkBOOk..',
+  '.....kkk..kBOOk.',
+  '...........kBOOk',
+  '............kBk.',
+  '.............k..',
+]);
+
+const fita = item('Ggkw', [
+  '................',
+  '....kkkkkk......',
+  '...kwgggggk.....',
+  '..kwgggggggk....',
+  '.kgggGGGGgggk...',
+  '.kggGkkkkGggk...',
+  'kggGGk..kGGggk..',
+  'kggGk....kGggk..',
+  'kggGGk..kGGggk..',
+  '.kggGkkkkGggk...',
+  '.kgggGGGGgggkkk.',
+  '..kgggggggggggg.',
+  '...kgggggggggggk',
+  '....kkkGGGGGGGG.',
+  '.......kkkkkkkk.',
+  '................',
+]);
+
+const bilhete = item('Ggkw', [
+  '................',
+  '................',
+  '................',
+  '.kkkkkkkkkkkkkk.',
+  'kggggggggggggggk',
+  'kgggggwggggGgggk',
+  'kggggwwwgggggggk',
+  '.kggwwwwwggGggk.',
+  '.kgggwwwggggggk.',
+  'kggggwgwgggGgggk',
+  'kggggggggggGgggk',
+  'kGGGGGGGGGGGGGGk',
+  '.kkkkkkkkkkkkkk.',
+  '................',
+  '................',
+  '................',
+]);
+
+const elastico = item('kpr', [
+  '................',
+  '................',
+  '................',
+  '..kkkkk..kkkk...',
+  '.kpprrrkkrrppk..',
+  'kprrkkrrrrkkrrk.',
+  'krrk..krrk..krrk',
+  'krrk..krrk..krrk',
+  'krrk..krrk..krrk',
+  'krrk.krrrrk.krrk',
+  '.krrkkrrrrkkrrk.',
+  '..krrrrkkrrrrk..',
+  '...kkkk..kkkk...',
+  '................',
+  '................',
+  '................',
+]);
+
+const carimbo = item('BOkor', [
+  '.......kk.......',
+  '......kOOk......',
+  '.....koOOOk.....',
+  '....kOOOOOOk....',
+  '.....kOOOOk.....',
+  '.....koOOOk.....',
+  '.....koOOOk.....',
+  '.....kOOOOk.....',
+  '...kkkOOOOkkk...',
+  '..kBBBBBBBBBBk..',
+  '..kBBBBBBBBBBk..',
+  '.krrrrrrrrrrrrk.',
+  '.krrrrrrrrrrrrk.',
+  '..kkkkkkkkkkkk..',
+  '................',
+  '...rrrrrrrrrr...',
+]);
+
+const grampeador = item('ESekw', [
+  '................',
+  '................',
+  '................',
+  '....kkkkkkkkk...',
+  '..kkeeeeeeeeek..',
+  '.keeewwwweeeeek.',
+  'keeeeeeeeeeeeeek',
+  'kEEEEEEEEEEEEEEk',
+  'kEESSSSSSSSSSkk.',
+  'kEEkkkkkkkkkk...',
+  'kEEkkkkkkkkkkkk.',
+  'kEEEEEEEEEEEEEEk',
+  'kEEEEEEEEEEEEEEk',
+  '.kkkkkkkkkkkkkk.',
+  '................',
+  '................',
+]);
+
+export const RELICS_2 = { regua, lupa, fita, bilhete, elastico, carimbo, grampeador } as const;

@@ -1,0 +1,71 @@
+/**
+ * Camadas de tela cheia sobre a tela atual (SPEC-009/010/014): campanha, puzzle, replay (acima,
+ * para "Ver solução" funcionar de dentro do puzzle) e o aviso flutuante. Fora do
+ * App para mantê-lo abaixo do limite de linhas.
+ */
+
+import type { AiPort, HapticsPort, HitPace, MobileInputMode } from '@ttt/shared/contracts';
+import { solutionRecord } from '@ttt/shared/puzzles';
+import type { SynthController } from '../audio/synth';
+import { CampaignLayer, type CampaignRoute } from '../battle/Campaign';
+import { Announcer } from '../a11y/announcer';
+import { Layer } from '../a11y/Layer';
+import { useT } from '../i18n/use-i18n';
+import type { PuzzleRoute } from '../puzzles/use-puzzle-route';
+import type { ReplayRoute } from '../replay/use-replay-route';
+import { PuzzleScreen, type PuzzleFeedback } from '../screens/PuzzleScreen';
+import { ReplayScreen } from '../screens/ReplayScreen';
+
+export interface LayersProps {
+  readonly replay: ReplayRoute;
+  readonly puzzles: PuzzleRoute;
+  readonly campaign: CampaignRoute;
+  readonly ai: AiPort;
+  readonly inputMode: MobileInputMode;
+  readonly hitPace: HitPace;
+  readonly synth: SynthController;
+  readonly haptics: HapticsPort;
+}
+
+const PACE: Readonly<Record<HitPace, number>> = { slow: 2, normal: 1, fast: 0.6 };
+
+export function Layers({ replay, puzzles, campaign, ai, inputMode, hitPace, synth, haptics }: LayersProps) {
+  const t = useT();
+  const session = puzzles.session;
+  const feedback = (event: PuzzleFeedback) => {
+    if (event === 'move' || event === 'reply') return (synth.play('impact'), haptics.trigger('confirm'));
+    if (event === 'solved') return (synth.play('gameOverWin'), haptics.trigger('victory'));
+    return (synth.play('error'), haptics.trigger('error'));
+  };
+  return (
+    <>
+      {campaign.active ? <CampaignLayer pace={PACE[hitPace]} ai={ai} inputMode={inputMode} synth={synth} haptics={haptics} onClose={campaign.close} /> : null}
+      {session !== null ? (
+        <Layer className="puzzle-layer">
+          <PuzzleScreen
+            key={puzzles.openCount}
+            puzzle={session.puzzle}
+            title={session.kind === 'daily' ? t('puzzles.daily') : t('puzzles.training')}
+            inputMode={inputMode}
+            onBack={puzzles.close}
+            onFinish={puzzles.finish}
+            onNext={session.kind === 'training' ? puzzles.next : undefined}
+            onSolution={() => replay.open(solutionRecord(session.puzzle, { x: 'X', o: 'O' }))}
+            onFeedback={feedback}
+          />
+        </Layer>
+      ) : null}
+      {replay.record !== null ? (
+        <Layer className="replay-layer">
+          <ReplayScreen key={replay.openCount} record={replay.record} shareEnv={replay.shareEnv} onShare={replay.share} onCopyPgn={replay.copyPgn} onBack={replay.close} />
+        </Layer>
+      ) : null}
+      <Announcer />
+      {replay.notice !== null ? (
+        <p className="app-toast" role="status" data-live data-testid="app-toast">
+          {replay.notice}
+        </p>
+      ) : null}
+    </>
+  );
+}

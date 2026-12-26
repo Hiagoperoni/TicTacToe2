@@ -1,0 +1,144 @@
+/**
+ * Puzzles e Desafio do dia (SPEC-010 §4.3): camada de tela cheia do puzzle, faixa de
+ * objetivo com pastilhas de lances, painel de veredito e card do diário na Home.
+ * Só tokens (Claro/Escuro).
+ */
+
+.puzzle-layer {
+  position: fixed;
+  /* O tabuleiro treme e os retratos avançam: nada disso pode abrir rolagem lateral. */
+  overflow: hidden auto;
+  inset: 0;
+  z-index: 35;
+  background: var(--bg-canvas);
+  animation: fade-in 160ms var(--ease-out) both;
+}
+
+.puzzle__hud {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.puzzle__title {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.puzzle__title h2 {
+  margin: 0;
+  font-size: calc(18px * var(--type, 1));
+  font-weight: 800;
+  letter-spacing: -0.01em;
+}
+
+.puzzle__level {
+  padding: 2px 10px;
+  border-radius: var(--radius-pill);
+  background: var(--bg-elevated);
+  color: var(--text-secondary);
+  font-size: calc(12px * var(--type, 1));
+  font-weight: 700;
+}
+
+.puzzle__level--4 {
+  background: var(--accent-preview-soft);
+  color: var(--accent-preview-text);
+}
+
+.puzzle__goal {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 8px 10px;
+  padding: 8px 12px;
+  border-radius: var(--radius-md);
+  background: var(--bg-surface);
+  box-shadow: var(--shadow-sm);
+  font-size: calc(15px * var(--type, 1));
+}
+
+.puzzle__pips {
+  display: inline-flex;
+  gap: 5px;
+}
+
+.puzzle__pip {
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  border: 2px solid var(--line-micro);
+  transition: background-color var(--dur-mid) var(--ease-out), border-color var(--dur-mid) var(--ease-out);
+}
+
+.puzzle__pip--on {
+  border-color: var(--accent-active);
+  background: var(--accent-active);
+}
+
+.puzzle__panel {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  min-height: 56px;
+  justify-content: center;
+}
+
+.puzzle__hint {
+  margin: 0;
+  text-align: center;
+  font-size: calc(14px * var(--type, 1));
+  color: var(--text-secondary);
+}
+
+.puzzle__verdict {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+  text-align: center;
+}
+
+.puzzle__verdict strong {
+  font-size: calc(18px * var(--type, 1));
+  font-weight: 800;
+}
+
+.puzzle__verdict span {
+  font-size: calc(14px * var(--type, 1));
+  color: var(--text-secondary);
+}
+
+.puzzle__panel--solved .puzzle__verdict strong {
+  color: var(--accent-active-text);
+}
+
+.puzzle__panel--failed .puzzle__verdict strong {
+  color: var(--danger);
+}
+
+.puzzle__actions {
+  display: flex;
+  gap: 8px;
+}
+
+.puzzle__actions > * {
+  flex: 1 1 0;
+}
+
+/* ——— Card do Desafio do dia (Home) ——— */
+
+.training__progress {
+  margin: 0;
+  text-align: center;
+  font-size: calc(13px * var(--type, 1));
+  color: var(--text-secondary);
+}
+
+:root[data-motion='reduce'] {
+  .puzzle-layer {
+    animation: none;
+  }
+}
