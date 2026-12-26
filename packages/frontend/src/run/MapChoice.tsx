@@ -2,7 +2,7 @@
 
 import type { KeyboardEvent } from 'react';
 import type { MapChoice } from '@ttt/shared/contracts';
-import { RISK } from '@ttt/shared/run';
+import { FOES, RISK } from '@ttt/shared/run';
 import { FOE_SPRITES } from '../characters/blots';
 import { ENEMY_SPRITES } from '../characters/enemies';
 import { PixelSprite } from '../characters/PixelSprite';
@@ -25,8 +25,8 @@ export interface MapChoiceProps {
 
 function lines(t: Translate, choice: MapChoice): readonly string[] {
   if (choice.kind === 'shop') return choice.stalls.map((id) => `${t(`stall.${id}.name`)}: ${t(`stall.${id}.text`)}`);
-  if (choice.kind === 'island') return [t(`map.${choice.risk}`), t('run.life', { n: choice.life }), ...(choice.risk === 'dangerous' ? [t(choice.payer === 'boss' ? 'map.extraGoldBoss' : 'map.extraGold', { n: RISK.dangerous.prize })] : [])];
-  return [t('run.life', { n: choice.life }), t('map.prize', { n: choice.prize }), ...(choice.loot === null ? [] : [t('map.loot', { item: t(`supply.${choice.loot}.name`) })]), ...(choice.quirk === null ? [] : [t(`quirk.${choice.quirk}.name`)])];
+  if (choice.kind === 'island') return [t(`map.${choice.risk}`), t('run.life', { n: choice.life }), ...(RISK[choice.risk].prize > 0 ? [t(choice.payer === 'boss' ? 'map.extraGoldBoss' : 'map.extraGold', { n: RISK[choice.risk].prize })] : [])];
+  return [t('run.life', { n: choice.life }), t('map.prize', { n: choice.prize }), ...(choice.loot === null ? [] : [t('map.loot', { item: t(`supply.${choice.loot}.name`) }), t('map.heals', { n: FOES.minion.heal })]), ...(choice.quirk === null ? [] : [t(`quirk.${choice.quirk}.name`)])];
 }
 
 export const choiceName = (t: Translate, choice: MapChoice): string =>

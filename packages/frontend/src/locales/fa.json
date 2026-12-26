@@ -659,9 +659,9 @@
   "sheet.diagonal.name": "برگهٔ مورب",
   "sheet.diagonal.text": "خط مورب: +{n} ضریب",
   "sheet.double.name": "برگهٔ دوتایی",
-  "sheet.double.text": "خط دوتایی: +{n} ضریب",
+  "sheet.double.text": "از صفحهٔ 2 که در تختهٔ بزرگ ببندی به بعد: +{n} ضریب",
   "sheet.execution.name": "برگهٔ آخر",
-  "sheet.execution.text": "ضربهٔ پایانی: +{n} ضریب",
+  "sheet.execution.text": "وقتی جان دشمن نصف یا کمتر است: +{n} ضریب",
   "sheet.velhaMult.name": "تساوی قوی",
   "sheet.velhaMult.text": "هر تساوی ذخیره‌شده +{n} ضریب بیشتر می‌دهد",
   "sheet.velhaMax.name": "تساوی عمیق",
@@ -1182,5 +1182,8 @@
   "rescue.text": "در این صفحه مشکلی پیش آمد. داستانت تا آخرین حرکت ذخیره شده است.",
   "rescue.go": "دوباره باز کن",
   "preview.left": "طلای باقی‌مانده:",
-  "battle.missedOpen": "{enemy} خطا زد: دست زدن به هدف سودی نداشت"
+  "battle.missedOpen": "{enemy} خطا زد: دست زدن به هدف سودی نداشت",
+  "battle.held": "تاب آورد: −{n}",
+  "shop.combo": "ترکیبت تیز شده! ضربه‌هایت همین حالا هم محکم است، پس فروشگاه ایده‌های دیگری آورده.",
+  "map.heals": "+{n} جان با پیروزی"
 }

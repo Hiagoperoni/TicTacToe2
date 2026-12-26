@@ -42,7 +42,7 @@ function damageBoss(b: BattleState, scored: ScoredHit): BattleState {
   const floor = turns ? Math.min(b.bossLife, Math.ceil(full / 4)) : 0;
   const bossLife = Math.max(floor, after);
   // O Bicho Ruim recupera metade da vida que saiu de fato: a sobra virou Velhas, não ferida.
-  const next = emit({ ...b, shine: false, lastDamage: b.bossLife - bossLife, bossLife }, { type: 'bossHit', hit });
+  const next = emit({ ...b, shine: false, lastDamage: b.bossLife - bossLife, bossLife }, { type: 'bossHit', hit, left: bossLife, taken: b.bossLife - bossLife });
   if (next.bossLife === 0) return end(next, 'won');
   if (!turns) return next;
   const spare = Math.ceil((10 * (floor - (b.bossLife - hit.damage))) / full);
@@ -56,7 +56,7 @@ function damageBoss(b: BattleState, scored: ScoredHit): BattleState {
 /** Golpe com a corrente, as Velhas, a vida e o ouro do momento. */
 function hitBoss(b: BattleState, shape: HitShape): BattleState {
   const { playerLife, purse, velha } = b;
-  const ctx = { ...shape, links: Math.max(0, b.chain - 1), velha, lifeLost: b.config.playerLife - playerLife, lifeLeft: playerLife, purse, sharp: b.sharpened, repeated: shape.kind === b.lastKind, first: b.lastKind === null, closed: b.closed.length, spent: b.techniquesSpent, defused: shape.board !== null && shape.board === b.envelope && b.config.phases[b.boardNumber - 1]!.strike === 'bomb' };
+  const ctx = { ...shape, links: Math.max(0, b.chain - 1), velha, lifeLost: b.config.playerLife - playerLife, lifeLeft: playerLife, purse, sharp: b.sharpened, repeated: shape.kind === b.lastKind, first: b.lastKind === null, closed: b.closed.length, low: b.bossLife * 2 <= b.config.bossLife, spent: b.techniquesSpent, defused: shape.board !== null && shape.board === b.envelope && b.config.phases[b.boardNumber - 1]!.strike === 'bomb' };
   // A Execução não é um jeito de fechar: não corrige nem limpa.
   const lastKind = shape.kind === 'execution' ? b.lastKind : shape.kind;
   return damageBoss({ ...b, velha: Math.min(power(b, 'rabisco'), velha), lastKind }, scoreHit(ctx, b.relics, b.config));

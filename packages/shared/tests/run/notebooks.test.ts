@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import type { NotebookId, RunState, ShopCard, StartOptions } from '@ttt/shared/contracts';
 import { BATTLE_CONFIG, simpleLoadout } from '@ttt/shared/battle';
-import { ENEMIES, FIRST_RELICS, runEngine as engine } from '@ttt/shared/run';
+import { ENEMIES, FIRST_RELICS, RUN_CONFIG, runEngine as engine } from '@ttt/shared/run';
 import { atBoss, ended, shopAt, type Spot } from './helpers';
 
 const start = (notebook: NotebookId) => engine.start(1, { notebook });
@@ -23,7 +23,7 @@ describe('SPEC-018 I1 e SPEC-021 I2: cadernos', () => {
     for (const stage of [0, 2]) {
       const run = atBoss(engine.start(1), stage);
       const { life, phases, greed = null } = ENEMIES[engine.enemy(run)];
-      expect(engine.battleConfig(run)).toEqual({ ...BATTLE_CONFIG, bossLife: life, phases, greed, secondPage: true });
+      expect(engine.battleConfig(run)).toEqual({ ...BATTLE_CONFIG, bossLife: life, phases, greed, secondPage: true, grip: RUN_CONFIG.grip[stage] });
     }
   });
 

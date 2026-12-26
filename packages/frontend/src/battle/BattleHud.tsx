@@ -68,7 +68,7 @@ export function BossBar({ battle, enemy, about, sprite, pose, plan, life, boardN
             !{phase.strike !== 'none' && strikeIn > 0 ? <b>{strikeIn}</b> : null}
           </button>
         </Tip>
-        {landed !== null ? <span key={landed.dealt} className="boss__loss" data-testid="boss-loss" dir="ltr" aria-hidden="true">−{landed.hit.damage}</span> : null}
+        {landed !== null ? <span key={landed.dealt} className="boss__loss" data-testid="boss-loss" dir="ltr" aria-hidden="true">−{landed.held ?? landed.hit.damage}</span> : null}
         <p className={`boss__strike${soon ? ' boss__strike--soon' : ''}`} data-testid="strike">
           {phase.strike === 'none' ? warning.what : <strong>{warning.what}</strong>}{warning.where === '' ? null : ` · ${warning.where}`}
         </p>

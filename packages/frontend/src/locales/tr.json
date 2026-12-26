@@ -659,9 +659,9 @@
   "sheet.diagonal.name": "Çapraz Yaprak",
   "sheet.diagonal.text": "Çapraz sıra: +{n} Çarpan",
   "sheet.double.name": "Çift Yaprak",
-  "sheet.double.text": "Çift sıra: +{n} Çarpan",
+  "sheet.double.text": "Tahtada kapattığın 2. bölgeden itibaren: +{n} Çarpan",
   "sheet.execution.name": "Son Yaprak",
-  "sheet.execution.text": "İnfaz: +{n} Çarpan",
+  "sheet.execution.text": "Düşmanın canı yarıda veya daha azsa: +{n} Çarpan",
   "sheet.velhaMult.name": "Güçlü Berabere",
   "sheet.velhaMult.text": "Biriktirilen her Berabere +{n} Çarpan daha verir",
   "sheet.velhaMax.name": "Derin Berabere",
@@ -1182,5 +1182,8 @@
   "rescue.text": "Bu ekranda bir şeyler ters gitti. Hikâyen son hamlesine kadar kayıtlı.",
   "rescue.go": "Yeniden aç",
   "preview.left": "Kalan altın:",
-  "battle.missedOpen": "{enemy} ıskaladı: hedefe dokunmak işe yaramazdı"
+  "battle.missedOpen": "{enemy} ıskaladı: hedefe dokunmak işe yaramazdı",
+  "battle.held": "Dayandı: −{n}",
+  "shop.combo": "Kombon keskin! Zaten sert vuruyorsun, bu yüzden dükkân başka fikirler getirdi.",
+  "map.heals": "Kazanırsan +{n} can"
 }

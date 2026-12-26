@@ -53,9 +53,10 @@ export function playTraining(now: Training, move: Move): Training {
 export function nextTraining(now: Training): Training {
   switch (now.step) {
     case 'sent': return at('back', applyMove(now.game, REPLY), REPLY);
-    case 'again': return at('quiz', position({ 5: 0b000000001 }, { 7: 0b000000100 }, 0));
+    // Em toda posição, a última peça O está na casa que manda para o quadrante aceso: é a regra que se ensina.
+    case 'again': return at('quiz', position({ 5: 0b010000000 }, { 7: 0b000000001 }, 0));
     // O inimigo tem duas em linha no quadrante de baixo, à esquerda.
-    case 'right': return at('avoid', position({ 2: 0b000000001, 6: 0b010000000 }, { [DANGER]: 0b000000011, 2: 0b000100000 }, 2));
+    case 'right': return at('avoid', position({ 2: 0b000000001, 6: 0b010000000 }, { [DANGER]: 0b000000011, 7: 0b000000100 }, 2));
     default: return now;
   }
 }

@@ -636,9 +636,9 @@
   "sheet.diagonal.name": "Lembar Diagonal",
   "sheet.diagonal.text": "Garis diagonal: +{n} Pengali",
   "sheet.double.name": "Lembar Ganda",
-  "sheet.double.text": "Garis ganda: +{n} Pengali",
+  "sheet.double.text": "Mulai papan ke-2 yang kamu tutup di papan besar: +{n} Pengali",
   "sheet.execution.name": "Lembar Akhir",
-  "sheet.execution.text": "Eksekusi: +{n} Pengali",
+  "sheet.execution.text": "Nyawa musuh separuh atau kurang: +{n} Pengali",
   "sheet.velhaMult.name": "Seri Kuat",
   "sheet.velhaMult.text": "Setiap Seri yang disimpan memberi tambahan +{n} Pengali",
   "sheet.velhaMax.name": "Seri Dalam",
@@ -1145,5 +1145,8 @@
   "rescue.text": "Ada yang salah di layar ini. Ceritamu tersimpan, sampai langkah terakhir.",
   "rescue.go": "Buka lagi",
   "preview.left": "Sisa emas:",
-  "battle.missedOpen": "{enemy} meleset: mengacak sasaran tidak akan membantu"
+  "battle.missedOpen": "{enemy} meleset: mengacak sasaran tidak akan membantu",
+  "battle.held": "Ia bertahan: −{n}",
+  "shop.combo": "Kombo tajam! Pukulanmu sudah kuat, jadi toko membawa ide lain.",
+  "map.heals": "+{n} nyawa jika menang"
 }

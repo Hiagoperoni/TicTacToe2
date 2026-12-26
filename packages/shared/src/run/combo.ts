@@ -24,7 +24,7 @@ const REFERENCES: readonly Reference[] = [0, 1, 4].flatMap((board) =>
   (['straight', 'diagonal'] as const).flatMap((kind) =>
     [0, 1].map((links) => ({
       weight: (board === 4 ? 1 : 4) * (kind === 'straight' ? 6 : 4),
-      hit: { kind, board, hasDiagonal: kind === 'diagonal', ambush: links === 1, links, velha: 1, lifeLost: 1, lifeLeft: 3, neighbors: 1, purse: 0, sharp: false, repeated: links === 1, first: false, empties: 3, closed: links + 1, spent: 1 },
+      hit: { kind, board, hasDiagonal: kind === 'diagonal', ambush: links === 1, links, velha: 1, lifeLost: 1, lifeLeft: 3, neighbors: 1, purse: 0, sharp: false, repeated: links === 1, first: false, empties: 3, closed: links + 1, low: links === 1, spent: 1 },
     })),
   ),
 );

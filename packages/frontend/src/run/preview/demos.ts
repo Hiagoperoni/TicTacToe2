@@ -108,8 +108,8 @@ const SHARPENED: Readonly<Record<TechniqueId, Demo>> = {
 const SHEETS: Readonly<Record<SheetId, Demo>> = {
   straight: close(0),
   diagonal,
-  double: { boards: { ...AROUND, 4: '.xxxo.xo.' }, active: 4, acts: [me(4, 0)], measure: 'damage' },
-  execution: close(2, { boards: { 0: MINE, 1: MINE }, state: { closed: [0, 1] } }),
+  double: close(0, { boards: { 8: MINE }, state: { closed: [8] } }),
+  execution: close(0, { state: { bossLife: 300, turned: true } }),
   velhaMult: close(0, { state: { velha: 2 } }),
   velhaMax: { ...tie, measure: 'velha' },
   chainMult: twice,

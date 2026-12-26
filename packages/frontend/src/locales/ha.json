@@ -659,9 +659,9 @@
   "sheet.diagonal.name": "Takarda Karkatacciya",
   "sheet.diagonal.text": "Layin karkace: +{n} Riɓi",
   "sheet.double.name": "Takarda Biyu",
-  "sheet.double.text": "Layi biyu: +{n} Riɓi",
+  "sheet.double.text": "Daga allo na 2 da ka rufe a babban allo: +{n} Riɓi",
   "sheet.execution.name": "Takardar Ƙarshe",
-  "sheet.execution.text": "Bugun Ƙarshe: +{n} Riɓi",
+  "sheet.execution.text": "Ran maƙiyi rabi ko ƙasa da haka: +{n} Riɓi",
   "sheet.velhaMult.name": "Doki Mai Ƙarfi",
   "sheet.velhaMult.text": "Kowane Kunnen Doki da ka ajiye yana ƙara +{n} Riɓi",
   "sheet.velhaMax.name": "Doki Mai Zurfi",
@@ -1182,5 +1182,8 @@
   "rescue.text": "An sami matsala a wannan allon. Labarinka yana ajiye har zuwa wasan ƙarshe.",
   "rescue.go": "Sake buɗewa",
   "preview.left": "Zinariyar da za ta rage:",
-  "battle.missedOpen": "{enemy} ya kuskure: taɓa wurin bugu ba zai taimaka ba"
+  "battle.missedOpen": "{enemy} ya kuskure: taɓa wurin bugu ba zai taimaka ba",
+  "battle.held": "Ya jure: −{n}",
+  "shop.combo": "Haɗinka ya kaifafa! Ka riga kana bugu da ƙarfi, don haka shagon ya kawo wasu dabaru.",
+  "map.heals": "+{n} rai idan ka ci nasara"
 }

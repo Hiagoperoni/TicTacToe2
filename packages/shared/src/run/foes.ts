@@ -3,7 +3,7 @@
 import { QUIRK_IDS, type BattlePhase, type FightNode, type IslandRisk, type QuirkId, type RunState } from '../contracts';
 import { createRng } from '../ai/rng';
 import { ENEMIES, FOES, RISK, RUN_CONFIG, type EnemyConfig } from './config';
-import { islandOf, pageOf, placeKey } from './map';
+import { islandOf, pageOf, placeKey, stepOf } from './map';
 
 /** Golpe especial do chefe em versão leve: 2 turnos mais lento, ou metade da regra dele. */
 function elite({ phases, greed, repeatDivisor }: EnemyConfig, stage: number): Pick<EnemyConfig, 'phases' | 'greed' | 'repeatDivisor'> {
@@ -54,6 +54,6 @@ export function foeOf(run: RunState, node: FightNode): Foe {
 /** Quem paga o ouro da ilha perigosa: o miniboss, antes da última loja; na ilha que não tem um, o chefe. */
 export const payerOf = (run: RunState): FightNode['rank'] => (islandOf(run)?.steps.some(([n]) => n.kind === 'fight' && n.rank === 'elite') ? 'elite' : 'boss');
 
-/** Prêmio de tabela mais o da ilha perigosa. */
+/** Prêmio de tabela, mais o da ilha e o do desvio: o lacaio que custa uma loja paga mais. */
 export const prizeOf = (run: RunState, rank: FightNode['rank']): number =>
-  FOES[rank].prize + (rank === payerOf(run) ? RISK[islandOf(run)?.risk ?? 'calm'].prize : 0);
+  FOES[rank].prize + (rank === 'minion' && stepOf(run).length > 1 ? FOES.minion.detour : 0) + (rank === payerOf(run) ? RISK[islandOf(run)?.risk ?? 'calm'].prize : 0);

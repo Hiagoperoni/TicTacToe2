@@ -36,7 +36,7 @@ describe('SPEC-023 A3: tela do mapa', () => {
   it('desvio: cada opção diz o que oferece antes do toque', () => {
     open(MAPS.fork);
     expect(text('map-way')).toContain('Faltam 3 pontos até o chefe');
-    expect(at('choice-0').getAttribute('aria-label')).toBe('Opção 1 de 2. O Borrão. 140 de vida. Prêmio: 4 de ouro. Deixa cair: Cola');
+    expect(at('choice-0').getAttribute('aria-label')).toBe('Opção 1 de 2. O Borrão. 140 de vida. Prêmio: 4 de ouro. Deixa cair: Cola. +1 de vida ao vencer');
     expect(at('choice-1').getAttribute('aria-label')).toBe('Opção 2 de 2. Loja. Cuidado: cura e materiais. Velha: folhas que fortalecem a Velha');
   });
 

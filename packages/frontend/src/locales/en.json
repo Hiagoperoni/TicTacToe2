@@ -659,9 +659,9 @@
   "sheet.diagonal.name": "Diagonal Sheet",
   "sheet.diagonal.text": "Diagonal line: +{n} Mult",
   "sheet.double.name": "Double Sheet",
-  "sheet.double.text": "Double line: +{n} Mult",
+  "sheet.double.text": "From the 2nd board you close on the big board: +{n} Mult",
   "sheet.execution.name": "Final Sheet",
-  "sheet.execution.text": "Execution: +{n} Mult",
+  "sheet.execution.text": "Enemy at half life or less: +{n} Mult",
   "sheet.velhaMult.name": "Strong Cat",
   "sheet.velhaMult.text": "Each stored Cat's Game gives +{n} more Mult",
   "sheet.velhaMax.name": "Deep Cat",
@@ -1182,5 +1182,8 @@
   "rescue.text": "Something went wrong on this screen. Your story is safe, down to the last move.",
   "rescue.go": "Open again",
   "preview.left": "Gold left:",
-  "battle.missedOpen": "{enemy} missed: messing with the target would not help"
+  "battle.missedOpen": "{enemy} missed: messing with the target would not help",
+  "battle.held": "It held on: −{n}",
+  "shop.combo": "Sharp combo! You already hit hard, so the shop brings other ideas.",
+  "map.heals": "+{n} life if you win"
 }

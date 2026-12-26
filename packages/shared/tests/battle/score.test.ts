@@ -75,8 +75,8 @@ describe('SPEC-023 I7: folhas de exercício', () => {
     const cases: readonly (readonly [Partial<Sheets>, Partial<HitContext>, number])[] = [
       [{ straight: 2 }, { kind: 'straight' }, 30 * 3],
       [{ diagonal: 1 }, { kind: 'diagonal' }, 30 * 3],
-      [{ double: 3 }, { kind: 'double' }, 60 * 15],
-      [{ execution: 1 }, { kind: 'execution', board: null }, 100 * 6],
+      [{ double: 3 }, { kind: 'straight', closed: 2 }, 30 * 4],
+      [{ execution: 1 }, { kind: 'straight', low: true }, 30 * 3],
       [{ velhaMult: 2 }, { kind: 'straight', velha: 2 }, 30 * 7],
       [{ chainMult: 1 }, { kind: 'straight', links: 2 }, 30 * 5],
     ];

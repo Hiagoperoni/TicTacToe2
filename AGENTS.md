@@ -149,6 +149,7 @@ tsconfig.json         paths @ttt/shared/* · include de packages/*
 - [x] **Passo 24 — SPEC-028 ilhas mais curtas e chefes em cena** — falta o dono jogar (§5)
 - [x] **Passo 25 — SPEC-029 dano e derrota próprios de cada chefe** — falta o dono jogar (§5)
 - [x] **Passo 26 — SPEC-030 quinze chefes, história, prévia da loja e rodadas com críticos** (ADR-021) — falta o dono jogar
+- [x] **Passo 27 — SPEC-031 calibragem pelo jogador médio** (equilíbrio se mede com `simulate-map.ts … player=medium`) — falta o dono jogar
 - [ ] Depois do jogo pronto: 3 DLCs (a 1ª, Elementos) e modo impossível contra IA — só anotado em `docs/specs/base/09-ideias-para-depois.md`
 - [ ] Pie Rule, relógio Fischer e variantes (bases 01/03/05)
 - [ ] Economia F2P e pagamentos (bases 04, 06) — após multiplayer

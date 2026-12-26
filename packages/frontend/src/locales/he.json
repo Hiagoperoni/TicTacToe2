@@ -682,9 +682,9 @@
   "sheet.diagonal.name": "דף אלכסוני",
   "sheet.diagonal.text": "רצף אלכסוני: +{n} מכפיל",
   "sheet.double.name": "דף כפול",
-  "sheet.double.text": "רצף כפול: +{n} מכפיל",
+  "sheet.double.text": "מהלוח ה־2 שנסגר בלוח הגדול: +{n} מכפיל",
   "sheet.execution.name": "דף אחרון",
-  "sheet.execution.text": "מכת חיסול: +{n} מכפיל",
+  "sheet.execution.text": "לאויב נשארו חצי מהחיים או פחות: +{n} מכפיל",
   "sheet.velhaMult.name": "תיקו חזק",
   "sheet.velhaMult.text": "כל תיקו שמור נותן עוד +{n} מכפיל",
   "sheet.velhaMax.name": "תיקו עמוק",
@@ -1219,5 +1219,8 @@
   "rescue.text": "משהו השתבש במסך הזה. הסיפור שלך שמור, עד המהלך האחרון.",
   "rescue.go": "לפתוח שוב",
   "preview.left": "זהב שיישאר:",
-  "battle.missedOpen": "{enemy}: המכה החטיאה, כי לגעת ביעד לא היה עוזר"
+  "battle.missedOpen": "{enemy}: המכה החטיאה, כי לגעת ביעד לא היה עוזר",
+  "battle.held": "החזיק מעמד: −{n}",
+  "shop.combo": "הקומבו מושחז! המכות כבר חזקות, אז החנות מביאה רעיונות אחרים.",
+  "map.heals": "+{n} חיים בניצחון"
 }

@@ -6,7 +6,7 @@ import type { HitFrame } from './sequence';
 
 export function HitCallout({ frame, big }: { readonly frame: HitFrame; readonly big: boolean }) {
   const t = useT();
-  const { hit, shown, landed } = frame;
+  const { hit, shown, landed, held } = frame;
   const now = hit.steps[shown - 1]!;
   return (
     // O texto acessível é a conta do painel, que aparece quando a sequência termina.
@@ -30,7 +30,7 @@ export function HitCallout({ frame, big }: { readonly frame: HitFrame; readonly 
           </li>
         ))}
       </ul>
-      {landed ? <strong className="callout__damage">{t('battle.damage', { n: hit.damage })}</strong> : null}
+      {landed ? <strong className="callout__damage">{t('battle.damage', { n: hit.damage })}{held === null ? null : <small className="callout__held" data-testid="held">{t('battle.held', { n: held })}</small>}</strong> : null}
     </div>
   );
 }

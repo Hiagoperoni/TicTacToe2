@@ -636,9 +636,9 @@
   "sheet.diagonal.name": "斜めの用紙",
   "sheet.diagonal.text": "斜め：倍率 +{n}",
   "sheet.double.name": "ダブルの用紙",
-  "sheet.double.text": "ダブル：倍率 +{n}",
+  "sheet.double.text": "盤面で2つ目に取った盤から：倍率 +{n}",
   "sheet.execution.name": "最後の用紙",
-  "sheet.execution.text": "とどめ：倍率 +{n}",
+  "sheet.execution.text": "敵の体力が半分以下のとき：倍率 +{n}",
   "sheet.velhaMult.name": "強い引き分け",
   "sheet.velhaMult.text": "ためた引き分け1つにつき、さらに倍率 +{n}",
   "sheet.velhaMax.name": "深い引き分け",
@@ -1145,5 +1145,8 @@
   "rescue.text": "この画面で問題が起きました。物語は最後の一手まで保存されています。",
   "rescue.go": "もう一度開く",
   "preview.left": "残るゴールド：",
-  "battle.missedOpen": "{enemy}は外した：対象を動かしても得にならない"
+  "battle.missedOpen": "{enemy}は外した：対象を動かしても得にならない",
+  "battle.held": "踏みとどまった：−{n}",
+  "shop.combo": "コンボが研ぎ澄まされています！もう十分強いので、店は別のアイデアを並べます。",
+  "map.heals": "勝つと体力 +{n}"
 }

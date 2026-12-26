@@ -659,9 +659,9 @@
   "sheet.diagonal.name": "Diagonales Blatt",
   "sheet.diagonal.text": "Diagonale Reihe: +{n} Mult",
   "sheet.double.name": "Doppelblatt",
-  "sheet.double.text": "Doppelreihe: +{n} Mult",
+  "sheet.double.text": "Ab dem 2. geschlossenen Feld auf dem Brett: +{n} Mult",
   "sheet.execution.name": "Letztes Blatt",
-  "sheet.execution.text": "Hinrichtung: +{n} Mult",
+  "sheet.execution.text": "Gegner mit halbem Leben oder weniger: +{n} Mult",
   "sheet.velhaMult.name": "Starkes Remis",
   "sheet.velhaMult.text": "Jedes gesammelte Remis gibt +{n} Mult mehr",
   "sheet.velhaMax.name": "Tiefes Remis",
@@ -1182,5 +1182,8 @@
   "rescue.text": "Auf diesem Bildschirm ging etwas schief. Deine Geschichte ist gespeichert, bis zum letzten Zug.",
   "rescue.go": "Neu öffnen",
   "preview.left": "Gold übrig:",
-  "battle.missedOpen": "{enemy} hat verfehlt: Am Ziel zu rütteln würde nichts bringen"
+  "battle.missedOpen": "{enemy} hat verfehlt: Am Ziel zu rütteln würde nichts bringen",
+  "battle.held": "Hält stand: −{n}",
+  "shop.combo": "Geschärfte Combo! Du schlägst schon hart zu, also bringt der Laden andere Ideen.",
+  "map.heals": "+{n} Leben beim Sieg"
 }

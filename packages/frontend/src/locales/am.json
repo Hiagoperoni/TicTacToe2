@@ -659,9 +659,9 @@
   "sheet.diagonal.name": "ሰያፍ ወረቀት",
   "sheet.diagonal.text": "ሰያፍ መስመር፦ +{n} ማባዣ",
   "sheet.double.name": "ድርብ ወረቀት",
-  "sheet.double.text": "ድርብ መስመር፦ +{n} ማባዣ",
+  "sheet.double.text": "በትልቁ ሰሌዳ ላይ ከዘጋኸው 2ኛ ሰሌዳ ጀምሮ፦ +{n} ማባዣ",
   "sheet.execution.name": "የመጨረሻ ወረቀት",
-  "sheet.execution.text": "የመጨረሻ ምት፦ +{n} ማባዣ",
+  "sheet.execution.text": "የጠላት ሕይወት ግማሽ ወይም ከዚያ በታች ሲሆን፦ +{n} ማባዣ",
   "sheet.velhaMult.name": "ጠንካራ አቻ",
   "sheet.velhaMult.text": "የተቀመጠ እያንዳንዱ አቻ ተጨማሪ +{n} ማባዣ ይሰጣል",
   "sheet.velhaMax.name": "ጥልቅ አቻ",
@@ -1182,5 +1182,8 @@
   "rescue.text": "በዚህ ማያ ገጽ ላይ ችግር ተፈጠረ። ታሪክህ እስከ መጨረሻው እርምጃ ተቀምጧል።",
   "rescue.go": "እንደገና ክፈት",
   "preview.left": "የሚቀር ወርቅ፦",
-  "battle.missedOpen": "{enemy} ሳተ፦ ዒላማውን መንካት አይጠቅመውም ነበር"
+  "battle.missedOpen": "{enemy} ሳተ፦ ዒላማውን መንካት አይጠቅመውም ነበር",
+  "battle.held": "ተቋቋመ፦ −{n}",
+  "shop.combo": "ጥምረትህ ተስሏል! አሁን ጠንክረህ ትመታለህ፣ ስለዚህ ሱቁ ሌሎች ሐሳቦችን አምጥቷል።",
+  "map.heals": "ካሸነፍክ +{n} ሕይወት"
 }

@@ -659,9 +659,9 @@
   "sheet.diagonal.name": "तिरछा पर्चा",
   "sheet.diagonal.text": "तिरछी रेखा: +{n} गुणक",
   "sheet.double.name": "दोहरा पर्चा",
-  "sheet.double.text": "दोहरी रेखा: +{n} गुणक",
+  "sheet.double.text": "बड़े बोर्ड पर दूसरे बंद बोर्ड से आगे: +{n} गुणक",
   "sheet.execution.name": "आख़िरी पर्चा",
-  "sheet.execution.text": "अंतिम वार: +{n} गुणक",
+  "sheet.execution.text": "दुश्मन का जीवन आधा या कम हो: +{n} गुणक",
   "sheet.velhaMult.name": "मज़बूत बराबरी",
   "sheet.velhaMult.text": "जमा की हुई हर बराबरी +{n} गुणक और देती है",
   "sheet.velhaMax.name": "गहरी बराबरी",
@@ -1182,5 +1182,8 @@
   "rescue.text": "इस स्क्रीन पर कुछ गड़बड़ हुई। आपकी कहानी आख़िरी चाल तक सुरक्षित है।",
   "rescue.go": "फिर खोलें",
   "preview.left": "बचेगा सोना:",
-  "battle.missedOpen": "{enemy} का निशाना चूका: निशाने को छेड़ने से फ़ायदा नहीं होता"
+  "battle.missedOpen": "{enemy} का निशाना चूका: निशाने को छेड़ने से फ़ायदा नहीं होता",
+  "battle.held": "वह टिक गया: −{n}",
+  "shop.combo": "कॉम्बो धारदार है! आपके वार पहले से ज़ोरदार हैं, इसलिए दुकान दूसरे विचार लाई है।",
+  "map.heals": "जीतने पर +{n} जीवन"
 }

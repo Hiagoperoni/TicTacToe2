@@ -659,9 +659,9 @@
   "sheet.diagonal.name": "Karatasi ya Mshazari",
   "sheet.diagonal.text": "Mstari wa mshazari: +{n} Kizidishi",
   "sheet.double.name": "Karatasi Maradufu",
-  "sheet.double.text": "Mstari maradufu: +{n} Kizidishi",
+  "sheet.double.text": "Kuanzia bao la 2 ulilofunga kwenye ubao: +{n} Kizidishi",
   "sheet.execution.name": "Karatasi ya Mwisho",
-  "sheet.execution.text": "Pigo la Mwisho: +{n} Kizidishi",
+  "sheet.execution.text": "Adui akiwa na nusu ya uhai au chini: +{n} Kizidishi",
   "sheet.velhaMult.name": "Sare Imara",
   "sheet.velhaMult.text": "Kila Sare uliyoweka hutoa +{n} Kizidishi zaidi",
   "sheet.velhaMax.name": "Sare Kubwa",
@@ -1182,5 +1182,8 @@
   "rescue.text": "Kuna hitilafu kwenye skrini hii. Hadithi yako imehifadhiwa hadi hatua ya mwisho.",
   "rescue.go": "Fungua tena",
   "preview.left": "Dhahabu itakayobaki:",
-  "battle.missedOpen": "{enemy}: pigo limekosa, kugusa shabaha kusingesaidia"
+  "battle.missedOpen": "{enemy}: pigo limekosa, kugusa shabaha kusingesaidia",
+  "battle.held": "Alistahimili: −{n}",
+  "shop.combo": "Kombo yako ni kali! Tayari unapiga kwa nguvu, kwa hiyo duka limeleta mawazo mengine.",
+  "map.heals": "Uhai +{n} ukishinda"
 }
