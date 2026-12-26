@@ -6,7 +6,7 @@ import type { BattleConfig, BattleLoadout, FinishId, OwnedRelic, RelicId, RelicL
 export const NO_SHEETS: Sheets = { straight: 0, diagonal: 0, double: 0, execution: 0, velhaMult: 0, velhaMax: 0, chainMult: 0, chainStart: 0 };
 
 /** O que cada nível de folha soma (SPEC-023 §2.6). */
-export const SHEET_STEP: Readonly<Record<SheetId, number>> = { straight: 1, diagonal: 1, double: 4, execution: 3, velhaMult: 1, velhaMax: 1, chainMult: 1, chainStart: 1 };
+export const SHEET_STEP: Readonly<Record<SheetId, number>> = { straight: 1, diagonal: 1, double: 1, execution: 2, velhaMult: 1, velhaMax: 1, chainMult: 1, chainStart: 1 };
 
 export const BATTLE_CONFIG: BattleConfig = {
   playerLife: 4,
@@ -29,6 +29,7 @@ export const BATTLE_CONFIG: BattleConfig = {
   velha: { max: 3, mult: 1 },
   greed: null,
   repeatDivisor: 1,
+  grip: 0,
   boons: { velha: 0, strikeDelay: 0, firstHit: 1 },
   quirk: null,
   secondPage: false,

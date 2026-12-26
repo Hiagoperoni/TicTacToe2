@@ -103,7 +103,7 @@ export interface ScoredHit {
 }
 
 export type BattleEvent =
-  | { readonly type: 'bossHit'; readonly hit: ScoredHit }
+  | { readonly type: 'bossHit'; readonly hit: ScoredHit; readonly left: number; readonly taken: number } // vida do chefe depois do golpe, e quanto saiu de fato
   | { readonly type: 'playerHit'; readonly amount: number; readonly cause: 'quadrant' | 'line' }
   | { readonly type: 'blocked'; readonly amount: number } // a Fita Adesiva segurou
   | { readonly type: 'techniqueUsed'; readonly use: TechniqueUse }
@@ -164,6 +164,8 @@ export interface BattleConfig {
   readonly greed: Greed | null;
   /** Fechar do mesmo jeito que no golpe anterior divide a Força por isto; 1 = sem efeito. */
   readonly repeatDivisor: number;
+  /** Chance (0 a 1) de o inimigo fechar um quadrante que já pode fechar, quando a IA escolheu outra casa. */
+  readonly grip: number;
   readonly boons: Boons;
   readonly quirk: QuirkId | null;
   /** Chefe: um golpe só não o leva de mais da metade a menos de um quarto da vida. */

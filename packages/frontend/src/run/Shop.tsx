@@ -43,7 +43,7 @@ export function Shop({ run, onAct, onBack, onFeedback }: ShopProps) {
   };
   const sold = offers.filter((o) => o.sold).length;
   const rerollPrice = engine.rerollPrice(run);
-  const [remark, setRemark] = useState<Remark>(() => ({ pose: 'idle', text: clipeLine(t, run.seed + run.place.stage * 5 + run.place.trail.length, isLastShop(run)) }));
+  const [remark, setRemark] = useState<Remark>(() => ({ pose: 'idle', text: engine.combo(run).sharp ? t('shop.combo') : clipeLine(t, run.seed + run.place.stage * 5 + run.place.trail.length, isLastShop(run)) }));
   const [seen, setSeen] = useState<number | null>(null);
   const screen = useScreenFocus<HTMLElement>();
   useKeepFocus(screen, run);
@@ -60,7 +60,7 @@ export function Shop({ run, onAct, onBack, onFeedback }: ShopProps) {
     act('buy', (r) => engine.buy(r, i), (r) => t('say.bought', { card: cardText(t, offers[i]!.card).name, gold: r.gold }));
   };
   const swap = () => {
-    setRemark({ pose: 'sly', text: t(`clipe.swap.${((run.rerolls % 2) + 1) as 1 | 2}`) });
+    setRemark({ pose: 'sly', text: engine.combo(run).sharp ? t('shop.combo') : t(`clipe.swap.${((run.rerolls % 2) + 1) as 1 | 2}`) });
     sfx('flutter');
     sfx('paper', { waitMs: 120 });
     act('change', engine.reroll, (r) => t('say.rerolled', { gold: r.gold }));

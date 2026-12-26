@@ -8,14 +8,16 @@ import { SIM_DEFAULTS, simulateFight, type SimOptions, type SimPolicy } from '..
 import { RUN_CONFIG } from './config';
 import { comboPower } from './combo';
 import { runEngine as engine } from './engine';
-import { fightsAhead, nodeOf, pageOf } from './map';
+import { createRng } from '../ai/rng';
+import { fightsAhead, nodeOf, pageOf, placeKey } from './map';
 import { takeCard } from './take-card';
 
 /**
  * `saver` mantém uma reserva para render juros; `spender` compra tudo o que pode; os dois
  * preferem relíquias. `technician` põe as técnicas na frente. `expert` só pensa no combo.
+ * `medium` cura quando precisa e, no resto, compra o que chamar a atenção.
  */
-export type Buyer = 'spender' | 'saver' | 'technician' | 'expert';
+export type Buyer = 'spender' | 'saver' | 'technician' | 'expert' | 'medium';
 /** No desvio: sempre lacaio, sempre loja, ou loja só para quem tem ouro ou está ferido. */
 export type Route = 'minion' | 'shop' | 'mixed';
 export type Risk = 'calm' | 'dangerous' | 'any';
@@ -77,8 +79,24 @@ function expertShop(start: RunState): RunState {
   }
 }
 
+/** Metade das vezes leva uma relíquia, se houver; na outra metade, qualquer carta. Troca as cartas uma vez. */
+function mediumShop(start: RunState): RunState {
+  let run = start;
+  const rng = createRng(start.seed * 31 + placeKey(start.place, 0));
+  for (;;) {
+    const can = run.offers.map(({ card }, i) => ({ card, i })).filter(({ i }) => engine.canBuy(run, i) === 'ok');
+    const heal = can.find(({ card }) => card.kind === 'heal');
+    const relics = can.filter(({ card }) => card.kind === 'relic');
+    const from = heal !== undefined ? [heal] : relics.length > 0 && rng.next() < 0.5 ? relics : can;
+    if (from.length > 0) run = engine.buy(run, from[rng.nextInt(from.length)]!.i);
+    else if (run.rerolls < 1 && run.gold - engine.rerollPrice(run) >= CHEAP) run = engine.reroll(run);
+    else return engine.leaveShop(run);
+  }
+}
+
 export function shopFor(start: RunState, buyer: Buyer): RunState {
   if (buyer === 'expert') return expertShop(start);
+  if (buyer === 'medium') return mediumShop(start);
   let run = start;
   // Na última loja da campanha não há mais o que render.
   const last = run.place.stage === 2 && fightsAhead(run)[0]?.rank === 'boss';

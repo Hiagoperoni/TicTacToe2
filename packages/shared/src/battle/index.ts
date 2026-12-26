@@ -5,4 +5,5 @@
 
 export { BATTLE_CONFIG, BLAST_PER_PIECE, DEFUSE_MULT, TURNS, COFRINHO_STEP, FINISHES, NO_SHEETS, RELIC_LEVELS, SHARP_MULT, SHEET_STEP, simpleLoadout, slotsUsed, techniquesWith } from './config';
 export { battleEngine } from './engine';
+export { foeMove, thinkingOf } from './foe-move';
 export { act, replay } from './replay';

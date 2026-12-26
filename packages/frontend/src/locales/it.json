@@ -660,9 +660,9 @@
   "sheet.diagonal.name": "Foglio Diagonale",
   "sheet.diagonal.text": "Fila diagonale: +{n} Mult",
   "sheet.double.name": "Foglio Doppio",
-  "sheet.double.text": "Fila doppia: +{n} Mult",
+  "sheet.double.text": "Dal 2º riquadro chiuso sul tabellone: +{n} Mult",
   "sheet.execution.name": "Foglio Finale",
-  "sheet.execution.text": "Esecuzione: +{n} Mult",
+  "sheet.execution.text": "Nemico a metà vita o meno: +{n} Mult",
   "sheet.velhaMult.name": "Patta Forte",
   "sheet.velhaMult.text": "Ogni Patta conservata dà altri +{n} Mult",
   "sheet.velhaMax.name": "Patta Profonda",
@@ -1190,5 +1190,8 @@
   "rescue.text": "Qualcosa è andato storto in questa schermata. La tua storia è salva, fino all'ultima mossa.",
   "rescue.go": "Riapri",
   "preview.left": "Oro che resta:",
-  "battle.missedOpen": "{enemy} ha sbagliato: toccare il bersaglio non servirebbe"
+  "battle.missedOpen": "{enemy} ha sbagliato: toccare il bersaglio non servirebbe",
+  "battle.held": "Ha resistito: −{n}",
+  "shop.combo": "Combo affilata! Colpisci già forte, quindi il negozio porta altre idee.",
+  "map.heals": "+{n} vita se vinci"
 }

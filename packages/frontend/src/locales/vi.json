@@ -636,9 +636,9 @@
   "sheet.diagonal.name": "Tờ Chéo",
   "sheet.diagonal.text": "Hàng chéo: +{n} Hệ số",
   "sheet.double.name": "Tờ Đôi",
-  "sheet.double.text": "Hai hàng: +{n} Hệ số",
+  "sheet.double.text": "Từ bàn thứ 2 bạn chốt trên bàn cờ lớn: +{n} Hệ số",
   "sheet.execution.name": "Tờ Cuối",
-  "sheet.execution.text": "Kết liễu: +{n} Hệ số",
+  "sheet.execution.text": "Kẻ địch còn nửa máu trở xuống: +{n} Hệ số",
   "sheet.velhaMult.name": "Hòa Mạnh",
   "sheet.velhaMult.text": "Mỗi Hòa đang giữ cho thêm +{n} Hệ số",
   "sheet.velhaMax.name": "Hòa Sâu",
@@ -1145,5 +1145,8 @@
   "rescue.text": "Màn hình này gặp trục trặc. Câu chuyện của bạn đã được lưu đến nước đi cuối.",
   "rescue.go": "Mở lại",
   "preview.left": "Vàng còn lại:",
-  "battle.missedOpen": "{enemy} đánh trượt: động vào mục tiêu cũng không có lợi"
+  "battle.missedOpen": "{enemy} đánh trượt: động vào mục tiêu cũng không có lợi",
+  "battle.held": "Nó trụ lại: −{n}",
+  "shop.combo": "Combo sắc bén! Bạn đã đánh rất mạnh, nên cửa hàng mang đến những ý tưởng khác.",
+  "map.heals": "+{n} máu khi thắng"
 }

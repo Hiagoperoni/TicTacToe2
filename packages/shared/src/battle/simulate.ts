@@ -5,13 +5,15 @@
 
 import { optionsFor, type Difficulty } from '../ai/difficulty';
 import { search } from '../ai/mcts';
+import { createRng } from '../ai/rng';
 import type { BattleConfig, BattleLoadout, BattleState, RelicId, ScoreStep } from '../contracts/battle';
 import type { GameState, Move } from '../domain';
 import { BATTLE_CONFIG } from './config';
 import { battleEngine as engine } from './engine';
-import { carefulPlan, comboPlan, type Plan } from './sim-policies';
+import { foeMove, thinkingOf } from './foe-move';
+import { carefulPlan, comboPlan, mediumPlan, type Plan } from './sim-policies';
 
-export type SimPolicy = 'classic' | 'combo' | 'careful';
+export type SimPolicy = 'classic' | 'combo' | 'careful' | 'medium';
 
 export interface SimOptions {
   readonly config?: BattleConfig;
@@ -19,11 +21,11 @@ export interface SimOptions {
   readonly purse?: number;
   /** Iterações do jogador simulado por lance. */
   readonly playerIterations: number;
-  /** Teto do chefe por nível: imita o que o relógio permite no jogo real. */
+  /** Teto do chefe por nível: imita o que os 45 ms do jogo real permitem num PC (medido: cerca de 1.800). */
   readonly bossIterations: Readonly<Partial<Record<Difficulty, number>>>;
 }
 
-export const SIM_DEFAULTS: SimOptions = { playerIterations: 400, bossIterations: { iniciante: 300, casual: 3_000, competitivo: 1_000, mestre: 1_000 } };
+export const SIM_DEFAULTS: SimOptions = { playerIterations: 400, bossIterations: { iniciante: 300, casual: 3_000, competitivo: 1_800, mestre: 1_800 } };
 
 export interface FightReport {
   /** Estado final, para a simulação da run acertar as contas. */
@@ -56,6 +58,7 @@ function velhaShare(steps: readonly ScoreStep[], damage: number): number {
 export function simulateFight(loadout: BattleLoadout, policy: SimPolicy, seed: number, options: SimOptions = SIM_DEFAULTS): FightReport {
   let b = engine.start(loadout, seed, options.config ?? BATTLE_CONFIG, options.purse);
   let ply = 0;
+  const eye = createRng(seed * 7_919 + 1);
   const tally = { playerMoves: 0, closures: 0, chained: 0, executions: 0, damage: 0, best: 0, executionDamage: 0, velhaDamage: 0, velhaGained: 0 };
   const sources: Partial<Record<ScoreStep['source'], number>> = {};
 
@@ -87,12 +90,12 @@ export function simulateFight(loadout: BattleLoadout, policy: SimPolicy, seed: n
   while (b.status === 'fighting') {
     ply++;
     if (b.game.player === 2) {
-      const { difficulty } = b.config.phases[b.boardNumber - 1]!;
+      const difficulty = thinkingOf(b);
       const cap = options.bossIterations[difficulty] ?? SIM_DEFAULTS.playerIterations;
-      b = note(engine.bossMove(b, think(b.game, difficulty, cap)));
+      b = note(engine.bossMove(b, foeMove(b, think(b.game, difficulty, cap), seed)));
       continue;
     }
-    const plan: Plan = policy === 'classic' ? { gain: 0, technique: null, move: null } : policy === 'combo' ? comboPlan(b) : carefulPlan(b);
+    const plan: Plan = policy === 'classic' ? { gain: 0, technique: null, move: null } : policy === 'combo' ? comboPlan(b) : policy === 'medium' ? mediumPlan(b, eye) : carefulPlan(b);
     if (plan.technique !== null) {
       b = note(engine.useTechnique(b, plan.technique));
       if (b.status !== 'fighting') break;

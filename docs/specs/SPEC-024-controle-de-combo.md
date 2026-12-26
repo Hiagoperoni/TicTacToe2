@@ -46,6 +46,8 @@ São 100 a 180 campanhas por célula, com margem de erro de 7 a 10 pontos.
 
 ### 2.2 Combo afiado
 
+> Limites atuais: 1,8 / 3 / 4,5 (SPEC-031 §2.5).
+
 | Etapa | Afiado a partir de |
 | :- | -: |
 | 1 | 1,4 |

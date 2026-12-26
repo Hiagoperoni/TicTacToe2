@@ -660,9 +660,9 @@
   "sheet.diagonal.name": "Hoja Diagonal",
   "sheet.diagonal.text": "Línea diagonal: +{n} Mult",
   "sheet.double.name": "Hoja Doble",
-  "sheet.double.text": "Línea doble: +{n} Mult",
+  "sheet.double.text": "Desde el 2.º cuadrante cerrado en el tablero: +{n} Mult",
   "sheet.execution.name": "Hoja Final",
-  "sheet.execution.text": "Ejecución: +{n} Mult",
+  "sheet.execution.text": "Enemigo con la mitad de la vida o menos: +{n} Mult",
   "sheet.velhaMult.name": "Tablas Fuertes",
   "sheet.velhaMult.text": "Cada Tablas guardada da +{n} Mult más",
   "sheet.velhaMax.name": "Tablas Hondas",
@@ -1190,5 +1190,8 @@
   "rescue.text": "Algo salió mal en esta pantalla. Tu historia está guardada, hasta la última jugada.",
   "rescue.go": "Abrir de nuevo",
   "preview.left": "Oro que queda:",
-  "battle.missedOpen": "{enemy} falló: tocar el objetivo no le ayudaría"
+  "battle.missedOpen": "{enemy} falló: tocar el objetivo no le ayudaría",
+  "battle.held": "Resistió: −{n}",
+  "shop.combo": "¡Combo afilado! Ya pegas fuerte, así que la tienda trae otras ideas.",
+  "map.heals": "+{n} de vida al vencer"
 }

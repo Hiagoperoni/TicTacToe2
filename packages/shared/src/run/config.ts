@@ -21,17 +21,17 @@ export const ENEMIES: Readonly<Record<EnemyId, EnemyConfig>> = {
   moinho: { life: 340, phases: thrice(phase('rotate', 4, 'casual')) },
   agiota: { life: 350, phases: thrice(phase('none', 0, 'casual')), greed: { steal: 3, brokeDamage: 1 }, interestFactor: 2 },
   apressado: { life: 280, phases: [phase('rush', 4, 'competitivo'), phase('rush', 3, 'competitivo'), phase('rush', 3, 'competitivo')] },
-  espelho: { life: 1150, phases: [phase('echo', 4, 'casual'), phase('echo', 3, 'competitivo'), phase('echo', 3, 'competitivo')] },
+  espelho: { life: 920, phases: [phase('echo', 4, 'casual'), phase('echo', 3, 'competitivo'), phase('echo', 3, 'competitivo')] },
   traca: { life: 285, phases: thrice(phase('nibble', 4, 'casual')) },
   carteiro: { life: 410, phases: thrice(phase('redirect', 3, 'casual')) },
   professora: { life: 330, phases: thrice(phase('none', 0, 'competitivo')), repeatDivisor: 1.5 },
-  autor: { life: 850, phases: [phase('erase', 6, 'casual'), phase('erase', 5, 'competitivo'), phase('erase', 5, 'competitivo')] },
+  autor: { life: 760, phases: [phase('erase', 6, 'casual'), phase('erase', 5, 'competitivo'), phase('erase', 5, 'competitivo')] },
   gato: { life: 150, phases: thrice(phase('paw', 4, 'iniciante')) },
   panela: { life: 340, phases: thrice(phase('bomb', 5, 'casual')) },
   diario: { life: 350, phases: thrice(phase('lock', 4, 'casual')) },
   branco: { life: 350, phases: thrice(phase('blank', 4, 'casual')) },
   trofeu: { life: 320, phases: thrice(phase('shine', 4, 'casual')) },
-  bicho: { life: 860, phases: [phase('redo', 4, 'casual'), phase('redo', 3, 'competitivo'), phase('redo', 3, 'competitivo')] },
+  bicho: { life: 740, phases: [phase('redo', 4, 'casual'), phase('redo', 3, 'competitivo'), phase('redo', 3, 'competitivo')] },
 };
 
 /** Vencer o primeiro abre o segundo (SPEC-019 §2.1 · SPEC-030 §2.4). */
@@ -45,16 +45,16 @@ export const STAGE_BOSSES: readonly (readonly EnemyId[])[] = [['aprendiz', 'gato
 
 /** Lacaios e minibosses (SPEC-023 §2.3), por etapa. */
 export const FOES = {
-  minion: { life: [110, 200, 420], difficulty: ['iniciante', 'casual', 'competitivo'], headStart: [4, 2, 1], prize: 5 },
+  minion: { life: [110, 200, 420], difficulty: ['iniciante', 'casual', 'casual'], headStart: [4, 2, 1], prize: 5, detour: 4, heal: 1 },
   /** Nunca pensa melhor que o chefe que imita. `slower`: turnos a mais entre golpes; `steal`: ouro que o do Agiota leva. */
-  elite: { life: [170, 260, 440], difficulty: ['casual', 'casual', 'competitivo'], slower: 2, steal: 1, prize: 8 },
+  elite: { life: [170, 260, 440], difficulty: ['casual', 'casual', 'casual'], slower: 2, steal: 1, prize: 8 },
   boss: { prize: 8 },
   /** Vida do lacaio nas páginas em branco, em relação ao chefe. */
   pageMinion: 0.35,
 } as const;
 
 /** Ilha perigosa: chefe com mais vida e, em troca, mais ouro no miniboss; sem miniboss, no chefe. */
-export const RISK: Readonly<Record<IslandRisk, { readonly life: number; readonly prize: number }>> = { calm: { life: 1, prize: 0 }, dangerous: { life: 1.2, prize: 6 } };
+export const RISK: Readonly<Record<IslandRisk, { readonly life: number; readonly prize: number }>> = { calm: { life: 1, prize: 2 }, dangerous: { life: 1.2, prize: 6 } };
 
 export const RUN_CONFIG = {
   flawless: 2,
@@ -77,11 +77,13 @@ export const RUN_CONFIG = {
   endless: { life: 1200, lifeGrowth: 1.4, soonerEvery: 3 },
   /** Nenhum golpe especial chega em menos turnos que isto. */
   minStrikeEvery: 2,
+  /** Chance de o inimigo fechar um quadrante pronto que a IA deixou passar, por etapa. A primeira ensina. */
+  grip: [0, 0.6, 0.85],
 } as const;
 
 /** Combo afiado (SPEC-024 §2.2), por etapa. Calibrar com scripts/simulate-combo.ts. */
 export const COMBO = {
-  sharpAt: [1.4, 2.2, 3.5],
+  sharpAt: [1.8, 3, 4.5],
   /** Quanto uma carta ainda pode aumentar a força de um combo afiado. */
   maxGain: 0.1,
   /** Cartas entre as quais cada banca sorteia, no mínimo. */
@@ -100,5 +102,5 @@ export const FINISH_PRICE: Readonly<Record<FinishId, number>> = { verniz: 5, pur
 export const SUPPLY_PRICE: Readonly<Record<SupplyId, number>> = { cafe: 3, cola: 2, apontador: 3, mataborrao: 2, rascunho: 3 };
 /** Preço de cada nível de folha; o tamanho da lista é o nível máximo (SPEC-023 §2.6). */
 export const SHEET_PRICE: Readonly<Record<SheetId, readonly number[]>> = {
-  straight: [6, 9], diagonal: [4, 5, 6], double: [3, 4, 5], execution: [4, 5, 6], velhaMult: [6, 9], velhaMax: [3, 4, 5], chainMult: [6, 9], chainStart: [4],
+  straight: [6, 9], diagonal: [4, 5, 6], double: [4, 5, 6], execution: [4, 5, 6], velhaMult: [6, 9], velhaMax: [3, 4, 5], chainMult: [6, 9], chainStart: [4],
 };

@@ -636,9 +636,9 @@
   "sheet.diagonal.name": "대각선 연습지",
   "sheet.diagonal.text": "대각선: 배수 +{n}",
   "sheet.double.name": "두 줄 연습지",
-  "sheet.double.text": "두 줄: 배수 +{n}",
+  "sheet.double.text": "보드에서 2번째로 닫은 판부터: 배수 +{n}",
   "sheet.execution.name": "마지막 연습지",
-  "sheet.execution.text": "처형: 배수 +{n}",
+  "sheet.execution.text": "적의 생명이 절반 이하일 때: 배수 +{n}",
   "sheet.velhaMult.name": "강한 무승부",
   "sheet.velhaMult.text": "모아 둔 무승부마다 배수 +{n} 추가",
   "sheet.velhaMax.name": "깊은 무승부",
@@ -1145,5 +1145,8 @@
   "rescue.text": "이 화면에서 문제가 생겼습니다. 이야기는 마지막 한 수까지 저장되어 있습니다.",
   "rescue.go": "다시 열기",
   "preview.left": "남는 골드:",
-  "battle.missedOpen": "{enemy}: 대상을 건드려도 이득이 없어 빗나갔습니다"
+  "battle.missedOpen": "{enemy}: 대상을 건드려도 이득이 없어 빗나갔습니다",
+  "battle.held": "버텨 냈다: −{n}",
+  "shop.combo": "콤보가 날카로워요! 이미 강하게 때리니 상점이 다른 아이디어를 가져왔어요.",
+  "map.heals": "이기면 생명 +{n}"
 }

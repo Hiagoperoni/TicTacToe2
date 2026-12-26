@@ -662,9 +662,9 @@
   "sheet.diagonal.name": "Folha Diagonal",
   "sheet.diagonal.text": "Trinca diagonal: +{n} Mult",
   "sheet.double.name": "Folha Dupla",
-  "sheet.double.text": "Trinca dupla: +{n} Mult",
+  "sheet.double.text": "A partir do 2º quadrante fechado no tabuleiro: +{n} Mult",
   "sheet.execution.name": "Folha Final",
-  "sheet.execution.text": "Execução: +{n} Mult",
+  "sheet.execution.text": "Inimigo com metade da vida ou menos: +{n} Mult",
   "sheet.velhaMult.name": "Velha Forte",
   "sheet.velhaMult.text": "Cada Velha guardada dá mais +{n} Mult",
   "sheet.velhaMax.name": "Velha Funda",
@@ -1185,5 +1185,8 @@
   "rescue.text": "Algo deu errado nesta tela. A sua história está guardada, até a última jogada.",
   "rescue.go": "Abrir de novo",
   "preview.left": "Ouro que sobra:",
-  "battle.missedOpen": "{enemy} errou: mexer no alvo não ajudaria"
+  "battle.missedOpen": "{enemy} errou: mexer no alvo não ajudaria",
+  "battle.held": "Ele se segurou: −{n}",
+  "shop.combo": "Combo afiado! Você já bate forte, então a loja traz outras ideias.",
+  "map.heals": "+{n} de vida ao vencer"
 }

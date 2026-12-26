@@ -132,8 +132,8 @@ export function BattleScreen({ enemy, rank = 'boss', ink = 1, stageName, loadout
 
   const use = picking === null ? null : techniqueUse(picking);
   const preview = use === null ? null : engine.previewTechnique(battle, use);
-  const forecast = myTurn && picking === null ? forecastOf(engine, battle, aimed) : [];
-  const lit = new Set(forecast.flatMap((h) => h.steps.map((s) => s.source)));
+  const forecast = myTurn && picking === null ? forecastOf(engine, battle, aimed) : null;
+  const lit = new Set((forecast?.hits ?? []).flatMap((h) => h.steps.map((s) => s.source)));
   const plan = engine.strikePlan(battle);
   const targets = picking === null && !playing && session.closing === null ? targetsOf(plan) : [];
   useBattleAnnouncements(session, name, plan);
@@ -220,7 +220,7 @@ export function BattleScreen({ enemy, rank = 'boss', ink = 1, stageName, loadout
             onInvalidMove={(move) => { onFeedback?.('invalid'); setMissed((m) => ({ step, n: m.n + 1, taken: (battle.game.activeBoard ?? move.board) === move.board && (((battle.game.x[move.board]! | battle.game.o[move.board]!) >> move.cell) & 1) === 1 })); }}
           />
         </Sheet>
-        <Forecast hits={forecast} life={battle.bossLife} />
+        {forecast === null ? null : <Forecast {...forecast} />}
         <ScarLayer scars={scars} boardKey={shownBoard} />
         <FxCanvas
           burstKey={frame?.landed === true ? session.mineStep * 10_000 + frame.dealt : 0}

@@ -19,6 +19,10 @@ export interface HitFrame {
   readonly landed: boolean;
   /** Dano total que já chegou, somando os golpes anteriores da mesma ação. */
   readonly dealt: number;
+  /** Vida do chefe depois do último golpe que chegou; `null` antes do primeiro. */
+  readonly left: number | null;
+  /** Quanto ele perdeu de fato, quando se segurou ao virar a página; `null` = o golpe entrou inteiro. */
+  readonly held: number | null;
   readonly ms: number;
 }
 
@@ -26,10 +30,14 @@ export const hitsIn = (events: readonly BattleEvent[]): ScoredHit[] => events.fl
 
 export function hitFrames(events: readonly BattleEvent[]): HitFrame[] {
   let dealt = 0;
-  return hitsIn(events).flatMap((hit) => {
-    const steps = hit.steps.map(({ source }, i): HitFrame => ({ hit, shown: i + 1, landed: false, dealt, ms: source === 'repeat' ? SEQUENCE_MS.slash : stepMs(i) }));
+  let left: number | null = null;
+  return events.flatMap((event) => {
+    if (event.type !== 'bossHit') return [];
+    const { hit } = event;
+    const steps = hit.steps.map(({ source }, i): HitFrame => ({ hit, shown: i + 1, landed: false, dealt, left, held: null, ms: source === 'repeat' ? SEQUENCE_MS.slash : stepMs(i) }));
     dealt += hit.damage;
-    return [...steps, { hit, shown: hit.steps.length, landed: true, dealt, ms: SEQUENCE_MS.land }];
+    left = event.left;
+    return [...steps, { hit, shown: hit.steps.length, landed: true, dealt, left, held: left > 0 && event.taken < hit.damage ? event.taken : null, ms: SEQUENCE_MS.land }];
   });
 }
 
