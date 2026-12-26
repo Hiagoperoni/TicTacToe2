@@ -28,7 +28,7 @@ describe('SPEC-015 I3–I4: ouro e juros', () => {
       return engine.settle(run, ended(run)).lastIncome;
     };
     expect(income(0)).toEqual({ interest: 0, prize: 5, flawless: 0, items: 0 });
-    expect(income(1)).toEqual({ interest: 5, prize: 8, flawless: 2, items: 0 });
+    expect(income(1)).toEqual({ interest: 5, prize: 10, flawless: 2, items: 0 });
   });
 
   it('SPEC-017 I6: o Agiota paga juros em dobro, até 10, sobre o ouro que sobrou', () => {

@@ -1,10 +1,10 @@
 /**
  * Controle de combo (SPEC-024 §5): vitórias e força no chefe de cada etapa, para quem compra sem
  * plano e para quem só pensa no combo. Uso:
- *   npx tsx packages/shared/scripts/simulate-combo.ts [campanhas por perfil=400]
+ *   npx tsx packages/shared/scripts/simulate-combo.ts [campanhas por perfil=400] [careful|medium]
  */
 import { ENEMY_IDS, RELIC_IDS } from '../src/contracts';
-import { SIM_DEFAULTS } from '../src/battle/simulate';
+import { SIM_DEFAULTS, type SimPolicy } from '../src/battle/simulate';
 import { comboPower } from '../src/run/combo';
 import { simulateRun, type Buyer } from '../src/run/simulate';
 import { inShards } from './shards';
@@ -18,7 +18,7 @@ const all = await inShards(import.meta.url, () => PROFILES.flatMap((profile) => 
   const powers: number[] = [];
   const report = simulateRun(profile === 'comum' ? COMMON[seed % COMMON.length]! : 'expert', seed, {
     ...SIM_DEFAULTS,
-    policy: 'careful',
+    policy: (process.argv[3] ?? 'careful') as SimPolicy,
     setup: { relicPool: RELIC_IDS, enemyPool: ENEMY_IDS },
     gift: (run) => (powers.push(comboPower(run)), run),
   });

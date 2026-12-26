@@ -4,6 +4,7 @@ import { STAGE_COUNT, type BattleState, type Branch, type RelicId, type RunEngin
 import { NO_SHEETS, techniquesWith } from '../battle';
 import { battleConfig, fightOf } from './battle-config';
 import { combo } from './combo';
+import { FOES } from './config';
 import { incomeOf, interest, totalIncome } from './economy';
 import { FIRST_ENEMIES, drawMap, enterStage, islandOf, nextPlace, nodeOf, placeKey, stepOf } from './map';
 import { rulesOf } from './notebooks';
@@ -43,10 +44,12 @@ function settle(run: RunState, battle: BattleState): RunState {
   const node = fightOf(run);
   const lastIncome = incomeOf(run, node, battle.purse, battle.playerLife === battle.config.startLife);
   const loot = lootOf(run);
+  // O lacaio do desvio custa uma loja: em troca, devolve vida.
+  const rest = loot !== null && node.rank === 'minion' ? FOES.minion.heal : 0;
   // O Café empresta vida só para a luta: a run nunca sai dela com mais do que entrou.
   // O Mata-moscas leva a conta de bloqueios de uma luta para a outra.
   const relics = run.loadout.relics.map((r) => { const stack = battle.relics.find((b) => b.id === r.id)?.stack; return stack === undefined ? r : { ...r, stack }; });
-  const paid: RunState = { ...run, loadout: { ...run.loadout, relics }, gold: battle.purse + totalIncome(lastIncome), lastIncome, supplies: loot === null ? [] : [loot], life: Math.min(run.life, battle.playerLife) };
+  const paid: RunState = { ...run, loadout: { ...run.loadout, relics }, gold: battle.purse + totalIncome(lastIncome), lastIncome, supplies: loot === null ? [] : [loot], life: Math.min(rulesOf(run).playerLife, Math.min(run.life, battle.playerLife) + rest) };
   return node.rank === 'boss' && run.place.stage === STAGE_COUNT - 1 ? { ...paid, stage: 'turn' } : advance(paid);
 }
 

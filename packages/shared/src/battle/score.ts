@@ -35,6 +35,8 @@ export interface HitContext {
   readonly empties: number;
   /** Quadrantes do jogador fechados neste tabuleiro, com o deste golpe. */
   readonly closed: number;
+  /** O chefe já estava com metade da vida ou menos. */
+  readonly low?: boolean;
   /** Técnicas já usadas na luta. */
   readonly spent: number;
   /** Fechou o quadrante em que a panela ia estourar. */
@@ -97,8 +99,10 @@ export function scoreHit(ctx: HitContext, relics: readonly OwnedRelic[], config:
   /** Folha: soma ao Mult conforme o nível, tantas vezes quanto pedido. */
   const sheet = (id: SheetId, times = 1): void => step(id, { ...tally, mult: tally.mult + times * config.sheets[id] * SHEET_STEP[id] });
   const compass = relics.some((r) => r.id === 'compasso');
-  sheet(ctx.kind);
+  if (ctx.kind === 'straight' || ctx.kind === 'diagonal') sheet(ctx.kind);
   if (compass && ctx.kind === 'diagonal') sheet('straight');
+  if (ctx.board !== null && ctx.closed >= 2) sheet('double');
+  if (ctx.low === true) sheet('execution');
   if (config.chainMult) {
     step('chain', { ...tally, mult: tally.mult + ctx.links });
     sheet('chainMult', ctx.links);

@@ -4,7 +4,7 @@
  */
 
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { act, battleEngine } from '@ttt/shared/battle';
+import { act, battleEngine, foeMove, thinkingOf } from '@ttt/shared/battle';
 import type { AiPort, BattleAction, BattleEngine, BattleConfig, BattleEvent, BattleLoadout, BattleState, TechniqueUse } from '@ttt/shared/contracts';
 import { applyMove, type GameState, type Move } from '@ttt/shared/domain';
 import { motionReduced } from '../platform/motion';
@@ -200,15 +200,15 @@ export function useBattle({ loadout, config, purse, seed, ai, engine = battleEng
     const ask = async (): Promise<void> => {
       const asked = Date.now();
       try {
-        const phase = battle.config.phases[battle.boardNumber - 1]!;
-        const { move } = await ai.request({
+        const { move: thought } = await ai.request({
           id: requestId.current++,
           state: battle.game,
-          difficulty: phase.difficulty,
+          difficulty: thinkingOf(battle),
           seed: seed + battle.game.moveCount,
         });
         if (!alive) return;
-        if (move === null) throw new Error('IA sem lance');
+        if (thought === null) throw new Error('IA sem lance');
+        const move = foeMove(battle, thought, seed);
         const next = engine.bossMove(battle, move);
         const game = applyMove(battle.game, move);
         if (pace > 0) {
@@ -264,7 +264,7 @@ export function useBattle({ loadout, config, purse, seed, ai, engine = battleEng
     scene: beat?.scene ?? null,
     phase: beat?.phase ?? null,
     frame,
-    shownBossLife: frame !== null ? Math.max(0, view.lifeBefore - frame.dealt) : pending && step > 0 ? view.lifeBefore : battle.bossLife,
+    shownBossLife: frame !== null ? (frame.left ?? view.lifeBefore) : pending && step > 0 ? view.lifeBefore : battle.bossLife,
     shownPlayerLife: Math.min(battle.config.playerLife, battle.playerLife + hurtAhead(beats, at)),
     foe,
     skip: () => (playing ? setCursor({ step, at: nextPart(beats, at) }) : hurry.current?.()),

@@ -636,9 +636,9 @@
   "sheet.diagonal.name": "斜线页",
   "sheet.diagonal.text": "斜线：倍率 +{n}",
   "sheet.double.name": "双线页",
-  "sheet.double.text": "双线：倍率 +{n}",
+  "sheet.double.text": "从本局棋盘封下的第 2 个棋盘起：倍率 +{n}",
   "sheet.execution.name": "终结页",
-  "sheet.execution.text": "处决：倍率 +{n}",
+  "sheet.execution.text": "敌人生命剩一半或更少时：倍率 +{n}",
   "sheet.velhaMult.name": "强力和棋",
   "sheet.velhaMult.text": "每个存下的和棋额外倍率 +{n}",
   "sheet.velhaMax.name": "深厚和棋",
@@ -1145,5 +1145,8 @@
   "rescue.text": "这个画面出了问题。你的故事已保存到最后一步。",
   "rescue.go": "重新打开",
   "preview.left": "剩余金币：",
-  "battle.missedOpen": "{enemy}失手了：动目标也没有好处"
+  "battle.missedOpen": "{enemy}失手了：动目标也没有好处",
+  "battle.held": "它撑住了：−{n}",
+  "shop.combo": "连招锋利！你的攻击已经很强，所以商店带来了别的点子。",
+  "map.heals": "获胜后生命 +{n}"
 }

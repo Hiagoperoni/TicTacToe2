@@ -10,6 +10,7 @@ import type { FocusEvent, KeyboardEvent as ReactKeyboardEvent } from 'react';
 import { focusLost, focusPlay } from '../a11y/focus';
 import {
   isLegalMove,
+  applyMove,
   isShut,
   microStatus,
   type GameState,
@@ -140,7 +141,9 @@ export function Board({
     selectedMove !== null ? selectedMove : hovered !== null && isLegalMove(state, hovered) ? hovered : null;
   useEffect(() => onAim?.(previewMove), [previewMove?.board, previewMove?.cell]);
   const destinationBoard = previewMove === null ? null : previewMove.cell;
-  const sendsToFreeMove = destinationBoard !== null && isShut(state, destinationBoard);
+  // Pelo tabuleiro depois da jogada: ela mesma pode fechar o quadrante de destino.
+  const after = previewMove !== null && isLegalMove(state, previewMove) ? applyMove(state, previewMove) : state;
+  const sendsToFreeMove = destinationBoard !== null && isShut(after, destinationBoard);
   const isFreeMove = state.activeBoard === null && state.status === 'in_progress';
 
   const hint = hintText(t, state, previewMove, sendsToFreeMove, isFreeMove, hintMode);

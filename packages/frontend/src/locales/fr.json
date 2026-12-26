@@ -660,9 +660,9 @@
   "sheet.diagonal.name": "Feuille Diagonale",
   "sheet.diagonal.text": "Ligne diagonale : +{n} Mult",
   "sheet.double.name": "Feuille Double",
-  "sheet.double.text": "Double ligne : +{n} Mult",
+  "sheet.double.text": "À partir de la 2e grille fermée sur le plateau : +{n} Mult",
   "sheet.execution.name": "Feuille Finale",
-  "sheet.execution.text": "Exécution : +{n} Mult",
+  "sheet.execution.text": "Ennemi à la moitié de sa vie ou moins : +{n} Mult",
   "sheet.velhaMult.name": "Nulle Forte",
   "sheet.velhaMult.text": "Chaque Nulle gardée donne +{n} Mult de plus",
   "sheet.velhaMax.name": "Nulle Profonde",
@@ -1190,5 +1190,8 @@
   "rescue.text": "Un problème est survenu sur cet écran. Votre histoire est sauvegardée, jusqu'au dernier coup.",
   "rescue.go": "Rouvrir",
   "preview.left": "Or restant :",
-  "battle.missedOpen": "{enemy} a raté : toucher à la cible n'aiderait pas"
+  "battle.missedOpen": "{enemy} a raté : toucher à la cible n'aiderait pas",
+  "battle.held": "Il a tenu bon : −{n}",
+  "shop.combo": "Combo affûté ! Vous frappez déjà fort, alors la boutique propose d’autres idées.",
+  "map.heals": "+{n} de vie en cas de victoire"
 }

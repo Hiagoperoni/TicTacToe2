@@ -86,11 +86,11 @@ describe('SPEC-015 I10–I11: loja', () => {
       offers: [offer({ kind: 'sheet', id: 'double', to: 2 }, 4, 'plays'), offer({ kind: 'heal' }, 4, 'care')],
     });
     expect([at('stall-plays').contains(at('offer-0')), at('stall-care').contains(at('offer-1'))]).toEqual([true, true]);
-    expect(at('preview-0').textContent).toMatch(/Folha Dupla II.*\+4 Mult.*\+8 Mult/);
-    expect(at('shop-sheets').textContent).toContain('Folha Dupla: Trinca dupla: +4 Mult');
+    expect(at('preview-0').textContent).toMatch(/Folha Dupla II.*\+1 Mult.*\+2 Mult/);
+    expect(at('shop-sheets').textContent).toContain('Folha Dupla: A partir do 2º quadrante fechado no tabuleiro: +1 Mult');
     fireEvent.click(at('offer-0'));
     fireEvent.click(at('offer-1'));
-    expect([at('shop-sheets').textContent, at('run-life').dataset.life, at('gold').textContent]).toEqual([expect.stringContaining('Folha Dupla II: Trinca dupla: +8 Mult'), '3', '12']);
+    expect([at('shop-sheets').textContent, at('run-life').dataset.life, at('gold').textContent]).toEqual([expect.stringContaining('Folha Dupla II: A partir do 2º quadrante fechado no tabuleiro: +2 Mult'), '3', '12']);
   });
 });
 

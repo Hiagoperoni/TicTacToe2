@@ -48,6 +48,7 @@ export function battleConfig(run: RunState): BattleConfig {
     },
     bossLife: lifeFor(run, node),
     greed,
+    grip: RUN_CONFIG.grip[Math.min(run.place.stage, RUN_CONFIG.grip.length - 1)]!,
     // Sem golpe por turnos para adiantar, a Professora corta mais.
     repeatDivisor: repeatDivisor > 1 && sooner > 0 ? repeatDivisor + (node.rank === 'boss' ? 1 : 0.5) : repeatDivisor,
     phases: phases.slice(0, rules.boards).map((p) => ({

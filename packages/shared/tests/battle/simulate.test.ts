@@ -10,7 +10,7 @@ describe('SPEC-014 I15: simulação', () => {
     const builds = relicBuilds(RELIC_IDS.slice(0, 5), 3);
     expect([builds.length, new Set(builds.map(String)).size]).toEqual([10, 10]);
   });
-  it.each(['classic', 'combo', 'careful'] as const)('mesma semente, mesmo relatório (%s)', (policy) => {
+  it.each(['classic', 'combo', 'careful', 'medium'] as const)('mesma semente, mesmo relatório (%s)', (policy) => {
     const run = () => simulateFight(simpleLoadout(['esquadro', 'cantoneira', 'brasa']), policy, 11, FAST);
     const report = run();
     expect(run()).toEqual(report);

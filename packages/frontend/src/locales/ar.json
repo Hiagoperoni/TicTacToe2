@@ -751,9 +751,9 @@
   "sheet.diagonal.name": "الورقة القطرية",
   "sheet.diagonal.text": "خط قطري: +{n} مضاعف",
   "sheet.double.name": "الورقة المزدوجة",
-  "sheet.double.text": "خط مزدوج: +{n} مضاعف",
+  "sheet.double.text": "بدءًا من اللوح رقم 2 الذي تغلقه في اللوحة الكبيرة: +{n} مضاعف",
   "sheet.execution.name": "الورقة الأخيرة",
-  "sheet.execution.text": "الإجهاز: +{n} مضاعف",
+  "sheet.execution.text": "حياة العدو عند النصف أو أقل: +{n} مضاعف",
   "sheet.velhaMult.name": "التعادل القوي",
   "sheet.velhaMult.text": "كل تعادل مخزّن يمنح +{n} مضاعف إضافي",
   "sheet.velhaMax.name": "التعادل العميق",
@@ -1330,5 +1330,8 @@
   "rescue.text": "حدث خطأ في هذه الشاشة. قصتك محفوظة حتى آخر حركة.",
   "rescue.go": "فتح من جديد",
   "preview.left": "الذهب المتبقي:",
-  "battle.missedOpen": "{enemy}: أخطأت الضربة، فالعبث بالهدف لن يفيد"
+  "battle.missedOpen": "{enemy}: أخطأت الضربة، فالعبث بالهدف لن يفيد",
+  "battle.held": "صمد: −{n}",
+  "shop.combo": "توليفتك حادّة! ضرباتك قوية أصلًا، لذا يجلب المتجر أفكارًا أخرى.",
+  "map.heals": "+{n} حياة عند الفوز"
 }

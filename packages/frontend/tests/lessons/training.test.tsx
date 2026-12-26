@@ -43,6 +43,14 @@ describe('SPEC-026 §2.5: roteiro do treino', () => {
   });
 });
 
+describe('SPEC-026 §2.5: toda posição obedece à regra', () => {
+  it('o quadrante aceso é sempre o da casa de uma peça do inimigo', () => {
+    const quiz = nextTraining({ ...startTraining(), step: 'again' } as Training);
+    const avoid = nextTraining({ ...quiz, step: 'right' } as Training);
+    for (const { game } of [quiz, avoid]) expect(Array.from(game.o).some((mask) => ((mask >> game.activeBoard!) & 1) === 1)).toBe(true);
+  });
+});
+
 describe('SPEC-026 §2.5: na tela', () => {
   it('do começo ao fim, com foco onde se age e a seta à mostra', async () => {
     const done = vi.fn();

@@ -398,3 +398,10 @@
     background: var(--accent-preview);
   }
 }
+
+/* O chefe que vira a página se segura: a conta mostra o golpe, e isto, o que saiu de verdade. */
+.callout__held {
+  display: block;
+  font-size: 0.72em;
+  text-transform: none;
+}
