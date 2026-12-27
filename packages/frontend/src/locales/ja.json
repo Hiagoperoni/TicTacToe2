@@ -1240,5 +1240,7 @@
   "versus.short.carousel": "全体を回す",
   "versus.short.detour": "置く盤を選べる",
   "versus.short.lock": "盤を閉ざす",
-  "versus.short.bomb": "盤を空にする"
+  "versus.short.bomb": "盤を空にする",
+  "puzzles.findNow": "今すぐ勝てる手を見つけましょう。",
+  "result.lineAi": "AIが盤を3つ並べました。"
 }

@@ -1,6 +1,6 @@
 # SPEC-036 — Rodadas de qualidade: crítica, acessibilidade e jogo
 
-**Status:** em desenvolvimento, a pedido do dono (27/12/2026): três agentes (um crítico e dois testadores) jogam o
+**Status:** duas rodadas prontas, a pedido do dono (27/12/2026): três agentes (um crítico e dois testadores) jogam o
 sistema inteiro, os problemas confirmados são corrigidos e o ciclo se repete.
 
 ## 1. O que se decidiu mudar
@@ -81,7 +81,25 @@ da ilha perigosa não contar contra ninguém. Lutas vencidas, na média das duas
 | Panela 83% | Em Branco 84% | | |
 | Moinho 85% | Diário 89% | | |
 
-## 5. Fica para depois
+## 5. Segunda rodada
+
+Os mesmos três agentes conferiram a primeira e cobriram o que tinha faltado. Corrigido:
+
+- **R1 Risco igual ao motor.** A prévia mostra o **pior** fechamento (antes, o primeiro achado: dizia 1 quando a linha tirava tudo) e soma a pior dupla do Apressado. Pronto quando bate com a busca completa pelas respostas nos 15 chefes.
+- **R2 Oferta com o tabuleiro à vista.** Pelo menos 160 px de tabuleiro em 375×667 e em 640×400 (eram 109 e 0); o painel do PC não corta nada.
+- **R3 Narração sem engano.** Quadrante que só mudou de lugar (Carrossel, Permuta) não é contado como fechado; o que um poder fecha é dito na hora; na luta, diz qual.
+- **R4 Faixa do poder** dura pelo menos 450 ms, em qualquer velocidade.
+- **R5 Sem rede, "Sim, desistir" sai da partida**; depois de "Tentar de novo", o foco fica na tela.
+- **R6 Um som por lance**; desfazer não repete a fanfarra.
+- **R7 Placar do fim** com você primeiro ("Você – IA"); solução de puzzle abre no começo; puzzle de um lance pede "o lance que vence agora".
+- **R8 Primeira luta sem parada no mapa**: objetivo e caminho são explicados depois dela.
+- **R9 Leitura**: dica de destino repetida no painel da luta no celular, contraste do aviso de cartas, palavras longas em alemão e russo, foco nunca atrás da barra da loja, `main` e `h1` na espera online.
+
+## 6. Fica para depois
+
+- "Oponente" na dica do tabuleiro durante a História, onde o resto diz "inimigo".
+- Capas dos cadernos com 38 px de largura em 375 px (acima do mínimo da WCAG, abaixo dos 44 do projeto).
+- Abertura de cinco páginas antes da primeira jogada.
 
 - Rever o ritmo do dano (muitos turnos vazios e um golpe que resolve tudo) e encurtar a loja no celular.
 - Mostrar no tabuleiro a resposta que derruba o lance errado do puzzle.

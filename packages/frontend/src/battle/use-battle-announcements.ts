@@ -3,6 +3,7 @@
 import { useEffect, useRef } from 'react';
 import type { StrikePlan } from '@ttt/shared/contracts';
 import { announce } from '../a11y/announcer';
+import { quadrantName } from '../i18n/names';
 import { useT } from '../i18n/use-i18n';
 import { bossNews } from './BattleDialog';
 import { hitsIn } from './sequence';
@@ -22,6 +23,11 @@ export function useBattleAnnouncements(session: BattleSession, enemy: string, pl
     const used = battle.events.find((e) => e.type === 'techniqueUsed');
     if (used !== undefined) announce(t('battle.used', { technique: t(`technique.${used.use.id}.name`) }));
     else if (lastMove !== null) announce(t('say.move', { who: mine ? t('common.you') : enemy, board: lastMove.board + 1, cell: lastMove.cell + 1 }));
+    // O que vem depois do golpe do chefe já é obra do golpe, não do lance.
+    const strikeAt = battle.events.findIndex((e) => e.type === 'strike');
+    const byMove = strikeAt < 0 ? battle.events : battle.events.slice(0, strikeAt);
+    const closed = byMove.some((e) => (mine ? e.type === 'bossHit' && e.hit.board === lastMove?.board : e.type === 'playerHit' || e.type === 'blocked'));
+    if (lastMove !== null && used === undefined && closed) announce(t('say.closed', { who: mine ? t('common.you') : enemy, quadrant: quadrantName(t, lastMove.board) }));
   }, [step]);
 
   // O dano só é dito quando a conta termina de tocar, junto com a queda da vida.

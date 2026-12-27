@@ -35,7 +35,7 @@ function Searching({ state, now }: { readonly state: Extract<WaitingState, { pha
   return (
     <>
       <div className="online-wait__pulse" aria-hidden="true" />
-      <h2 className="online-wait__title"><span role="status">{t('online.searching')}</span></h2>
+      <h1 className="online-wait__title"><span role="status">{t('online.searching')}</span></h1>
       <p className="online-wait__meta" data-testid="queue-elapsed">
         {timeControlLabel(t, state.timeControl)} · {t('online.inQueue', { seconds: seconds(now - state.startedAt) })}
       </p>
@@ -65,7 +65,7 @@ function Inviting(props: {
   };
   return (
     <>
-      <h2 className="online-wait__title"><span role="status">{t('online.inviteTitle')}</span></h2>
+      <h1 className="online-wait__title"><span role="status">{t('online.inviteTitle')}</span></h1>
       <p className="online-wait__hint">{t('online.inviteHint')}</p>
       <div className="invite-link" data-testid="invite-link">
         <span ref={url} className="invite-link__url">{link}</span>
@@ -86,7 +86,7 @@ export function OnlineLobbyScreen({ state, now, onCancel, onRetry, onPlayAi, onS
   const screen = useScreenFocus<HTMLElement>();
   useEscape(screen, onCancel);
   return (
-    <section ref={screen} tabIndex={-1} data-screen aria-label={t('online.mode')} className="online-wait px-ui" data-testid="online-lobby" data-phase={state.phase}>
+    <main ref={screen} tabIndex={-1} data-screen aria-label={t('online.mode')} className="online-wait px-ui" data-testid="online-lobby" data-phase={state.phase}>
       <AtticScene />
       <header className="online-wait__hud">
         <button type="button" className="icon-btn icon-btn--square" data-testid="online-back" aria-label={t('common.back')} onClick={onCancel}>
@@ -102,7 +102,7 @@ export function OnlineLobbyScreen({ state, now, onCancel, onRetry, onPlayAi, onS
         {state.phase === 'inviting' ? <Inviting state={state} onShare={onShare} onCopy={onCopy} /> : null}
         {state.phase === 'failed' ? (
           <>
-            <h2 className="online-wait__title" data-testid="online-failed"><span role="alert">{t(`online.failed.${state.reason}`)}</span></h2>
+            <h1 className="online-wait__title" data-testid="online-failed"><span role="alert">{t(`online.failed.${state.reason}`)}</span></h1>
             <button type="button" className="primary-btn" data-testid="online-retry" onClick={onRetry}>
               {t('common.retry')}
             </button>
@@ -117,6 +117,6 @@ export function OnlineLobbyScreen({ state, now, onCancel, onRetry, onPlayAi, onS
         )}
         </div>
       </div>
-    </section>
+    </main>
   );
 }

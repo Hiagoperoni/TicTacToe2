@@ -1240,5 +1240,7 @@
   "versus.short.carousel": "memutar seluruh papan besar",
   "versus.short.detour": "kamu memilih tempat bermain",
   "versus.short.lock": "mengunci satu papan",
-  "versus.short.bomb": "mengosongkan satu papan"
+  "versus.short.bomb": "mengosongkan satu papan",
+  "puzzles.findNow": "Temukan langkah yang langsung menang.",
+  "result.lineAi": "AI menyusun tiga papan sebaris."
 }

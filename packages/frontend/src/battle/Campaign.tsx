@@ -131,7 +131,11 @@ export function CampaignLayer({ ai, inputMode, pace, synth, haptics, onClose }: 
     setIntro(false);
     if (first) start({ notebook: 'velho', ink: 1 });
   };
-  const toMap = () => setPlaying(false);
+  /** Luta vencida e já guardada: o mapa mostra o caminho andado, não a luta outra vez. */
+  const toMap = () => {
+    if (settled?.stage === 'map') session.advance();
+    setPlaying(false);
+  };
   /** Run encerrada: volta à escolha de caderno e tinta. */
   const newRun = () => {
     setTold(false);

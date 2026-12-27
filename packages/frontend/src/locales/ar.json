@@ -1425,5 +1425,7 @@
   "versus.short.carousel": "تدير الرقعة كلها",
   "versus.short.detour": "تختار أين تلعب",
   "versus.short.lock": "تقفل لوحًا",
-  "versus.short.bomb": "تُفرغ لوحًا"
+  "versus.short.bomb": "تُفرغ لوحًا",
+  "puzzles.findNow": "ابحث عن النقلة التي تفوز فورًا.",
+  "result.lineAi": "الذكاء الاصطناعي: ثلاثة ألواح على خط واحد."
 }

@@ -137,7 +137,7 @@
   top: calc(var(--u) * -1.25);
 }
 
-.desk .score-pill__name { color: var(--px-paper); }
+.desk .score-pill__name { min-width: 0; overflow-wrap: anywhere; color: var(--px-paper); }
 
 .desk .score-pill strong,
 .player-clock__time {

@@ -156,7 +156,7 @@ tsconfig.json         paths @ttt/shared/* · include de packages/*
 - [x] **Passo 27 — SPEC-031 calibragem pelo jogador médio** (equilíbrio se mede com `simulate-map.ts … player=medium`) — falta o dono jogar
 - [x] **Passo 28 — SPEC-032 partida com poderes contra a IA** (ADR-022) — falta o dono jogar (§10)
 - [x] **Passo 29 — SPEC-034 pontos, elos e página da ranqueada** (ADR-023) — valer pontos espera o servidor (SPEC-035)
-- [ ] **Passo 30 — SPEC-036 rodadas de qualidade** (crítica, acessibilidade e jogo, com três agentes testando) — 1ª rodada pronta
+- [x] **Passo 30 — SPEC-036 rodadas de qualidade** (crítica, acessibilidade e jogo, com três agentes testando, duas vezes) — falta leitor de tela e celular reais
 - [ ] SPEC-033 online com poderes e correções da sala · SPEC-035 ranqueada no servidor — plano em `docs/specs/base/10-plano-online-e-poderes.md`
 - [ ] Depois do jogo pronto: 3 DLCs (a 1ª, Elementos) e modo impossível contra IA — só anotado em `docs/specs/base/09-ideias-para-depois.md`
 - [ ] Pie Rule, relógio Fischer e variantes (bases 01/03/05)

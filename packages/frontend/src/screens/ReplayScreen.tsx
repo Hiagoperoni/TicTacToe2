@@ -26,6 +26,7 @@ export interface ReplayScreenProps {
   readonly shareEnv: ShareEnv;
   readonly onShare: (record: MatchRecord) => Promise<ShareOutcome>;
   readonly onCopyPgn: (record: MatchRecord) => Promise<ShareOutcome>;
+  readonly fromStart?: boolean;
   readonly onBack: () => void;
   readonly timers?: TimerPort;
 }
@@ -34,14 +35,14 @@ const KEYS: Record<string, CursorAction['type']> = { ArrowLeft: 'prev', ArrowRig
 const markOf = (p: 1 | 2) => (p === 1 ? 'X' : 'O');
 const noop = () => undefined;
 
-export function ReplayScreen({ record, shareEnv, onShare, onCopyPgn, onBack, timers }: ReplayScreenProps) {
+export function ReplayScreen({ record, shareEnv, onShare, onCopyPgn, onBack, fromStart = false, timers }: ReplayScreenProps) {
   const t = useT();
   const sheet = useSheet();
   const screen = useScreenFocus<HTMLElement>();
   useEscape(screen, onBack);
   const replay = useMemo(() => buildMatchReplay(record), [record]);
   const frames = replay.ok ? replay.value.frames : [];
-  const cursor = useReplayCursor(frames.length, timers);
+  const cursor = useReplayCursor(frames.length, timers, undefined, fromStart);
   const [notice, setNotice] = useState<string | null>(null);
   /** Sem área de transferência: o texto aparece selecionado para copiar à mão. */
   const [manual, setManual] = useState<string | null>(null);
@@ -103,7 +104,7 @@ export function ReplayScreen({ record, shareEnv, onShare, onCopyPgn, onBack, tim
       </header>
 
       <div className="replay__status plank" role="status" data-testid="replay-status">
-        <strong>{total === 0 ? t('replay.start') : t('replay.step', { k: cursor.index, n: total })}</strong>
+        <strong>{total === 0 ? t('replay.start') : record.versus !== undefined ? <bdi dir="ltr">{cursor.index} / {total}</bdi> : t('replay.step', { k: cursor.index, n: total })}</strong>
         <span>
           {frame.move !== null && frame.player !== null && frame.dan !== null
             ? frame.capturedBoard !== null

@@ -82,8 +82,9 @@ export function mapLessons(run: RunState, view: MapView): readonly Lesson[] {
   if (run.stage !== 'map') return [];
   const fought = run.place.stage > 0 || run.place.trail.length > 0;
   return lessons(
-    { id: 'goal' },
-    { id: 'path', target: '.map-sheet' },
+    // Antes da primeira luta só há um caminho: jogar ensina mais que ler.
+    fought && { id: 'goal' },
+    (fought || view.choices.length > 1) && { id: 'path', target: '.map-sheet' },
     view.choices.some((c) => c.kind === 'island' && c.risk === 'dangerous') && { id: 'island', target: '.map-choices' },
     fought && { id: 'life', target: '[data-testid="run-life"]' },
     fought && { id: 'coins', target: '.run-top .gold' },

@@ -2,6 +2,7 @@
 
 import type { BattleState, ScoredHit, StrikePlan } from '@ttt/shared/contracts';
 import type { EnemyPose, Sprite } from '../characters/types';
+import { quadrantName } from '../i18n/names';
 import { useT } from '../i18n/use-i18n';
 import { Talk, type TalkProps } from '../story/Talk';
 import { ScoreBreakdown } from './ScoreBreakdown';
@@ -58,6 +59,7 @@ export function News({ battle, plan, name, stageName, opening, cue, sprite, voic
       {erased.map((hit) => <p key="borracha" className="battle__good">{t('relic.borracha.name')}: {t('battle.damage', { n: hit.damage })}</p>)}
       {astray !== null ? <p key={astray} className="battle__bad" role="alert" data-testid="battle-astray">{astray}</p> : null}
       {quiet && astray === null ? <p>{used !== undefined ? t('battle.used', { technique: t(`technique.${used.use.id}.name`) }) : myTurn ? t('battle.turn') : playing ? t('battle.skip') : t('battle.thinking', { enemy: name })}</p> : null}
+      {quiet && myTurn && astray === null && battle.game.activeBoard !== null ? <p className="battle__where" aria-hidden="true">{t('hint.playIn', { quadrant: quadrantName(t, battle.game.activeBoard) })}</p> : null}
     </div>
   );
 }

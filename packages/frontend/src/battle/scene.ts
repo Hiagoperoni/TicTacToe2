@@ -36,6 +36,10 @@ export interface Beat {
 }
 
 export const BANNER_MS = 620;
+/** Por mais rápida que seja a luta, o nome do poder precisa dar para ler. */
+export const bannerPace = (pace: number): number => Math.max(pace, 450 / BANNER_MS);
+/** Quanto a batida dura neste ritmo. */
+export const beatMs = (beat: Beat, pace: number): number => beat.ms * (beat.phase === 'banner' && beat.ms === BANNER_MS ? bannerPace(pace) : pace);
 /** O chefe salta do retrato e pousa grande no palco (SPEC-028 §2.2); só então age. */
 export const LEAD_MS = 440;
 /** Tempo de cada poder. O do inimigo tem mais preparo: é o número dele. */

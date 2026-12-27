@@ -92,6 +92,7 @@
 }
 
 .map-choice {
+  overflow-wrap: anywhere;
   --band: var(--px-sky);
   display: grid;
   grid-template-columns: auto minmax(0, 1fr);

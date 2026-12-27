@@ -1314,5 +1314,7 @@
   "versus.short.carousel": "מסובב את כל הלוח הגדול",
   "versus.short.detour": "הבחירה היכן לשחק בידיך",
   "versus.short.lock": "נועל לוח",
-  "versus.short.bomb": "מרוקן לוח"
+  "versus.short.bomb": "מרוקן לוח",
+  "puzzles.findNow": "צריך למצוא את המהלך שמנצח מיד.",
+  "result.lineAi": "מחשב: שלושה לוחות ברצף."
 }

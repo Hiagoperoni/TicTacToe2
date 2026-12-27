@@ -24,7 +24,7 @@
   "difficulty.casual": "Locker",
   "difficulty.competitivo": "Schwer",
   "difficulty.mestre": "Meister",
-  "hud.settings": "Einstellungen",
+  "hud.settings": "Einstel­lungen",
   "hud.undo": "Rückgängig",
   "hud.reset": "Neu starten",
   "hud.ai": "KI",
@@ -186,7 +186,7 @@
   "online.failed.EXPIRED": "Der Raum ist abgelaufen, bevor das Spiel begann.",
   "online.playAi": "Gegen die KI spielen",
   "puzzles.mode": "Rätsel",
-  "puzzles.daily": "Tagesaufgabe",
+  "puzzles.daily": "Tages­aufgabe",
   "puzzles.training": "Training",
   "puzzles.level.1": "Leicht",
   "puzzles.level.2": "Mittel",
@@ -1277,5 +1277,7 @@
   "versus.short.carousel": "dreht das ganze Brett",
   "versus.short.detour": "du wählst, wo du spielst",
   "versus.short.lock": "sperrt ein Feld",
-  "versus.short.bomb": "leert ein Feld"
+  "versus.short.bomb": "leert ein Feld",
+  "puzzles.findNow": "Finde den Zug, der sofort gewinnt.",
+  "result.lineAi": "Die KI hat drei Felder in einer Reihe."
 }

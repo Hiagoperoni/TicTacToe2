@@ -1285,5 +1285,7 @@
   "versus.short.carousel": "fait tourner tout le plateau",
   "versus.short.detour": "vous choisissez où jouer",
   "versus.short.lock": "verrouille une grille",
-  "versus.short.bomb": "vide une grille"
+  "versus.short.bomb": "vide une grille",
+  "puzzles.findNow": "Trouvez le coup qui gagne tout de suite.",
+  "result.lineAi": "L'IA a aligné trois grilles."
 }
