@@ -116,7 +116,7 @@ export function Quadrant({
     <div
       className={className}
       role="group"
-      aria-label={[t('technique.target', { quadrant: quadrantName(t, board) }), ...here.map((h) => t(h.kind === 'seal' ? 'battle.sealed' : 'battle.covered', { n: h.turns }))].join('. ')}
+      aria-label={[t('technique.target', { quadrant: quadrantName(t, board) }), ...(status === 'wonX' || status === 'wonO' ? [t('board.closedBy', { mark: status === 'wonX' ? 'X' : 'O' })] : status === 'tied' ? [t('board.closedTie')] : []), ...here.map((h) => t(h.kind === 'seal' ? 'battle.sealed' : 'battle.covered', { n: h.turns }))].join('. ')}
       data-board={board}
       data-status={status}
       data-active={isActive ? 'true' : 'false'}

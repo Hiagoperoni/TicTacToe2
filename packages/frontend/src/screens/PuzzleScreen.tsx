@@ -7,6 +7,7 @@
 import { useEffect, useRef } from 'react';
 import type { MobileInputMode, Puzzle, PuzzleRunStatus } from '@ttt/shared/contracts';
 import { useT } from '../i18n/use-i18n';
+import { useEscape } from '../a11y/use-escape';
 import { useMoveAnnouncer } from '../a11y/use-move-announcer';
 import { useScreenFocus } from '../a11y/focus';
 import { usePuzzle } from '../puzzles/use-puzzle';
@@ -23,6 +24,8 @@ export type PuzzleFeedback = 'move' | 'reply' | 'solved' | 'failed';
 export interface PuzzleScreenProps {
   readonly puzzle: Puzzle;
   readonly title: string;
+  /** Desafio de hoje ainda sem resultado: a primeira tentativa é a que conta. */
+  readonly daily?: boolean;
   readonly inputMode: MobileInputMode;
   readonly onBack: () => void;
   readonly onSolution: () => void;
@@ -33,9 +36,10 @@ export interface PuzzleScreenProps {
   readonly timers?: TimerPort;
 }
 
-export function PuzzleScreen({ puzzle, title, inputMode, onBack, onSolution, onFinish, onNext, onFeedback, timers }: PuzzleScreenProps) {
+export function PuzzleScreen({ puzzle, title, daily = false, inputMode, onBack, onSolution, onFinish, onNext, onFeedback, timers }: PuzzleScreenProps) {
   const t = useT();
   const screen = useScreenFocus<HTMLElement>();
+  useEscape(screen, onBack);
   const view = usePuzzle(puzzle, timers);
   const { run } = view;
   const mark = run.attacker === 1 ? 'X' : 'O';
@@ -95,6 +99,7 @@ export function PuzzleScreen({ puzzle, title, inputMode, onBack, onSolution, onF
           inputMode={inputMode}
           disabled={view.replying || run.status !== 'playing'}
           lastMove={view.lastMove}
+          hintMode={run.status === 'playing' ? 'play' : 'none'}
           onPlay={play}
         />
         </Sheet>
@@ -103,12 +108,12 @@ export function PuzzleScreen({ puzzle, title, inputMode, onBack, onSolution, onF
       <div className={`puzzle__panel plank puzzle__panel--${run.status}`} data-testid="puzzle-panel" data-status={run.status}>
         <PixelSprite sprite={HERO} pose={run.status === 'solved' ? 'happy' : run.status === 'failed' ? 'hurt' : 'clever'} className="puzzle__face" />
         {run.status === 'playing' ? (
-          <p className="puzzle__hint">{view.replying ? t('puzzles.replying') : t('puzzles.find')}</p>
+          <p className="puzzle__hint">{view.replying ? t('puzzles.replying') : t('puzzles.find')}{daily && !view.replying ? <> <span data-testid="puzzle-first">{t('puzzles.firstTry')}</span></> : null}</p>
         ) : (
           <>
             <div className="puzzle__verdict" role="alert">
               <strong>{run.status === 'solved' ? t('puzzles.solved') : t('puzzles.failed')}</strong>
-              <span>{run.status === 'solved' ? t('puzzles.solvedHow', { n: puzzle.winIn }) : t('puzzles.failedHow')}</span>
+              <span>{run.status === 'solved' ? t('puzzles.solvedHow', { n: puzzle.winIn }) : t(puzzle.winIn === 1 ? 'puzzles.missedNow' : 'puzzles.failedHow')}</span>
             </div>
             <div className="puzzle__actions">
               <button type="button" className="secondary-btn" data-testid="puzzle-solution" onClick={onSolution}>

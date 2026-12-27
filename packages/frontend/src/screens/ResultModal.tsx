@@ -11,6 +11,8 @@ import { Icon } from '../ui/icons';
 export interface ResultModalProps {
   readonly snapshot: Pick<GameSnapshot, 'state' | 'mode' | 'humanPlayer'>;
   readonly stats: LocalStats;
+  /** Cartas de poder que ficaram na mão. */
+  readonly unused?: number;
   readonly onRematch: () => void;
   readonly onMenu: () => void;
   readonly onInspect: () => void;
@@ -18,11 +20,13 @@ export interface ResultModalProps {
   readonly onReplay: () => void;
 }
 
-export function ResultModal({ snapshot, stats, onRematch, onMenu, onInspect, onReplay }: ResultModalProps) {
+export function ResultModal({ snapshot, stats, unused = 0, onRematch, onMenu, onInspect, onReplay }: ResultModalProps) {
   const t = useT();
   const { state, mode, humanPlayer } = snapshot;
   const xBoards = bitCount(state.macroX);
   const oBoards = bitCount(state.macroO);
+
+  const reason = state.winner === null ? t('online.drawReason') : mode === 'vs-ai' && state.winner === humanPlayer ? t('online.win.WIN') : t('result.line', { who: mode === 'vs-ai' ? t('hud.ai') : state.winner === 1 ? 'X' : 'O' });
 
   const title =
     state.status === 'draw'
@@ -43,6 +47,8 @@ export function ResultModal({ snapshot, stats, onRematch, onMenu, onInspect, onR
           </button>
         </div>
 
+        <p className="online-result__reason" data-testid="result-reason">{reason}</p>
+        {unused === 0 ? null : <p className="online-result__reason" data-testid="result-unused">{t('result.unused', { n: unused })}</p>}
         <div className="result-summary">
           <div className="result-stat">
             <span className="result-stat__val">{xBoards} – {oBoards}</span>
@@ -52,10 +58,12 @@ export function ResultModal({ snapshot, stats, onRematch, onMenu, onInspect, onR
             <span className="result-stat__val">{state.moveCount}</span>
             <span className="result-stat__lbl">{t('result.moves')}</span>
           </div>
-          <div className="result-stat">
-            <span className="result-stat__val">{stats.currentStreak}</span>
-            <span className="result-stat__lbl">{t('result.streak')}</span>
-          </div>
+          {mode !== 'vs-ai' ? null : (
+            <div className="result-stat">
+              <span className="result-stat__val">{stats.currentStreak}</span>
+              <span className="result-stat__lbl">{t('result.streak')}</span>
+            </div>
+          )}
         </div>
 
         <button type="button" className="secondary-btn result-replay" data-testid="result-replay" onClick={onReplay}>

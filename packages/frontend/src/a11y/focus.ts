@@ -9,9 +9,13 @@ export const focusablesIn = (root: HTMLElement): HTMLElement[] =>
 
 export const focusLost = (): boolean => document.activeElement === null || document.activeElement === document.body;
 
+/** O primeiro que não está coberto por outra camada. */
+const open = (root: ParentNode, selector: string): HTMLElement | undefined =>
+  Array.from(root.querySelectorAll<HTMLElement>(selector)).find((el) => el.closest('[inert]') === null);
+
 /** Casa do tabuleiro que recebe o Tab; na falta dela, a própria tela. */
 export function focusPlay(root: ParentNode = document): void {
-  const target = root.querySelector<HTMLElement>('.ttt-cell[tabindex="0"]') ?? root.querySelector<HTMLElement>('[data-screen]');
+  const target = open(root, '.ttt-cell[tabindex="0"]') ?? open(root, '[data-screen]');
   target?.focus({ preventScroll: true });
 }
 

@@ -4,13 +4,18 @@
 
 import { useState } from 'react';
 import { Dialog } from '../a11y/Dialog';
+import { markTrained } from '../lessons/lesson-book';
 import { TrainingCard } from '../lessons/TrainingCard';
 import { useT } from '../i18n/use-i18n';
 
-export function TutorialModal({ onClose }: { readonly onClose: () => void }) {
+export function TutorialModal({ train = false, onClose }: { readonly train?: boolean; readonly onClose: () => void }) {
   const t = useT();
-  const [training, setTraining] = useState(false);
-  if (training) return <TrainingCard apart onDone={onClose} />;
+  const [training, setTraining] = useState(train);
+  const done = (finished: boolean) => {
+    if (finished) markTrained();
+    onClose();
+  };
+  if (training) return <TrainingCard apart onDone={done} />;
   return (
     <Dialog labelledBy="tutorial-title" testId="tutorial-modal" onClose={onClose}>
       <div className="modal-card">

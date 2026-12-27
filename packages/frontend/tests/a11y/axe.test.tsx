@@ -46,8 +46,6 @@ describe('SPEC-016 I11: estrutura acessível', () => {
     click('campaign-card');
     expect(await violations()).toEqual([]);
     click('story-skip');
-    expect(await violations()).toEqual([]);
-    click('path-go');
     expect(screen.getByTestId('map')).toBeTruthy();
     expect(await violations()).toEqual([]);
     click('map-about');

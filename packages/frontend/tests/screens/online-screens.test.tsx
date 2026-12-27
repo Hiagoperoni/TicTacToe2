@@ -29,7 +29,7 @@ const snap = (over: Partial<OnlineSnapshot> = {}): OnlineSnapshot => ({
 });
 
 function game(over: Partial<OnlineSnapshot> = {}, opponent: 'human' | 'bot' = 'bot', now = 0) {
-  const props = { onPlay: vi.fn(), onSelect: vi.fn(), onInvalidMove: vi.fn(), onResign: vi.fn(), onBackHome: vi.fn() };
+  const props = { onPlay: vi.fn(), onSelect: vi.fn(), onInvalidMove: vi.fn(), onResign: vi.fn(), onReconnect: vi.fn(), onBackHome: vi.fn() };
   const view = render(<OnlineGameScreen snapshot={snap(over)} opponent={opponent} now={now} inputMode="direct" shaking={false} {...props} />);
   return { ...props, view };
 }
@@ -62,6 +62,26 @@ describe('OnlineGameScreen (SPEC-008 R8.5–R8.7)', () => {
     expect(h.onResign).toHaveBeenCalledTimes(1);
   });
 
+  it('SPEC-036 Q17: conexão perdida diz o que houve, tenta de novo e deixa sair sem desistir', () => {
+    const h = game({ connection: 'closed' });
+    expect(screen.getByTestId('banner-lost').textContent).toContain('não voltou');
+    expect(screen.getByTestId('online-turn').textContent).not.toContain('Sua vez');
+    fireEvent.click(screen.getByTestId('online-reconnect'));
+    expect(h.onReconnect).toHaveBeenCalledTimes(1);
+    fireEvent.keyDown(document.body, { key: 'Escape' });
+    expect(h.onBackHome).toHaveBeenCalledTimes(1);
+    expect(screen.queryByTestId('resign-confirm')).toBeNull();
+  });
+
+  it('SPEC-036 Q28: desistir é uma janela, e Esc fecha só ela', () => {
+    const h = game();
+    fireEvent.click(screen.getByTestId('resign-btn'));
+    expect(screen.getByTestId('resign-confirm').getAttribute('role')).toBe('dialog');
+    fireEvent.keyDown(document.activeElement!, { key: 'Escape' });
+    expect(screen.queryByTestId('resign-confirm')).toBeNull();
+    expect([h.onResign.mock.calls.length, h.onBackHome.mock.calls.length]).toEqual([0, 0]);
+  });
+
   it('avisos: reconectando e queda do oponente com contagem do W.O.', () => {
     game({ connection: 'reconnecting' });
     expect(screen.getByTestId('banner-reconnecting')).toBeTruthy();
@@ -81,6 +101,7 @@ describe('OnlineGameScreen (SPEC-008 R8.5–R8.7)', () => {
         onSelect={h.onSelect}
         onInvalidMove={h.onInvalidMove}
         onResign={h.onResign}
+        onReconnect={h.onReconnect}
         onBackHome={h.onBackHome}
       />,
     );
@@ -116,7 +137,7 @@ describe('OnlineLobbyScreen (SPEC-008 C2 · R8.9)', () => {
     onRetry: vi.fn(),
     onPlayAi: vi.fn(),
     onShare: vi.fn(async () => false),
-    onCopy: vi.fn(async () => undefined),
+    onCopy: vi.fn(async () => true),
   });
 
   it('procurando: tempo na fila e prazo do Bot à vista', () => {
@@ -143,6 +164,14 @@ describe('OnlineLobbyScreen (SPEC-008 C2 · R8.9)', () => {
     fireEvent.click(screen.getByTestId('invite-share'));
     await vi.waitFor(() => expect(h.onCopy).toHaveBeenCalledWith(link));
     await vi.waitFor(() => expect(screen.getByTestId('invite-share').textContent).toBe('Link copiado!'));
+  });
+
+  it('SPEC-036 Q18: se não deu para copiar, não diz que copiou', async () => {
+    const h = { ...handlers(), onCopy: vi.fn(async () => false) };
+    render(<OnlineLobbyScreen state={{ phase: 'inviting', roomId: 'x', timeControl: 'blitz', link: 'https://jogo.example/' }} now={0} {...h} />);
+    fireEvent.click(screen.getByTestId('invite-share'));
+    await vi.waitFor(() => expect(screen.getByTestId('invite-failed').textContent).toContain('Não deu para copiar'));
+    expect(screen.getByTestId('invite-share').textContent).not.toBe('Link copiado!');
   });
 });
 

@@ -10,6 +10,7 @@ import type { GameSnapshot, MobileInputMode } from '@ttt/shared/contracts';
 import type { Translate } from '../i18n/types';
 import { useT } from '../i18n/use-i18n';
 import { useScreenFocus } from '../a11y/focus';
+import { useEscape } from '../a11y/use-escape';
 import { useMoveAnnouncer } from '../a11y/use-move-announcer';
 import { Board } from '../ui/board';
 import { FxCanvas } from '../ui/fx-canvas';
@@ -67,6 +68,7 @@ export function GameScreen({
 }: GameScreenProps) {
   const t = useT();
   const screen = useScreenFocus<HTMLElement>();
+  useEscape(screen, onBackHome);
   const { state, aiPending, aiError, canUndo, lastMove } = snapshot;
   const terminal = state.status !== 'in_progress';
   const scores: Record<Player, number> = { 1: bitCount(state.macroX), 2: bitCount(state.macroO) };
@@ -75,6 +77,7 @@ export function GameScreen({
 
   return (
     <section className="desk desk--match px-ui" data-testid="game-screen">
+      <h1 className="ttt-visually-hidden">{t('home.classic')}</h1>
       <AtticScene scene="desk" />
       <header className="game-hud" data-testid="game-hud">
         <button type="button" className="icon-btn icon-btn--square" data-testid="back-home" aria-label={t('common.menu')} onClick={onBackHome}>

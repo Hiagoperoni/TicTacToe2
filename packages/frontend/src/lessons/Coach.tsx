@@ -9,7 +9,7 @@ import { Dialog } from '../a11y/Dialog';
 import { HERO } from '../characters/hero';
 import { PixelSprite } from '../characters/PixelSprite';
 import { useT } from '../i18n/use-i18n';
-import { Lessons } from './lesson-book';
+import { Lessons, TRAINED } from './lesson-book';
 import { LessonArt } from './LessonArt';
 import { Route } from './Route';
 import { TrainingCard } from './TrainingCard';
@@ -64,7 +64,11 @@ export function Coach({ moment, limit, lessons, style }: CoachProps) {
     setCount({ moment, done: done + 1 });
     book.learn(lesson.id);
   };
-  if (lesson.id === 'route') return <TrainingCard style={style} onDone={next} />;
+  const trained = (finished: boolean) => {
+    next();
+    if (finished) book.learn(...TRAINED);
+  };
+  if (lesson.id === 'route') return <TrainingCard style={style} onDone={trained} />;
   return <LessonCard lesson={lesson} at={done + 1} total={Math.min(limit, done + left.length)} style={style} onNext={next} onSkip={book.skip} />;
 }
 

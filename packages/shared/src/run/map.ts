@@ -2,7 +2,7 @@
 
 import { ENEMY_IDS, STAGE_COUNT, type Branch, type EnemyId, type FightNode, type FoeRank, type Island, type IslandRisk, type MapNode, type MapPlace, type MapStage, type MapStep, type RunState } from '../contracts';
 import { createRng, type Rng } from '../ai/rng';
-import { ENEMIES, RIVALS, STAGE_BOSSES } from './config';
+import { DANGER_ORDER, RIVALS, STAGE_BOSSES } from './config';
 
 const MAP_STRIDE = 32_452_843;
 const PAGE_STRIDE = 49_979_687;
@@ -42,8 +42,8 @@ export function drawMap(seed: number, pool: readonly EnemyId[], fresh: readonly 
     const closed = bosses.filter((id) => !pool.includes(id) && RIVALS.some(([opener, rival]) => rival === id && pool.includes(opener)));
     const [first, second] = picks as [EnemyId, EnemyId?];
     if (second === undefined) return { islands: [island(first, shape)], locked: closed.length === 0 ? null : take(closed, rng) };
-    // Perigosa é a do chefe mais forte: o nome não pode mentir.
-    const hot = ENEMIES[second].life > ENEMIES[first].life ? second : first;
+    // Perigosa é a do chefe que mais derruba gente: o nome não pode mentir.
+    const hot = DANGER_ORDER.indexOf(second) < DANGER_ORDER.indexOf(first) ? second : first;
     const pair = [first, second].map((id) => island(id, shape, id === hot ? 'dangerous' : 'calm'));
     if (rng.nextInt(2) === 1) pair.reverse();
     return { islands: pair as [Island, Island], locked: null };

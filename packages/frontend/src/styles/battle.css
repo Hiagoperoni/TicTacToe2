@@ -214,6 +214,11 @@
   height: 44px;
 }
 
+.boss__about--calm {
+  background: var(--px-night4);
+  box-shadow: inset 0 var(--u) 0 var(--px-night3), 0 var(--u) 0 var(--px-ink);
+}
+
 .boss__about--soon {
   background: var(--px-red2);
   box-shadow: inset 0 var(--u) 0 var(--px-red), 0 var(--u) 0 var(--px-ink);
@@ -457,10 +462,18 @@
 }
 
 .me__chain {
+  position: relative;
   padding: 2px 7px;
   background: var(--px-night3);
   color: var(--px-paper1);
   font-weight: 700;
+}
+
+/* Baixos no desenho; o toque pega 44 px. */
+:is(.me__chain, .me__velha)::after {
+  content: '';
+  position: absolute;
+  inset: -12px 0;
 }
 
 .me__chain--on {
@@ -469,6 +482,7 @@
 }
 
 .me__velha {
+  position: relative;
   display: inline-flex;
   align-items: center;
   gap: 4px;
@@ -636,7 +650,7 @@
 .picker {
   grid-row: 1 / -1;
   display: grid;
-  grid-template-columns: 112px 1fr;
+  grid-template-columns: 138px 1fr;
   gap: 14px;
   align-items: center;
   overflow-wrap: anywhere;
@@ -646,7 +660,7 @@
   display: grid;
   grid-template-columns: repeat(3, 1fr);
   gap: 3px;
-  height: 112px;
+  height: 138px;
 }
 
 .picker__map button {
@@ -729,8 +743,8 @@
   }
 }
 
-/* Tela baixa em pé: o quadrante aceso já diz onde jogar, então a dica escrita cede o lugar. */
-@media (max-height: 480px), (max-height: 740px) and (orientation: portrait) {
+/* Sem sobra embaixo do tabuleiro: o quadrante aceso já diz onde jogar, então a dica escrita cede o lugar. */
+@container (min-aspect-ratio: 9/10) and (max-height: 420px) {
   .board-stage .ttt-board:not(.ttt-board--focused) {
     width: min(calc(100cqh - (var(--bleed) + var(--frame-out)) * 2), calc(100cqw - (var(--bleed) + var(--frame-out)) * 2), 640px);
     gap: 0;
@@ -905,7 +919,7 @@
   }
 
   .picker__map {
-    width: 112px;
+    width: 138px;
   }
 
   .picker__side {

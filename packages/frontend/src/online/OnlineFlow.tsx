@@ -40,8 +40,14 @@ async function shareLink(link: string): Promise<boolean> {
   }
 }
 
-async function copyLink(link: string): Promise<void> {
-  await navigator.clipboard?.writeText(link).catch(() => undefined);
+async function copyLink(link: string): Promise<boolean> {
+  if (navigator.clipboard === undefined) return false;
+  try {
+    await navigator.clipboard.writeText(link);
+    return true;
+  } catch {
+    return false; // sem permissão: a tela deixa o link selecionado
+  }
 }
 
 export function OnlineFlow({ flow, inputMode, shaking, rank, hold = false, onExit, onPlayAi, onFeedback, onReplay }: OnlineFlowProps) {
@@ -105,6 +111,7 @@ export function OnlineFlow({ flow, inputMode, shaking, rank, hold = false, onExi
         onSelect={() => onFeedback('select')}
         onInvalidMove={() => onFeedback('invalid')}
         onResign={() => session.surrender()}
+        onReconnect={() => flow.reconnect()}
         onBackHome={exit}
       />
       {snap.result !== null && snap.myPlayer !== null && !inspecting && !hold ? (

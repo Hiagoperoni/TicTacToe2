@@ -42,6 +42,7 @@ import { useBattleSounds } from '../battle/use-battle-sounds';
 import { useBattleAnnouncements } from '../battle/use-battle-announcements';
 import { announce } from '../a11y/announcer';
 import { focusLost, focusPlay, useScreenFocus } from '../a11y/focus';
+import { useEscape } from '../a11y/use-escape';
 import { FOE_SPRITES } from '../characters/blots';
 import { enemyPose, heroPose } from '../characters/poses';
 import { Coach } from '../lessons/Coach';
@@ -141,6 +142,7 @@ export function BattleScreen({ enemy, rank = 'boss', ink = 1, stageName, loadout
   useEffect(() => {
     if (picking === null && focusLost() && stage.current !== null) focusPlay(stage.current);
   }, [picking === null]);
+  useEscape(screen, () => (picking === null ? onBack() : setPicking(null)));
   const hits = playing ? [] : hitsIn(mine);
   // A frase vem depois da cena: antes dela, contaria o golpe que ainda não caiu.
   const news = scene === null ? bossNews(t, boss, name) : [];
@@ -237,7 +239,7 @@ export function BattleScreen({ enemy, rank = 'boss', ink = 1, stageName, loadout
         ) : null}
       </div>
 
-      <PlayerBar key={lost > 0 && !playing ? step : 0} battle={{ ...battle, playerLife: session.shownPlayerLife }} supplies={supplies} pose={heroPose(moment)} frame={frame} lost={playing ? 0 : lost} stolen={stolen} piece={<PieceBadge mark="X" name={t('common.you')} colors={colors} turn={myTurn} />} lit={lit} />
+      <PlayerBar key={lost > 0 && !playing ? step : 0} battle={{ ...battle, playerLife: session.shownPlayerLife, purse: session.shownPurse }} supplies={supplies} pose={heroPose(moment)} frame={frame} lost={playing ? 0 : lost} stolen={playing ? 0 : stolen} piece={<PieceBadge mark="X" name={t('common.you')} colors={colors} turn={myTurn} />} lit={lit} />
       <Safe step={step}>
         <FoeActor foe={foe} enemy={enemy} boss={rank === 'boss'} sprite={FOE_SPRITES[rank][enemy]} pace={pace ?? 1} />
         <BattleFx bossLife={battle.config.bossLife} session={session} stage={stage} game={shown} boardKey={shownBoard} enemy={enemy} rank={rank} sprite={FOE_SPRITES[rank][enemy]} pace={pace ?? 1} quiet={picking !== null} onScar={(kind, u, v, r) => setScars((all) => addScar(all, { kind, u, v, r, seed: battle.game.moveCount + 1 }))} />

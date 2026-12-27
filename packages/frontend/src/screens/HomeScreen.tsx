@@ -11,6 +11,7 @@ import type { ItemSprite } from '../items/item';
 import { MENU_ART } from '../items/menu';
 import { LockedItem, type LockableMode } from '../home/LockedItem';
 import { MatchSetup, type MatchSetupProps } from '../home/MatchSetup';
+import { focusLost } from '../a11y/focus';
 import { useT } from '../i18n/use-i18n';
 import { AtticScene } from '../pixel/AtticScene';
 import { PageLight } from '../pixel/PageLight';
@@ -30,6 +31,8 @@ export interface HomeScreenProps extends Omit<MatchSetupProps, 'mode' | 'onModeC
   readonly soundEnabled: boolean;
   readonly stats: LocalStats;
   readonly onOpenTutorial: () => void;
+  /** Voltou de outra tela: o foco não pode ficar solto. */
+  readonly returning?: boolean;
   readonly onOpenSettings: () => void;
   /** SPEC-013: botão exclusivo "Skins/Temas". */
   readonly onOpenSkins?: () => void;
@@ -49,7 +52,7 @@ const FIRST_MODE = { classic: 'vs-ai', online: 'online', puzzles: 'puzzles' } as
 
 const Art = ({ sprite }: { readonly sprite: ItemSprite }) => <PixelSprite sprite={sprite} pose="item" className="menu-item__art" />;
 
-export function HomeScreen({ theme, soundEnabled, stats, onOpenTutorial, onOpenSettings, onOpenSkins, onToggleTheme, onToggleSound, campaign, daily, locked = [], ...setup }: HomeScreenProps) {
+export function HomeScreen({ theme, soundEnabled, stats, onOpenTutorial, onOpenSettings, onOpenSkins, onToggleTheme, onToggleSound, returning = false, campaign, daily, locked = [], ...setup }: HomeScreenProps) {
   const t = useT();
   const { mode, onModeChange } = setup;
   // Lido a cada render: a entrada é redesenhada quando a História fecha.
@@ -57,6 +60,10 @@ export function HomeScreen({ theme, soundEnabled, stats, onOpenTutorial, onOpenS
   const section = mode === 'menu' ? null : sectionOf(mode);
   const page = useRef<HTMLDivElement>(null);
   const shown = useRef(section);
+
+  useEffect(() => {
+    if (returning && focusLost()) page.current?.querySelector<HTMLElement>(section === null ? 'button' : 'h2')?.focus({ preventScroll: true });
+  }, []);
 
   // Ao virar a página, o foco vai para o título dela; na volta, para o botão que a abriu.
   useEffect(() => {
@@ -78,14 +85,14 @@ export function HomeScreen({ theme, soundEnabled, stats, onOpenTutorial, onOpenS
   };
 
   return (
-    <section className="home" data-testid="home-screen" onKeyDown={onKeyDown}>
+    <main className="home" data-testid="home-screen" onKeyDown={onKeyDown}>
       <AtticScene light={theme === 'light' ? 'day' : 'night'} />
       <div className="home__topbar">
-        <button type="button" className="tag" data-testid="toggle-sound" aria-label={soundEnabled ? t('home.mute') : t('home.unmute')} onClick={onToggleSound}>
+        <button type="button" className="tag" data-testid="toggle-sound" aria-label={`${t(soundEnabled ? 'home.soundOn' : 'home.soundOff')}. ${t(soundEnabled ? 'home.mute' : 'home.unmute')}`} onClick={onToggleSound}>
           {soundEnabled ? t('home.soundOn') : t('home.soundOff')}
         </button>
-        <button type="button" className="tag" data-testid="toggle-theme" aria-label={t('home.toggleTheme')} onClick={onToggleTheme}>
-          {theme === 'light' ? t('home.dark') : t('home.light')}
+        <button type="button" className="tag" data-testid="toggle-theme" aria-label={`${t(theme === 'light' ? 'home.light' : 'home.dark')}. ${t('home.toggleTheme')}`} onClick={onToggleTheme}>
+          {t(theme === 'light' ? 'home.light' : 'home.dark')}
         </button>
       </div>
 
@@ -138,6 +145,6 @@ export function HomeScreen({ theme, soundEnabled, stats, onOpenTutorial, onOpenS
           )}
         </div>
       </div>
-    </section>
+    </main>
   );
 }

@@ -121,6 +121,16 @@ export function beatsOf(battle: BattleState, side: 'mine' | 'boss', before: Game
 /** Vida que ainda não caiu na tela: a dos ataques que não terminaram. */
 export const hurtAhead = (beats: readonly Beat[], at: number): number => beats.slice(at).reduce((n, b) => n + (b.phase === 'cast' ? (b.scene?.hurt ?? 0) : 0), 0);
 
+/** O que a cena ainda vai mostrar e o motor já fez: vida que o chefe recupera e ouro que ele leva. */
+export function owed(beats: readonly Beat[], at: number, events: readonly BattleEvent[]): { readonly healed: number; readonly stolen: number } {
+  const ahead = beats.slice(at).flatMap((b) => (b.scene === null ? [] : [b.scene]));
+  const redo = ahead.find((s) => s.use?.id === 'redo')?.use;
+  return {
+    healed: redo?.id === 'redo' ? redo.amount : 0,
+    stolen: ahead.some((s) => s.id === 'greed') ? events.reduce((n, e) => n + (e.type === 'goldStolen' ? e.amount : 0), 0) : 0,
+  };
+}
+
 /** Pular leva à próxima parte do roteiro, não ao fim: a derrota do chefe ainda aparece. */
 export function nextPart(beats: readonly Beat[], at: number): number {
   const next = beats.findIndex((b, i) => i > at && b.scene !== beats[at]?.scene);

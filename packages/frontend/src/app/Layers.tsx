@@ -33,7 +33,7 @@ export interface LayersProps {
   readonly haptics: HapticsPort;
 }
 
-const PACE: Readonly<Record<HitPace, number>> = { slow: 2, normal: 1, fast: 0.6 };
+const PACE: Readonly<Record<HitPace, number>> = { slow: 2, normal: 1, fast: 0.6, fastest: 0.3 };
 
 export function Layers({ replay, puzzles, campaign, versus, ranked, ai, inputMode, hitPace, synth, haptics }: LayersProps) {
   const t = useT();
@@ -54,6 +54,7 @@ export function Layers({ replay, puzzles, campaign, versus, ranked, ai, inputMod
           <PuzzleScreen
             key={puzzles.openCount}
             puzzle={session.puzzle}
+            daily={session.kind === 'daily' && puzzles.dailyStatus === 'new'}
             title={session.kind === 'daily' ? t('puzzles.daily') : t('puzzles.training')}
             inputMode={inputMode}
             onBack={puzzles.close}
