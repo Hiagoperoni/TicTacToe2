@@ -1303,6 +1303,7 @@
   "board.closedTie": "תיקו",
   "result.line": "{who}: שלושה לוחות ברצף.",
   "result.unused": "קלפים שלא נוצלו: {n}",
+  "leave.invite": "הגיעה הזמנה למשחק אחר.",
   "leave.title": "לעזוב את המשחק הזה?",
   "leave.text": "הוא עוד לא נגמר, ואי אפשר לחזור אליו.",
   "leave.yes": "לעזוב",

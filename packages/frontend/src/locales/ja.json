@@ -1229,6 +1229,7 @@
   "board.closedTie": "引き分け",
   "result.line": "{who}が盤を3つ並べました。",
   "result.unused": "使わなかったカード：{n}",
+  "leave.invite": "別の対局への招待が届きました。",
   "leave.title": "この対戦をやめますか？",
   "leave.text": "まだ終わっていません。あとで戻ることはできません。",
   "leave.yes": "やめる",

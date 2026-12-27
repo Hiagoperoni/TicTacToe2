@@ -1229,6 +1229,7 @@
   "board.closedTie": "무승부",
   "result.line": "{who}: 판 세 개를 나란히 만들었습니다.",
   "result.unused": "쓰지 않은 카드: {n}",
+  "leave.invite": "다른 대국 초대가 도착했습니다.",
   "leave.title": "이 게임을 그만둘까요?",
   "leave.text": "아직 끝나지 않았고, 다시 돌아올 수 없습니다.",
   "leave.yes": "그만두기",

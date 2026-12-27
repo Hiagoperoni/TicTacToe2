@@ -1229,6 +1229,7 @@
   "board.closedTie": "seri",
   "result.line": "{who} menyusun tiga papan sebaris.",
   "result.unused": "Kartu yang tak terpakai: {n}",
+  "leave.invite": "Ada undangan ke pertandingan lain.",
   "leave.title": "Tinggalkan permainan ini?",
   "leave.text": "Permainan belum selesai, dan kamu tidak bisa kembali.",
   "leave.yes": "Tinggalkan",

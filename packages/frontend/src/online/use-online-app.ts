@@ -4,7 +4,7 @@
  * som/háptico. Mantém o App enxuto.
  */
 
-import { useCallback, useEffect, useMemo, type MutableRefObject } from 'react';
+import { useCallback, useEffect, useMemo, useSyncExternalStore, type MutableRefObject } from 'react';
 import type { HapticsPort } from '@ttt/shared/contracts';
 import type { SynthController } from '../audio/synth';
 import { resolveOnlineTransport, resolveRoomServerUrl } from '../net/config';
@@ -12,7 +12,7 @@ import { storageTokenStore } from '../net/room-client';
 import { hasInvite, parseInvite } from '../net/room-link';
 import { safeStorage } from '../platform/safe-storage';
 import { clearActiveRoom, resumableRoom, saveActiveRoom } from './active-room';
-import { createOnlineFlow, type OnlineEntry } from '../session/online-flow';
+import { createOnlineFlow, type OnlineEntry, type OnlineFlow } from '../session/online-flow';
 import { createOnlineEnv } from './online-env';
 import type { OnlineFeedback } from './OnlineFlow';
 
@@ -22,8 +22,19 @@ export interface OnlineAppDeps {
   readonly onInvalid: () => void;
   readonly showOnline: () => void;
   /** Quem recebe o convite pode estar no meio de uma partida: quem chama decide se pergunta antes. */
-  readonly guard?: MutableRefObject<(enter: () => void) => void>;
+  readonly guard?: MutableRefObject<InviteOpener>;
 }
+
+/** `valid` falso: o link veio quebrado, e `enter` só mostra isso. */
+export type InviteOpener = (valid: boolean, enter: () => void) => void;
+
+/** Há sala aberta com a partida ainda correndo. */
+export function useRoomLive(flow: OnlineFlow): boolean {
+  const phase = useSyncExternalStore(flow.subscribe, () => flow.getState().phase);
+  const session = phase === 'playing' ? flow.session() : null;
+  return useSyncExternalStore(session?.subscribe ?? never, () => session !== null && session.getSnapshot().result == null);
+}
+const never = () => () => undefined;
 
 const TAB = safeStorage('sessionStorage');
 
@@ -70,7 +81,7 @@ export function useOnlineApp({ synth, haptics, onInvalid, showOnline, guard }: O
         showOnline();
       };
       if (guard === undefined) enter();
-      else guard.current(enter);
+      else guard.current(invite !== null, enter);
       return true;
     };
     if (!openInvite()) {

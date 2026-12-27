@@ -3,13 +3,14 @@
  * WorkerAi real, Web Audio, hápticos, tema Claro/Escuro e estatísticas locais.
  */
 
-import { useCallback, useEffect, useMemo, useRef, useState, useSyncExternalStore } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import type { Difficulty } from '@ttt/shared/ai/difficulty';
 import type { AiPort, HapticsPort, MatchMode, PreferencesPort, UserPreferences, VersusAiPort } from '@ttt/shared/contracts';
 import { DEFAULT_TIME_CONTROL, type TimeControlId } from '@ttt/shared/contracts';
 import type { Move, Player } from '@ttt/shared/domain';
 import { LeaveDialog } from './app/LeaveDialog';
 import { useAppliedPrefs } from './app/use-applied-prefs';
+import { InviteDialogs, useInviteGuard } from './app/InviteGuard';
 import { useLeave } from './app/use-leave';
 import { createSynth } from './audio/synth';
 import { CampaignCard, useCampaignRoute } from './battle/Campaign';
@@ -19,7 +20,7 @@ import { LOCKED_MODES, type LockableMode } from './home/LockedItem';
 import { GameScreen } from './screens/GameScreen';
 import { HomeScreen, type HomePage } from './screens/HomeScreen';
 import { OnlineFlow } from './online/OnlineFlow';
-import { useOnlineApp } from './online/use-online-app';
+import { useOnlineApp, useRoomLive, type InviteOpener } from './online/use-online-app';
 import { useLocalStats } from './session/use-local-stats';
 import { ResultModal } from './screens/ResultModal';
 import { Dialogs, type OpenDialog } from './app/Dialogs';
@@ -85,7 +86,7 @@ export function App(props: AppProps = {}) {
 
   const invalidRef = useRef<() => void>(() => undefined);
   const showOnline = useCallback(() => setScreen('online'), []);
-  const guard = useRef<(enter: () => void) => void>((enter) => enter());
+  const guard = useRef<InviteOpener>((_valid, enter) => enter());
   const online = useOnlineApp({ synth, haptics, onInvalid: () => invalidRef.current(), showOnline, guard });
   const ranked = useRankedApp(online);
   const replay = useReplayRoute();
@@ -97,22 +98,20 @@ export function App(props: AppProps = {}) {
   const effectiveInputMode = isCompact ? prefs.mobileInputMode : 'direct';
   const moments = useMatchMoments({ snapshot, active: screen === 'game', synth, haptics, record: recordStats });
   const leave = useLeave(screen === 'game' && snapshot.state.status === 'in_progress' && snapshot.state.moveCount > 0);
-  const roomOpen = useSyncExternalStore(online.flow.subscribe, () => online.flow.getState().phase === 'playing') && screen === 'online';
-  const liveOnline = () => roomOpen && online.flow.session()?.getSnapshot().result == null;
-  const invited = useLeave((screen === 'game' && snapshot.state.status === 'in_progress' && snapshot.state.moveCount > 0) || versus.match !== null || roomOpen);
+  const liveOnline = useRoomLive(online.flow) && screen === 'online';
+  const invited = useInviteGuard((screen === 'game' && snapshot.state.status === 'in_progress' && snapshot.state.moveCount > 0) || (versus.match !== null && versus.live) || liveOnline, () => (setShowSettings(false), setShowTutorial(false)));
   // Convite aberto por cima de outra coisa: pergunta, fecha o que estava aberto e só então entra (SPEC-036 §6).
-  guard.current = (enter) => {
-    const go = () => {
-      if (liveOnline()) ranked.route.settle('loss');
+  guard.current = (valid, enter) =>
+    invited.open(valid, () => {
+      // A derrota conta, mas a cena dela não cobre a sala nova com o relógio correndo.
+      if (liveOnline) ranked.route.settle('loss');
       ranked.route.cancel();
+      ranked.route.dismiss();
       for (const layer of [replay, puzzles, campaign, versus, ranked.route]) layer.close();
       setShowSettings(false);
       setShowTutorial(false);
       enter();
-    };
-    if (roomOpen && !liveOnline()) go();
-    else invited.ask(go);
-  };
+    });
   const goHome = useCallback(() => setScreen('home'), []);
   /** Já saiu da entrada uma vez: na volta, ela recebe o foco. */
   const away = useRef(false);
@@ -280,7 +279,7 @@ export function App(props: AppProps = {}) {
       <OpenSettings.Provider value={openSettings}>
         <Layers replay={replay} puzzles={puzzles} campaign={campaign} versus={versus} ranked={ranked} ai={aiPort} inputMode={effectiveInputMode} hitPace={prefs.hitPace} synth={synth} haptics={haptics} />
       </OpenSettings.Provider>
-      {invited.asking ? <div className="app-dialogs"><LeaveDialog onStay={invited.stay} onLeave={invited.go} /></div> : null}
+      {invited.asking ? <div className="app-dialogs"><InviteDialogs guard={invited} counts={liveOnline} /></div> : null}
       <Dialogs open={showSettings} prefs={prefs} onUpdate={updatePrefs} onOpen={setShowSettings} />
     </div>
     </SkinProvider>

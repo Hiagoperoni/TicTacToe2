@@ -1229,6 +1229,7 @@
   "board.closedTie": "hòa",
   "result.line": "{who} đã xếp ba bàn thẳng hàng.",
   "result.unused": "Lá bài chưa dùng: {n}",
+  "leave.invite": "Có lời mời vào một ván khác.",
   "leave.title": "Rời ván này?",
   "leave.text": "Ván chưa kết thúc và bạn không thể quay lại.",
   "leave.yes": "Rời ván",

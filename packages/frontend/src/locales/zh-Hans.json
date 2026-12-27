@@ -1229,6 +1229,7 @@
   "board.closedTie": "平局",
   "result.line": "{who}把三个棋盘连成了一线。",
   "result.unused": "没用上的牌：{n}",
+  "leave.invite": "收到另一局的邀请。",
   "leave.title": "要离开这一局吗？",
   "leave.text": "对局还没结束，离开后不能回来。",
   "leave.yes": "离开",

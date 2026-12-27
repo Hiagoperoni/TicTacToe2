@@ -1266,6 +1266,7 @@
   "board.closedTie": "berabere",
   "result.line": "{who} üç bölgeyi sıraya dizdi.",
   "result.unused": "Kullanılmayan kart: {n}",
+  "leave.invite": "Başka bir maça davet geldi.",
   "leave.title": "Bu oyundan çıkılsın mı?",
   "leave.text": "Oyun daha bitmedi ve geri dönemezsin.",
   "leave.yes": "Çık",

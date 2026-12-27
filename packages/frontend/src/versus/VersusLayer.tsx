@@ -1,6 +1,6 @@
 /** Rota e camada da partida com poderes (SPEC-032 A3), fora do App como a campanha. */
 
-import { useCallback, useRef, useState, type MutableRefObject } from 'react';
+import { useCallback, useEffect, useRef, useState, type MutableRefObject } from 'react';
 import type { HapticEvent, HapticsPort, LocalStats, MatchRecord, MobileInputMode, PreferencesPort, RuleSet, VersusAiPort } from '@ttt/shared/contracts';
 import type { SoundEvent } from '../audio/recipes';
 import type { SynthController } from '../audio/synth';
@@ -24,6 +24,9 @@ export interface VersusRoute {
   readonly match: VersusMatch | null;
   readonly start: (setup: Omit<VersusMatch, 'seed'>) => void;
   readonly close: () => void;
+  /** Há lance feito e a partida não acabou. */
+  readonly live: boolean;
+  readonly setLive: (live: boolean) => void;
   /** O botão voltar do aparelho: a camada aberta decide se pergunta antes. */
   readonly back: MutableRefObject<() => void>;
   readonly ai?: VersusAiPort;
@@ -32,10 +35,11 @@ export interface VersusRoute {
 export function useVersusRoute(port: PreferencesPort, ai?: VersusAiPort): VersusRoute {
   const [rules, setRules] = useState<RuleSet>('classic');
   const [match, setMatch] = useState<VersusMatch | null>(null);
+  const [live, setLive] = useState(false);
   const { stats, record } = useLocalStats(port, 'powers');
   const start = useCallback((setup: Omit<VersusMatch, 'seed'>) => setMatch({ ...setup, seed: randomSeed() }), []);
   const close = useCallback(() => setMatch(null), []);
-  return { rules, setRules, stats, record, match, start, close, back: useRef(close), ai };
+  return { rules, setRules, stats, record, match, start, close, live, setLive, back: useRef(close), ai };
 }
 
 const FEEDBACK: Readonly<Record<VersusFeedback, readonly [SoundEvent, HapticEvent]>> = { move: ['impact', 'confirm'], select: ['select', 'tap'], power: ['quadrantWin', 'quadrantWin'], closed: ['quadrantWin', 'quadrantWin'], invalid: ['error', 'error'] };
@@ -57,7 +61,13 @@ function Match({ route, match, inputMode, synth, haptics, onReplay }: VersusLaye
   const [counted, setCounted] = useState(false);
   const { game } = snapshot.state;
   const again = () => route.start({ difficulty: match.difficulty, humanPlayer: match.humanPlayer });
-  const leave = useLeave(game.status === 'in_progress' && game.moveCount > 0);
+  const live = game.status === 'in_progress' && game.moveCount > 0;
+  const leave = useLeave(live);
+  const { setLive } = route;
+  useEffect(() => {
+    setLive(live);
+    return () => setLive(false);
+  }, [live, setLive]);
   const back = () => (leave.asking ? leave.stay() : leave.ask(route.close));
   route.back.current = back;
   const finish = () => {

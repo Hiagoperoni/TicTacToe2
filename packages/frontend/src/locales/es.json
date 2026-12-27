@@ -1274,6 +1274,7 @@
   "board.closedTie": "empatado",
   "result.line": "{who} alineó tres cuadrantes.",
   "result.unused": "Cartas sin usar: {n}",
+  "leave.invite": "Llegó una invitación a otra partida.",
   "leave.title": "¿Abandonar esta partida?",
   "leave.text": "Todavía no ha terminado y no podrás volver a ella.",
   "leave.yes": "Abandonar",

@@ -1274,6 +1274,7 @@
   "board.closedTie": "pari",
   "result.line": "{who} ha allineato tre riquadri.",
   "result.unused": "Carte non usate: {n}",
+  "leave.invite": "È arrivato un invito a un’altra partita.",
   "leave.title": "Abbandonare questa partita?",
   "leave.text": "Non è ancora finita e non potrai tornarci.",
   "leave.yes": "Abbandona",

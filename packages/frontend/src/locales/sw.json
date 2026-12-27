@@ -1266,6 +1266,7 @@
   "board.closedTie": "sare",
   "result.line": "{who} amepanga bao tatu kwenye mstari.",
   "result.unused": "Kadi ambazo hazikutumika: {n}",
+  "leave.invite": "Umepata mwaliko wa mechi nyingine.",
   "leave.title": "Uache mchezo huu?",
   "leave.text": "Bado haujaisha, na huwezi kuurudia.",
   "leave.yes": "Acha",

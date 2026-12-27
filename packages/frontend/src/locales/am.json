@@ -1266,6 +1266,7 @@
   "board.closedTie": "አቻ",
   "result.line": "{who} ሦስት ሰሌዳዎችን በመስመር ደረደረ።",
   "result.unused": "ያልተጠቀምክባቸው ካርዶች፦ {n}",
+  "leave.invite": "ወደ ሌላ ጨዋታ ግብዣ ደርሶዎታል።",
   "leave.title": "ይህን ጨዋታ ትተዋለህ?",
   "leave.text": "ገና አላለቀም፣ ተመልሰህ ልትገባበትም አትችልም።",
   "leave.yes": "ተው",

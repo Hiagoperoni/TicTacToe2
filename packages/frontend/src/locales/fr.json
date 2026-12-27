@@ -1274,6 +1274,7 @@
   "board.closedTie": "à égalité",
   "result.line": "{who} a aligné trois grilles.",
   "result.unused": "Cartes non utilisées : {n}",
+  "leave.invite": "Vous avez reçu une invitation à une autre partie.",
   "leave.title": "Abandonner cette partie ?",
   "leave.text": "Elle n'est pas finie, et vous ne pourrez pas y revenir.",
   "leave.yes": "Abandonner",

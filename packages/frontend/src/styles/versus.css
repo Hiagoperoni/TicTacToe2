@@ -118,7 +118,12 @@
   /* O aviso em cima já diz "Escolha uma carta"; o botão de confirmar fica sempre à vista. */
   .desk--versus .power-offer__title { position: absolute; clip-path: inset(50%); width: 1px; height: 1px; overflow: hidden; }
   .desk--versus .power-card__text small { display: none; }
-  .desk--versus .power-offer > .primary-btn { position: sticky; bottom: 0; min-height: 44px; }
+  /* Desfazer e Escolher dividem a última linha, e a explicação da carta cabe inteira. */
+  .desk--versus .power-offer { grid-template-columns: auto minmax(0, 1fr); }
+  .desk--versus :is(.power-offer__cards, .power-offer__text) { grid-column: 1 / -1; }
+  .desk--versus .power-offer__head { order: 1; }
+  .desk--versus .power-offer > .primary-btn { order: 2; min-height: 44px; }
+  .desk--versus .power-offer__text { min-height: calc(13px * var(--type, 1) * 1.35 * 2); }
 }
 
 /* Celular baixo: durante a oferta, cede tudo o que não ajuda a escolher. */

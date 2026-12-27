@@ -1266,6 +1266,7 @@
   "board.closedTie": "tied",
   "result.line": "{who} lined up three boards.",
   "result.unused": "Cards left unused: {n}",
+  "leave.invite": "You got an invite to another match.",
   "leave.title": "Leave this game?",
   "leave.text": "It isn't over yet, and you can't come back to it.",
   "leave.yes": "Leave",
