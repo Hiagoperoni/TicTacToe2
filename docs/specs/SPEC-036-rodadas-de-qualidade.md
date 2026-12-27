@@ -140,3 +140,15 @@ Vida dos chefes igual. Medido com `simulate-map.ts … player=medium`: tinta 1 a
 - Mostrar no tabuleiro a resposta que derruba o lance errado do puzzle.
 - Controle (gamepad) e troca de teclas; terceiro tamanho de texto.
 - Guardar a partida clássica ao recarregar a página.
+
+## 8. Sombra dos chefes
+
+Pedido do dono: a sombra era "só uma silhueta preta que segue". Agora (`battle/fx/shade.ts`, `pixel/stamp.ts`):
+
+- **Sombra projetada** no chão, deitada para o lado da luz da janela, que encolhe e clareia quando o chefe sobe e foge dos clarões.
+- **Cor**: a luz do sótão é quente, então a sombra é violeta, com a cor mais viva do corpo rebatida na borda; nos pés, o contato mais escuro.
+- **Reflexo** da parte de baixo do corpo, em faixas que somem.
+- **Rastro** na cor do chefe, que esfria até o violeta e se desfaz em pontinhos.
+- **Mapa**: quem espera no fim do caminho mostra a própria cor na penumbra, com luz na beirada e sombra no papel.
+
+Pronto quando nenhuma sombra dos 15 chefes é cinza ou preta (`tests/battle/shade.test.ts`).

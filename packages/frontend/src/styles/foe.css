@@ -68,7 +68,7 @@
   top: 0;
   left: 0;
   transform-origin: 50% 85%;
-  filter: drop-shadow(calc(var(--u) * 0.8 * var(--cast, 0)) calc(var(--u) * 2) 0 rgb(23 17 31 / 0.4));
+  filter: drop-shadow(calc(var(--u) * 0.8 * var(--cast, 0)) calc(var(--u) * 2) 0 rgb(52 30 92 / 0.45));
 }
 
 .foe-actor {

@@ -1,11 +1,18 @@
-/** Desenhos prontos para o canvas (SPEC-030 §2.3): cor chapada, volume (luz de cima à esquerda) e silhueta. */
+/** Desenhos prontos para o canvas (SPEC-030 §2.3): volume (luz de cima à esquerda), sombra, reflexo e rastro. */
+
+import { AGES, accentOf, castAt, css, echoAt, mirrorAt, shadeOf, type Ink, type Rgb, type Shade } from './shade';
 
 type Rows = readonly string[];
 export interface Raster {
   readonly size: number;
   /** Com luz na borda de cima e sombra na de baixo. */
   readonly lit: HTMLCanvasElement;
-  readonly shape: HTMLCanvasElement;
+  readonly tones: Shade;
+  /** O rastro, do mais novo ao que está sumindo. */
+  readonly echoes: readonly HTMLCanvasElement[];
+  /** Sombra deitada e reflexo (`shade.ts`). */
+  readonly cast: HTMLCanvasElement;
+  readonly mirror: HTMLCanvasElement;
 }
 
 const made = new WeakMap<Rows, Raster | null>();
@@ -18,6 +25,13 @@ export function colorOf(value: string | undefined, el: Element): string {
   let found = tokens.get(token);
   if (found === undefined) tokens.set(token, (found = getComputedStyle(el).getPropertyValue(token).trim() || '#2b2136'));
   return found;
+}
+
+/** `#rgb`, `#rrggbb` ou `rgb(…)` em números. */
+export function rgbOf(color: string): Rgb {
+  if (!color.startsWith('#')) return (color.match(/[\d.]+/g)?.slice(0, 3).map(Number) ?? [43, 33, 54]) as unknown as Rgb;
+  const hex = color.length === 4 ? [...color.slice(1)].map((c) => c + c).join('') : color.slice(1);
+  return [0, 2, 4].map((i) => parseInt(hex.slice(i, i + 2), 16)) as unknown as Rgb;
 }
 
 /** O que está fora do desenho, alcançado pelas beiradas. */
@@ -44,8 +58,8 @@ export function rasterOf(rows: Rows, palette: Readonly<Record<string, string>>, 
     canvas.width = canvas.height = size;
     return [canvas, canvas.getContext?.('2d') ?? null];
   };
-  const [[lit, a], [shape, b]] = [sheet(), sheet()];
-  if (a === null || b === null) {
+  const [lit, a] = sheet();
+  if (a === null) {
     made.set(rows, null);
     return null;
   }
@@ -58,7 +72,6 @@ export function rasterOf(rows: Rows, palette: Readonly<Record<string, string>>, 
       if (letter === '.') continue;
       a.fillStyle = colorOf(palette[letter], el);
       a.fillRect(x, y, 1, 1);
-      b.fillRect(x, y, 1, 1);
       if (letter === 'k' || rim(x, y)) continue;
       const [light, dark] = [rim(x, y - 1) || rim(x - 1, y), rim(x, y + 1) || rim(x + 1, y)];
       if (light === dark) continue;
@@ -66,7 +79,31 @@ export function rasterOf(rows: Rows, palette: Readonly<Record<string, string>>, 
       a.fillRect(x, y, 1, 1);
     }
   });
-  const raster = { size, lit, shape };
+  const inks: { x: number; y: number; own: Rgb; edge: boolean }[] = [];
+  rows.forEach((row, y) => Array.from(row).forEach((letter, x) => {
+    if (letter !== '.') inks.push({ x, y, own: rgbOf(colorOf(palette[letter], el)), edge: letter === 'k' });
+  }));
+  // O contorno é de todo mundo: quem dá a cor é o miolo.
+  const tones = shadeOf(accentOf(inks.filter((i) => !i.edge).map((i) => i.own)));
+  const foot = Math.max(...inks.map((i) => i.y), 0) + 1;
+  const draw = (color: (own: Rgb, x: number, y: number, h: number) => Ink): HTMLCanvasElement => {
+    const [canvas, ctx] = sheet();
+    for (const { x, y, own } of inks) {
+      const found = color(own, x, y, (foot - y - 1) / foot);
+      if (ctx === null) continue;
+      ctx.fillStyle = css(found.color, found.alpha);
+      ctx.fillRect(x, y, 1, 1);
+    }
+    return canvas;
+  };
+  const raster: Raster = {
+    size,
+    lit,
+    tones,
+    echoes: Array.from({ length: AGES }, (_, age) => draw((own, x, y) => echoAt(own, tones.accent, age, x, y))),
+    cast: draw((_own, _x, _y, h) => castAt(tones, h)),
+    mirror: draw((own, _x, _y, h) => mirrorAt(own, h)),
+  };
   made.set(rows, raster);
   return raster;
 }
