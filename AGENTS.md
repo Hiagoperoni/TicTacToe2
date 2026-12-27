@@ -26,7 +26,7 @@ Regra: nenhuma task é entregue com `typecheck` ou testes vermelhos.
 AGENTS.md             regras gerais do projeto (este arquivo)
 docs/prd/PRD.md       requisitos de produto (v1.0.0, aprovado)
 docs/tdd/TDD.md       desenho técnico (v1.1.0, aprovado)
-docs/adr/             decisões estruturais (ADR-001..021; ADR-007 não adotado, revogado pelo 009)
+docs/adr/             decisões estruturais (ADR-001..023; ADR-007 não adotado, revogado pelo 009)
 docs/specs/           SPEC-XXX contratos ativos (fonte da verdade p/ dev)
 docs/specs/base/      referências de produto de onde nascem as SPECs
 
@@ -37,16 +37,20 @@ packages/shared/      Domínio + Application — ZERO dependências externas
   src/puzzles/        solver exato, pacote minerado e desafio do dia (SPEC-010)
   src/battle/         luta contra chefe: dano, relíquias, técnicas (SPEC-014)
   src/run/            campanha: mapa em ilhas, ouro, juros, lojas, folhas, cadernos e tintas (SPEC-015, SPEC-018, SPEC-020, SPEC-021, SPEC-023)
+  src/versus/         partida com poderes: ofertas, motor, IA, sessão e replay (SPEC-032)
+  src/ranked/         pontos Glicko-2, elos, proteção (SPEC-034)
   src/progress/       páginas lidas, o que se abre e união entre aparelhos (SPEC-018)
   src/contracts/      tipos/Zod compartilhados (criados por SPECs)
   tests/              espelho de src/: domain/ e ai/
-  scripts/            benchmark e simuladores de equilíbrio (simulate-map, -items, -notebooks, -combo)
+  scripts/            benchmark e simuladores de equilíbrio (simulate-map, -items, -notebooks, -combo, -versus)
 packages/frontend/    Presentation — roda no navegador
   src/battle/fx/      cenas da luta: objetos dos chefes, poeira e derrota (SPEC-027); o chefe no palco e o ataque de quem fecha (SPEC-028); dano e derrota em partes (SPEC-029)
   src/battle/fx/      (continua) canvas do elenco, marcas no tabuleiro, trilha das cenas e a Dona Ana em cena (SPEC-030)
   src/audio/          sons por receita, sem arquivo: efeitos e ruídos de cena (SPEC-030)
-  src/dev/            bancada de cenas, só em desenvolvimento: `/?lab` e `/?lab=art` (SPEC-030)
+  src/dev/            bancada de cenas, só em desenvolvimento: `/?lab`, `/?lab=art` (SPEC-030) e `/?lab=rank` (SPEC-034)
   src/run/preview/    prévia animada dos itens da loja, jogada no motor de verdade (SPEC-030)
+  src/versus/         tela da partida com poderes (SPEC-032)
+  src/ranked/         badges dos elos, página e cena dos pontos (SPEC-034)
   src/worker/         Web Worker: estado → jogada (já existe)
   src/locales/        um JSON por língua; `pt-BR.json` é a fonte (SPEC-016)
   src/i18n/           escolha, formato e troca de língua
@@ -150,6 +154,9 @@ tsconfig.json         paths @ttt/shared/* · include de packages/*
 - [x] **Passo 25 — SPEC-029 dano e derrota próprios de cada chefe** — falta o dono jogar (§5)
 - [x] **Passo 26 — SPEC-030 quinze chefes, história, prévia da loja e rodadas com críticos** (ADR-021) — falta o dono jogar
 - [x] **Passo 27 — SPEC-031 calibragem pelo jogador médio** (equilíbrio se mede com `simulate-map.ts … player=medium`) — falta o dono jogar
+- [x] **Passo 28 — SPEC-032 partida com poderes contra a IA** (ADR-022) — falta o dono jogar (§10)
+- [x] **Passo 29 — SPEC-034 pontos, elos e página da ranqueada** (ADR-023) — valer pontos espera o servidor (SPEC-035)
+- [ ] SPEC-033 online com poderes e correções da sala · SPEC-035 ranqueada no servidor — plano em `docs/specs/base/10-plano-online-e-poderes.md`
 - [ ] Depois do jogo pronto: 3 DLCs (a 1ª, Elementos) e modo impossível contra IA — só anotado em `docs/specs/base/09-ideias-para-depois.md`
 - [ ] Pie Rule, relógio Fischer e variantes (bases 01/03/05)
 - [ ] Economia F2P e pagamentos (bases 04, 06) — após multiplayer

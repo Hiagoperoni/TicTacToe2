@@ -11,7 +11,7 @@ import { SplashScreen } from '@capacitor/splash-screen';
 import { StatusBar, Style } from '@capacitor/status-bar';
 import type { HapticsPort, PreferencesPort, ThemeId } from '@ttt/shared/contracts';
 import { createWebHaptics } from './web-haptics';
-import { createWebPreferences } from './web-preferences';
+import { STATS_KEYS, createWebPreferences } from './web-preferences';
 
 export interface PlatformBridge {
   readonly isNative: boolean;
@@ -22,7 +22,6 @@ export interface PlatformBridge {
 }
 
 const PREFS_KEY = 'ttt2:prefs:v1';
-const STATS_KEY = 'ttt2:stats:v1';
 
 function createNativePreferences(fallback: PreferencesPort): PreferencesPort {
   return {
@@ -31,10 +30,10 @@ function createNativePreferences(fallback: PreferencesPort): PreferencesPort {
       fallback.savePreferences(prefs);
       void Preferences.set({ key: PREFS_KEY, value: JSON.stringify(prefs) }).catch(() => {});
     },
-    loadStats: () => fallback.loadStats(),
-    saveStats: (stats) => {
-      fallback.saveStats(stats);
-      void Preferences.set({ key: STATS_KEY, value: JSON.stringify(stats) }).catch(() => {});
+    loadStats: (rules) => fallback.loadStats(rules),
+    saveStats: (stats, rules = 'classic') => {
+      fallback.saveStats(stats, rules);
+      void Preferences.set({ key: STATS_KEYS[rules], value: JSON.stringify(stats) }).catch(() => {});
     },
   };
 }

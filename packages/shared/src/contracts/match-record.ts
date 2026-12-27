@@ -7,6 +7,7 @@ import { z } from 'zod';
 import type { Move, Player } from '../domain';
 import type { OnlineResult } from './online-session';
 import type { TimeControlId } from './time-control';
+import type { VersusAction } from './versus';
 
 export const MATCH_TERMINATIONS = ['line', 'deadlock', 'draw', 'time', 'resignation', 'abandon'] as const;
 export const MatchTerminationSchema = z.enum(MATCH_TERMINATIONS);
@@ -37,6 +38,8 @@ export interface MatchRecord {
   /** `null` = partida inacabada. */
   readonly ending: MatchEnding | null;
   readonly meta: MatchMeta;
+  /** Partida com poderes (SPEC-032 §5): é a fonte do replay; `moves` guarda só os lances. */
+  readonly versus?: { readonly seed: number; readonly actions: readonly VersusAction[] };
 }
 
 const ONLINE_TERMINATION: Record<OnlineResult['reason'], MatchTermination> = {

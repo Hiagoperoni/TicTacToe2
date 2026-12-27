@@ -18,7 +18,7 @@ export function threatOf(plan: StrikePlan | null): Threat | null {
 }
 
 /** `coming`: quadrante que a cena ainda vai trancar ou esconder; até lá, continua como estava. */
-export function hazardsOf({ seals, blank }: BattleState, coming: number | null = null): readonly Hazard[] {
+export function hazardsOf({ seals, blank }: Pick<BattleState, 'seals' | 'blank'>, coming: number | null = null): readonly Hazard[] {
   return [
     ...seals.map(({ board, turns }): Hazard => ({ board, turns, kind: 'seal', icon: <PixelSprite sprite={PIECES_2.padlock} pose="item" /> })),
     ...(blank === null ? [] : [{ ...blank, kind: 'blank', icon: <PixelSprite sprite={PIECES_2.sheet} pose="item" /> } as const]),

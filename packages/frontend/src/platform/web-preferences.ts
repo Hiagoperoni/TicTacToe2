@@ -11,6 +11,7 @@ import {
   parsePieceColors,
   type LocalStats,
   type PreferencesPort,
+  type RuleSet,
   type ThemeId,
   type UserPreferences,
 } from '@ttt/shared/contracts';
@@ -18,7 +19,8 @@ import {
 const PREFS_KEY = 'ttt2:prefs:v1';
 /** Sobe quando as skins são refeitas: quem escolheu antes volta uma vez à Clássica (SPEC-025 §2.1). */
 const SKIN_ERA = 2;
-const STATS_KEY = 'ttt2:stats:v1';
+/** Com poderes a conta é outra (SPEC-032 T9): a sequência do clássico não muda. */
+export const STATS_KEYS: Readonly<Record<RuleSet, string>> = { classic: 'ttt2:stats:v1', powers: 'ttt2:stats:powers:v1' };
 
 function systemThemeFallback(): ThemeId {
   if (typeof window !== 'undefined' && typeof window.matchMedia === 'function') {
@@ -79,8 +81,8 @@ export function createWebPreferences(): PreferencesPort {
       };
     },
     savePreferences: (prefs) => safeWriteJson(PREFS_KEY, { ...prefs, skinEra: SKIN_ERA }),
-    loadStats: () => {
-      const saved = safeReadJson<LocalStats>(STATS_KEY);
+    loadStats: (rules = 'classic') => {
+      const saved = safeReadJson<LocalStats>(STATS_KEYS[rules]);
       if (saved === null) return DEFAULT_STATS;
       return {
         wins: typeof saved.wins === 'number' ? saved.wins : 0,
@@ -90,6 +92,6 @@ export function createWebPreferences(): PreferencesPort {
         bestStreak: typeof saved.bestStreak === 'number' ? saved.bestStreak : 0,
       };
     },
-    saveStats: (stats) => safeWriteJson(STATS_KEY, stats),
+    saveStats: (stats, rules = 'classic') => safeWriteJson(STATS_KEYS[rules], stats),
   };
 }

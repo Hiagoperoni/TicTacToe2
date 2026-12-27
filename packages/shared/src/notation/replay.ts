@@ -5,6 +5,8 @@
 
 import { WIN_TABLE, applyMove, createInitialState, isLegalMove, type GameState, type Move, type Player } from '../domain';
 import type { MatchEnding, MatchRecord } from '../contracts/match-record';
+import type { Timed } from '../contracts/battle';
+import type { VersusAction } from '../contracts/versus';
 import { NOTATION_LIMITS, RULE_TERMINATIONS } from './config';
 import { toDan } from './dan';
 import { parseFen } from './fen';
@@ -20,6 +22,10 @@ export interface ReplayFrame {
   readonly player: Player | null;
   /** Quadrante conquistado por este lance. */
   readonly capturedBoard: number | null;
+  /** Partida com poderes (SPEC-032 P1): o que levou a este quadro. */
+  readonly action?: VersusAction;
+  /** Quadrantes trancados neste quadro, com os lances que faltam. */
+  readonly seals?: readonly Timed[];
 }
 
 export interface Replay {

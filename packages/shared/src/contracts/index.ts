@@ -100,3 +100,9 @@ export { ENEMY_IDS } from './enemies';
 export { FOE_RANKS, STAGE_COUNT, STALL_IDS } from './map';
 export type { Branch, FightNode, FoeRank, Island, IslandRisk, MapChoice, MapNode, MapPlace, MapStage, MapStep, MapView, StallId } from './map';
 export type { EnemyId } from './enemies';
+export { RankedProfileSchema, TIER_IDS } from './ranked';
+export type { Division, RankMove, RankedChange, RankedOutcome, RankedPort, RankedProfile, Rating, TierId } from './ranked';
+export type {
+  HeldPower, Offer, OfferRound, RuleSet, VersusAction, VersusAiPort, VersusAiRequest, VersusAiResponse,
+  VersusEngine, VersusSession, VersusSnapshot, VersusState,
+} from './versus';

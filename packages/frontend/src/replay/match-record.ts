@@ -3,9 +3,10 @@
  * Rótulos genéricos e só o dia: nada de nome, sala ou id (Zero-PII, base 07).
  */
 
-import { endingFromOnline, type GameSnapshot, type MatchRecord, type OnlineSnapshot, type OpponentKind, type TimeControlId } from '@ttt/shared/contracts';
+import { endingFromOnline, type GameSnapshot, type MatchRecord, type OnlineSnapshot, type OpponentKind, type TimeControlId, type VersusSnapshot } from '@ttt/shared/contracts';
 import type { Player } from '@ttt/shared/domain';
 import { endingOf } from '@ttt/shared/notation';
+import { matchEnding } from '@ttt/shared/versus';
 import { translate as t } from '../i18n/store';
 
 const PAD = 2;
@@ -28,6 +29,16 @@ export function recordFromLocal(snapshot: GameSnapshot, day: string): MatchRecor
     moves: snapshot.moves,
     ending: endingOf(snapshot.state),
     meta: { kind: snapshot.mode, date: day, timeControl: null, ...labels },
+  };
+}
+
+export function recordFromVersus({ state, actions, humanPlayer, difficulty }: VersusSnapshot, day: string): MatchRecord {
+  return {
+    startFen: null,
+    moves: actions.flatMap((a) => (a.kind === 'move' ? [a.move] : [])),
+    ending: matchEnding(state),
+    meta: { kind: 'vs-ai', date: day, timeControl: null, ...sides(humanPlayer, t('common.you'), t('replay.aiLevel', { level: t(`difficulty.${difficulty}`) })) },
+    versus: { seed: state.seed, actions },
   };
 }
 

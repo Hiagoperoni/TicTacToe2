@@ -4,7 +4,8 @@
  */
 
 import type { MatchRecord } from '@ttt/shared/contracts';
-import { toPgn, toReplayHash } from '@ttt/shared/notation';
+import { toPgn } from '@ttt/shared/notation';
+import { toMatchHash } from '@ttt/shared/versus';
 
 export interface ShareEnv {
   /** `navigator.share` quando existir. */
@@ -18,7 +19,7 @@ export type ShareOutcome = 'shared' | 'copied' | 'failed';
 
 /** URL do replay; `null` se a partida não parte da posição inicial. */
 export function replayUrl(record: MatchRecord, href: string): string | null {
-  const hash = toReplayHash(record);
+  const hash = toMatchHash(record);
   return hash === null ? null : `${href.split('#')[0]}#${hash}`;
 }
 

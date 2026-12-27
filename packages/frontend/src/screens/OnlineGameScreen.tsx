@@ -4,7 +4,7 @@
  * de queda do oponente com a contagem do W.O., e desistência com confirmação.
  */
 
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useRef, useState, type ReactNode } from 'react';
 import type { MobileInputMode, OnlineSnapshot, OpponentKind } from '@ttt/shared/contracts';
 import { bitCount, type Move, type Player } from '@ttt/shared/domain';
 import type { Translate } from '../i18n/types';
@@ -26,6 +26,8 @@ export interface OnlineGameScreenProps {
   readonly now: number;
   readonly inputMode: MobileInputMode;
   readonly shaking: boolean;
+  /** Seu elo, quando a partida vale pontos. */
+  readonly rank?: ReactNode;
   readonly onPlay: (move: Move) => void;
   readonly onSelect: () => void;
   readonly onInvalidMove: () => void;
@@ -114,7 +116,7 @@ export function OnlineGameScreen(props: OnlineGameScreenProps) {
         <Sheet><Board state={s.state} inputMode={props.inputMode} disabled={!canPlay} lastMove={s.lastMove} onPlay={props.onPlay} onSelect={props.onSelect} onInvalidMove={props.onInvalidMove} /></Sheet>
       </main>
 
-      <PlayerClock testId="clock-me" side="me" face="me" player={me} name={t('common.you')} ms={ms(me)} active={active === me} />
+      <PlayerClock testId="clock-me" side="me" face="me" player={me} name={t('common.you')} rank={props.rank} ms={ms(me)} active={active === me} />
 
       <nav className="game-actions">
         {confirming ? (
