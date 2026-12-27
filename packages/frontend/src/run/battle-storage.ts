@@ -1,6 +1,8 @@
 /** Luta em andamento (SPEC-030 §2.9): só as ações. Fechar o jogo no meio não perde nem desfaz nada. */
 
-import type { BattleAction } from '@ttt/shared/contracts';
+import type { BattleAction, RunState } from '@ttt/shared/contracts';
+import { act, battleEngine } from '@ttt/shared/battle';
+import { runEngine } from '@ttt/shared/run';
 
 const KEY = 'ttt2:battle:v1';
 
@@ -11,6 +13,18 @@ export function loadBattle(seed: number): readonly BattleAction[] {
     return typeof saved === 'object' && saved !== null && 'seed' in saved && saved.seed === seed && 'actions' in saved && Array.isArray(saved.actions) ? (saved.actions as BattleAction[]) : [];
   } catch {
     return [];
+  }
+}
+
+/** Vida que o mapa mostra: com luta em curso, a de dentro dela. */
+export function lifeNow(run: RunState): number {
+  if (run.stage !== 'fight') return run.life;
+  const seed = runEngine.battleSeed(run);
+  try {
+    const start = battleEngine.start(run.loadout, seed, runEngine.battleConfig(run), run.gold);
+    return Math.min(run.life, loadBattle(seed).reduce(act, start).playerLife);
+  } catch {
+    return run.life;
   }
 }
 

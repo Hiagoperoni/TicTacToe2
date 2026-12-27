@@ -22,6 +22,8 @@
 }
 
 .lesson-mark {
+  pointer-events: auto;
+  cursor: pointer;
   border: var(--u) dashed var(--px-ink);
   outline: var(--u) solid var(--px-glow);
   animation: lesson-blink 1s steps(1) infinite;

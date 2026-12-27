@@ -46,7 +46,8 @@ export const DIFFICULTY_PRESETS: Readonly<Record<Difficulty, DifficultyPreset>> 
   },
   mestre: {
     iterations: 120_000,
-    timeBudgetMs: 45,
+    // Com o tempo do Difícil, empatava com ele; assim, vence 9 em 10 (SPEC-036 §6).
+    timeBudgetMs: 300,
     exploration: 'dynamic',
     rollout: 'heuristic',
     temperature: 0.05,

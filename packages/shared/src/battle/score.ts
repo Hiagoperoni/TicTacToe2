@@ -6,7 +6,7 @@
  */
 
 import type { BattleConfig, FinishId, HitKind, OwnedRelic, RelicId, ScoredHit, ScoreStep, SheetId } from '../contracts/battle';
-import { BLAST_PER_PIECE, COFRINHO_STEP, DEFUSE_MULT, FINISHES, RELIC_LEVELS, SHARP_MULT, SHEET_STEP } from './config';
+import { BLAST_PER_PIECE, COFRINHO_STEP, DEFUSE_MULT, FINISHES, RELIC_LEVELS, ROW_MULT, SHARP_MULT, SHEET_STEP, relicPower } from './config';
 
 export interface HitContext {
   readonly kind: HitKind;
@@ -35,6 +35,10 @@ export interface HitContext {
   readonly empties: number;
   /** Quadrantes do jogador fechados neste tabuleiro, com o deste golpe. */
   readonly closed: number;
+  /** Faz duas em linha no tabuleiro grande, e a terceira ainda pode ser sua. */
+  readonly row?: boolean;
+  /** Na Execução: o Mult do golpe que riscou a linha. */
+  readonly carry?: number;
   /** O chefe já estava com metade da vida ou menos. */
   readonly low?: boolean;
   /** Técnicas já usadas na luta. */
@@ -103,6 +107,7 @@ export function scoreHit(ctx: HitContext, relics: readonly OwnedRelic[], config:
   if (compass && ctx.kind === 'diagonal') sheet('straight');
   if (ctx.board !== null && ctx.closed >= 2) sheet('double');
   if (ctx.low === true) sheet('execution');
+  if (ctx.row === true) step('row', { ...tally, mult: tally.mult + ROW_MULT });
   if (config.chainMult) {
     step('chain', { ...tally, mult: tally.mult + ctx.links });
     sheet('chainMult', ctx.links);
@@ -122,14 +127,14 @@ export function scoreHit(ctx: HitContext, relics: readonly OwnedRelic[], config:
   if (ctx.repeated && ctx.kind !== 'execution') step('repeat', { ...tally, force: Math.ceil(tally.force / config.repeatDivisor) });
   if (config.quirk === 'slant' && ctx.kind === 'straight') step('slant', { ...tally, force: Math.ceil(tally.force / 2) });
   if (config.quirk === 'slant' && ctx.kind === 'diagonal') step('slant', { ...tally, force: tally.force * 2 });
+  if (ctx.carry !== undefined) step('carry', { ...tally, mult: Math.max(tally.mult, ctx.carry) });
   return { kind: ctx.kind, board: ctx.board, steps, damage: tally.force * tally.mult };
 }
 
 /** Borracha: quadrante empatado causa dano fixo, sem gastar Velha nem corrente. */
 export function tieHit(board: number, relics: readonly OwnedRelic[]): ScoredHit | null {
-  const relic = relics.find((r) => r.id === 'borracha');
-  if (relic === undefined) return null;
-  const damage = RELIC_LEVELS.borracha[relic.level];
+  const damage = relicPower(relics, 'borracha');
+  if (damage === 0) return null;
   return { kind: 'tie', board, steps: [{ source: 'borracha', force: damage, mult: 1 }], damage };
 }
 

@@ -89,13 +89,13 @@ describe('MCTS: contrato', () => {
     expect(result.elapsedMs).toBeGreaterThanOrEqual(45);
   });
 
-  it('presets de dificuldade são monotônicos e dentro do orçamento de 50ms', () => {
+  it('presets de dificuldade são monotônicos e o Mestre pensa bem mais que os outros', () => {
     const levels = ['iniciante', 'casual', 'competitivo', 'mestre'] as const;
     for (let i = 1; i < levels.length; i++) {
       expect(DIFFICULTY_PRESETS[levels[i]].iterations).toBeGreaterThan(
         DIFFICULTY_PRESETS[levels[i - 1]].iterations,
       );
-      expect(DIFFICULTY_PRESETS[levels[i]].timeBudgetMs).toBeLessThanOrEqual(50);
+      expect(DIFFICULTY_PRESETS[levels[i]].timeBudgetMs).toBeLessThanOrEqual(levels[i] === 'mestre' ? 300 : 50);
     }
     const opts = optionsFor('competitivo', 123);
     expect(opts.seed).toBe(123);

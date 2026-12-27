@@ -55,7 +55,10 @@ export function recordResult(storage: ProgressStorage, puzzleId: string, result:
 
 const shiftDay = (key: string, days: number): string => new Date(Date.parse(`${key}T00:00:00Z`) + days * DAY_MS).toISOString().slice(0, 10);
 
-/** Dias UTC seguidos resolvidos, terminando hoje (ou ontem, se hoje ainda não foi jogado). */
+/** 'AAAA-MM-DD' no relógio de quem joga: o desafio vira à meia-noite dele, não à de Londres. */
+export const localDay = (date: Date): string => [date.getFullYear(), date.getMonth() + 1, date.getDate()].map((n) => String(n).padStart(2, '0')).join('-');
+
+/** Dias seguidos resolvidos, terminando hoje (ou ontem, se hoje ainda não foi jogado). */
 export function dailyStreak(progress: PuzzleProgress, today: string): number {
   let day = progress.daily[today] === 'solved' ? today : shiftDay(today, -1);
   let streak = 0;

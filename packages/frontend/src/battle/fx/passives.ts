@@ -42,6 +42,8 @@ export const TRICKS: Readonly<Record<Exclude<ScoreStep['source'], 'base' | 'repe
   vegetal: { gesture: 'flap', bit: 'leaf', ray: 'e' },
   apontador: { gesture: 'spin', bit: 'scrap', ray: 'g' },
   sharp: { gesture: 'spin', bit: 'spark', ray: 'w' },
+  row: { gesture: 'draw', bit: 'chalk', ray: 'y' },
+  carry: { gesture: 'snap', bit: 'spark', ray: 'r' },
   chain: { gesture: 'snap', bit: 'spark', ray: 'g' },
   velha: { gesture: 'press', bit: 'ink', ray: 'l' },
   straight: { gesture: 'draw', bit: 'scrap', ray: 'w' },

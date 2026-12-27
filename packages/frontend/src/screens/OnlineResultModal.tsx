@@ -5,6 +5,7 @@
 
 import type { OnlineResult } from '@ttt/shared/contracts';
 import { bitCount, type GameState, type Player } from '@ttt/shared/domain';
+import { endingOf } from '@ttt/shared/notation';
 import { Dialog } from '../a11y/Dialog';
 import { useT } from '../i18n/use-i18n';
 import { Icon } from '../ui/icons';
@@ -33,7 +34,7 @@ export function outcomeOf(result: OnlineResult, me: Player): OnlineOutcome {
 export function OnlineResultModal({ result, myPlayer, state, onAgain, onMenu, onInspect, onReplay, replayUnavailable }: OnlineResultModalProps) {
   const t = useT();
   const outcome = outcomeOf(result, myPlayer);
-  const reason = outcome === 'draw' ? t('online.drawReason') : t(`online.${outcome}.${result.reason}`);
+  const reason = result.reason === 'WIN' && endingOf(state)?.termination === 'deadlock' ? t('result.tiebreak') : outcome === 'draw' ? t('online.drawReason') : t(`online.${outcome}.${result.reason}`);
   const mine = bitCount(myPlayer === 1 ? state.macroX : state.macroO);
   const theirs = bitCount(myPlayer === 1 ? state.macroO : state.macroX);
   return (

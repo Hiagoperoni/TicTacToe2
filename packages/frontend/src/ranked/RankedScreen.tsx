@@ -7,6 +7,7 @@ import { useScreenFocus } from '../a11y/focus';
 import { useEscape } from '../a11y/use-escape';
 import { PixelSprite } from '../characters/PixelSprite';
 import { useT } from '../i18n/use-i18n';
+import { timeControlLabel } from '../online/time-control-label';
 import { AtticScene } from '../pixel/AtticScene';
 import { TIER_ART } from './badges';
 import { RankBadge, TIERS, rankName } from './RankBadge';
@@ -89,7 +90,7 @@ export function RankedScreen({ profiles, rules, onRules, onPlay, onBack }: Ranke
             {/* Na classificação o ajuste é grande e provisório: o número só assustaria. */}
             {profile.rank === null ? null : <Fact label={t('ranked.stakes')} testId="ranked-stakes"><span className="ranked__up"><Signed n={win} /></span> / <span className="ranked__down"><Signed n={loss} /></span></Fact>}
           </div>
-          <button type="button" className="primary-btn" data-testid="ranked-play" aria-disabled={onPlay === null} aria-describedby={onPlay === null ? 'ranked-closed' : undefined} onClick={() => onPlay?.()}>{t('ranked.play')}</button>
+          <button type="button" className="primary-btn" data-testid="ranked-play" aria-disabled={onPlay === null} aria-describedby={onPlay === null ? 'ranked-closed' : undefined} onClick={() => onPlay?.()}>{t('ranked.play')}<small>{timeControlLabel(t, 'blitz')}</small></button>
           {onPlay === null ? <p id="ranked-closed" className="ranked__closed" data-testid="ranked-closed">{t('ranked.closed')}</p> : null}
           {profile.recent.length === 0 ? null : (
             <section>

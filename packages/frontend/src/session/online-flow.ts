@@ -5,7 +5,7 @@
  * servidor real, com os mocks e nos testes.
  */
 
-import type { OnlineSession, OpponentKind, TimeControlId } from '@ttt/shared/contracts';
+import { DEFAULT_TIME_CONTROL, type OnlineSession, type OpponentKind, type TimeControlId } from '@ttt/shared/contracts';
 import { createLobbyClient, type LobbyClient, type LobbyFailure } from '../net/lobby-client';
 import { createRoomClient, type RoomClient, type SocketFactory, type Timers, type TokenStore } from '../net/room-client';
 import { buildInviteLink } from '../net/room-link';
@@ -47,6 +47,8 @@ export interface OnlineFlow {
   /** Sessão da sala atual (convite ou partida), `null` fora dela. */
   session(): OnlineSession | null;
   start(entry: OnlineEntry): void;
+  /** Link de convite estragado: diz o que houve em vez de ignorar. */
+  reject(): void;
   /** Repete a última entrada (convidado volta pela fila rápida). */
   again(): void;
   /** Conexão dada por perdida: tenta de novo a mesma sala. */
@@ -161,6 +163,10 @@ export function createOnlineFlow(env: OnlineEnv): OnlineFlow {
       set({ phase: 'inviting', roomId, timeControl: entry.timeControl, link });
       openRoom(roomId, entry.timeControl, entry, 'human');
       env.onInviteOpened?.(roomId);
+    },
+
+    reject() {
+      fail('BAD_INVITE', { kind: 'quick', timeControl: DEFAULT_TIME_CONTROL });
     },
 
     again() {

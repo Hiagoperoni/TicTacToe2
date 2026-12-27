@@ -11,6 +11,8 @@ export interface Outlook {
   readonly lethal: boolean;
   /** Vida que o inimigo pode tirar na resposta, fechando um quadrante (SPEC-036 Q1). */
   readonly risk: number;
+  /** Quanto ele perderia de fato, quando vai se segurar; `null` = o golpe entra inteiro. */
+  readonly held: number | null;
 }
 
 const closes = (own: number, cell: number): boolean => WIN_LINES.some((line) => line.includes(cell) && line.every((c) => c === cell || (own & (1 << c)) !== 0));
@@ -34,15 +36,17 @@ function riskOf(engine: BattleEngine, after: BattleState): number {
   return worst;
 }
 
-export const NO_OUTLOOK: Outlook = { hits: [], lethal: false, risk: 0 };
+export const NO_OUTLOOK: Outlook = { hits: [], lethal: false, risk: 0, held: null };
 
 export function forecastOf(engine: BattleEngine, battle: BattleState, move: Move | null): Outlook {
   if (move === null || battle.status !== 'fighting' || battle.game.player !== 1 || !isLegalMove(battle.game, move)) return NO_OUTLOOK;
   const after = engine.playMove(battle, move);
-  return { hits: hitsIn(after.events), lethal: after.status === 'won', risk: after.boardNumber === battle.boardNumber ? riskOf(engine, after) : 0 };
+  const taken = after.events.reduce((n, e) => (e.type === 'bossHit' ? n + e.taken : n), 0);
+  const held = after.events.some((e) => e.type === 'secondPage') && after.status !== 'won' ? taken : null;
+  return { held, hits: hitsIn(after.events), lethal: after.status === 'won', risk: after.boardNumber === battle.boardNumber ? riskOf(engine, after) : 0 };
 }
 
-export function Forecast({ hits, lethal, risk }: Outlook) {
+export function Forecast({ hits, lethal, risk, held }: Outlook) {
   const t = useT();
   const total = hits.reduce((n, h) => n + h.damage, 0);
   const last = hits.length === 1 ? hits[0]!.steps[hits[0]!.steps.length - 1]! : null;
@@ -55,6 +59,7 @@ export function Forecast({ hits, lethal, risk }: Outlook) {
         <span>
           {last === null ? null : <bdi dir="ltr">{last.force}×{last.mult} = </bdi>}
           <strong>{t('battle.damage', { n: total })}</strong>
+          {held === null || held >= total ? null : <small data-testid="forecast-held"> · {t('battle.held', { n: held })}</small>}
         </span>
       )}
       {risk === 0 ? null : <span className="forecast__risk" data-testid="forecast-risk">{t('battle.risk', { n: risk })}</span>}

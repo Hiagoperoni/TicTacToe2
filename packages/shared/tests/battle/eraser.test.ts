@@ -24,6 +24,7 @@ describe('SPEC-018 I9: Borracha', () => {
 describe('SPEC-018 I9: Clipe conta só vizinhos de lado', () => {
   it('fechou o 4 com o 1 e o 0 já fechados: um vizinho', () => {
     const at = fightAt({ x: { 0: TOP, 1: TOP, 4: mask(0, 1) }, active: 4 }, { bossLife: 900 }, ['clipe']);
-    expect(engine.playMove(at, { board: 4, cell: 2 }).bossLife).toBe(900 - 30 * 4);
+    // 1 de base, 3 do Clipe e 2 de fechar em linha com outro quadrante seu.
+    expect(engine.playMove(at, { board: 4, cell: 2 }).bossLife).toBe(900 - 30 * 6);
   });
 });

@@ -8,6 +8,7 @@ import { MockLobby } from '../mocks/mock-lobby';
 import { MockRoom } from '../mocks/mock-room';
 import type { OnlineTransport } from '../net/config';
 import { browserSocketFactory, browserTimers, memoryTokenStore, storageTokenStore } from '../net/room-client';
+import { safeStorage } from '../platform/safe-storage';
 import { newInviteRoomId } from '../net/room-link';
 import type { OnlineEnv } from '../session/online-flow';
 
@@ -22,13 +23,8 @@ export const MOCK_ONLINE_CONFIG = {
   opponentDelayMs: 1_500,
 } as const;
 
-function sessionTokens() {
-  try {
-    return storageTokenStore(window.sessionStorage);
-  } catch {
-    return memoryTokenStore(); // storage bloqueado (modo privado restrito)
-  }
-}
+/** Bloqueado ou cheio, a sala segue: só não volta depois de recarregar. */
+const sessionTokens = () => storageTokenStore(safeStorage('sessionStorage'));
 
 export function createOnlineEnv(transport: OnlineTransport, serverUrl: string): OnlineEnv {
   const base = {

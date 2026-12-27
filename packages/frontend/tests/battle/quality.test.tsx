@@ -23,8 +23,8 @@ describe('Q1: risco do lance', () => {
     const after = battleEngine.playMove(battle, move);
     const lost = after.playerLife - battleEngine.bossMove(after, { board: 7, cell: 2 }).playerLife;
     expect(lost).toBeGreaterThan(0);
-    expect(forecastOf(battleEngine, battle, move)).toEqual({ hits: [], lethal: false, risk: lost });
-    render(<Forecast hits={[]} lethal={false} risk={lost} />);
+    expect(forecastOf(battleEngine, battle, move)).toEqual({ hits: [], lethal: false, held: null, risk: lost });
+    render(<Forecast held={null} hits={[]} lethal={false} risk={lost} />);
     expect(screen.getByTestId('forecast').textContent).toBe(`Risco: −${lost} de vida`);
   });
   it('conta o pior fechamento, e a pior dupla do Apressado, igual ao motor nos 15 chefes', () => {

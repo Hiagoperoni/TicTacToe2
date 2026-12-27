@@ -2,13 +2,16 @@
 
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { STAGE_COUNT, type AiPort, type Branch, type HapticEvent, type HapticsPort, type MobileInputMode } from '@ttt/shared/contracts';
+import { progressEngine } from '@ttt/shared/progress';
 import { nodeOf, pageOf, runEngine } from '@ttt/shared/run';
 import type { SoundEvent } from '../audio/recipes';
 import type { SynthController } from '../audio/synth';
 import { ENEMY_SPRITES } from '../characters/enemies';
 import { HERO } from '../characters/hero';
 import { PixelSprite } from '../characters/PixelSprite';
+import { Dialog } from '../a11y/Dialog';
 import { Layer } from '../a11y/Layer';
+import { unlockName } from '../i18n/names';
 import { useT } from '../i18n/use-i18n';
 import { PosterArt } from '../pixel/PosterArt';
 import { Lessons, useLessonBook } from '../lessons/lesson-book';
@@ -16,6 +19,7 @@ import { MapScreen } from '../run/MapScreen';
 import { Reward } from '../run/Reward';
 import { RunEnd } from '../run/RunEnd';
 import { RunPath } from '../run/RunPath';
+import { loadProgress } from '../run/progress-storage';
 import { loadRun } from '../run/run-storage';
 import { Shop, type ShopFeedback } from '../run/Shop';
 import type { Choice } from '../run/NotebookPicker';
@@ -24,7 +28,7 @@ import { BattleScreen, type BattleFeedback } from '../screens/BattleScreen';
 import { Intro } from '../story/Intro';
 import { Epilogue } from '../story/Epilogue';
 import { taleSeed } from '../story/lines';
-import { hasFaced, introSeen, markFaced, markIntroSeen } from '../story/story-storage';
+import { endingTold, hasFaced, introSeen, markEndingTold, markFaced, markIntroSeen } from '../story/story-storage';
 import { isEnding } from '../pixel/epilogue-art';
 import { loadBattle, saveBattle } from '../run/battle-storage';
 import { randomSeed } from '../session/use-ai-port';
@@ -45,8 +49,10 @@ export function CampaignCard({ onOpen }: { readonly onOpen: () => void }) {
   // Lido a cada render: a Home é redesenhada quando a campanha fecha.
   const saved = loadRun();
   const page = saved === null ? 0 : pageOf(saved);
+  const progress = loadProgress();
+  const next = progressEngine.pending(progress)[0];
   const text =
-    saved === null ? t('run.text') : saved.stage === 'turn' ? t('run.won') : page > 0 ? t('run.pageSaved', { n: page, gold: saved.gold }) : t('run.saved', { stage: saved.place.stage + 1, total: STAGE_COUNT, gold: saved.gold });
+    saved === null ? (progress.pagesRead > 0 && next !== undefined ? t('progress.next', { n: next.missing, name: unlockName(t, next.unlock) }) : t('run.text')) : saved.stage === 'turn' ? t('run.won') : page > 0 ? t('run.pageSaved', { n: page, gold: saved.gold }) : t('run.saved', { stage: saved.place.stage + 1, total: STAGE_COUNT, gold: saved.gold });
   return (
     <button type="button" className="menu-item menu-item--gold menu-hero" data-testid="campaign-card" onClick={onOpen}>
       <PosterArt />
@@ -160,6 +166,12 @@ export function CampaignLayer({ ai, inputMode, pace, synth, haptics, onClose }: 
     if (playing && node?.kind === 'fight' && node.rank === 'boss') markFaced(node.enemy);
   }, [playing, seed, run?.stage]);
   const saved = useMemo(() => loadBattle(seed), [seed, playing]);
+  /** Fechou o jogo no meio do final: ele volta no mapa. */
+  const pending = settled === null && run?.stage === 'turn' && node?.kind === 'fight' && isEnding(node.enemy) && pageOf(run) === 0 && !told && !endingTold(run.seed) ? node.enemy : null;
+  const endTale = () => {
+    if (run !== null) markEndingTold(run.seed);
+    setTold(true);
+  };
   const ending = settled?.stage === 'turn' && !told && node?.kind === 'fight' && isEnding(node.enemy) && pageOf(settled) === 0 ? node.enemy : null;
   const result =
     settled === null ? null : settled.stage === 'map' && run !== null ? (
@@ -177,7 +189,10 @@ export function CampaignLayer({ ai, inputMode, pace, synth, haptics, onClose }: 
           {intro ? <Intro onDone={endIntro} /> : null}
         </>
       ) : !playing || node === null || run.stage === 'turn' ? (
-        <MapScreen run={run} onBack={onClose} onChoose={choose} onResume={resume} onClose={newRun} />
+        <>
+          <MapScreen run={run} onBack={onClose} onChoose={choose} onResume={resume} onClose={newRun} />
+          {pending === null ? null : <Dialog labelledBy="battle-dialog-title" testId="pending-ending"><div className="modal-card battle-dialog battle-dialog--won"><Epilogue boss={pending} onDone={endTale} /></div></Dialog>}
+        </>
       ) : node.kind === 'shop' ? (
         <Shop run={run} onAct={session.act} onBack={toMap} onFeedback={feedback} />
       ) : (
@@ -197,7 +212,7 @@ export function CampaignLayer({ ai, inputMode, pace, synth, haptics, onClose }: 
           first={session.progress.pagesRead === 0 && run.place.stage === 0 && run.place.trail.length <= 1}
           saved={saved}
           onAct={(actions) => saveBattle(seed, actions)}
-          epilogue={ending === null ? undefined : <Epilogue boss={ending} onDone={() => setTold(true)} />}
+          epilogue={ending === null ? undefined : <Epilogue boss={ending} onDone={endTale} />}
           ai={ai}
           inputMode={inputMode}
           pace={pace}
