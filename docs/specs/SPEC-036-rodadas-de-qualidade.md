@@ -1,6 +1,6 @@
 # SPEC-036 — Rodadas de qualidade: crítica, acessibilidade e jogo
 
-**Status:** duas rodadas prontas, a pedido do dono (27/12/2026): três agentes (um crítico e dois testadores) jogam o
+**Status:** quatro rodadas prontas, a pedido do dono (27/12/2026): três agentes (um crítico e dois testadores) jogam o
 sistema inteiro, os problemas confirmados são corrigidos e o ciclo se repete.
 
 ## 1. O que se decidiu mudar
