@@ -18,29 +18,32 @@ export function Dialog({ labelledBy, testId, onClose, outcome, className, childr
   const root = useRef<HTMLDivElement>(null);
   // Lido no primeiro desenho, antes de um `autoFocus` de dentro mudar o foco.
   const [opener] = useState(() => document.activeElement);
+  const first = useRef<HTMLElement | null>(null);
   const close = useRef(onClose);
   close.current = onClose;
 
   useEffect(() => {
     const dialog = root.current!;
-    if (!dialog.contains(document.activeElement)) (focusablesIn(dialog)[0] ?? dialog).focus();
+    // O `autoFocus` só vale na primeira vez; remontada, ou aberta por cima de outra que fecha, a janela volta a ele.
+    if (dialog.contains(document.activeElement)) first.current = document.activeElement as HTMLElement;
+    else (first.current ?? dialog.querySelector<HTMLElement>('[data-first]') ?? focusablesIn(dialog)[0] ?? dialog).focus();
     // O foco num botão lá de baixo puxava a rolagem: a janela abre sempre pelo título.
     for (const el of [dialog, ...Array.from(dialog.children)]) el.scrollTop = 0;
 
     const onKey = (event: KeyboardEvent) => {
       if (event.key === 'Escape' && close.current !== undefined) {
-        event.stopPropagation();
+        event.stopImmediatePropagation();
         close.current();
         return;
       }
       if (event.key !== 'Tab') return;
       const all = focusablesIn(dialog);
-      const [first, last] = [all[0], all[all.length - 1]];
+      const [start, last] = [all[0], all[all.length - 1]];
       const inside = dialog.contains(document.activeElement);
-      const edge = event.shiftKey ? first : last;
+      const edge = event.shiftKey ? start : last;
       if (inside && document.activeElement !== edge && document.activeElement !== dialog) return;
       event.preventDefault();
-      (event.shiftKey ? last : first)?.focus();
+      (event.shiftKey ? last : start)?.focus();
     };
     document.addEventListener('keydown', onKey, true);
     return () => {

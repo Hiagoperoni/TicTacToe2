@@ -10,6 +10,7 @@ import { castMoves } from './moves';
 import { ACTS } from './props';
 import { POWER_SCORE, claimScore, playScore } from './score';
 import { SHOWS } from './shows';
+import { FLOOR_KEY } from './troupe';
 import { STAR, stageOf } from './stage';
 
 export interface Cast {
@@ -66,6 +67,7 @@ export function foeCast(crew: Crew, scene: Scene, { enemy, rank, coins, layer, s
     const size = Math.min(200, Math.max(84, (wide ? 0.4 : 1.05) * to.w));
     star.style.width = `${size}px`;
     const attack = { home, from: wide ? { ...to, w: size, h: size } : to, ana: crew.box(ana), star: size, ms };
+    star.dataset[FLOOR_KEY] = `${attack.from.y + size * 0.47}`;
     light(attack.from, size * 0.8, 0.44); // apaga quando o golpe parte: agora importa a Dona Ana
     crew.play(star, starFrames(attack, claimOf(enemy, rank)), ms, { fill: 'forwards' });
     chatter(crew, star, ms, 0.34, 0.72, rank === 'boss' && enemy === 'moinho' ? 1 : 4);
@@ -75,6 +77,7 @@ export function foeCast(crew: Crew, scene: Scene, { enemy, rank, coins, layer, s
 
   const s = stageOf(home, to, board, room, ms);
   star.style.width = `${s.star}px`;
+  star.dataset[FLOOR_KEY] = `${s.anchor.y + s.star * 0.47}`;
   light(to, wide ? board.w * 0.75 : Math.max(to.w * 0.8, 40));
   crew.play(star, STAR[enemy](s), ms, { fill: 'forwards' });
   chatter(crew, star, ms, s.lead, 0.92, enemy === 'moinho' && rank === 'boss' ? 1 : enemy === 'traca' ? 14 : 8);

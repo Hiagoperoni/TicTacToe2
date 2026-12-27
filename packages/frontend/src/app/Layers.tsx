@@ -11,6 +11,7 @@ import { CampaignLayer, type CampaignRoute } from '../battle/Campaign';
 import { Announcer } from '../a11y/announcer';
 import { Layer } from '../a11y/Layer';
 import { useT } from '../i18n/use-i18n';
+import { dailyStreak } from '../puzzles/progress';
 import { dailyText, shareDaily } from '../puzzles/share-daily';
 import type { PuzzleRoute } from '../puzzles/use-puzzle-route';
 import type { ReplayRoute } from '../replay/use-replay-route';
@@ -39,7 +40,10 @@ const PACE: Readonly<Record<HitPace, number>> = { slow: 2, normal: 1, fast: 0.6,
 export function Layers({ replay, puzzles, campaign, versus, ranked, ai, inputMode, hitPace, synth, haptics }: LayersProps) {
   const t = useT();
   const session = puzzles.session;
-  const shared = session?.kind === 'daily' ? dailyText(t, session.day, puzzles.dailyStatus === 'new' ? 'failed' : puzzles.dailyStatus, puzzles.streak) : '';
+  // O dia é o da sessão: depois da meia-noite, o de hoje já é outro desafio.
+  const outcome = session?.kind === 'daily' ? puzzles.progress.daily[session.day] : undefined;
+  const streak = session?.kind === 'daily' ? dailyStreak(puzzles.progress, session.day) : 0;
+  const shared = session?.kind === 'daily' ? dailyText(t, session.day, outcome ?? 'failed', streak) : '';
   const feedback = (event: PuzzleFeedback) => {
     if (event === 'move' || event === 'reply') return (synth.play('impact'), haptics.trigger('confirm'));
     if (event === 'solved') return (synth.play('gameOverWin'), haptics.trigger('victory'));
@@ -56,12 +60,12 @@ export function Layers({ replay, puzzles, campaign, versus, ranked, ai, inputMod
           <PuzzleScreen
             key={puzzles.openCount}
             puzzle={session.puzzle}
-            daily={session.kind === 'daily' && puzzles.dailyStatus === 'new'}
+            daily={session.kind === 'daily' && outcome === undefined}
             title={session.kind === 'daily' ? t('puzzles.daily') : t('puzzles.training')}
             inputMode={inputMode}
             onBack={puzzles.close}
             onFinish={puzzles.finish}
-            streak={session.kind === 'daily' ? puzzles.streak : 0}
+            streak={streak}
             shareText={shared}
             onShare={session.kind === 'daily' ? () => shareDaily(replay.shareEnv, shared) : undefined}
             onNext={session.kind === 'training' ? puzzles.next : undefined}

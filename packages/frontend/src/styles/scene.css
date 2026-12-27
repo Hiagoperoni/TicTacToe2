@@ -22,7 +22,7 @@
   left: 0;
   z-index: 1;
   opacity: 0;
-  filter: drop-shadow(0 calc(var(--u) * 3) 0 rgb(23 17 31 / 0.4));
+  filter: drop-shadow(calc(var(--u) * 0.6 * var(--cast, 1)) calc(var(--u) * 2) 0 var(--shade, rgb(52 30 92 / 0.45)));
 }
 
 /* O elenco (SPEC-030 §2.3): o canvas sobra em volta para o corpo vergar sem ser cortado. */
@@ -77,7 +77,8 @@
   left: 0;
   display: grid;
   opacity: 0;
-  filter: drop-shadow(0 calc(var(--u) * 4) 0 rgb(23 17 31 / 0.4));
+  /* A sombra de verdade está no chão (`shade.ts`); aqui, só a luz quente na beirada de cima. */
+  filter: drop-shadow(0 calc(var(--u) * -0.75) 0 rgb(255 230 163 / 0.55));
 }
 
 .fx-star > :last-child {
@@ -107,7 +108,7 @@
   top: 0;
   left: 0;
   opacity: 0;
-  filter: drop-shadow(0 calc(var(--u) * 3) 0 rgb(23 17 31 / 0.35));
+  filter: drop-shadow(calc(var(--u) * 0.5 * var(--cast, 1)) calc(var(--u) * 1.5) 0 var(--shade, rgb(52 30 92 / 0.4)));
 }
 
 /* Derrotado: o retrato fica vazio, o corpo está em pedaços pela mesa. */

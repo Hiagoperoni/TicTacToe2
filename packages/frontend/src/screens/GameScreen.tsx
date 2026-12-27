@@ -5,7 +5,6 @@
  * Som e tema vivem só em Ajustes.
  */
 
-import { useEffect, useState } from 'react';
 import { bitCount, type Move, type Player } from '@ttt/shared/domain';
 import type { GameSnapshot, MobileInputMode } from '@ttt/shared/contracts';
 import type { Translate } from '../i18n/types';
@@ -13,6 +12,8 @@ import { useT } from '../i18n/use-i18n';
 import { useScreenFocus } from '../a11y/focus';
 import { useEscape } from '../a11y/use-escape';
 import { useMoveAnnouncer } from '../a11y/use-move-announcer';
+import { useFreshTap } from '../a11y/use-fresh-tap';
+import { useMissed } from '../ui/use-missed';
 import { RIVAL_OF } from '../home/rivals';
 import { Board } from '../ui/board';
 import { FxCanvas } from '../ui/fx-canvas';
@@ -39,18 +40,18 @@ const markOf = (p: Player): MarkId => (p === 1 ? 'X' : 'O');
 
 function sideLabel(t: Translate, snapshot: GameSnapshot, player: Player): string {
   if (snapshot.mode !== 'vs-ai') return markOf(player);
-  return player === snapshot.humanPlayer ? t('common.you') : t('hud.ai');
+  return player === snapshot.humanPlayer ? t('common.you') : t(`enemy.${RIVAL_OF[snapshot.difficulty]}.name`);
 }
 
 function statusText(t: Translate, snapshot: GameSnapshot): string {
   const { state, mode, humanPlayer, aiPending } = snapshot;
   if (state.status === 'wonX' || state.status === 'wonO') {
     const winner: Player = state.status === 'wonX' ? 1 : 2;
-    if (mode === 'vs-ai') return winner === humanPlayer ? t('turn.youWon') : t('turn.aiWon');
+    if (mode === 'vs-ai') return winner === humanPlayer ? t('turn.youWon') : t('result.rivalWon', { winner: sideLabel(t, snapshot, winner) });
     return t('turn.won', { mark: markOf(winner) });
   }
   if (state.status === 'draw') return t('turn.draw');
-  if (aiPending) return t('turn.thinking');
+  if (aiPending) return t('battle.thinking', { enemy: sideLabel(t, snapshot, state.player) });
   if (mode === 'vs-ai') return state.player === humanPlayer ? t('turn.yours') : t('turn.ai');
   return t('turn.of', { mark: markOf(state.player) });
 }
@@ -73,8 +74,9 @@ export function GameScreen({
   useEscape(screen, onBackHome);
   const { state, aiPending, aiError, canUndo, lastMove } = snapshot;
   /** Toques fora do lugar: o quadrante certo pisca. */
-  const [missed, setMissed] = useState(0);
-  useEffect(() => setMissed(0), [state]);
+  const { missed, miss } = useMissed(state);
+  /** O segundo toque de "Jogar" ou "Revanche" cairia no tabuleiro novo. */
+  const fresh = useFreshTap(state.moveCount === 0 ? 'new' : 'on', true);
   const terminal = state.status !== 'in_progress';
   const scores: Record<Player, number> = { 1: bitCount(state.macroX), 2: bitCount(state.macroO) };
   const sides: readonly Player[] = [1, 2];
@@ -126,7 +128,7 @@ export function GameScreen({
       ) : null}
       </div>
 
-      <main ref={screen} tabIndex={-1} data-screen aria-label={t('skins.board')} className={`board-stage${shaking ? ' board-stage--shake' : ''}`} data-notebook={useSheet()} data-missed={missed === 0 ? undefined : missed % 2 === 0 ? 'a' : 'b'}>
+      <main ref={screen} tabIndex={-1} data-screen aria-label={t('skins.board')} className={`board-stage${shaking ? ' board-stage--shake' : ''}`} data-notebook={useSheet()} data-missed={missed} onClickCapture={(e) => (state.moveCount === 0 && fresh(e) ? e.stopPropagation() : undefined)}>
         <Sheet>
         <Board
           state={state}
@@ -136,7 +138,7 @@ export function GameScreen({
           onPlay={onPlay}
           onSelect={onSelect}
           hintMode={aiPending ? 'none' : 'play'}
-          onInvalidMove={() => (setMissed((n) => n + 1), onInvalidMove())}
+          onInvalidMove={() => (miss(), onInvalidMove())}
         />
         </Sheet>
         <FxCanvas burstKey={fxBurst.key} boardIndex={fxBurst.board} color={fxBurst.color} intensity={fxBurst.intensity} />

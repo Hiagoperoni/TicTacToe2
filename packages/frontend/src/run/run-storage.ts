@@ -38,7 +38,9 @@ export function loadRun(): RunState | null {
     const { playerLife, relicSlots } = runEngine.rules(run);
     // Dado alterado à mão: relíquia demais derrubaria a luta ao abrir.
     if (isOver(run) || !isConsistent(run) || slotsUsed(run.loadout.relics) > relicSlots) return null;
-    return run.life > playerLife ? { ...run, life: playerLife } : run;
+    // Vida fora da faixa (também só à mão): volta para dentro dela.
+    const life = Math.max(1, Math.min(run.life, playerLife));
+    return life === run.life ? run : { ...run, life };
   } catch {
     return null;
   }

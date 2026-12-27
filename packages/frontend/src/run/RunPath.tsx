@@ -3,7 +3,6 @@
 import { useContext, useState } from 'react';
 import { ENEMY_IDS, STAGE_COUNT, type Progress } from '@ttt/shared/contracts';
 import { RUN_CONFIG, runEngine as engine } from '@ttt/shared/run';
-import { progressEngine } from '@ttt/shared/progress';
 import { Lessons } from '../lessons/lesson-book';
 import { SettingsButton } from '../app/SettingsButton';
 import { useT } from '../i18n/use-i18n';
@@ -16,7 +15,7 @@ import { Icon } from '../ui/icons';
 import { NotebookPicker, canStart, type Choice } from './NotebookPicker';
 import { Album } from './Album';
 import { PagesRead } from './PagesRead';
-import { lastNotebook, setupOf } from './progress-storage';
+import { lastInk, lastNotebook, setupOf } from './progress-storage';
 
 export interface RunPathProps {
   readonly progress: Progress;
@@ -32,7 +31,7 @@ export function RunPath({ progress, onBack, onStart, onStory }: RunPathProps) {
   const book = useContext(Lessons);
   const [choice, setChoice] = useState<Choice>(() => {
     const notebook = lastNotebook(progress);
-    return { notebook, ink: progressEngine.topInk(progress, notebook) };
+    return { notebook, ink: lastInk(progress, notebook) };
   });
   const [album, setAlbum] = useState(false);
   const rules = engine.rules(engine.start(1, setupOf(progress, choice)));

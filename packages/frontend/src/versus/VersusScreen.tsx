@@ -67,7 +67,8 @@ export function VersusScreen({ snapshot, inputMode, onAct, onUndo, onRetry, onRe
   const use = picking === null ? null : techniqueUse(picking);
   const preview = use === null ? null : versusEngine.preview(state, use);
   const aimed = stage?.phase === 'aim' ? boardsOf(stage.use) : (picking?.boards ?? []);
-  const label = (p: Player): string => (p === me ? t('common.you') : t('hud.ai'));
+  const rivalName = rival === undefined ? t('hud.ai') : t(`enemy.${rival}.name`);
+  const label = (p: Player): string => (p === me ? t('common.you') : rivalName);
   useMoveAnnouncer(game, stage === null ? snapshot.lastMove : null, label);
 
   // Escolhas e usos entram na narração na ordem em que se veem.
@@ -144,7 +145,7 @@ export function VersusScreen({ snapshot, inputMode, onAct, onUndo, onRetry, onRe
   };
   const undo = <button type="button" className="icon-btn" data-testid="undo-btn" disabled={!snapshot.canUndo || stage !== null} onClick={(e) => (fresh(e) ? undefined : onUndo())}><Icon id="undo" />{t('hud.undo')}</button>;
   const lock = preview !== null && use?.id === 'lock' ? [{ board: use.board, turns: VERSUS_CONFIG.lockPlies }] : [];
-  const status = over ? (game.winner === null ? t('turn.draw') : game.winner === me ? t('turn.youWon') : t('turn.aiWon')) : stage !== null ? useText(t, t('hud.ai'), stage.use) : offer !== null ? t('versus.offer') : aiPending ? t('turn.thinking') : game.player === me ? t('turn.yours') : t('turn.ai');
+  const status = over ? (game.winner === null ? t('turn.draw') : game.winner === me ? t('turn.youWon') : t('result.rivalWon', { winner: rivalName })) : stage !== null ? useText(t, rivalName, stage.use) : offer !== null ? t('versus.offer') : aiPending ? t('battle.thinking', { enemy: rivalName }) : game.player === me ? t('turn.yours') : t('turn.ai');
 
   return (
     <section ref={root} className="desk desk--match desk--versus px-ui" data-testid="versus-screen" data-stage={stage?.phase} aria-label={t('versus.title')} onClickCapture={stage === null ? undefined : (e) => (e.stopPropagation(), skip())}>
@@ -171,7 +172,7 @@ export function VersusScreen({ snapshot, inputMode, onAct, onUndo, onRetry, onRe
           <span data-testid="turn-status">{status}</span>
         </div>
       </div>
-      <FoeHand hand={state.hands[foe]} />
+      <FoeHand hand={state.hands[foe]} name={rivalName} />
 
       <section
         ref={screen}

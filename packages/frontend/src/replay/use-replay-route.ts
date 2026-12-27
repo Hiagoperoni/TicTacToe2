@@ -19,7 +19,7 @@ export interface ReplayRoute {
   readonly openCount: number;
   readonly notice: string | null;
   readonly shareEnv: ShareEnv;
-  /** Abre no fim da partida; a solução de um puzzle abre no começo. */
+  /** Abre no fim da partida; a solução de um puzzle e o link recebido abrem no começo, sem entregar o final. */
   readonly open: (record: MatchRecord, fromStart?: boolean) => void;
   readonly fromStart: boolean;
   readonly close: () => void;
@@ -37,7 +37,7 @@ export function useReplayRoute(): ReplayRoute {
       const link = readReplayLink(window.location.hash);
       if (link.kind === 'none') return;
       clearHash(window);
-      if (link.kind === 'ok') setOpened((o) => ({ record: link.record, count: o.count + 1, fromStart: false }));
+      if (link.kind === 'ok') setOpened((o) => ({ record: link.record, count: o.count + 1, fromStart: true }));
       else setNotice(t('replay.invalidLink'));
     };
     fromHash();

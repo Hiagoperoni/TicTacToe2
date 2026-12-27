@@ -92,14 +92,17 @@ export function mapLessons(run: RunState, view: MapView): readonly Lesson[] {
   );
 }
 
-export function shopLessons(run: RunState): readonly Lesson[] {
+/** Depois de comprar, só se explica o que acabou de entrar na bolsa: o resto espera a próxima loja. */
+export function shopLessons(run: RunState, sold = 0): readonly Lesson[] {
+  const bag = run.loadout.relics.length > 0 && ({ id: 'bag', target: '.shop-bag' } as const);
+  if (sold > 0) return lessons(bag);
   const sheet = run.offers.find((o) => o.card.kind === 'sheet' && !o.sold);
   return lessons(
     { id: 'shop', target: '.stalls' },
     run.stalls.includes('novelty') && { id: 'kinds', target: '.stall--novelty' },
-    run.loadout.relics.length > 0 && { id: 'bag', target: '.shop-bag' },
-    { id: 'interest', target: '.interest' },
+    bag,
     sheet !== undefined && { id: 'sheet', target: `.stall--${sheet.stall}` },
+    { id: 'interest', target: '.interest' },
     { id: 'reroll', target: '[data-testid="reroll"]' },
   );
 }

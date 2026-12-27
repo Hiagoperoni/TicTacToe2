@@ -136,6 +136,11 @@ describe('OnlineResultModal (SPEC-008 R8.6)', () => {
     fireEvent.click(screen.getByTestId('online-result-again'));
     expect(onAgain).toHaveBeenCalled();
   });
+
+  it('quem convidou recomeça por outro convite, e o botão diz isso', () => {
+    render(<OnlineResultModal hosting result={{ winner: 1, reason: 'WO' }} myPlayer={1} state={createInitialState()} onAgain={() => {}} onMenu={() => {}} onInspect={() => {}} />);
+    expect(screen.getByTestId('online-result-again').textContent).toBe('Convidar amigo');
+  });
 });
 
 describe('OnlineLobbyScreen (SPEC-008 C2 · R8.9)', () => {

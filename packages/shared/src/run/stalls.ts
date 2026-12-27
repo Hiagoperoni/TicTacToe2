@@ -55,7 +55,7 @@ export function stallCards(run: RunState, stall: StallId): ShopCard[] {
     }
     case 'level':
       return [
-        ...loadout.relics.flatMap(({ id, level }): ShopCard[] => (level === 3 || (last && id === 'bilhete') ? [] : [{ kind: 'upgrade', id, to: level === 1 ? 2 : 3 }])),
+        ...loadout.relics.flatMap(({ id, level }): ShopCard[] => (level === 3 || id === 'carbono' || (last && id === 'bilhete') ? [] : [{ kind: 'upgrade', id, to: level === 1 ? 2 : 3 }])),
         ...TECHNIQUE_IDS.filter((id) => sellsTechniques && loadout.techniques[id].uses > 0 && !loadout.techniques[id].sharp).map((id): ShopCard => ({ kind: 'sharpen', id })),
         ...loadout.relics.filter((r) => r.finish === undefined).flatMap((r) => FINISH_IDS.filter((id) => !last || id !== 'folhadeouro').map((id): ShopCard => ({ kind: 'finish', id, relic: r.id }))),
       ];

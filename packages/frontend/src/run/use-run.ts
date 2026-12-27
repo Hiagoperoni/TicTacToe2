@@ -10,7 +10,7 @@ import { progressEngine } from '@ttt/shared/progress';
 import { runEngine } from '@ttt/shared/run';
 import type { Choice } from './NotebookPicker';
 import { fightGains, type Gains } from './gains';
-import { loadProgress, rememberNotebook, saveProgress, setupOf } from './progress-storage';
+import { loadProgress, rememberInk, rememberNotebook, saveProgress, setupOf } from './progress-storage';
 import { loadRun, saveRun } from './run-storage';
 
 export interface RunSession {
@@ -55,6 +55,7 @@ export function useRun(): RunSession {
     gains: fightGains(before, progress, now),
     start: (seed, choice) => {
       rememberNotebook(choice.notebook);
+      rememberInk(choice.ink);
       const next = runEngine.start(seed, setupOf(progress, choice));
       const seen = saveProgress(progressEngine.begin(progress, next));
       setProgress({ before: seen, progress: seen });

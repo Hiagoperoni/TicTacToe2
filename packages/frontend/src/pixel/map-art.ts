@@ -8,7 +8,7 @@ import { FOE_SPRITES } from '../characters/blots';
 import { ENEMY_SPRITES } from '../characters/enemies';
 import { HERO } from '../characters/hero';
 import type { Color } from './palette';
-import { stamp } from './stamp';
+import { lurk, stamp } from './stamp';
 import { bayer, Surface } from './surface';
 
 export interface Point {
@@ -205,8 +205,8 @@ export function drawMapArt({ view, resting, chosen, walk = 0 }: MapScene, width:
       node(s, current, view.visited[view.visited.length - 1]!);
     }
     hidden.forEach((p) => blotted(s, p));
-    // O chefe se adivinha pela silhueta: a ficha dele já foi lida ao escolher a ilha.
-    if (boss !== null) stamp(s, ENEMY_SPRITES[view.boss], 'idle', boss.x - TILE / 2, boss.y - TILE / 2, 1, 'night4');
+    // O chefe espera na penumbra: a ficha dele já foi lida ao escolher a ilha.
+    if (boss !== null) lurk(s, ENEMY_SPRITES[view.boss], 'idle', boss.x - TILE / 2, boss.y - TILE / 2);
     if (walk === 0) ana(last);
     choices.forEach((p, i) => node(s, p, view.choices[i]!));
     if (walk > 0) ana(last);

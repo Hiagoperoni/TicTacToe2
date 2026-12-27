@@ -133,7 +133,7 @@ describe('entrada no resultado online (SPEC-009 I9)', () => {
 describe('entrada no resultado local (SPEC-009 I9)', () => {
   it('"Rever partida" chama onReplay', () => {
     const onReplay = vi.fn();
-    const snapshot = { state: applyMoves(createInitialState(), MOVES), mode: 'local-2p', humanPlayer: 1, moves: MOVES } as unknown as GameSnapshot;
+    const snapshot = { state: applyMoves(createInitialState(), MOVES), mode: 'local-2p', humanPlayer: 1, difficulty: 'casual', moves: MOVES } as unknown as GameSnapshot;
     render(<ResultModal snapshot={snapshot} stats={DEFAULT_STATS} onRematch={vi.fn()} onMenu={vi.fn()} onInspect={vi.fn()} onReplay={onReplay} />);
     fireEvent.click(screen.getByTestId('result-replay'));
     expect(onReplay).toHaveBeenCalled();

@@ -36,7 +36,7 @@ export function TutorialModal({ train = false, onClose }: { readonly train?: boo
         <div className="tutorial-step">
           <strong>{t('tutorial.step3.title')}</strong>
           <p>{t('tutorial.step3.text')}</p>
-          <p data-testid="tutorial-tiebreak">{t('result.tiebreak')}</p>
+          <p data-testid="tutorial-tiebreak">{t('result.tiebreak')} {t('result.tieAll')}</p>
         </div>
         <div className="modal-card__actions">
           <button type="button" className="primary-btn" data-testid="tutorial-train" onClick={() => setTraining(true)}>{t('tutorial.train')}</button>

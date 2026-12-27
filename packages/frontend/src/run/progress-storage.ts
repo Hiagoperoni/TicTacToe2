@@ -1,10 +1,11 @@
 /** Progresso entre runs, salvo no aparelho (SPEC-018 I6), e o último caderno escolhido. */
 
-import { NOTEBOOK_IDS, ProgressSchema, type NotebookId, type Progress, type StartOptions } from '@ttt/shared/contracts';
+import { INKS, NOTEBOOK_IDS, ProgressSchema, type Ink, type NotebookId, type Progress, type StartOptions } from '@ttt/shared/contracts';
 import { progressEngine } from '@ttt/shared/progress';
 
 const KEY = 'ttt2:progress:v1';
 const LAST_KEY = 'ttt2:notebook:v1';
+const INK_KEY = 'ttt2:ink:v1';
 
 function read(key: string): string | null {
   try {
@@ -51,5 +52,13 @@ export const setupOf = (progress: Progress, choice: Pick<StartOptions, 'notebook
   enemyPool: progressEngine.enemies(progress),
   fresh: progressEngine.fresh(progress),
 });
+
+/** A última tinta usada: abrir uma nova não muda a dificuldade sem ninguém pedir. */
+export const lastInk = (progress: Progress, notebook: NotebookId): Ink => {
+  const saved = INKS.find((i) => String(i) === read(INK_KEY)) ?? 1;
+  return Math.min(saved, progressEngine.topInk(progress, notebook)) as Ink;
+};
+
+export const rememberInk = (ink: Ink): void => write(INK_KEY, String(ink));
 
 export const rememberNotebook = (id: NotebookId): void => write(LAST_KEY, id);
