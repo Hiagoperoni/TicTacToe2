@@ -6,13 +6,16 @@
 
 import { useEffect, useMemo, useState } from 'react';
 import type { MatchRecord } from '@ttt/shared/contracts';
-import { boardName, buildReplay, toPgn, type ReplayFrame } from '@ttt/shared/notation';
+import { boardName, toPgn, type ReplayFrame } from '@ttt/shared/notation';
+import { buildMatchReplay } from '@ttt/shared/versus';
 import { useT } from '../i18n/use-i18n';
 import { useScreenFocus } from '../a11y/focus';
+import { hazardsOf } from '../battle/marks';
 import { replayUrl, type ShareEnv, type ShareOutcome } from '../replay/share-replay';
 import { useReplayCursor, type CursorAction, type TimerPort } from '../replay/use-replay';
 import { AtticScene } from '../pixel/AtticScene';
 import { Sheet, useSheet } from '../pixel/Sheet';
+import { actionText } from '../versus/texts';
 import { Board } from '../ui/board';
 import { Icon, type IconId } from '../ui/icons';
 import { MoveList } from '../ui/move-list';
@@ -34,7 +37,7 @@ export function ReplayScreen({ record, shareEnv, onShare, onCopyPgn, onBack, tim
   const t = useT();
   const sheet = useSheet();
   const screen = useScreenFocus<HTMLElement>();
-  const replay = useMemo(() => buildReplay(record), [record]);
+  const replay = useMemo(() => buildMatchReplay(record), [record]);
   const frames = replay.ok ? replay.value.frames : [];
   const cursor = useReplayCursor(frames.length, timers);
   const [notice, setNotice] = useState<string | null>(null);
@@ -67,6 +70,8 @@ export function ReplayScreen({ record, shareEnv, onShare, onCopyPgn, onBack, tim
   const frame = (frames[cursor.index] ?? frames[0]) as ReplayFrame;
   const total = frames.length - 1;
   const { ending } = replay.value;
+  // Com poderes, escolha e uso também são passos (SPEC-032 P1).
+  const power = actionText(t, frame, frames[cursor.index - 1], record.versus?.seed ?? 0);
   const winnerLabel = ending?.winner === 1 ? record.meta.x : ending?.winner === 2 ? record.meta.o : null;
   const resultText = ending === null ? t('replay.unfinished') : winnerLabel === null ? t('replay.resultDraw', { how: t(`replay.ending.${ending.termination}`) }) : t('replay.resultWon', { winner: winnerLabel, how: t(`replay.ending.${ending.termination}`) });
   const url = replayUrl(record, shareEnv.href);
@@ -102,12 +107,12 @@ export function ReplayScreen({ record, shareEnv, onShare, onCopyPgn, onBack, tim
             ? frame.capturedBoard !== null
               ? t('replay.playedCaptured', { mark: markOf(frame.player), move: frame.dan, quadrant: boardName(frame.capturedBoard) })
               : t('replay.played', { mark: markOf(frame.player), move: frame.dan })
-            : t('replay.start')}
+            : (power ?? t('replay.start'))}
         </span>
       </div>
 
       <div className="board-stage" data-notebook={sheet}>
-        <Sheet><Board state={frame.state} disabled lastMove={frame.move} onPlay={noop} hintMode={cursor.index === total && ending !== null ? 'none' : 'replay'} /></Sheet>
+        <Sheet><Board state={frame.state} hazards={hazardsOf({ seals: frame.seals ?? [], blank: null })} disabled lastMove={frame.move} onPlay={noop} hintMode={cursor.index === total && ending !== null ? 'none' : 'replay'} /></Sheet>
       </div>
 
       <div className="replay__controls plank" dir="ltr">
@@ -137,10 +142,12 @@ export function ReplayScreen({ record, shareEnv, onShare, onCopyPgn, onBack, tim
             {shareEnv.share !== undefined ? t('replay.share') : t('common.copyLink')}
           </button>
         ) : null}
-        <button type="button" className="secondary-btn" data-testid="replay-pgn" onClick={() => void onCopyPgn(record).then((o) => report(o, toPgn(record)))}>
-          <Icon id="copy" />
-          {t('replay.copyPgn')}
-        </button>
+        {record.versus !== undefined ? null : (
+          <button type="button" className="secondary-btn" data-testid="replay-pgn" onClick={() => void onCopyPgn(record).then((o) => report(o, toPgn(record)))}>
+            <Icon id="copy" />
+            {t('replay.copyPgn')}
+          </button>
+        )}
       </div>
       {notice !== null ? (
         <p className="replay__notice" role="status" data-testid="replay-notice">{notice}</p>

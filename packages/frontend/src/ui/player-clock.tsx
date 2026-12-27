@@ -3,6 +3,7 @@
  * "Bot" — ADR-010 §4) e tempo restante; destaca a vez e o tempo baixo.
  */
 
+import type { ReactNode } from 'react';
 import type { Player } from '@ttt/shared/domain';
 import { formatClock, isLowTime } from './clock-display';
 import { Face, PieceTile } from '../pixel/Sheet';
@@ -11,6 +12,8 @@ export interface PlayerClockProps {
   readonly player: Player;
   readonly name: string;
   readonly badge?: string;
+  /** Elo, na ranqueada. */
+  readonly rank?: ReactNode;
   readonly ms: number;
   readonly active: boolean;
   readonly testId: string;
@@ -20,7 +23,7 @@ export interface PlayerClockProps {
   readonly face?: 'me' | 'computer' | undefined;
 }
 
-export function PlayerClock({ player, name, badge, ms, active, testId, side, face }: PlayerClockProps) {
+export function PlayerClock({ player, name, badge, rank, ms, active, testId, side, face }: PlayerClockProps) {
   const mark = player === 1 ? 'X' : 'O';
   const low = isLowTime(ms);
   return (
@@ -35,6 +38,7 @@ export function PlayerClock({ player, name, badge, ms, active, testId, side, fac
       </span>
       <span className="player-clock__name">
         {name}
+        {rank}
         {badge !== undefined ? <span className="player-clock__badge">{badge}</span> : null}
       </span>
       <span className="player-clock__time" role="timer" aria-label={`${name}: ${formatClock(ms)}`}>

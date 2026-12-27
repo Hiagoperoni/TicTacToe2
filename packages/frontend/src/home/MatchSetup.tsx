@@ -2,7 +2,7 @@
 
 import type { ReactNode } from 'react';
 import type { Difficulty } from '@ttt/shared/ai/difficulty';
-import { TIME_CONTROL_IDS, type TimeControlId } from '@ttt/shared/contracts';
+import { TIME_CONTROL_IDS, type RuleSet, type TimeControlId } from '@ttt/shared/contracts';
 import type { Player } from '@ttt/shared/domain';
 import { useT } from '../i18n/use-i18n';
 import { TIME_CONTROL_PACE, timeControlLabel } from '../online/time-control-label';
@@ -56,11 +56,16 @@ export interface MatchSetupProps {
   readonly onTimeControlChange: (tc: TimeControlId) => void;
   readonly onQuickMatch: () => void;
   readonly onInvite: () => void;
+  /** Cartão da ranqueada (SPEC-034). */
+  readonly ranked?: ReactNode;
   readonly difficulty: Difficulty;
   readonly humanPlayer: Player;
   readonly onModeChange: (mode: HomeMode) => void;
   readonly onDifficultyChange: (difficulty: Difficulty) => void;
   readonly onHumanPlayerChange: (player: Player) => void;
+  /** Regra da partida contra a IA (SPEC-032). */
+  readonly rules?: RuleSet;
+  readonly onRulesChange?: (rules: RuleSet) => void;
   readonly onStart: () => void;
   readonly puzzles?: ReactNode;
 }
@@ -72,6 +77,7 @@ export function MatchSetup(props: MatchSetupProps) {
   if (mode === 'online') {
     return (
       <>
+        {props.ranked}
         <Choice
           label={t('online.pace')}
           options={TIME_CONTROL_IDS.map((id) => ({ value: id, testId: `tc-${id}`, text: t(`online.${id}`), detail: TIME_CONTROL_PACE[id], label: timeControlLabel(t, id) }))}
@@ -85,7 +91,7 @@ export function MatchSetup(props: MatchSetupProps) {
   }
   return (
     <>
-      <p className="setup__hint">{t('home.subtitle')}</p>
+      <p className="setup__hint">{mode === 'vs-ai' && props.rules === 'powers' ? t('home.powersHint') : t('home.subtitle')}</p>
       <Choice<HomeMode>
         label={t('home.mode')}
         options={[{ value: 'vs-ai', testId: 'mode-vs-ai', text: t('home.vsAi') }, { value: 'local-2p', testId: 'mode-local-2p', text: t('home.local2p') }]}
@@ -94,6 +100,14 @@ export function MatchSetup(props: MatchSetupProps) {
       />
       {mode === 'vs-ai' ? (
         <>
+          {props.onRulesChange === undefined ? null : (
+            <Choice<RuleSet>
+              label={t('home.rules')}
+              options={[{ value: 'classic', testId: 'rules-classic', text: t('home.rulesNormal') }, { value: 'powers', testId: 'rules-powers', text: t('home.rulesPowers') }]}
+              value={props.rules ?? 'classic'}
+              onChange={props.onRulesChange}
+            />
+          )}
           <Choice
             label={t('home.difficulty')}
             options={DIFFICULTIES.map((id) => ({ value: id, testId: `diff-${id}`, text: t(`difficulty.${id}`) }))}

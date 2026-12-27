@@ -320,3 +320,30 @@ O nome do jogo não se traduz nem se translitera: "O Último X" em português, "
 | `tr` | The Last Cross | Dona Ana'nın defteri | Klasik oyun |
 | `vi` | The Last Cross | Cuốn sổ của Dona Ana | Ván cờ cổ điển |
 | `zh-Hans` | The Last Cross | 多娜·安娜的笔记本 | 经典模式 |
+
+## Elos da ranqueada
+
+| Língua | `ranked.tier.paper` | `ranked.tier.bronze` | `ranked.tier.silver` | `ranked.tier.gold` | `ranked.tier.platinum` | `ranked.tier.diamond` | `ranked.tier.last` |
+| :- | :- | :- | :- | :- | :- | :- | :- |
+| `pt-BR` | Papel | Bronze | Prata | Ouro | Platina | Diamante | Último X |
+| `en` | Paper | Bronze | Silver | Gold | Platinum | Diamond | Last Cross |
+| `fr` | Papier | Bronze | Argent | Or | Platine | Diamant | Dernier X |
+| `es` | Papel | Bronce | Plata | Oro | Platino | Diamante | Última X |
+| `zh-Hans` | 纸 | 青铜 | 白银 | 黄金 | 铂金 | 钻石 | 最后的 X |
+| `ko` | 종이 | 브론즈 | 실버 | 골드 | 플래티넘 | 다이아몬드 | 마지막 X |
+| `ja` | ペーパー | ブロンズ | シルバー | ゴールド | プラチナ | ダイヤ | ラストX |
+| `ru` | Бумага | Бронза | Серебро | Золото | Платина | Алмаз | Последний X |
+| `sw` | Karatasi | Shaba | Fedha | Dhahabu | Platinamu | Almasi | X ya Mwisho |
+| `ha` | Takarda | Tagulla | Azurfa | Zinariya | Filatinum | Lu'ulu'u | X na Ƙarshe |
+| `am` | ወረቀት | ነሐስ | ብር | ወርቅ | ፕላቲነም | አልማዝ | የመጨረሻው X |
+| `ar` | ورق | برونز | فضة | ذهب | بلاتين | ألماس | آخر X |
+| `fa` | کاغذ | برنز | نقره | طلا | پلاتین | الماس | آخرین X |
+| `tr` | Kâğıt | Bronz | Gümüş | Altın | Platin | Elmas | Son X |
+| `he` | נייר | ארד | כסף | זהב | פלטינה | יהלום | ה-X האחרון |
+| `de` | Papier | Bronze | Silber | Gold | Platin | Diamant | Letztes X |
+| `it` | Carta | Bronzo | Argento | Oro | Platino | Diamante | Ultima X |
+| `hi` | काग़ज़ | काँसा | चाँदी | सोना | प्लैटिनम | हीरा | आख़िरी X |
+| `id` | Kertas | Perunggu | Perak | Emas | Platina | Berlian | X Terakhir |
+| `vi` | Giấy | Đồng | Bạc | Vàng | Bạch kim | Kim cương | X Cuối Cùng |
+
+"Elo" (Papel, Bronze) e "divisão" (III, II, I) são coisas diferentes: use uma palavra para cada, sempre a mesma.

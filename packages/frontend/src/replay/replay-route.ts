@@ -4,12 +4,12 @@
  */
 
 import type { MatchRecord } from '@ttt/shared/contracts';
-import { parseReplayHash } from '@ttt/shared/notation';
+import { parseMatchHash } from '@ttt/shared/versus';
 
 export type ReplayLink = { readonly kind: 'none' } | { readonly kind: 'ok'; readonly record: MatchRecord } | { readonly kind: 'invalid' };
 
 export function readReplayLink(hash: string): ReplayLink {
-  const parsed = parseReplayHash(hash);
+  const parsed = parseMatchHash(hash);
   if (parsed === null) return { kind: 'none' };
   return parsed.ok ? { kind: 'ok', record: parsed.value } : { kind: 'invalid' };
 }
