@@ -152,3 +152,30 @@ Pedido do dono: a sombra era "só uma silhueta preta que segue". Agora (`battle/
 - **Mapa**: quem espera no fim do caminho mostra a própria cor na penumbra, com luz na beirada e sombra no papel.
 
 Pronto quando nenhuma sombra dos 15 chefes é cinza ou preta (`tests/battle/shade.test.ts`).
+
+## 9. Quarta rodada
+
+Os mesmos cinco papéis conferiram a terceira rodada. Notas dos críticos: diversão 8 (era 7,5), profundidade 7 (6,5), rejogabilidade 7 (6), vontade de voltar 7 (6).
+
+### Corrigido
+
+- **Q1 Toque duplo não decide nada.** Desistir da história, encerrar ou virar a página depois da vitória, vender uma relíquia e jogar no tabuleiro novo depois da pausa: o segundo toque imediato não vale. O teclado continua valendo.
+- **Q2 Convite no meio da partida.** Link estragado avisa sem custar a partida; o bom pergunta à vista, fecha o que estava por cima e diz quando sair conta como derrota. Quem convidou lê "Convidar amigo" no fim, porque a nova partida pede outro link.
+- **Q3 O rival tem nome.** Placar, vez, cartas e resultado dizem "O Autor", não "IA", e ele fala no fim com as falas da História.
+- **Q4 Empate em tudo.** Quadrantes e peças iguais dão a vitória ao O; antes, a janela dava um motivo falso.
+- **Q5 Papel-carbono** copia no nível da relíquia copiada, como o texto sempre prometeu, também na conta do golpe. A loja não vende mais a melhoria dele, que não mudaria nada.
+- **Q6 Última vida.** A prévia diz "você pode perder a luta" quando a resposta do inimigo pode acabar com ela.
+- **Q7 Dano explicado.** A lição diz que Mult é "vezes", que a diagonal vale o dobro e que a conta segue a ordem mostrada. A linha da Execução ficou maior. "Ele se segurou: −N" virou "só N de dano entrou".
+- **Q8 Loja.** A banca "Cuidado" virou "Cura" (parecia aviso de perigo); folhas são explicadas antes dos juros, e depois de comprar só se fala da bolsa.
+- **Q9 História vencida.** Sair das páginas em branco se chama "Encerrar com vitória"; o resumo lista também as folhas; o título sai inteiro na letra de pixel.
+- **Q10 Tinta nova não se escolhe sozinha**: vale a última usada.
+- **Q11 Replay recebido por link** abre no começo, sem entregar o final.
+- **Q12 Menores.** O destaque da lição acompanha o tabuleiro ao retomar uma luta; vida 0 no save vira 1; duas vidas ou dois espaços de diferença aparecem com o número certo; o mapa mostra o ouro da luta em andamento; "casa" em vez de "célula" em português; clicar duas vezes num botão não seleciona o texto; o placar da entrada diz quando é o da partida com poderes; celular deitado cabe na partida com poderes.
+
+### Fica para depois
+
+- Decisão do dono: vitória contra o Bot valer pontos (cinco seguidas levam ao elo máximo; decidir antes da SPEC-035) e revanche na mesma sala com o amigo.
+- Garantir a banca de melhorias quando os espaços de relíquia estão cheios; não repetir chefe nas páginas em branco; última bifurcação antes do chefe final; medir a Permuta na partida com poderes.
+- Mostrar a Execução quando o golpe do quadrante já matou; dizer qual carta fechou a linha.
+- Recarregar durante o epílogo perde as páginas de prêmios (o progresso fica salvo).
+- Desafio do dia com um segundo puzzle e mais do que a sequência na partilha.

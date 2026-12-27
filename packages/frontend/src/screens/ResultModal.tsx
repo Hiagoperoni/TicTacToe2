@@ -7,10 +7,14 @@ import { endingOf } from '@ttt/shared/notation';
 import type { GameSnapshot, LocalStats } from '@ttt/shared/contracts';
 import { Dialog } from '../a11y/Dialog';
 import { useT } from '../i18n/use-i18n';
+import { ENEMY_SPRITES } from '../characters/enemies';
+import { RIVAL_OF } from '../home/rivals';
+import { Talk } from '../story/Talk';
 import { Icon } from '../ui/icons';
+import { tiebreakKey } from './tiebreak';
 
 export interface ResultModalProps {
-  readonly snapshot: Pick<GameSnapshot, 'state' | 'mode' | 'humanPlayer'>;
+  readonly snapshot: Pick<GameSnapshot, 'state' | 'mode' | 'humanPlayer' | 'difficulty'>;
   readonly stats: LocalStats;
   /** Cartas de poder que ficaram na mão. */
   readonly unused?: number;
@@ -24,10 +28,12 @@ export interface ResultModalProps {
 export function ResultModal({ snapshot, stats, unused = 0, onRematch, onMenu, onInspect, onReplay }: ResultModalProps) {
   const t = useT();
   const { state, mode, humanPlayer } = snapshot;
+  const rival = RIVAL_OF[snapshot.difficulty];
+  const name = t(`enemy.${rival}.name`);
   const xBoards = bitCount(state.macroX);
   const oBoards = bitCount(state.macroO);
 
-  const reason = endingOf(state)?.termination === 'deadlock' ? t('result.tiebreak') : state.winner === null ? t('online.drawReason') : mode === 'vs-ai' && state.winner === humanPlayer ? t('online.win.WIN') : mode === 'vs-ai' ? t('result.lineAi') : t('result.line', { who: state.winner === 1 ? 'X' : 'O' });
+  const reason = endingOf(state)?.termination === 'deadlock' ? t(tiebreakKey(state)) : state.winner === null ? t('online.drawReason') : mode === 'vs-ai' && state.winner === humanPlayer ? t('online.win.WIN') : mode === 'vs-ai' ? t('result.line', { who: name }) : t('result.line', { who: state.winner === 1 ? 'X' : 'O' });
   // Contra a IA, você vem primeiro: "1 – 5" numa vitória não se entende.
   const [mine, theirs] = mode === 'vs-ai' && humanPlayer === 2 ? [oBoards, xBoards] : [xBoards, oBoards];
 
@@ -37,7 +43,7 @@ export function ResultModal({ snapshot, stats, unused = 0, onRematch, onMenu, on
       : mode === 'vs-ai'
         ? state.winner === humanPlayer
           ? t('result.youWon')
-          : t('turn.aiWon')
+          : t('result.rivalWon', { winner: name })
         : t('result.won', { mark: state.winner === 1 ? 'X' : 'O' });
 
   return (
@@ -52,10 +58,11 @@ export function ResultModal({ snapshot, stats, unused = 0, onRematch, onMenu, on
 
         <p className="online-result__reason" data-testid="result-reason">{reason}</p>
         {unused === 0 ? null : <p className="online-result__reason" data-testid="result-unused">{t('result.unused', { n: unused })}</p>}
+        {mode !== 'vs-ai' || state.winner === null ? null : <Talk lines={[{ who: 'foe', text: t(`talk.${rival}.${state.winner === humanPlayer ? 'fall' : 'win'}`) }]} sprite={ENEMY_SPRITES[rival]} pose={state.winner === humanPlayer ? 'hit' : 'idle'} />}
         <div className="result-summary">
           <div className="result-stat">
             <span className="result-stat__val">{mine} – {theirs}</span>
-            <span className="result-stat__lbl">{t('result.quadrants')}<br />{mode === 'vs-ai' ? `${t('common.you')} – ${t('hud.ai')}` : 'X – O'}</span>
+            <span className="result-stat__lbl">{t('result.quadrants')}<br />{mode === 'vs-ai' ? `${t('common.you')} – ${name}` : 'X – O'}</span>
           </div>
           <div className="result-stat">
             <span className="result-stat__val">{state.moveCount}</span>

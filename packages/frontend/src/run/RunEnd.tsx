@@ -1,13 +1,14 @@
 /** Fim da campanha ou das páginas em branco (SPEC-018 I7): o que valeu e o próximo passo. */
 
 import { useState } from 'react';
-import { STAGE_COUNT, TECHNIQUE_IDS, type EnemyId, type FoeRank, type Ink, type Progress, type RunState } from '@ttt/shared/contracts';
+import { SHEET_IDS, STAGE_COUNT, TECHNIQUE_IDS, type EnemyId, type FoeRank, type Ink, type Progress, type RunState } from '@ttt/shared/contracts';
 import { pageOf } from '@ttt/shared/run';
+import { useFreshTap } from '../a11y/use-fresh-tap';
 import { useT } from '../i18n/use-i18n';
 import { HERO } from '../characters/hero';
 import { PixelSprite } from '../characters/PixelSprite';
 import { FOE_SPRITES } from '../characters/blots';
-import { relicName } from '../i18n/names';
+import { relicName, sheetName } from '../i18n/names';
 import { ItemIcon } from '../items/ItemIcon';
 import { Memory } from '../story/Memory';
 import { Talk } from '../story/Talk';
@@ -41,6 +42,8 @@ export function RunEnd({ settled, progress, foe: { enemy, rank }, memory, ink, t
   const won = settled.stage === 'turn';
   /** Vitória em duas páginas: primeiro a história, depois a conta e o que se abriu. */
   const [prizes, setPrizes] = useState(false);
+  /** Os botões da segunda página nascem perto de "Continuar": um toque duplo decidiria a história. */
+  const fresh = useFreshTap(prizes ? 'prizes' : 'tale');
   const tale = !won || !prizes;
   const count = !won || prizes;
   const page = pageOf(settled);
@@ -48,6 +51,7 @@ export function RunEnd({ settled, progress, foe: { enemy, rank }, memory, ink, t
   const early = page === 0 && settled.place.stage === 0 && settled.place.trail.length <= 3;
   const { relics } = settled.loadout;
   const techniques = TECHNIQUE_IDS.filter((id) => settled.loadout.techniques[id].uses > 0);
+  const sheets = SHEET_IDS.filter((id) => settled.sheets[id] > 0);
   const best = progress.notebooks[settled.notebook]?.bestPage ?? 0;
   return (
     <div className="reward" data-testid={won ? 'run-won' : 'run-lost'}>
@@ -64,12 +68,13 @@ export function RunEnd({ settled, progress, foe: { enemy, rank }, memory, ink, t
       {best > 0 && page > 0 ? <p>{t('notebook.best', { n: best })}</p> : null}
       {/* Nas páginas em branco, o prêmio já apareceu na vitória: aqui só o total. */}
       {count ? <PagesRead progress={progress} gains={!won && page > 0 ? undefined : runGains(progress, settled, ink)} /> : null}
-      {!tale || relics.length + techniques.length === 0 ? null : (
+      {!tale || relics.length + techniques.length + sheets.length === 0 ? null : (
         <section className="run-carried" data-testid="run-carried">
           <h3>{t('shop.mine')}</h3>
           <ul>
             {relics.map((relic) => <li key={relic.id}><ItemIcon id={relic.id} finish={relic.finish} />{relicName(t, relic)}</li>)}
             {techniques.map((id) => <li key={id}><ItemIcon id={id} />{t(`technique.${id}.name`)}</li>)}
+            {sheets.map((id) => <li key={id}><ItemIcon id={id} />{sheetName(t, id, settled.sheets[id])}</li>)}
           </ul>
         </section>
       )}
@@ -79,8 +84,8 @@ export function RunEnd({ settled, progress, foe: { enemy, rank }, memory, ink, t
           <button type="button" className="primary-btn" data-testid="run-prizes" autoFocus onClick={() => setPrizes(true)}>{t('ranked.continue')}</button>
         ) : won ? (
           <>
-            <button type="button" className="secondary-btn" data-testid="run-finish" onClick={onNewRun}>{t('run.finish')}</button>
-            <button type="button" className="primary-btn" data-testid="run-turn" autoFocus onClick={onTurn}>{t('run.turn')}</button>
+            <button type="button" className="secondary-btn" data-testid="run-finish" onClick={(e) => (fresh(e) ? undefined : onNewRun())}>{t('run.finish')}</button>
+            <button type="button" className="primary-btn" data-testid="run-turn" autoFocus onClick={(e) => (fresh(e) ? undefined : onTurn())}>{t('run.turn')}</button>
           </>
         ) : (
           <>

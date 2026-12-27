@@ -9,11 +9,14 @@ import { endingOf } from '@ttt/shared/notation';
 import { Dialog } from '../a11y/Dialog';
 import { useT } from '../i18n/use-i18n';
 import { Icon } from '../ui/icons';
+import { tiebreakKey } from './tiebreak';
 
 export interface OnlineResultModalProps {
   readonly result: OnlineResult;
   readonly myPlayer: Player;
   readonly state: GameState;
+  /** Quem convidou recomeça por outro link: o botão diz isso. */
+  readonly hosting?: boolean;
   readonly onAgain: () => void;
   readonly onMenu: () => void;
   readonly onInspect: () => void;
@@ -31,10 +34,10 @@ export function outcomeOf(result: OnlineResult, me: Player): OnlineOutcome {
   return result.winner === me ? 'win' : 'loss';
 }
 
-export function OnlineResultModal({ result, myPlayer, state, onAgain, onMenu, onInspect, onReplay, replayUnavailable }: OnlineResultModalProps) {
+export function OnlineResultModal({ result, myPlayer, state, hosting = false, onAgain, onMenu, onInspect, onReplay, replayUnavailable }: OnlineResultModalProps) {
   const t = useT();
   const outcome = outcomeOf(result, myPlayer);
-  const reason = result.reason === 'WIN' && endingOf(state)?.termination === 'deadlock' ? t('result.tiebreak') : outcome === 'draw' ? t('online.drawReason') : t(`online.${outcome}.${result.reason}`);
+  const reason = result.reason === 'WIN' && endingOf(state)?.termination === 'deadlock' ? t(tiebreakKey(state)) : outcome === 'draw' ? t('online.drawReason') : t(`online.${outcome}.${result.reason}`);
   const mine = bitCount(myPlayer === 1 ? state.macroX : state.macroO);
   const theirs = bitCount(myPlayer === 1 ? state.macroO : state.macroX);
   return (
@@ -76,7 +79,7 @@ export function OnlineResultModal({ result, myPlayer, state, onAgain, onMenu, on
             {t('common.menu')}
           </button>
           <button type="button" className="primary-btn" data-testid="online-result-again" onClick={onAgain}>
-            {t('common.playAgain')}
+            {t(hosting ? 'online.invite' : 'common.playAgain')}
           </button>
         </div>
       </div>

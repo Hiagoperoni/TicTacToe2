@@ -7,6 +7,7 @@ import { Dialog } from '../a11y/Dialog';
 import { useScreenFocus } from '../a11y/focus';
 import { useEscape } from '../a11y/use-escape';
 import { foeAbout, inkName } from '../i18n/names';
+import { useFreshTap } from '../a11y/use-fresh-tap';
 import { Coach } from '../lessons/Coach';
 import { mapLessons } from '../lessons/lessons';
 import { SettingsButton } from '../app/SettingsButton';
@@ -41,6 +42,8 @@ export function MapScreen({ run, view = engine.view(run), onBack, onChoose, onRe
   useEscape(screen, onBack);
   const options = useRef<HTMLDivElement>(null);
   const [sure, setSure] = useState(false);
+  /** O segundo toque de um toque duplo não confirma a desistência. */
+  const fresh = useFreshTap(sure ? 'sure' : 'ask');
   const [about, setAbout] = useState(false);
   const { choices, boss, stepsToBoss, locked } = view;
   /** Com uma opção só não há o que escolher: ela já vem marcada. */
@@ -54,7 +57,7 @@ export function MapScreen({ run, view = engine.view(run), onBack, onChoose, onRe
   }, [chosen, run.place]);
 
   const { playerLife } = engine.rules(run);
-  const life = useMemo(() => lifeNow(run), [run]);
+  const { life, gold } = useMemo(() => lifeNow(run), [run]);
   const page = pageOf(run);
   const turning = run.stage === 'turn';
   const choice = chosen === null ? undefined : choices[chosen];
@@ -100,7 +103,7 @@ export function MapScreen({ run, view = engine.view(run), onBack, onChoose, onRe
         </button>
         <h2 data-testid="map-stage">{page > 0 ? t('run.page', { n: page }) : t('run.step', { stage: run.place.stage + 1, total: STAGE_COUNT })}</h2>
         <Life now={life} max={playerLife} />
-        <Gold value={run.gold} />
+        <Gold value={gold} />
         <SettingsButton />
       </header>
 
@@ -134,8 +137,8 @@ export function MapScreen({ run, view = engine.view(run), onBack, onChoose, onRe
           <p>{t('run.rule.restart')}</p>
           {/* Longe de Lutar: desistir não é o caminho de ninguém com pressa. */}
           {turning ? null : (
-            <button type="button" className="text-btn" data-testid="path-abandon" onClick={() => (sure ? onClose() : setSure(true))} onBlur={() => setSure(false)}>
-              {sure ? t('run.abandonSure') : t('run.abandon')}
+            <button type="button" className="text-btn" data-testid="path-abandon" onClick={(e) => (!sure ? setSure(true) : fresh(e) ? undefined : onClose())} onBlur={() => setSure(false)}>
+              {t(pageOf(run) > 0 ? (sure ? 'run.finishSure' : 'run.finish') : sure ? 'run.abandonSure' : 'run.abandon')}
             </button>
           )}
         </details>

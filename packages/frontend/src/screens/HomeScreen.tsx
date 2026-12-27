@@ -104,7 +104,7 @@ export function HomeScreen({ theme, soundEnabled, stats, onOpenTutorial, onOpenS
           <PixelSprite sprite={HERO} pose="calm" className="home__hero" />
           <p className="home__line">{homeLine(t, Math.floor(Date.now() / 3_600_000))}</p>
           {section === 'classic' ? (
-            <p className="home__stats" data-testid="home-stats">{t('home.stats', { n: stats.wins, streak: stats.currentStreak })}</p>
+            <p className="home__stats" data-testid="home-stats">{setup.rules === 'powers' ? `${t('home.rulesPowers')}: ` : ''}{t('home.stats', { n: stats.wins, streak: stats.currentStreak })}</p>
           ) : story.pagesRead === 0 ? null : (
             <p className="home__stats" data-testid="home-story">{t('home.pages', { n: story.pagesRead })} · {t('home.books', { n: Object.values(story.notebooks).filter((b) => b.bestInk > 0).length })}</p>
           )}

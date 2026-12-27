@@ -57,10 +57,10 @@ describe('GameScreen HUD (SPEC-007 A3)', () => {
     expect(onReset).toHaveBeenCalledTimes(1);
   });
 
-  it('placar nomeia papéis: Você/IA no modo vs IA e X/O no modo local', () => {
+  it('placar nomeia papéis: Você e o rival pelo nome no modo vs IA e X/O no modo local', () => {
     renderScreen('vs-ai');
     expect(screen.getByTestId('score-pill').textContent).toContain('Você');
-    expect(screen.getByTestId('score-pill').textContent).toContain('IA');
+    expect(screen.getByTestId('score-pill').textContent).toContain('O Carteiro');
     cleanup();
     renderScreen('local-2p');
     expect(screen.getByTestId('score-pill').textContent).not.toContain('Você');

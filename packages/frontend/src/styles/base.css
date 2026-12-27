@@ -31,6 +31,8 @@ body {
 }
 
 button {
+  -webkit-user-select: none;
+  user-select: none;
   font: inherit;
   color: inherit;
   border: 0;

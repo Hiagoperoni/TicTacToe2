@@ -55,7 +55,7 @@ describe('fluxo online (SPEC-008 A3)', () => {
     expect(ctx.state()).toMatchObject({ phase: 'searching', fallbackAt: 16_000 });
     ctx.fire();
     await flush();
-    expect(ctx.state()).toEqual({ phase: 'playing', roomId: ROOMS[0], timeControl: 'bullet', opponent: 'bot' });
+    expect(ctx.state()).toEqual({ phase: 'playing', roomId: ROOMS[0], timeControl: 'bullet', opponent: 'bot', hosting: false });
     expect(ctx.flow.session()?.getSnapshot()).toMatchObject({ status: 'IN_PROGRESS', myPlayer: 1 });
     expect(ctx.roomOf(ROOMS[0] as string).received.filter((e) => e.type === 'READY')).toHaveLength(1);
   });
@@ -91,7 +91,7 @@ describe('fluxo online (SPEC-008 A3)', () => {
     expect(ctx.flow.session()?.getSnapshot().status).toBe('WAITING_PLAYERS');
     ctx.roomOf(ROOMS[0] as string).opponentArrives();
     await flush();
-    expect(ctx.state()).toMatchObject({ phase: 'playing', opponent: 'human' });
+    expect(ctx.state()).toMatchObject({ phase: 'playing', opponent: 'human', hosting: true });
     expect(ctx.flow.session()?.getSnapshot().status).toBe('IN_PROGRESS');
   });
 
@@ -99,7 +99,7 @@ describe('fluxo online (SPEC-008 A3)', () => {
     const ctx = setup();
     ctx.flow.start({ kind: 'invite-guest', roomId: ROOMS[2] as string, timeControl: 'bullet' });
     await flush();
-    expect(ctx.state()).toEqual({ phase: 'playing', roomId: ROOMS[2], timeControl: 'bullet', opponent: 'human' });
+    expect(ctx.state()).toEqual({ phase: 'playing', roomId: ROOMS[2], timeControl: 'bullet', opponent: 'human', hosting: false });
     const s = ctx.flow.session();
     s?.submit(legalMoves(s.getSnapshot().state)[0] ?? { board: 0, cell: 0 });
     await flush();
@@ -123,7 +123,7 @@ describe('fluxo online (SPEC-008 A3)', () => {
   it('retomada (F5) reabre a sala com o tipo de oponente guardado; jogar de novo vira fila', async () => {
     const ctx = setup();
     ctx.flow.start({ kind: 'resume', roomId: ROOMS[1] as string, timeControl: 'rapid', opponent: 'bot' });
-    expect(ctx.state()).toEqual({ phase: 'playing', roomId: ROOMS[1], timeControl: 'rapid', opponent: 'bot' });
+    expect(ctx.state()).toEqual({ phase: 'playing', roomId: ROOMS[1], timeControl: 'rapid', opponent: 'bot', hosting: false });
     await flush();
     expect(ctx.roomOf(ROOMS[1] as string).received.some((e) => e.type === 'JOIN_ROOM')).toBe(true);
     ctx.flow.again();

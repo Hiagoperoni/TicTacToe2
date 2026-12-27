@@ -95,6 +95,7 @@ describe('SPEC-030 §2.4: poderes dos chefes novos', () => {
 
 describe('SPEC-030 §2.5–2.7', () => {
   const close = (patch: Partial<BattleState>, relics: Parameters<typeof fightAt>[2] = [], line = mask(0, 1), last = 2) => engine.playMove(fightAt({ x: { 0: line }, active: 0 }, patch, relics), { board: 0, cell: last });
+  const scoredWith = (relics: BattleState['relics']) => close({ relics }).events.flatMap((e) => (e.type === 'bossHit' ? e.hit.steps.map((s) => s.force) : []));
   const sources = (b: BattleState) => b.events.flatMap((e) => (e.type === 'bossHit' ? [e.hit.steps.map((s) => s.source), e.hit.damage] : []));
 
   it('manias do borrão', () => {
@@ -116,6 +117,9 @@ describe('SPEC-030 §2.5–2.7', () => {
   it('relíquias novas mudam a regra', () => {
     const at = (relics: Parameters<typeof fightAt>[2], line = mask(0, 1), last = 2) => sources(close({}, relics, line, last));
     expect(at(['carbono', 'regua'])).toEqual([['base', 'carbono', 'regua'], 70]);
+    // A cópia vale o nível da copiada, como o texto promete: Régua III conta duas vezes.
+    const levels = scoredWith([{ id: 'carbono', level: 1 }, { id: 'regua', level: 3 }]);
+    expect(levels[1]! - levels[0]!).toBe(levels[2]! - levels[1]!);
     expect(at(['compasso', 'regua'], mask(0, 4), 8)).toEqual([['base', 'compasso', 'regua'], 120]);
     expect(close({ velha: 3 }, ['rabisco']).velha).toBe(1);
     const cut = close({ techniqueUsedThisTurn: true, lastTechnique: 'rotate' }, ['tesoura']);

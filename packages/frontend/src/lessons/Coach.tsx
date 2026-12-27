@@ -97,12 +97,12 @@ function LessonCard({ lesson, at, total, style, onNext, onSkip }: LessonCardProp
     };
     const back = reveal(visible(target));
     seat();
-    // Retratos, letras e folhas ainda se assentam quando a tela acaba de abrir.
-    const timer = setTimeout(seat, 350);
+    // Retratos, letras e folhas ainda se assentam quando a tela acaba de abrir; uma luta retomada leva mais.
+    const timers = [350, 800, 1_400].map((ms) => setTimeout(seat, ms));
     window.addEventListener('resize', seat);
     window.addEventListener('scroll', seat, true);
     return () => {
-      clearTimeout(timer);
+      timers.forEach(clearTimeout);
       window.removeEventListener('resize', seat);
       window.removeEventListener('scroll', seat, true);
       back();

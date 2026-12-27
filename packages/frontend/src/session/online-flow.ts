@@ -25,7 +25,7 @@ export type OnlineFlowState =
   | { readonly phase: 'idle' }
   | { readonly phase: 'searching'; readonly timeControl: TimeControlId; readonly startedAt: number; readonly fallbackAt: number | null }
   | { readonly phase: 'inviting'; readonly roomId: string; readonly timeControl: TimeControlId; readonly link: string }
-  | { readonly phase: 'playing'; readonly roomId: string; readonly timeControl: TimeControlId; readonly opponent: OpponentKind }
+  | { readonly phase: 'playing'; readonly roomId: string; readonly timeControl: TimeControlId; readonly opponent: OpponentKind; /** Você mandou o link desta sala. */ readonly hosting: boolean }
   | { readonly phase: 'failed'; readonly reason: OnlineFailure; readonly entry: OnlineEntry };
 
 export interface OnlineEnv {
@@ -117,11 +117,11 @@ export function createOnlineFlow(env: OnlineEnv): OnlineFlow {
       if (failure !== undefined && !started) return fail(failure, entry);
       if (s.connection === 'closed' && !started && s.result === null) return fail('UNREACHABLE', entry);
       if (state.phase === 'inviting' && s.status !== 'WAITING_PLAYERS') {
-        set({ phase: 'playing', roomId, timeControl, opponent: 'human' });
+        set({ phase: 'playing', roomId, timeControl, opponent: 'human', hosting: true });
       }
     });
     client.connect();
-    if (entry.kind !== 'invite-host') set({ phase: 'playing', roomId, timeControl, opponent });
+    if (entry.kind !== 'invite-host') set({ phase: 'playing', roomId, timeControl, opponent, hosting: false });
   };
 
   const startQuick = (entry: Extract<OnlineEntry, { kind: 'quick' }>) => {

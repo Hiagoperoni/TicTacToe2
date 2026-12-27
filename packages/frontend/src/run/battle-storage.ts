@@ -17,14 +17,16 @@ export function loadBattle(seed: number): readonly BattleAction[] {
 }
 
 /** Vida que o mapa mostra: com luta em curso, a de dentro dela. */
-export function lifeNow(run: RunState): number {
-  if (run.stage !== 'fight') return run.life;
+export function lifeNow(run: RunState): { readonly life: number; readonly gold: number } {
+  const { life, gold } = run;
+  if (run.stage !== 'fight') return { life, gold };
   const seed = runEngine.battleSeed(run);
   try {
     const start = battleEngine.start(run.loadout, seed, runEngine.battleConfig(run), run.gold);
-    return Math.min(run.life, loadBattle(seed).reduce(act, start).playerLife);
+    const now = loadBattle(seed).reduce(act, start);
+    return { life: Math.min(life, now.playerLife), gold: Math.min(gold, now.purse) };
   } catch {
-    return run.life;
+    return { life, gold };
   }
 }
 

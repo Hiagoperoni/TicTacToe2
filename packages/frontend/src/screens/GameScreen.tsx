@@ -40,18 +40,18 @@ const markOf = (p: Player): MarkId => (p === 1 ? 'X' : 'O');
 
 function sideLabel(t: Translate, snapshot: GameSnapshot, player: Player): string {
   if (snapshot.mode !== 'vs-ai') return markOf(player);
-  return player === snapshot.humanPlayer ? t('common.you') : t('hud.ai');
+  return player === snapshot.humanPlayer ? t('common.you') : t(`enemy.${RIVAL_OF[snapshot.difficulty]}.name`);
 }
 
 function statusText(t: Translate, snapshot: GameSnapshot): string {
   const { state, mode, humanPlayer, aiPending } = snapshot;
   if (state.status === 'wonX' || state.status === 'wonO') {
     const winner: Player = state.status === 'wonX' ? 1 : 2;
-    if (mode === 'vs-ai') return winner === humanPlayer ? t('turn.youWon') : t('turn.aiWon');
+    if (mode === 'vs-ai') return winner === humanPlayer ? t('turn.youWon') : t('result.rivalWon', { winner: sideLabel(t, snapshot, winner) });
     return t('turn.won', { mark: markOf(winner) });
   }
   if (state.status === 'draw') return t('turn.draw');
-  if (aiPending) return t('turn.thinking');
+  if (aiPending) return t('battle.thinking', { enemy: sideLabel(t, snapshot, state.player) });
   if (mode === 'vs-ai') return state.player === humanPlayer ? t('turn.yours') : t('turn.ai');
   return t('turn.of', { mark: markOf(state.player) });
 }

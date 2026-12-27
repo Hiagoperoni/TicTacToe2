@@ -576,6 +576,10 @@
   font-size: calc(13px * var(--type, 1));
 }
 
+/* A Execução é o ponto alto: não pode parecer mais uma linha da conta. */
+.score__hit--execution { font-size: calc(16px * var(--type, 1)); font-weight: 700; }
+.battle .score__hit--execution .score__total { font-size: calc(26px * var(--type, 1)); }
+
 .score__step {
   padding: 2px 7px;
   background: var(--bg-elevated);

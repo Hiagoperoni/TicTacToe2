@@ -119,6 +119,7 @@ export function OnlineFlow({ flow, inputMode, shaking, rank, hold = false, onExi
           result={snap.result}
           myPlayer={snap.myPlayer}
           state={snap.state}
+          hosting={state.phase === 'playing' && state.hosting}
           onAgain={() => flow.again()}
           onMenu={exit}
           onInspect={() => setInspecting(true)}

@@ -29,7 +29,7 @@ export function factsOf(t: Translate, from: RunRules, to: RunRules): readonly Fa
   say(more('playerLife') > 0, true, () => t('fact.life', { n: to.playerLife }));
   say(force.diagonal > from.force.diagonal, true, () => t('fact.diagonal'));
   say(force.execution > from.force.execution, true, () => t('fact.execution'));
-  say(more('relicSlots') > 0, true, () => t('fact.slot'));
+  say(more('relicSlots') > 0, true, () => t('fact.slot', { n: more('relicSlots') }));
   say(more('interestMax') > 0, true, () => t('fact.interest', { n: to.interestMax }));
   say(more('prizeBonus') > 0, true, () => t('fact.prizeMore', { n: more('prizeBonus') }));
   say(more('shopSize') > 0, true, () => t('fact.shopSize', { n: to.shopSize }));
@@ -39,7 +39,7 @@ export function factsOf(t: Translate, from: RunRules, to: RunRules): readonly Fa
   say(more('pageBonus') > 0, true, () => t('fact.pages', { n: more('pageBonus') }));
 
   say(to.bossLifeFactor > from.bossLifeFactor, false, () => t('fact.bossLife', { n: Math.round((to.bossLifeFactor / from.bossLifeFactor - 1) * 100) }));
-  say(more('playerLife') < 0, false, () => t('fact.lifeLess'));
+  say(more('playerLife') < 0, false, () => (more('playerLife') === -1 ? t('fact.lifeLess') : t('fact.life', { n: to.playerLife })));
   say(more('smarter') > 0, false, () => t('fact.smarter'));
   say(more('strikeSooner') > 0, false, () => t('fact.sooner'));
   say(force.straight < from.force.straight, false, () => t('fact.straight'));

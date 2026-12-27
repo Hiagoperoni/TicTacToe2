@@ -97,7 +97,7 @@ function Match({ route, match, inputMode, synth, haptics, onReplay }: VersusLaye
       {leave.asking ? <LeaveDialog onStay={leave.stay} onLeave={leave.go} /> : null}
       {ended === 'shown' && game.status !== 'in_progress' ? (
         <ResultModal
-          snapshot={{ state: game, mode: 'vs-ai', humanPlayer: match.humanPlayer }}
+          snapshot={{ state: game, mode: 'vs-ai', humanPlayer: match.humanPlayer, difficulty: match.difficulty }}
           stats={route.stats}
           unused={snapshot.state.hands[match.humanPlayer].length}
           onRematch={again}

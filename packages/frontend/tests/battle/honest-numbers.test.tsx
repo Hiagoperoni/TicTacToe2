@@ -22,7 +22,7 @@ describe('SPEC-031 §2.1: a tela diz o que acontece', () => {
     const landed = hitFrames(after.events).at(-1)!;
     expect([after.bossLife, landed.left, landed.held]).toEqual([7, 7, 21]);
     render(<HitCallout frame={landed} big={false} />);
-    expect(screen.getByTestId('held').textContent).toBe('Ele se segurou: −21');
+    expect(screen.getByTestId('held').textContent).toBe('Ele aguentou: só 21 de dano entrou');
     expect(forecastOf(battleEngine, boss(true), HIT).lethal).toBe(false);
   });
   it('golpe que mata não diz que ele se segurou, e a prévia avisa', () => {

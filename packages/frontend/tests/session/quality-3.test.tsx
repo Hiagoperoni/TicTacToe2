@@ -89,7 +89,7 @@ describe('resultado no desempate', () => {
     const state = stateFromBoards({ x, o, activeBoard: null, player: 2 });
     expect(state.status).toBe('wonX');
     const none = () => undefined;
-    render(<ResultModal snapshot={{ state, mode: 'vs-ai', humanPlayer: 1 }} stats={{ wins: 0, losses: 0, draws: 0, currentStreak: 0, bestStreak: 0 } as never} onRematch={none} onMenu={none} onInspect={none} onReplay={none} />);
+    render(<ResultModal snapshot={{ state, mode: 'vs-ai', humanPlayer: 1, difficulty: 'mestre' }} stats={{ wins: 0, losses: 0, draws: 0, currentStreak: 0, bestStreak: 0 } as never} onRematch={none} onMenu={none} onInspect={none} onReplay={none} />);
     expect(screen.getByTestId('result-reason').textContent).toBe(t('result.tiebreak'));
     expect(createInitialState().status).toBe('in_progress');
   });

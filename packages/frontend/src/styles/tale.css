@@ -244,6 +244,7 @@
 .forecast { display: flex; gap: 12px; }
 .forecast__risk { color: var(--px-pink); font-weight: 700; }
 .forecast[data-lethal] .forecast__risk { color: var(--px-white); }
+.forecast__risk[data-fatal] { margin-inline: -6px; padding-inline: 6px; background: var(--px-red2); color: var(--px-white); }
 
 .forecast strong { color: var(--px-gold); }
 .forecast[data-lethal] { background: var(--px-red2); }
@@ -352,7 +353,7 @@
   text-wrap: balance;
 }
 
-.run-end__glory strong { font-family: var(--font-pixel); font-size: calc(var(--u) * 11); font-weight: 400; line-height: 1.15; color: var(--px-ink); }
+.run-end__glory strong { font-family: var(--font-pixel); font-size: calc(var(--u) * 11); font-weight: 400; line-height: 1.15; text-transform: uppercase; color: var(--px-ink); }
 .pixel-sprite.run-end__hero { width: 72px; height: 72px; }
 
 /* O texto do convite, para copiar à mão quando o navegador não deixa. */
