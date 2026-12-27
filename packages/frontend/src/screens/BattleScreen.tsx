@@ -36,7 +36,7 @@ import { hazardsOf, threatOf } from '../battle/marks';
 import { HitCallout } from '../battle/HitCallout';
 import { hitsIn } from '../battle/sequence';
 import { TechniqueBar, TechniquePicker, pickBoard, techniqueUse, type Picking } from '../battle/TechniqueBar';
-import { targetsOf } from '../battle/warning';
+import { shownPlan, targetsOf } from '../battle/warning';
 import { useBattle } from '../battle/use-battle';
 import { useBattleSounds } from '../battle/use-battle-sounds';
 import { useBattleAnnouncements } from '../battle/use-battle-announcements';
@@ -135,7 +135,7 @@ export function BattleScreen({ enemy, rank = 'boss', ink = 1, stageName, loadout
   const preview = use === null ? null : engine.previewTechnique(battle, use);
   const forecast = myTurn && picking === null ? forecastOf(engine, battle, aimed) : null;
   const lit = new Set((forecast?.hits ?? []).flatMap((h) => h.steps.map((s) => s.source)));
-  const plan = engine.strikePlan(battle);
+  const plan = shownPlan(battle, engine.strikePlan(battle));
   const targets = picking === null && !playing && session.closing === null ? targetsOf(plan) : [];
   useBattleAnnouncements(session, name, plan);
   // O botão usado para mirar some com o painel: o foco volta ao tabuleiro.

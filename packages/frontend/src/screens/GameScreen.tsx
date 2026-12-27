@@ -5,6 +5,7 @@
  * Som e tema vivem só em Ajustes.
  */
 
+import { useEffect, useState } from 'react';
 import { bitCount, type Move, type Player } from '@ttt/shared/domain';
 import type { GameSnapshot, MobileInputMode } from '@ttt/shared/contracts';
 import type { Translate } from '../i18n/types';
@@ -12,6 +13,7 @@ import { useT } from '../i18n/use-i18n';
 import { useScreenFocus } from '../a11y/focus';
 import { useEscape } from '../a11y/use-escape';
 import { useMoveAnnouncer } from '../a11y/use-move-announcer';
+import { RIVAL_OF } from '../home/rivals';
 import { Board } from '../ui/board';
 import { FxCanvas } from '../ui/fx-canvas';
 import { Icon } from '../ui/icons';
@@ -70,6 +72,9 @@ export function GameScreen({
   const screen = useScreenFocus<HTMLElement>();
   useEscape(screen, onBackHome);
   const { state, aiPending, aiError, canUndo, lastMove } = snapshot;
+  /** Toques fora do lugar: o quadrante certo pisca. */
+  const [missed, setMissed] = useState(0);
+  useEffect(() => setMissed(0), [state]);
   const terminal = state.status !== 'in_progress';
   const scores: Record<Player, number> = { 1: bitCount(state.macroX), 2: bitCount(state.macroO) };
   const sides: readonly Player[] = [1, 2];
@@ -94,7 +99,7 @@ export function GameScreen({
               key={p}
               className={`score-pill__side score-pill__${markOf(p).toLowerCase()}${!terminal && state.player === p ? ' score-pill__side--turn' : ''}`}
             >
-              {snapshot.mode === 'vs-ai' ? <Face who={p === snapshot.humanPlayer ? 'me' : 'computer'} className="score-pill__face" /> : null}
+              {snapshot.mode === 'vs-ai' ? <Face who={p === snapshot.humanPlayer ? 'me' : 'computer'} rival={RIVAL_OF[snapshot.difficulty]} className="score-pill__face" /> : null}
               <PieceTile mark={markOf(p)} className="score-pill__mark" />
               <span className="score-pill__name">{sideLabel(t, snapshot, p)}</span>
               <strong>{scores[p]}</strong>
@@ -121,7 +126,7 @@ export function GameScreen({
       ) : null}
       </div>
 
-      <main ref={screen} tabIndex={-1} data-screen aria-label={t('skins.board')} className={`board-stage${shaking ? ' board-stage--shake' : ''}`} data-notebook={useSheet()}>
+      <main ref={screen} tabIndex={-1} data-screen aria-label={t('skins.board')} className={`board-stage${shaking ? ' board-stage--shake' : ''}`} data-notebook={useSheet()} data-missed={missed === 0 ? undefined : missed % 2 === 0 ? 'a' : 'b'}>
         <Sheet>
         <Board
           state={state}
@@ -130,7 +135,8 @@ export function GameScreen({
           lastMove={lastMove}
           onPlay={onPlay}
           onSelect={onSelect}
-          onInvalidMove={onInvalidMove}
+          hintMode={aiPending ? 'none' : 'play'}
+          onInvalidMove={() => (setMissed((n) => n + 1), onInvalidMove())}
         />
         </Sheet>
         <FxCanvas burstKey={fxBurst.key} boardIndex={fxBurst.board} color={fxBurst.color} intensity={fxBurst.intensity} />

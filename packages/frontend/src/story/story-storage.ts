@@ -3,6 +3,7 @@
 import type { EnemyId } from '@ttt/shared/contracts';
 
 const KEY = 'ttt2:story:v1';
+const TOLD_KEY = 'ttt2:told:v1';
 const FACED_KEY = 'ttt2:faced:v1';
 
 export function introSeen(): boolean {
@@ -18,6 +19,23 @@ export function markIntroSeen(): void {
     localStorage.setItem(KEY, '1');
   } catch {
     // A abertura só volta a aparecer.
+  }
+}
+
+/** O final já lido desta história: fechar o jogo no meio dele não o perde (SPEC-036 §6). */
+export function endingTold(seed: number): boolean {
+  try {
+    return localStorage.getItem(TOLD_KEY) === String(seed);
+  } catch {
+    return true;
+  }
+}
+
+export function markEndingTold(seed: number): void {
+  try {
+    localStorage.setItem(TOLD_KEY, String(seed));
+  } catch {
+    // O final só volta a aparecer.
   }
 }
 

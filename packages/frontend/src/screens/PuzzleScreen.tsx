@@ -4,13 +4,14 @@
  * acerto ou o erro, com "Tentar de novo" e "Ver solução".
  */
 
-import { useEffect, useRef } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import type { MobileInputMode, Puzzle, PuzzleRunStatus } from '@ttt/shared/contracts';
 import { useT } from '../i18n/use-i18n';
 import { useEscape } from '../a11y/use-escape';
 import { useMoveAnnouncer } from '../a11y/use-move-announcer';
 import { useScreenFocus } from '../a11y/focus';
 import { usePuzzle } from '../puzzles/use-puzzle';
+import type { ShareOutcome } from '../replay/share-replay';
 import type { TimerPort } from '../replay/use-replay';
 import { Board } from '../ui/board';
 import { Icon } from '../ui/icons';
@@ -34,9 +35,15 @@ export interface PuzzleScreenProps {
   readonly onNext?: () => void;
   readonly onFeedback?: (event: PuzzleFeedback) => void;
   readonly timers?: TimerPort;
+  /** Só no desafio: conta o resultado a alguém. */
+  readonly onShare?: () => Promise<ShareOutcome>;
+  /** O que vai no convite; à mostra só quando não deu para copiar. */
+  readonly shareText?: string;
+  /** Dias seguidos, com o de hoje. */
+  readonly streak?: number;
 }
 
-export function PuzzleScreen({ puzzle, title, daily = false, inputMode, onBack, onSolution, onFinish, onNext, onFeedback, timers }: PuzzleScreenProps) {
+export function PuzzleScreen({ puzzle, title, daily = false, inputMode, onBack, onSolution, onFinish, onNext, onFeedback, timers, onShare, shareText = '', streak = 0 }: PuzzleScreenProps) {
   const t = useT();
   const screen = useScreenFocus<HTMLElement>();
   useEscape(screen, onBack);
@@ -56,6 +63,8 @@ export function PuzzleScreen({ puzzle, title, daily = false, inputMode, onBack, 
   useEffect(() => {
     if (run.played.length > 0 && run.status === 'playing') onFeedback?.('reply');
   }, [run.played.length, run.status, onFeedback]);
+
+  const [shared, setShared] = useState<ShareOutcome | null>(null);
 
   const retry = () => {
     reported.current = false;
@@ -114,8 +123,17 @@ export function PuzzleScreen({ puzzle, title, daily = false, inputMode, onBack, 
             <div className="puzzle__verdict" role="alert">
               <strong>{run.status === 'solved' ? t('puzzles.solved') : t('puzzles.failed')}</strong>
               <span>{run.status === 'solved' ? t('puzzles.solvedHow', { n: puzzle.winIn }) : t(puzzle.winIn === 1 ? 'puzzles.missedNow' : 'puzzles.failedHow')}</span>
+              {streak > 0 && onShare !== undefined ? <span data-testid="puzzle-streak">{t('puzzles.streak', { n: streak })}</span> : null}
+              {/* A região existe antes do texto: só assim o leitor de tela conta o que aconteceu. */}
+              <span role="status">{shared === 'copied' ? t('replay.copied') : shared === 'failed' ? t('replay.failed') : null}</span>
+              {shared === 'failed' ? <input className="share-panel__link" data-testid="puzzle-share-text" readOnly autoFocus value={shareText} aria-label={t('replay.manual')} onFocus={(e) => e.currentTarget.select()} /> : null}
             </div>
             <div className="puzzle__actions">
+              {onShare === undefined ? null : (
+                <button type="button" className="secondary-btn" data-testid="puzzle-share" onClick={() => void onShare().then(setShared)}>
+                  {t('replay.share')}
+                </button>
+              )}
               <button type="button" className="secondary-btn" data-testid="puzzle-solution" onClick={onSolution}>
                 <Icon id="replay" />
                 {t('puzzles.solution')}

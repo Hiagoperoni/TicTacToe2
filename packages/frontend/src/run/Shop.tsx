@@ -11,6 +11,7 @@ import { useT } from '../i18n/use-i18n';
 import { sfx } from '../audio/foley';
 import { announce } from '../a11y/announcer';
 import { useKeepFocus, useScreenFocus } from '../a11y/focus';
+import { useFreshTap } from '../a11y/use-fresh-tap';
 import { useEscape } from '../a11y/use-escape';
 import { ItemIcon } from '../items/ItemIcon';
 import { AtticScene } from '../pixel/AtticScene';
@@ -42,6 +43,7 @@ export function Shop({ run, onAct, onBack, onFeedback }: ShopProps) {
     const why = engine.canBuy(run, i);
     return why === 'slots' && !canSell ? 'full' : why;
   };
+  const fresh = useFreshTap(run.rerolls);
   const sold = offers.filter((o) => o.sold).length;
   const rerollPrice = engine.rerollPrice(run);
   const [remark, setRemark] = useState<Remark>(() => ({ pose: 'idle', text: engine.combo(run).sharp ? t('shop.combo') : clipeLine(t, run.seed + run.place.stage * 5 + run.place.trail.length, isLastShop(run)) }));
@@ -97,7 +99,7 @@ export function Shop({ run, onAct, onBack, onFeedback }: ShopProps) {
 
       <div className="run-line">
         <h3 className="plaque">{t('shop.offers')}</h3>
-        <button type="button" className="secondary-btn" data-testid="reroll" disabled={gold < rerollPrice} onClick={swap}>
+        <button type="button" className="secondary-btn" data-testid="reroll" disabled={gold < rerollPrice} onClick={(e) => (fresh(e) ? undefined : swap())}>
           {rerollPrice === 0 ? t('shop.rerollFree') : t('shop.reroll', { price: rerollPrice })}
           {gold < rerollPrice ? <small>{t('shop.why.gold', { n: rerollPrice - gold })}</small> : null}
         </button>

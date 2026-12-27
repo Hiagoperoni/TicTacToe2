@@ -27,13 +27,13 @@ describe('SPEC-018 I2 e SPEC-021 I5: escolha', () => {
     expect(at('notebook-card').textContent).toBe('Caderno VelhoComeça com 3 de ouro.A primeira troca de cartas de cada loja é grátis.Vencido até a tinta Azul · Recorde de páginas em branco: 3');
     expect(at('notebook-velho').querySelector('.cover__seal')!.getAttribute('data-ink')).toBe('2');
   });
-  it('escolher um caderno aberto já põe a maior tinta dele', () => {
+  it('escolher um caderno aberto não sobe a tinta sozinho', () => {
     const now = open();
     fireEvent.click(at('notebook-receitas'));
     expect([now(), canStart(PROGRESS, now())]).toEqual([{ notebook: 'receitas', ink: 1 }, true]);
     expect(at('notebook-card').textContent).toContain('Ainda não vencido');
     fireEvent.click(at('notebook-velho'));
-    expect(now()).toEqual({ notebook: 'velho', ink: 3 });
+    expect(now()).toEqual({ notebook: 'velho', ink: 1 });
   });
   it('o fechado pode ser olhado, diz quanto falta e não começa', () => {
     const now = open();

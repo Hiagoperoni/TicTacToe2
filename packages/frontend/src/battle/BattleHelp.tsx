@@ -2,6 +2,7 @@
 
 import { useState, type CSSProperties } from 'react';
 import { SHEET_IDS, type BattleState, type EnemyId, type FoeRank, type HitKind, type SupplyId, type TechniqueId } from '@ttt/shared/contracts';
+import { ROW_MULT } from '@ttt/shared/battle';
 import { foeAbout, foeName, relicLines, relicName, sheetName, sheetText, supplyText } from '../i18n/names';
 import { Dialog } from '../a11y/Dialog';
 import { ItemIcon } from '../items/ItemIcon';
@@ -38,6 +39,7 @@ export function BattleHelp({ battle, enemy, rank, supplies, owned, style, onClos
         <ul>
           <li>{t('help.bases', { straight: base('straight'), diagonal: base('diagonal'), double: base('double') })}</li>
           <li>{t('help.execution', { execution: base('execution') })}</li>
+          <li>{t('help.row', { n: ROW_MULT })}</li>
           <li>{battle.config.chainMult ? t('battle.chainText') : t('battle.chainOff')}</li>
           <li><strong>{t('battle.velha')}:</strong> {t('battle.velhaText', battle.config.velha)}</li>
         </ul>

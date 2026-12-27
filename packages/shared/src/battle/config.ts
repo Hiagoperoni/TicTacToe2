@@ -72,6 +72,10 @@ export const RELIC_LEVELS: Readonly<Record<RelicId, Readonly<Record<RelicLevel, 
 export const FINISHES: Readonly<Record<FinishId, number>> = { verniz: 10, purpurina: 1, folhadeouro: 2, vegetal: 0 };
 
 /** Espaços que estas relíquias ocupam. */
+/** Soma do número de uma relíquia no nível em que se tem; o Papel-carbono à esquerda dela conta de novo. 0 sem ela. */
+export const relicPower = (relics: readonly OwnedRelic[], id: RelicId): number =>
+  relics.reduce((n, r, i) => (r.id === id ? n + RELIC_LEVELS[id][r.level] * (relics[i - 1]?.id === 'carbono' ? 2 : 1) : n), 0);
+
 export const slotsUsed = (relics: readonly OwnedRelic[]): number => relics.filter((r) => r.finish !== 'vegetal').length;
 
 /** Ouro guardado por ponto de Mult do Cofrinho. */
@@ -83,6 +87,9 @@ export const BLAST_PER_PIECE = 20;
 export const TURNS = { lock: 2, bossLock: 3, blank: 3, quirk: 3 } as const;
 /** Fechar o quadrante em que a panela ia estourar. */
 export const DEFUSE_MULT = 2;
+
+/** Fechar em linha com outro quadrante seu, com o terceiro ainda em jogo (SPEC-036 §6). */
+export const ROW_MULT = 2;
 
 /** Mult extra ao fechar no turno em que usou uma técnica afiada. */
 export const SHARP_MULT = 3;

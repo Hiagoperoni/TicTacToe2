@@ -109,13 +109,19 @@ function LessonCard({ lesson, at, total, style, onNext, onSkip }: LessonCardProp
     };
   }, [target, mark, text]);
 
+  /** Tocar na casa marcada fecha a lição e já joga nela, que é o que o texto pede. */
+  const follow = () => {
+    const el = visible(mark);
+    onNext();
+    if (at >= total && el?.matches('.ttt-cell')) setTimeout(() => el.click());
+  };
   useEffect(() => announce(`${title}. ${text}`), [title, text]);
 
   return (
     <Dialog labelledBy="lesson-title" testId="lesson" className={`lesson-layer${place?.spot == null ? ' lesson-layer--plain' : ''}`} onClose={onNext}>
       {place?.spot == null ? null : <span className="lesson-spot" data-testid="lesson-spot" style={{ ...place.spot }} />}
       {mark === undefined || to === undefined ? null : <Route from={mark} to={to} />}
-      {place?.mark == null || to !== undefined ? null : <span className="lesson-mark" data-testid="lesson-mark" style={{ ...place.mark }} />}
+      {place?.mark == null || to !== undefined ? null : <span className="lesson-mark" data-testid="lesson-mark" style={{ ...place.mark }} onClick={follow} />}
       <div ref={card} key={id} className="lesson" data-lesson={id} style={{ ...style, left: place?.left ?? 0, top: place?.top ?? 0 }}>
         <header className="lesson__top">
           <PixelSprite sprite={HERO} pose="happy" className="lesson__face" />

@@ -16,12 +16,24 @@ function shuffled<T>(items: readonly T[], rng: Rng): T[] {
   return out;
 }
 
+/** As cartas da oferta, sem repetir as das anteriores enquanto o baralho der (SPEC-036 §6). */
 export function offerOf(seed: number, round: OfferRound): Offer {
   // O lugar de cada forte vale a partida inteira: por isso nenhuma volta.
   const places = shuffled<TechniqueId | undefined>(VERSUS_CONFIG.offerTurns.map((_, i) => (VERSUS_CONFIG.strong as readonly TechniqueId[])[i]), createRng(seed));
-  const strong = places[round];
-  const rng = createRng(seed + (round + 1) * ROUND_STRIDE);
-  const lucky = strong !== undefined && rng.next() < VERSUS_CONFIG.strongChance ? [strong] : [];
-  const common = shuffled(VERSUS_CONFIG.pool.filter((id) => !isStrong(id)), rng);
-  return shuffled([...lucky, ...common].slice(0, VERSUS_CONFIG.cards), rng) as unknown as Offer;
+  const common = VERSUS_CONFIG.pool.filter((id) => !isStrong(id));
+  let deck: readonly TechniqueId[] = [];
+  let cards: readonly TechniqueId[] = [];
+  for (let n = 0; n <= round; n++) {
+    const strong = places[n];
+    const rng = createRng(seed + (n + 1) * ROUND_STRIDE);
+    const lucky = strong !== undefined && rng.next() < VERSUS_CONFIG.strongChance ? [strong] : [];
+    const need = VERSUS_CONFIG.cards - lucky.length;
+    const left = deck.slice(0, need);
+    // Acabou o baralho: embaralha outro, menos o que já está nesta mão.
+    const refill = left.length < need ? shuffled(common.filter((id) => !left.includes(id)), rng) : [];
+    const drawn = [...left, ...refill.slice(0, need - left.length)];
+    deck = refill.length > 0 ? refill.slice(need - left.length) : deck.slice(need);
+    cards = shuffled([...lucky, ...drawn], rng);
+  }
+  return cards as unknown as Offer;
 }

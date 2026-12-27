@@ -1,6 +1,6 @@
 /** Mapa da campanha (SPEC-023 §2.7): onde se está, no máximo duas opções e o próximo passo. */
 
-import { useEffect, useRef, useState, type KeyboardEvent } from 'react';
+import { useEffect, useMemo, useRef, useState, type KeyboardEvent } from 'react';
 import { STAGE_COUNT, type Branch, type MapView, type RunState } from '@ttt/shared/contracts';
 import { BASE_RULES, RISK, RIVALS, pageOf, runEngine as engine } from '@ttt/shared/run';
 import { Dialog } from '../a11y/Dialog';
@@ -14,6 +14,7 @@ import { useT } from '../i18n/use-i18n';
 import { motionReduced } from '../platform/motion';
 import { AtticScene } from '../pixel/AtticScene';
 import { Icon } from '../ui/icons';
+import { lifeNow } from './battle-storage';
 import { BossCard } from './BossCard';
 import { Facts } from './Facts';
 import { Gold } from './Gold';
@@ -53,6 +54,7 @@ export function MapScreen({ run, view = engine.view(run), onBack, onChoose, onRe
   }, [chosen, run.place]);
 
   const { playerLife } = engine.rules(run);
+  const life = useMemo(() => lifeNow(run), [run]);
   const page = pageOf(run);
   const turning = run.stage === 'turn';
   const choice = chosen === null ? undefined : choices[chosen];
@@ -97,7 +99,7 @@ export function MapScreen({ run, view = engine.view(run), onBack, onChoose, onRe
           <Icon id="menu" />
         </button>
         <h2 data-testid="map-stage">{page > 0 ? t('run.page', { n: page }) : t('run.step', { stage: run.place.stage + 1, total: STAGE_COUNT })}</h2>
-        <Life now={run.life} max={playerLife} />
+        <Life now={life} max={playerLife} />
         <Gold value={run.gold} />
         <SettingsButton />
       </header>

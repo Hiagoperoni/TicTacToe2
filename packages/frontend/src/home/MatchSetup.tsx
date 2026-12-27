@@ -6,6 +6,7 @@ import { TIME_CONTROL_IDS, type RuleSet, type TimeControlId } from '@ttt/shared/
 import type { Player } from '@ttt/shared/domain';
 import { useT } from '../i18n/use-i18n';
 import { TIME_CONTROL_PACE, timeControlLabel } from '../online/time-control-label';
+import { RIVAL_OF } from './rivals';
 import type { HomeMode } from '../screens/HomeScreen';
 
 const DIFFICULTIES: readonly Difficulty[] = ['iniciante', 'casual', 'competitivo', 'mestre'];
@@ -112,7 +113,7 @@ export function MatchSetup(props: MatchSetupProps) {
           )}
           <Choice
             label={t('home.difficulty')}
-            options={DIFFICULTIES.map((id) => ({ value: id, testId: `diff-${id}`, text: t(`difficulty.${id}`) }))}
+            options={DIFFICULTIES.map((id) => ({ value: id, testId: `diff-${id}`, text: t(`difficulty.${id}`), detail: t(`enemy.${RIVAL_OF[id]}.name`) }))}
             value={props.difficulty}
             onChange={props.onDifficultyChange}
           />

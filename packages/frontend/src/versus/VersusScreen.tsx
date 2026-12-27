@@ -4,11 +4,12 @@
  */
 
 import { useContext, useEffect, useRef, useState, type MouseEvent } from 'react';
-import type { MobileInputMode, VersusAction, VersusSnapshot } from '@ttt/shared/contracts';
+import type { EnemyId, MobileInputMode, VersusAction, VersusSnapshot } from '@ttt/shared/contracts';
 import { bitCount, type Player } from '@ttt/shared/domain';
 import { VERSUS_CONFIG, versusEngine } from '@ttt/shared/versus';
 import { announce } from '../a11y/announcer';
 import { focusLost, focusPlay, useScreenFocus } from '../a11y/focus';
+import { useFreshTap } from '../a11y/use-fresh-tap';
 import { useEscape } from '../a11y/use-escape';
 import { useMoveAnnouncer } from '../a11y/use-move-announcer';
 import { OpenSettings } from '../app/SettingsButton';
@@ -40,11 +41,13 @@ export interface VersusScreenProps {
   readonly onFeedback: (event: VersusFeedback) => void;
   /** A partida acabou e o último poder da IA já se mostrou. */
   readonly onOver: () => void;
+  /** Quem joga neste nível. */
+  readonly rival?: EnemyId;
 }
 
 const markOf = (p: Player) => (p === 1 ? 'X' : 'O');
 
-export function VersusScreen({ snapshot, inputMode, onAct, onUndo, onRetry, onReset, onBack, onFeedback, onOver }: VersusScreenProps) {
+export function VersusScreen({ snapshot, inputMode, onAct, onUndo, onRetry, onReset, onBack, onFeedback, onOver, rival }: VersusScreenProps) {
   const t = useT();
   const screen = useScreenFocus<HTMLElement>();
   const settings = useContext(OpenSettings);
@@ -133,12 +136,13 @@ export function VersusScreen({ snapshot, inputMode, onAct, onUndo, onRetry, onRe
     const board = (event.target as Element).closest<HTMLElement>('.ttt-quadrant')?.dataset.board;
     if (board !== undefined) pick(Number(board));
   };
+  const fresh = useFreshTap(offer !== null ? 'offer' : picking !== null ? 'aim' : 'hand');
   const act = (action: VersusAction, sound?: VersusFeedback) => {
     setPicking(null);
     onAct(action);
     if (sound !== undefined) onFeedback(sound);
   };
-  const undo = <button type="button" className="icon-btn" data-testid="undo-btn" disabled={!snapshot.canUndo || stage !== null} onClick={onUndo}><Icon id="undo" />{t('hud.undo')}</button>;
+  const undo = <button type="button" className="icon-btn" data-testid="undo-btn" disabled={!snapshot.canUndo || stage !== null} onClick={(e) => (fresh(e) ? undefined : onUndo())}><Icon id="undo" />{t('hud.undo')}</button>;
   const lock = preview !== null && use?.id === 'lock' ? [{ board: use.board, turns: VERSUS_CONFIG.lockPlies }] : [];
   const status = over ? (game.winner === null ? t('turn.draw') : game.winner === me ? t('turn.youWon') : t('turn.aiWon')) : stage !== null ? useText(t, t('hud.ai'), stage.use) : offer !== null ? t('versus.offer') : aiPending ? t('turn.thinking') : game.player === me ? t('turn.yours') : t('turn.ai');
 
@@ -151,7 +155,7 @@ export function VersusScreen({ snapshot, inputMode, onAct, onUndo, onRetry, onRe
         <div className="score-pill plank" data-testid="score-pill" role="img" aria-label={t('hud.score', { a: label(1), aScore: bitCount(game.macroX), b: label(2), bScore: bitCount(game.macroO) })}>
           {([1, 2] as const).map((p) => (
             <span key={p} className={`score-pill__side score-pill__${markOf(p).toLowerCase()}${!over && game.player === p ? ' score-pill__side--turn' : ''}`}>
-              <Face who={p === me ? 'me' : 'computer'} className="score-pill__face" />
+              <Face who={p === me ? 'me' : 'computer'} rival={rival} className="score-pill__face" />
               <PieceTile mark={markOf(p)} className="score-pill__mark" />
               <span className="score-pill__name">{label(p)}</span>
               <strong>{bitCount(p === 1 ? game.macroX : game.macroO)}</strong>
@@ -213,7 +217,7 @@ export function VersusScreen({ snapshot, inputMode, onAct, onUndo, onRetry, onRe
             <PowerHand state={state} me={me} enabled={myTurn} onUse={(id) => setPicking({ id, boards: [] })} />
             <nav className="game-actions">
               {undo}
-              <button type="button" className="icon-btn" data-testid="reset-btn" onClick={onReset}><Icon id="reset" />{t('hud.reset')}</button>
+              <button type="button" className="icon-btn" data-testid="reset-btn" onClick={(e) => (fresh(e) ? undefined : onReset())}><Icon id="reset" />{t('hud.reset')}</button>
             </nav>
           </>
         )}

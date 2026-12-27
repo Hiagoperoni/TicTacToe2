@@ -53,7 +53,7 @@ export function NotebookPicker({ progress, choice, onChoose }: NotebookPickerPro
             tabIndex={id === notebook ? 0 : -1}
             aria-label={label(t(`notebook.${id}.name`), lockText(id))}
             data-testid={`notebook-${id}`}
-            onClick={() => onChoose({ notebook: id, ink: engine.topInk(progress, id) })}
+            onClick={() => onChoose({ notebook: id, ink: Math.min(ink, engine.topInk(progress, id)) as Ink })}
           >
             <NotebookCover id={id} locked={!open.includes(id)} seal={progress.notebooks[id]?.bestInk ?? 0} />
           </button>

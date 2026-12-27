@@ -40,8 +40,8 @@ export function TrainingCard({ style, onDone, apart = false }: TrainingCardProps
   const { step, wrong } = now;
   const waits = waitsMove(step);
   const route = routeOf(now);
-  const text = missed ? t('lesson.route.only') : t(`lesson.route.${wrong === null ? (step === 'aim' ? 'text' : step) : step === 'quiz' ? 'quizWrong' : 'avoidWrong'}`);
-  const sends = route === null || step === 'back' ? null : t('hint.sendsTo', { quadrant: quadrantName(t, route.cell) });
+  const text = missed ? t('lesson.route.only') : t(`lesson.route.${wrong === null ? (step === 'aim' ? 'text' : step) : step === 'quiz' ? (wrong.cell === wrong.board ? 'quizSame' : 'quizWrong') : 'avoidWrong'}`);
+  const sends = route === null || route.cell === route.board || step === 'back' ? null : t('hint.sendsTo', { quadrant: quadrantName(t, route.cell) });
   const spoken = [
     text,
     sends,
@@ -81,7 +81,7 @@ export function TrainingCard({ style, onDone, apart = false }: TrainingCardProps
           </footer>
         </div>
       </div>
-      {route === null ? null : <Route key={`${step}${route.cell}`} from={cellAt(route)} to={boardAt(route.cell)} bad={wrong !== null} />}
+      {route === null || route.cell === route.board ? null : <Route key={`${step}${route.cell}`} from={cellAt(route)} to={boardAt(route.cell)} bad={wrong !== null} />}
     </Dialog>
   );
 }

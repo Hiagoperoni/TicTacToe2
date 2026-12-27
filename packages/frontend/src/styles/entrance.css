@@ -123,6 +123,7 @@
 /* Tocou onde não podia: o quadrante certo dá um pulinho (a e b só para recomeçar). */
 .board-stage[data-missed='a'] .ttt-quadrant--playable .ttt-quadrant__grid { animation: here-a 420ms steps(6); }
 .board-stage[data-missed='b'] .ttt-quadrant--playable .ttt-quadrant__grid { animation: here-b 420ms steps(6); }
+.board-stage[data-missed] .ttt-board__hint { background: var(--px-gold); color: var(--px-ink); }
 
 @keyframes here-a { 25%, 75% { scale: 1.06; filter: brightness(1.12); } 50% { scale: 1; } }
 @keyframes here-b { 25%, 75% { scale: 1.06; filter: brightness(1.12); } 50% { scale: 1; } }

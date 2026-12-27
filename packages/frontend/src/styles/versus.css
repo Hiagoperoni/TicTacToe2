@@ -111,9 +111,14 @@
 }
 
 @media (min-width: 700px) and (max-height: 480px) and (orientation: landscape) {
+  .desk--versus { grid-template-columns: 150px minmax(0, 1fr) minmax(230px, 37vw); }
   .desk--versus .power-offer { gap: 5px; padding: 6px 8px 10px; }
   .desk--versus .power-offer__cards { gap: 6px; }
   .desk--versus .power-card .item-icon { display: none; }
+  /* O aviso em cima já diz "Escolha uma carta"; o botão de confirmar fica sempre à vista. */
+  .desk--versus .power-offer__title { position: absolute; clip-path: inset(50%); width: 1px; height: 1px; overflow: hidden; }
+  .desk--versus .power-card__text small { display: none; }
+  .desk--versus .power-offer > .primary-btn { position: sticky; bottom: 0; min-height: 44px; }
 }
 
 /* Celular baixo: durante a oferta, cede tudo o que não ajuda a escolher. */

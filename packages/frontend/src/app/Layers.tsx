@@ -11,6 +11,7 @@ import { CampaignLayer, type CampaignRoute } from '../battle/Campaign';
 import { Announcer } from '../a11y/announcer';
 import { Layer } from '../a11y/Layer';
 import { useT } from '../i18n/use-i18n';
+import { dailyText, shareDaily } from '../puzzles/share-daily';
 import type { PuzzleRoute } from '../puzzles/use-puzzle-route';
 import type { ReplayRoute } from '../replay/use-replay-route';
 import { PuzzleScreen, type PuzzleFeedback } from '../screens/PuzzleScreen';
@@ -38,6 +39,7 @@ const PACE: Readonly<Record<HitPace, number>> = { slow: 2, normal: 1, fast: 0.6,
 export function Layers({ replay, puzzles, campaign, versus, ranked, ai, inputMode, hitPace, synth, haptics }: LayersProps) {
   const t = useT();
   const session = puzzles.session;
+  const shared = session?.kind === 'daily' ? dailyText(t, session.day, puzzles.dailyStatus === 'new' ? 'failed' : puzzles.dailyStatus, puzzles.streak) : '';
   const feedback = (event: PuzzleFeedback) => {
     if (event === 'move' || event === 'reply') return (synth.play('impact'), haptics.trigger('confirm'));
     if (event === 'solved') return (synth.play('gameOverWin'), haptics.trigger('victory'));
@@ -59,6 +61,9 @@ export function Layers({ replay, puzzles, campaign, versus, ranked, ai, inputMod
             inputMode={inputMode}
             onBack={puzzles.close}
             onFinish={puzzles.finish}
+            streak={session.kind === 'daily' ? puzzles.streak : 0}
+            shareText={shared}
+            onShare={session.kind === 'daily' ? () => shareDaily(replay.shareEnv, shared) : undefined}
             onNext={session.kind === 'training' ? puzzles.next : undefined}
             onSolution={() => replay.open(solutionRecord(session.puzzle, { x: 'X', o: 'O' }), true)}
             onFeedback={feedback}

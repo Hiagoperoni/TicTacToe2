@@ -9,7 +9,7 @@ import { toMatchHash } from '@ttt/shared/versus';
 
 export interface ShareEnv {
   /** `navigator.share` quando existir. */
-  readonly share?: (data: { readonly url: string; readonly title: string }) => Promise<void>;
+  readonly share?: (data: { readonly url: string; readonly title: string; readonly text?: string }) => Promise<void>;
   readonly copy?: (text: string) => Promise<void>;
   /** Endereço da página (o hash atual é descartado). */
   readonly href: string;

@@ -3,7 +3,7 @@
  * WorkerAi real, Web Audio, hápticos, tema Claro/Escuro e estatísticas locais.
  */
 
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState, useSyncExternalStore } from 'react';
 import type { Difficulty } from '@ttt/shared/ai/difficulty';
 import type { AiPort, HapticsPort, MatchMode, PreferencesPort, UserPreferences, VersusAiPort } from '@ttt/shared/contracts';
 import { DEFAULT_TIME_CONTROL, type TimeControlId } from '@ttt/shared/contracts';
@@ -13,6 +13,7 @@ import { useAppliedPrefs } from './app/use-applied-prefs';
 import { useLeave } from './app/use-leave';
 import { createSynth } from './audio/synth';
 import { CampaignCard, useCampaignRoute } from './battle/Campaign';
+import { safeStorage } from './platform/safe-storage';
 import { createPlatform } from './platform/create-platform';
 import { LOCKED_MODES, type LockableMode } from './home/LockedItem';
 import { GameScreen } from './screens/GameScreen';
@@ -38,6 +39,8 @@ import { RankedCard } from './ranked/RankedLayer';
 import { useRankedApp } from './ranked/use-ranked-app';
 import { useVersusRoute } from './versus/VersusLayer';
 import { useIsCompactViewport } from './ui/interaction/viewport';
+
+const DEVICE = safeStorage('localStorage');
 
 export interface AppProps {
   readonly ai?: AiPort;
@@ -82,10 +85,11 @@ export function App(props: AppProps = {}) {
 
   const invalidRef = useRef<() => void>(() => undefined);
   const showOnline = useCallback(() => setScreen('online'), []);
-  const online = useOnlineApp({ synth, haptics, onInvalid: () => invalidRef.current(), showOnline });
+  const guard = useRef<(enter: () => void) => void>((enter) => enter());
+  const online = useOnlineApp({ synth, haptics, onInvalid: () => invalidRef.current(), showOnline, guard });
   const ranked = useRankedApp(online);
   const replay = useReplayRoute();
-  const puzzles = usePuzzleRoute(window.localStorage);
+  const puzzles = usePuzzleRoute(DEVICE);
   const campaign = useCampaignRoute();
   const versus = useVersusRoute(prefsPort, props.versusAi);
 
@@ -93,6 +97,22 @@ export function App(props: AppProps = {}) {
   const effectiveInputMode = isCompact ? prefs.mobileInputMode : 'direct';
   const moments = useMatchMoments({ snapshot, active: screen === 'game', synth, haptics, record: recordStats });
   const leave = useLeave(screen === 'game' && snapshot.state.status === 'in_progress' && snapshot.state.moveCount > 0);
+  const roomOpen = useSyncExternalStore(online.flow.subscribe, () => online.flow.getState().phase === 'playing') && screen === 'online';
+  const liveOnline = () => roomOpen && online.flow.session()?.getSnapshot().result == null;
+  const invited = useLeave((screen === 'game' && snapshot.state.status === 'in_progress' && snapshot.state.moveCount > 0) || versus.match !== null || roomOpen);
+  // Convite aberto por cima de outra coisa: pergunta, fecha o que estava aberto e só então entra (SPEC-036 §6).
+  guard.current = (enter) => {
+    const go = () => {
+      if (liveOnline()) ranked.route.settle('loss');
+      ranked.route.cancel();
+      for (const layer of [replay, puzzles, campaign, versus, ranked.route]) layer.close();
+      setShowSettings(false);
+      setShowTutorial(false);
+      enter();
+    };
+    if (roomOpen && !liveOnline()) go();
+    else invited.ask(go);
+  };
   const goHome = useCallback(() => setScreen('home'), []);
   /** Já saiu da entrada uma vez: na volta, ela recebe o foco. */
   const away = useRef(false);
@@ -100,6 +120,7 @@ export function App(props: AppProps = {}) {
 
   useEffect(() => {
     return platform.onHardwareBack(() => {
+      if (invited.asking) return (invited.stay(), true);
       if (showSettings !== false) return (setShowSettings(false), true);
       if (replay.record !== null) return (replay.close(), true);
       if (campaign.active) return (campaign.close(), true);
@@ -116,7 +137,7 @@ export function App(props: AppProps = {}) {
       }
       return special !== 'menu' && (setSpecial('menu'), true);
     });
-  }, [platform, showTutorial, showSettings, screen, special, online.flow, replay.record, replay.close, puzzles.session, puzzles.close, campaign.active, campaign.close, versus.match, versus.back, leave.asking, leave.ask, ranked.route.active, ranked.route.change]);
+  }, [platform, showTutorial, showSettings, screen, special, online.flow, replay.record, replay.close, puzzles.session, puzzles.close, campaign.active, campaign.close, versus.match, versus.back, leave.asking, leave.ask, invited.asking, ranked.route.active, ranked.route.change]);
 
   const updatePrefs = useCallback(
     (patch: Partial<UserPreferences>) => {
@@ -259,6 +280,7 @@ export function App(props: AppProps = {}) {
       <OpenSettings.Provider value={openSettings}>
         <Layers replay={replay} puzzles={puzzles} campaign={campaign} versus={versus} ranked={ranked} ai={aiPort} inputMode={effectiveInputMode} hitPace={prefs.hitPace} synth={synth} haptics={haptics} />
       </OpenSettings.Provider>
+      {invited.asking ? <div className="app-dialogs"><LeaveDialog onStay={invited.stay} onLeave={invited.go} /></div> : null}
       <Dialogs open={showSettings} prefs={prefs} onUpdate={updatePrefs} onOpen={setShowSettings} />
     </div>
     </SkinProvider>

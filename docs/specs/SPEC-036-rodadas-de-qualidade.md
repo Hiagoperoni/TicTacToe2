@@ -95,7 +95,42 @@ Os mesmos três agentes conferiram a primeira e cobriram o que tinha faltado. Co
 - **R8 Primeira luta sem parada no mapa**: objetivo e caminho são explicados depois dela.
 - **R9 Leitura**: dica de destino repetida no painel da luta no celular, contraste do aviso de cartas, palavras longas em alemão e russo, foco nunca atrás da barra da loja, `main` e `h1` na espera online.
 
-## 6. Fica para depois
+## 6. Terceira rodada
+
+Cinco agentes: dois críticos com repertório de jogos parecidos, dois testadores de interação e um novato que não leu nada.
+
+### Regras
+
+- **T1 Duas em linha.** Fechar um quadrante que forma dupla numa linha ainda aberta dá +2 Mult: jogar para os três em linha paga desde o meio da luta, e não só no fim.
+- **T2 Embalo.** A Execução parte do maior Mult entre o dela e o do quadrante que a fez.
+- **T3 Papel-carbono inteiro.** Copia também o que não é da conta: Fita, Tesoura, Borracha, Mata-moscas, ouro.
+- **T4 Tintas.** Vermelha: golpes um turno antes. Nanquim: uma vida a menos, chefe um nível acima, um espaço a mais. Nenhuma põe o chefe no Mestre.
+- **T5 Mestre de verdade.** Pensa até 300 ms: 44 vitórias em 48 contra o Difícil (antes, perto de metade).
+- **T6 Cartas com poderes.** A segunda oferta não repete carta comum da primeira, e a IA deixou de escolher o Cadeado quase sempre (74% → 42%). Links antigos de replay com poderes podem não abrir mais, porque a semente dá outras cartas.
+
+Vida dos chefes igual. Medido com `simulate-map.ts … player=medium`: tinta 1 a **40%** em 200 campanhas (era 37%); a Azul ficou perto de 38%, e a Vermelha, perto de 28%, em amostras menores.
+
+### Clareza
+
+- **T7** A panela diz "escolhendo o alvo" até travar; a prévia avisa quando o chefe se segura na segunda página.
+- **T8** Vitória no desempate não diz mais que houve três em linha; o "Como jogar" explica o desempate.
+- **T9** No clássico, tocar fora do lugar pisca o quadrante certo. Cada nível da IA tem rosto e nome.
+- **T10** Vencer a História abre numa página só dela; as contas vêm na seguinte. Fechar o jogo no meio não perde o epílogo.
+- **T11** Escolher um caderno não sobe a tinta sozinho. O treino é o botão principal do "Como jogar".
+- **T12** O mapa mostra a vida da luta em andamento. O Blitz da ranqueada diz o tempo.
+
+### Continuidade
+
+- **T13** Convite aberto no meio de uma partida pergunta antes e fecha o que estava aberto; convite estragado diz isso.
+- **T14** Armazenamento cheio ou bloqueado não derruba o jogo; campanha guardada com vida ou espaço impossível é corrigida.
+- **T15** Toque duplo não aciona o botão que acabou de aparecer. A pergunta de sair some quando a partida acaba.
+- **T16** O desafio do dia vira à meia-noite de quem joga, mostra a sequência e pode ser compartilhado sem a solução.
+
+## 7. Fica para depois
+
+- Dos críticos: música, dano ao bloquear, mais formatos de mapa e eventos, juros que façam diferença (0,6 de ouro por campanha), skins como prêmio, nomes dos elos, um nível entre o Casual e o Difícil, partilhar o fim da História.
+- Pie Rule antes de a ranqueada valer.
+- Velocidade do replay e marca do lance que virou a partida; botão voltar do navegador.
 
 - "Oponente" na dica do tabuleiro durante a História, onde o resto diz "inimigo".
 - Capas dos cadernos com 38 px de largura em 375 px (acima do mínimo da WCAG, abaixo dos 44 do projeto).

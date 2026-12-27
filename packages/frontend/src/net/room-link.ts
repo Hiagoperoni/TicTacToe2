@@ -34,6 +34,9 @@ export function parseInvite(hash: string): Invite | null {
   return { roomId, timeControl: tc ?? DEFAULT_TIME_CONTROL };
 }
 
+/** O endereço trouxe um convite, válido ou não. */
+export const hasInvite = (hash: string): boolean => new URLSearchParams(hash.replace(/^#/, '')).has(INVITE_KEYS.room);
+
 /** Sala nova para convite (UUID v4 do navegador). */
 export function newInviteRoomId(random: () => string = () => crypto.randomUUID()): string {
   return random().toLowerCase();
