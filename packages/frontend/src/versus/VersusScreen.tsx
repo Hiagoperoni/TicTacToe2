@@ -23,6 +23,7 @@ import { FxCanvas } from '../ui/fx-canvas';
 import { Icon } from '../ui/icons';
 import { FoeHand, HeldCards, PowerHand } from './PowerHand';
 import { PowerOffer } from './PowerOffer';
+import { quadrantName } from '../i18n/names';
 import { boardsOf, powerName, useText } from './texts';
 import { useStage } from './use-stage';
 
@@ -77,7 +78,12 @@ export function VersusScreen({ snapshot, inputMode, onAct, onUndo, onRetry, onRe
       const who = label(at.game.player);
       if (action.kind === 'choose') announce(t('versus.chose', { who, power: powerName(t, at.offer!.cards[action.option]) }));
       if (action.kind === 'use') announce(useText(t, who, action.use));
-      at = versusEngine.apply(at, action);
+      const next = versusEngine.apply(at, action);
+      // Poder pode fechar quadrante; o que só mudou de lugar não conta.
+      if (action.kind === 'use')
+        for (const [p, was, is] of [[1, at.game.macroX, next.game.macroX], [2, at.game.macroO, next.game.macroO]] as const)
+          if (bitCount(is) > bitCount(was)) for (let b = 0; b < 9; b += 1) if ((is & ~was & (1 << b)) !== 0) announce(t('say.closed', { who: label(p), quadrant: quadrantName(t, b) }));
+      at = next;
     }
   }, [snapshot.actions]);
 
@@ -89,15 +95,17 @@ export function VersusScreen({ snapshot, inputMode, onAct, onUndo, onRetry, onRe
 
   // A peça da IA soa ao cair; quadrante fechado, de qualquer lado, soa e solta tinta.
   const heard = useRef(game);
+  const acted = useRef(snapshot.actions.length);
   useEffect(() => {
     const before = heard.current;
     heard.current = game;
     const [x, o] = [game.macroX & ~before.macroX, game.macroO & ~before.macroO];
-    if (game.moveCount < before.moveCount) return;
+    if (game.moveCount < before.moveCount || snapshot.actions.length <= acted.current) return void (acted.current = snapshot.actions.length);
+    acted.current = snapshot.actions.length;
     if ((x | o) !== 0) {
       setBurst((b) => ({ key: b.key + 1, board: 31 - Math.clz32(x | o), color: x !== 0 ? 'var(--piece-x)' : 'var(--piece-o)' }));
       if (!over) onFeedback('closed');
-    } else if (game.moveCount > before.moveCount && game.player === me) onFeedback('move');
+    } else if (game.moveCount > before.moveCount && !over) onFeedback('move');
   }, [game]);
 
   useEffect(() => {
@@ -125,10 +133,10 @@ export function VersusScreen({ snapshot, inputMode, onAct, onUndo, onRetry, onRe
     const board = (event.target as Element).closest<HTMLElement>('.ttt-quadrant')?.dataset.board;
     if (board !== undefined) pick(Number(board));
   };
-  const act = (action: VersusAction, sound: VersusFeedback) => {
+  const act = (action: VersusAction, sound?: VersusFeedback) => {
     setPicking(null);
     onAct(action);
-    onFeedback(sound);
+    if (sound !== undefined) onFeedback(sound);
   };
   const undo = <button type="button" className="icon-btn" data-testid="undo-btn" disabled={!snapshot.canUndo || stage !== null} onClick={onUndo}><Icon id="undo" />{t('hud.undo')}</button>;
   const lock = preview !== null && use?.id === 'lock' ? [{ board: use.board, turns: VERSUS_CONFIG.lockPlies }] : [];
@@ -182,7 +190,7 @@ export function VersusScreen({ snapshot, inputMode, onAct, onUndo, onRetry, onRe
             lastMove={picking !== null || stage !== null ? null : snapshot.lastMove}
             hazards={hazardsOf({ seals: [...state.seals, ...lock], blank: null })}
             hintMode={myTurn && offer === null && picking === null ? 'play' : 'none'}
-            onPlay={(move) => act({ kind: 'move', move }, 'move')}
+            onPlay={(move) => act({ kind: 'move', move })}
             onSelect={() => onFeedback('select')}
             onInvalidMove={() => (setShake((n) => n + 1), onFeedback('invalid'))}
           />

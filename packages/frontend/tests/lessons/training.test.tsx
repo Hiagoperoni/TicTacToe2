@@ -80,8 +80,6 @@ describe('SPEC-026 §2.5: na tela', () => {
     render(<App ai={new FakeAi()} />);
     click('campaign-card');
     click('path-go');
-    click('lesson-next');
-    click('lesson-next');
     click('path-go');
     click('lesson-next');
     click('lesson-next');
@@ -93,14 +91,13 @@ describe('SPEC-026 §2.5: na tela', () => {
     expect(step()).toBe('aim');
   });
 
-  it('quem pula o tutorial no mapa ainda treina antes do primeiro lance', () => {
+  it('quem pula o tutorial na luta ainda treina antes do primeiro lance', () => {
     localStorage.setItem('ttt2:story:v1', '1');
     render(<App ai={new FakeAi()} />);
     click('campaign-card');
     click('path-go');
-    click('lesson-skip');
-    expect(screen.queryByTestId('lesson')).toBeNull();
     click('path-go');
+    click('lesson-skip');
     expect(step()).toBe('aim');
     click('training-skip');
     expect([screen.queryByTestId('training'), screen.queryByTestId('lesson')]).toEqual([null, null]);

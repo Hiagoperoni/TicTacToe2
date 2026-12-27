@@ -1280,5 +1280,7 @@
   "versus.short.carousel": "gira o tabuleiro inteiro",
   "versus.short.detour": "escolhe onde você joga",
   "versus.short.lock": "tranca um quadrante",
-  "versus.short.bomb": "esvazia um quadrante"
+  "versus.short.bomb": "esvazia um quadrante",
+  "puzzles.findNow": "Encontre o lance que vence agora.",
+  "result.lineAi": "A IA fechou três quadrantes em linha."
 }

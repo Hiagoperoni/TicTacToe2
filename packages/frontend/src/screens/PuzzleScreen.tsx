@@ -108,7 +108,7 @@ export function PuzzleScreen({ puzzle, title, daily = false, inputMode, onBack, 
       <div className={`puzzle__panel plank puzzle__panel--${run.status}`} data-testid="puzzle-panel" data-status={run.status}>
         <PixelSprite sprite={HERO} pose={run.status === 'solved' ? 'happy' : run.status === 'failed' ? 'hurt' : 'clever'} className="puzzle__face" />
         {run.status === 'playing' ? (
-          <p className="puzzle__hint">{view.replying ? t('puzzles.replying') : t('puzzles.find')}{daily && !view.replying ? <> <span data-testid="puzzle-first">{t('puzzles.firstTry')}</span></> : null}</p>
+          <p className="puzzle__hint">{view.replying ? t('puzzles.replying') : t(puzzle.winIn === 1 ? 'puzzles.findNow' : 'puzzles.find')}{daily && !view.replying ? <> <span data-testid="puzzle-first">{t('puzzles.firstTry')}</span></> : null}</p>
         ) : (
           <>
             <div className="puzzle__verdict" role="alert">

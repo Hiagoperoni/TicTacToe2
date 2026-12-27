@@ -1240,5 +1240,7 @@
   "versus.short.carousel": "xoay cả bàn cờ lớn",
   "versus.short.detour": "bạn chọn nơi đánh",
   "versus.short.lock": "khóa một bàn",
-  "versus.short.bomb": "làm trống một bàn"
+  "versus.short.bomb": "làm trống một bàn",
+  "puzzles.findNow": "Tìm nước đi thắng ngay.",
+  "result.lineAi": "AI đã xếp ba bàn thẳng hàng."
 }

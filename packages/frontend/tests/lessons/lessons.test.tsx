@@ -54,11 +54,11 @@ describe('SPEC-026 §2.2: quando cada lição cabe', () => {
     expect(ids(battleLessons(moment({}, {}, 4, {}, simpleLoadout(['brasa'], 1))))).toEqual(expect.arrayContaining(['technique', 'relic']));
   });
 
-  it('mapa: objetivo e caminho na chegada; vida e ouro só depois da primeira luta', () => {
+  it('mapa: nada antes da primeira luta, que só tem um caminho; depois, objetivo, vida e ouro', () => {
     const run = runEngine.start(1);
-    expect(ids(mapLessons(run, runEngine.view(run)))).toEqual(['goal', 'path']);
+    expect(ids(mapLessons(run, runEngine.view(run)))).toEqual([]);
     const later: RunState = { ...placed(run, 0, 1, null), stage: 'map' };
-    expect(ids(mapLessons(later, runEngine.view(later)))).toEqual(expect.arrayContaining(['life', 'coins']));
+    expect(ids(mapLessons(later, runEngine.view(later)))).toEqual(expect.arrayContaining(['goal', 'path', 'life', 'coins']));
   });
 
   it('loja: a folha e os seus poderes só quando existem', () => {
@@ -121,9 +121,7 @@ describe('SPEC-026: na História', () => {
     click('campaign-card');
     expect(screen.getByTestId('lessons-on')).toBeTruthy();
     click('path-go');
-    expect(shown()).toBe('goal');
-    click('lesson-next');
-    click('lesson-next');
+    expect(shown()).toBeNull();
     click('path-go');
     expect(shown()).toBe('quadrants');
     click('lesson-next');
@@ -136,7 +134,8 @@ describe('SPEC-026: na História', () => {
     click('lessons-replay');
     expect(loadLessons()).toEqual([]);
     click('path-go');
-    expect(shown()).toBe('goal');
+    click('path-go');
+    expect(shown()).toBe('quadrants');
   });
 
   it('quem já viu tudo joga sem interrupção', () => {

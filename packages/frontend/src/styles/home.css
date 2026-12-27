@@ -522,5 +522,11 @@
 
 @media (max-width: 340px) {
   .home__row .menu-item--quiet { padding-inline: 2px; font-size: calc(12px * var(--type, 1)); }
-  .notebook .segmented:has(> :nth-child(4)) { grid-template-columns: 1fr 1fr; }
+  .pixel-sprite.home__hero { display: none; }
+  .notebook .segmented:has(> :nth-child(4)) { grid-auto-flow: row; grid-template-columns: 1fr 1fr; }
+}
+
+/* Nestas línguas os níveis não cabem numa linha nem em 375 px. */
+@media (max-width: 400px) {
+  .notebook .segmented:is(:lang(ru), :lang(es), :lang(it), :lang(sw)):has(> :nth-child(4)) { grid-auto-flow: row; grid-template-columns: 1fr 1fr; }
 }

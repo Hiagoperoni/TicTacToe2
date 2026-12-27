@@ -31,7 +31,7 @@ import { BattleFx } from '../battle/fx/BattleFx';
 import { Safe } from '../battle/fx/Safe';
 import { addScar, type Scar } from '../battle/fx/scars';
 import { ScarLayer } from '../battle/fx/ScarLayer';
-import { Forecast, forecastOf } from '../battle/Forecast';
+import { Forecast, NO_OUTLOOK, forecastOf } from '../battle/Forecast';
 import { hazardsOf, threatOf } from '../battle/marks';
 import { HitCallout } from '../battle/HitCallout';
 import { hitsIn } from '../battle/sequence';
@@ -222,7 +222,7 @@ export function BattleScreen({ enemy, rank = 'boss', ink = 1, stageName, loadout
             onInvalidMove={(move) => { onFeedback?.('invalid'); setMissed((m) => ({ step, n: m.n + 1, taken: (battle.game.activeBoard ?? move.board) === move.board && (((battle.game.x[move.board]! | battle.game.o[move.board]!) >> move.cell) & 1) === 1 })); }}
           />
         </Sheet>
-        {forecast === null ? null : <Forecast {...forecast} />}
+        <Forecast {...(forecast ?? NO_OUTLOOK)} />
         <ScarLayer scars={scars} boardKey={shownBoard} />
         <FxCanvas
           burstKey={frame?.landed === true ? session.mineStep * 10_000 + frame.dealt : 0}

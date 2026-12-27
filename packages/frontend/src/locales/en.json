@@ -1277,5 +1277,7 @@
   "versus.short.carousel": "spins the whole big board",
   "versus.short.detour": "lets you pick where you play",
   "versus.short.lock": "locks a board",
-  "versus.short.bomb": "empties a board"
+  "versus.short.bomb": "empties a board",
+  "puzzles.findNow": "Find the move that wins right now.",
+  "result.lineAi": "The AI lined up three boards."
 }

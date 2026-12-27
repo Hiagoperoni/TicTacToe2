@@ -1277,5 +1277,7 @@
   "versus.short.carousel": "पूरा बड़ा बोर्ड घुमाता है",
   "versus.short.detour": "आप चुनते हैं कि कहाँ खेलें",
   "versus.short.lock": "एक बोर्ड पर ताला लगाता है",
-  "versus.short.bomb": "एक बोर्ड ख़ाली करता है"
+  "versus.short.bomb": "एक बोर्ड ख़ाली करता है",
+  "puzzles.findNow": "वह चाल ढूँढें जो तुरंत जिता दे।",
+  "result.lineAi": "AI ने तीन बोर्ड एक सीध में लगा लिए।"
 }

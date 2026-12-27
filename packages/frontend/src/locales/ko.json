@@ -1240,5 +1240,7 @@
   "versus.short.carousel": "큰 판 전체를 돌립니다",
   "versus.short.detour": "둘 곳을 고릅니다",
   "versus.short.lock": "판을 잠급니다",
-  "versus.short.bomb": "판을 비웁니다"
+  "versus.short.bomb": "판을 비웁니다",
+  "puzzles.findNow": "바로 이기는 수를 찾아보세요.",
+  "result.lineAi": "AI: 판 세 개를 나란히 만들었습니다."
 }

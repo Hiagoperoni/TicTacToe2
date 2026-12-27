@@ -124,7 +124,7 @@ describe('SPEC-017 I11: cada chefe avisa e narra', () => {
     fireEvent.click(cell(4, 0));
     await boss(0, 5);
     expect(ai.request).toHaveBeenCalledTimes(1);
-    await waitFor(() => expect(ai.request).toHaveBeenCalledTimes(2), { timeout: RUSH_PAUSE_MS });
+    await waitFor(() => expect(ai.request).toHaveBeenCalledTimes(2), { timeout: RUSH_PAUSE_MS + 1_000 }); // a faixa do poder tem duração mínima
   });
 
   it('Espelho: mostra a técnica copiada e troca o aviso na hora', () => {

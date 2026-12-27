@@ -1277,5 +1277,7 @@
   "versus.short.carousel": "bütün tahtayı döndürür",
   "versus.short.detour": "nerede oynayacağını seçersin",
   "versus.short.lock": "bir bölgeyi kilitler",
-  "versus.short.bomb": "bir bölgeyi boşaltır"
+  "versus.short.bomb": "bir bölgeyi boşaltır",
+  "puzzles.findNow": "Hemen kazandıran hamleyi bul.",
+  "result.lineAi": "YZ üç bölgeyi sıraya dizdi."
 }

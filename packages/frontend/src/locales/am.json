@@ -1277,5 +1277,7 @@
   "versus.short.carousel": "ትልቁን ሰሌዳ በሙሉ ያዞራል",
   "versus.short.detour": "የምትጫወትበትን ትመርጣለህ",
   "versus.short.lock": "አንድ ሰሌዳ ይቆልፋል",
-  "versus.short.bomb": "አንድ ሰሌዳ ባዶ ያደርጋል"
+  "versus.short.bomb": "አንድ ሰሌዳ ባዶ ያደርጋል",
+  "puzzles.findNow": "አሁኑኑ የሚያሸንፈውን እርምጃ አግኝ።",
+  "result.lineAi": "AI ሦስት ሰሌዳዎችን በመስመር ደረደረ።"
 }

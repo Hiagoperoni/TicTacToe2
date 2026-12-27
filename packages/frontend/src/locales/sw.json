@@ -1277,5 +1277,7 @@
   "versus.short.carousel": "huzungusha ubao wote",
   "versus.short.detour": "unachagua pa kucheza",
   "versus.short.lock": "hufunga bao moja",
-  "versus.short.bomb": "huondoa vyote kwenye bao"
+  "versus.short.bomb": "huondoa vyote kwenye bao",
+  "puzzles.findNow": "Tafuta hatua inayoshinda sasa hivi.",
+  "result.lineAi": "AI amepanga bao tatu kwenye mstari."
 }

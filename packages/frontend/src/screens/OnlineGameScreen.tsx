@@ -10,7 +10,7 @@ import { bitCount, type Move, type Player } from '@ttt/shared/domain';
 import type { Translate } from '../i18n/types';
 import { useT } from '../i18n/use-i18n';
 import { Dialog } from '../a11y/Dialog';
-import { useScreenFocus } from '../a11y/focus';
+import { useKeepFocus, useScreenFocus } from '../a11y/focus';
 import { useEscape } from '../a11y/use-escape';
 import { useMoveAnnouncer } from '../a11y/use-move-announcer';
 import { announce } from '../a11y/announcer';
@@ -90,6 +90,13 @@ export function OnlineGameScreen(props: OnlineGameScreenProps) {
   const back = () => (live && s.result === null && !lost ? setConfirming(true) : props.onBackHome());
 
   useEscape(screen, back);
+  useKeepFocus(screen, lost);
+  /** Sem rede o pedido não chega: sair basta, e o oponente vence pela ausência. */
+  const resign = () => {
+    setConfirming(false);
+    if (s.connection === 'open') props.onResign();
+    else props.onBackHome();
+  };
 
   return (
     <section className="desk desk--online px-ui" data-testid="online-screen">
@@ -150,7 +157,7 @@ export function OnlineGameScreen(props: OnlineGameScreenProps) {
             <p>{t('online.resignConfirm')}</p>
             <div className="modal-card__actions">
               <button type="button" className="secondary-btn" data-testid="resign-no" autoFocus onClick={() => setConfirming(false)}>{t('online.resignNo')}</button>
-              <button type="button" className="primary-btn primary-btn--danger" data-testid="resign-yes" onClick={() => (setConfirming(false), props.onResign())}>{t('online.resignYes')}</button>
+              <button type="button" className="primary-btn primary-btn--danger" data-testid="resign-yes" onClick={resign}>{t('online.resignYes')}</button>
             </div>
           </div>
         </Dialog>

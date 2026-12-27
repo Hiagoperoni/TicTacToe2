@@ -60,14 +60,14 @@ export function Layers({ replay, puzzles, campaign, versus, ranked, ai, inputMod
             onBack={puzzles.close}
             onFinish={puzzles.finish}
             onNext={session.kind === 'training' ? puzzles.next : undefined}
-            onSolution={() => replay.open(solutionRecord(session.puzzle, { x: 'X', o: 'O' }))}
+            onSolution={() => replay.open(solutionRecord(session.puzzle, { x: 'X', o: 'O' }), true)}
             onFeedback={feedback}
           />
         </Layer>
       ) : null}
       {replay.record !== null ? (
         <Layer className="replay-layer">
-          <ReplayScreen key={replay.openCount} record={replay.record} shareEnv={replay.shareEnv} onShare={replay.share} onCopyPgn={replay.copyPgn} onBack={replay.close} />
+          <ReplayScreen key={replay.openCount} record={replay.record} fromStart={replay.fromStart} shareEnv={replay.shareEnv} onShare={replay.share} onCopyPgn={replay.copyPgn} onBack={replay.close} />
         </Layer>
       ) : null}
       <Announcer />

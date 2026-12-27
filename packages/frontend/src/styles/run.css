@@ -12,6 +12,8 @@
   margin: 0 auto;
   padding: max(10px, env(safe-area-inset-top)) max(10px, env(safe-area-inset-right)) var(--pad-bottom) max(10px, env(safe-area-inset-left));
   overflow: hidden auto;
+  /* As barras fixas de cima e de baixo não tapam quem recebe o foco. */
+  scroll-padding-block: 80px;
   color: var(--text-primary);
 }
 
