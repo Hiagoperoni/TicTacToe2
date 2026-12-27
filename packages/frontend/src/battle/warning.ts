@@ -1,6 +1,7 @@
 /** O aviso do chefe (SPEC-017 §2.3): o que vai fazer, onde e em quantos turnos. */
 
 import type { BattleState, StrikePlan } from '@ttt/shared/contracts';
+import { MARKS } from '@ttt/shared/battle';
 import { quadrantName } from '../i18n/names';
 import type { Translate } from '../i18n/types';
 
@@ -13,6 +14,10 @@ export interface Warning {
 /** Quadrantes que o golpe vai mexer; o giro do tabuleiro mexe em todos, e a frase diz. */
 export const targetsOf = (plan: StrikePlan | null): readonly number[] => (plan === null ? [] : plan.id === 'swap' ? [plan.a, plan.b] : 'board' in plan ? [plan.board] : []);
 
+/** A panela só vale o dobro depois de travada: até lá o alvo ainda pode mudar, e mostrá-lo enganaria (SPEC-036 §6). */
+const choosing = ({ config, boardNumber, strikeIn, envelope }: BattleState): boolean => config.phases[boardNumber - 1]!.strike === 'bomb' && envelope === null && strikeIn > MARKS.bomb!;
+export const shownPlan = (battle: BattleState, plan: StrikePlan | null): StrikePlan | null => (choosing(battle) ? null : plan);
+
 export function strikeWarning(t: Translate, battle: BattleState, plan: StrikePlan | null): Warning {
   const { strike } = battle.config.phases[battle.boardNumber - 1]!;
   if (strike === 'none') {
@@ -23,6 +28,7 @@ export function strikeWarning(t: Translate, battle: BattleState, plan: StrikePla
   }
   const what = t(`battle.strike.${strike}`, { n: battle.strikeIn });
   if (strike === 'rush') return { what, where: '' };
+  if (choosing(battle)) return { what, where: t('battle.choosing') };
   if (strike === 'shine') return { what, where: battle.shine ? t('battle.shineNow') : '' };
   if (strike === 'redo') return { what, where: plan?.id === 'redo' ? t('battle.redoNow', { n: plan.amount }) : t('battle.noTarget') };
   const [a, b] = targetsOf(plan).map((board) => quadrantName(t, board));

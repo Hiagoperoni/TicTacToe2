@@ -61,7 +61,7 @@ describe('SPEC-014 I3: corrente e Execução', () => {
     expect(b.chain).toBe(1);
     b = engine.bossMove(b, { board: 2, cell: 8 });
     b = engine.playMove({ ...b, game: { ...b.game, activeBoard: null } }, { board: 2, cell: 2 });
-    expect([b.chain, hits(b)[0]!.damage]).toEqual([2, 60]);
+    expect([b.chain, hits(b)[0]!.damage]).toEqual([2, 120]); // +1 da corrente e +2 de duas em linha
     b = engine.bossMove(b, { board: 0, cell: 5 });
     expect(b.chain).toBe(2);
     expect(engine.playMove(b, { board: 5, cell: 0 }).chain).toBe(0);

@@ -5,8 +5,8 @@
 
 import { useCallback, useMemo, useState } from 'react';
 import type { Puzzle, PuzzleLevel } from '@ttt/shared/contracts';
-import { PUZZLE_PACK, dailyPuzzle, dayKey } from '@ttt/shared/puzzles';
-import { dailyStreak, loadProgress, nextTraining, recordResult, type DailyResult, type ProgressStorage, type PuzzleProgress } from './progress';
+import { PUZZLE_PACK, dailyPuzzle } from '@ttt/shared/puzzles';
+import { dailyStreak, loadProgress, localDay, nextTraining, recordResult, type DailyResult, type ProgressStorage, type PuzzleProgress } from './progress';
 
 export type PuzzleSession =
   | { readonly kind: 'daily'; readonly puzzle: Puzzle; readonly day: string }
@@ -37,7 +37,7 @@ export function usePuzzleRoute(storage: ProgressStorage, now: () => Date = () =>
   const [opened, setOpened] = useState<{ readonly session: PuzzleSession | null; readonly count: number }>({ session: null, count: 0 });
   const [level, setLevel] = useState<PuzzleLevel>(DEFAULT_TRAINING_LEVEL);
   const date = now();
-  const today = dayKey(date);
+  const today = localDay(date);
   const daily = useMemo(() => dailyPuzzle(new Date(`${today}T12:00:00Z`), PUZZLE_PACK), [today]);
   const open = useCallback((session: PuzzleSession) => setOpened((o) => ({ session, count: o.count + 1 })), []);
 

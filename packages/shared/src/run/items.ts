@@ -1,7 +1,7 @@
 /** O que os itens fazem fora da conta do dano (SPEC-020): materiais na luta e ouro na vitória. */
 
 import type { BattleConfig, OwnedRelic, RunState, SupplyId } from '../contracts';
-import { FINISHES, RELIC_LEVELS } from '../battle';
+import { FINISHES, relicPower } from '../battle';
 
 /** O quanto cada material dá (`draft` em % da vida do inimigo). Calibrar SÓ aqui. */
 export const SUPPLIES = { life: 1, velha: 2, firstHit: 2, strikeDelay: 5, draft: 15 } as const;
@@ -23,4 +23,4 @@ export const withSupplies = (config: BattleConfig, supplies: readonly SupplyId[]
 
 /** Ouro que as relíquias rendem por vitória. */
 export const itemGold = (relics: readonly OwnedRelic[]): number =>
-  relics.reduce((sum, r) => sum + (r.id === 'bilhete' ? RELIC_LEVELS.bilhete[r.level] : 0) + (r.finish === 'folhadeouro' ? FINISHES.folhadeouro : 0), 0);
+  relics.reduce((sum, r) => sum + (r.finish === 'folhadeouro' ? FINISHES.folhadeouro : 0), relicPower(relics, 'bilhete'));

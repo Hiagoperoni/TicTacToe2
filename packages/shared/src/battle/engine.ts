@@ -5,7 +5,7 @@
 
 import { RELIC_IDS, type BattleEngine, type BattleEvent, type BattleState, type HitKind, type ScoredHit, type TechniqueUse } from '../contracts/battle';
 import { BOARD_COUNT, CELL_BITS, WIN_LINES, bitCount, applyMove, hasImmediateWin, hasLine, isShut, microStatus, occupiedMask, stateFromBoards, type GameState, type Move, type Player } from '../domain';
-import { BATTLE_CONFIG, RELIC_LEVELS, TURNS, slotsUsed } from './config';
+import { BATTLE_CONFIG, TURNS, relicPower, slotsUsed } from './config';
 import { addSeal, leave, openHazards, piecesIn, settleHazards, tick } from './hazards';
 import { openingState } from './opening';
 import { blastHit, dulled, scoreHit, tieHit, type HitContext } from './score';
@@ -21,10 +21,9 @@ function end(b: BattleState, result: 'won' | 'lost', lossReason: BattleState['lo
   return emit({ ...b, status: result, lossReason }, { type: 'ended', result });
 }
 
-type HitShape = Pick<HitContext, 'kind' | 'board' | 'hasDiagonal' | 'ambush' | 'neighbors' | 'empties'>;
+type HitShape = Pick<HitContext, 'kind' | 'board' | 'hasDiagonal' | 'ambush' | 'neighbors' | 'empties' | 'row' | 'carry'>;
 
-/** Número de uma relíquia no nível em que se tem; 0 sem ela. */
-const power = (b: Pick<BattleState, 'relics'>, id: 'fita' | 'tesoura' | 'caneta' | 'rabisco'): number => b.relics.reduce((n, r) => n + (r.id === id ? RELIC_LEVELS[id][r.level] : 0), 0);
+const power = (b: Pick<BattleState, 'relics'>, id: 'fita' | 'tesoura' | 'caneta' | 'rabisco'): number => relicPower(b.relics, id);
 
 /** Quantas vezes a vida toda um golpe precisa ter para não haver segunda página. */
 const TEAR = 1.5;
@@ -114,10 +113,13 @@ function nextBoard(b: BattleState, executed: boolean): BattleState {
 function settleBoard(b: BattleState): BattleState {
   if (b.game.status === 'in_progress') return b;
   let next = b;
-  if (hasLine(b.game.macroX)) next = hitBoss(next, { kind: 'execution', board: null, hasDiagonal: false, ambush: false, neighbors: 0, empties: 0 });
+  if (hasLine(b.game.macroX)) next = hitBoss(next, { kind: 'execution', board: null, hasDiagonal: false, ambush: false, neighbors: 0, empties: 0, carry: lastMult(b.events) });
   if (next.status === 'fighting' && hasLine(b.game.macroO)) next = hitPlayer(next, b.config.lineDamage, 'line');
   return next.status === 'fighting' ? nextBoard(next, hasLine(b.game.macroX)) : next;
 }
+
+/** Mult do último quadrante fechado nesta ação: a Execução não perde o que ele juntou. */
+const lastMult = (events: readonly BattleEvent[]): number => events.reduce((mult, e) => (e.type === 'bossHit' && e.hit.board !== null && e.hit.kind !== 'tie' && e.hit.kind !== 'blast' ? e.hit.steps[e.hit.steps.length - 1]!.mult : mult), 0);
 
 const besides = (a: number, b: number): boolean => Math.abs((a % 3) - (b % 3)) + Math.abs(Math.floor(a / 3) - Math.floor(b / 3)) === 1;
 
@@ -130,7 +132,10 @@ function closureOf(game: GameState, move: Pick<Move, 'board'>): HitShape {
   const ambush = sentTo !== null && hasImmediateWin(game.x[sentTo]!, occupiedMask(game, sentTo));
   const neighbors = Array.from({ length: BOARD_COUNT }, (_, i) => i).filter((i) => ((game.macroX >> i) & 1) === 1 && besides(i, move.board)).length;
   const empties = CELL_BITS - bitCount(occupiedMask(game, move.board));
-  return { kind, board: move.board, hasDiagonal, ambush, neighbors, empties };
+  const others = WIN_LINES.filter((cells) => cells.includes(move.board)).map((cells) => cells.filter((i) => i !== move.board) as [number, number]);
+  const mine = (i: number): boolean => ((game.macroX >> i) & 1) === 1;
+  const row = others.some(([a, c]) => (mine(a) && !isShut(game, c)) || (mine(c) && !isShut(game, a)));
+  return { kind, board: move.board, hasDiagonal, ambush, neighbors, empties, row };
 }
 
 /** Começa uma ação: confere luta em curso e vez, e limpa os eventos anteriores. */

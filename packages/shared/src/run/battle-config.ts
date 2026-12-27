@@ -9,7 +9,8 @@ import { withSupplies } from './items';
 import { nodeOf, pageOf } from './map';
 import { rulesOf } from './notebooks';
 
-const LEVELS: readonly Difficulty[] = ['iniciante', 'casual', 'competitivo', 'mestre'];
+/** Para no Difícil: o Mestre do jogo clássico pensa seis vezes mais e não foi calibrado para a luta. */
+const LEVELS: readonly Difficulty[] = ['iniciante', 'casual', 'competitivo'];
 const smarter = (level: Difficulty, by: number): Difficulty => LEVELS[Math.min(LEVELS.length - 1, LEVELS.indexOf(level) + by)]!;
 
 /** Vida de um inimigo, com o peso de caderno e tinta. */

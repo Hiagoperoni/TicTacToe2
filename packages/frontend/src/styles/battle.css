@@ -265,8 +265,8 @@
   --fx-shape: square;
   --piece-x: var(--tint-x, var(--px-navy));
   --piece-o: var(--tint-o, var(--px-red2));
-  --piece-x-soft: var(--px-sky);
-  --piece-o-soft: var(--px-margin);
+  --piece-x-soft: var(--tint-x-soft, var(--px-sky));
+  --piece-o-soft: var(--tint-o-soft, var(--px-margin));
   --piece-d: var(--px-night4);
   --piece-shadow-opacity: 0;
   --anim-piece: piece-pixel 240ms steps(1, end) both;

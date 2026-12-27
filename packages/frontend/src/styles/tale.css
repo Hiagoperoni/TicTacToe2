@@ -339,3 +339,23 @@
 /* No PC a dica embaixo do tabuleiro sempre cabe: não precisa repetir. */
 .battle__where { font-weight: 700; }
 @media (min-width: 700px) and (orientation: landscape) { .battle__where { display: none; } }
+
+/* Vencer a história merece mais que uma linha. */
+.run-end__glory {
+  display: grid;
+  justify-items: center;
+  gap: 8px;
+  padding: 12px;
+  background: var(--px-gold);
+  box-shadow: inset 0 0 0 var(--u) var(--px-ink);
+  text-align: center;
+  text-wrap: balance;
+}
+
+.run-end__glory strong { font-family: var(--font-pixel); font-size: calc(var(--u) * 11); font-weight: 400; line-height: 1.15; color: var(--px-ink); }
+.pixel-sprite.run-end__hero { width: 72px; height: 72px; }
+
+/* O texto do convite, para copiar à mão quando o navegador não deixa. */
+.puzzle__verdict input { width: 100%; min-height: 40px; font-size: 16px; }
+
+.ranked__page .primary-btn small { font-size: calc(13px * var(--type, 1)); font-weight: 600; }

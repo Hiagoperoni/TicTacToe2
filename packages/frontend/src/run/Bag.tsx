@@ -55,7 +55,7 @@ export function Bag({ run, onMove, onSell }: BagProps) {
                 <button type="button" aria-label={t('shop.earlier', { relic: name })} disabled={i === 0} onClick={() => onMove(i, i - 1)}><span className="back-arrow" aria-hidden="true">◀</span></button>
                 <button type="button" aria-label={t('shop.later', { relic: name })} disabled={i === loadout.relics.length - 1} onClick={() => onMove(i, i + 1)}><span className="back-arrow" aria-hidden="true">▶</span></button>
                 {canSell ? (
-                  <button type="button" data-testid={`sell-${relic.id}`} data-asked={asked === relic.id ? 'true' : undefined} onBlur={() => setAsked(null)} onClick={() => sell(relic.id)}>
+                  <button type="button" data-testid={`sell-${relic.id}`} aria-label={`${name}: ${t(asked === relic.id ? 'shop.sellSure' : 'shop.sell', { price: engine.sellPrice(run, relic.id) })}`} data-asked={asked === relic.id ? 'true' : undefined} onBlur={() => setAsked(null)} onClick={() => sell(relic.id)}>
                     {t(asked === relic.id ? 'shop.sellSure' : 'shop.sell', { price: engine.sellPrice(run, relic.id) })}
                   </button>
                 ) : null}

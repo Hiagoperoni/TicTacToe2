@@ -14,7 +14,7 @@ export function stepName(t: Translate, step: ScoreStep, hit: ScoredHit): string 
   if (step.source === 'repeat') return t('battle.repeated');
   if (step.source === 'velha') return t('battle.velha');
   if (step.source === 'chain') return t('battle.chain');
-  if (step.source === 'defuse' || step.source === 'shine' || step.source === 'slant') return t(`battle.step.${step.source}`);
+  if (step.source === 'defuse' || step.source === 'shine' || step.source === 'slant' || step.source === 'row' || step.source === 'carry') return t(`battle.step.${step.source}`);
   if (step.source === 'shell') return t('quirk.shell.name');
   if (step.source === 'blast') return t('battle.kind.blast');
   if (step.source === 'apontador') return t('supply.apontador.name');

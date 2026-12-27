@@ -3,6 +3,7 @@
  */
 
 import { bitCount } from '@ttt/shared/domain';
+import { endingOf } from '@ttt/shared/notation';
 import type { GameSnapshot, LocalStats } from '@ttt/shared/contracts';
 import { Dialog } from '../a11y/Dialog';
 import { useT } from '../i18n/use-i18n';
@@ -26,7 +27,7 @@ export function ResultModal({ snapshot, stats, unused = 0, onRematch, onMenu, on
   const xBoards = bitCount(state.macroX);
   const oBoards = bitCount(state.macroO);
 
-  const reason = state.winner === null ? t('online.drawReason') : mode === 'vs-ai' && state.winner === humanPlayer ? t('online.win.WIN') : mode === 'vs-ai' ? t('result.lineAi') : t('result.line', { who: state.winner === 1 ? 'X' : 'O' });
+  const reason = endingOf(state)?.termination === 'deadlock' ? t('result.tiebreak') : state.winner === null ? t('online.drawReason') : mode === 'vs-ai' && state.winner === humanPlayer ? t('online.win.WIN') : mode === 'vs-ai' ? t('result.lineAi') : t('result.line', { who: state.winner === 1 ? 'X' : 'O' });
   // Contra a IA, você vem primeiro: "1 – 5" numa vitória não se entende.
   const [mine, theirs] = mode === 'vs-ai' && humanPlayer === 2 ? [oBoards, xBoards] : [xBoards, oBoards];
 

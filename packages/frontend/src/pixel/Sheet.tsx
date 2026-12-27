@@ -1,7 +1,7 @@
 /** A folha do caderno fora da campanha (SPEC-022 §2.12): peças de tinta e a luz da mesa por cima. */
 
 import type { ReactNode } from 'react';
-import type { SkinId } from '@ttt/shared/contracts';
+import type { EnemyId, SkinId } from '@ttt/shared/contracts';
 import { FOE_SPRITES } from '../characters/blots';
 import { HERO } from '../characters/hero';
 import { PixelSprite } from '../characters/PixelSprite';
@@ -28,8 +28,8 @@ export function Sheet({ lightKey, children }: { readonly lightKey?: number; read
 }
 
 /** Retrato de quem joga: Dona Ana é você; o computador é um borrão. */
-export function Face({ who, className }: { readonly who: 'me' | 'computer'; readonly className: string }) {
-  return who === 'me' ? <PixelSprite sprite={HERO} pose="calm" className={className} /> : <PixelSprite sprite={FOE_SPRITES.minion.aprendiz} pose="idle" className={className} />;
+export function Face({ who, rival, className }: { readonly who: 'me' | 'computer'; /** Quem joga neste nível; sem ele, um borrão. */ readonly rival?: EnemyId | undefined; readonly className: string }) {
+  return who === 'me' ? <PixelSprite sprite={HERO} pose="calm" className={className} /> : <PixelSprite sprite={rival === undefined ? FOE_SPRITES.minion.aprendiz : FOE_SPRITES.boss[rival]} pose="idle" className={className} />;
 }
 
 /** Peça numa etiqueta, no material e na cor do tabuleiro. */

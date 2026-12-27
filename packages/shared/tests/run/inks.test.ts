@@ -23,8 +23,8 @@ describe('SPEC-021 I1: a tinta N aplica o peso e o prêmio de 1 a N', () => {
     expect(rows).toEqual([
       [LIFE, '4,3,3', 4, 'competitivo'],
       [Math.round(LIFE * 1.25), '4,3,3', 4, 'competitivo'],
-      [Math.round(LIFE * 1.25), '4,3,3', 3, 'competitivo'],
-      [Math.round(LIFE * 1.25), '3,2,2', 3, 'mestre'],
+      [Math.round(LIFE * 1.25), '3,2,2', 4, 'competitivo'],
+      [Math.round(LIFE * 1.25), '3,2,2', 3, 'competitivo'],
     ]);
   });
   it('em troca: ouro por luta, cartas na loja, espaço e páginas', () => {
@@ -40,7 +40,7 @@ describe('SPEC-021 I1: a tinta N aplica o peso e o prêmio de 1 a N', () => {
   it('quem não tem golpe continua sem', () => {
     expect(engine.battleConfig(engine.choose(engine.start(1, { ink: 4 }), 0)).phases[0]).toMatchObject({ strike: 'none', strikeEvery: 0 });
   });
-  it('soma com o caderno: Capa Dura em Vermelha tem 4 vidas', () => {
-    expect(engine.rules({ notebook: 'capadura', ink: 3, relicPool: [], notebookPool: [], enemyPool: [] }).playerLife).toBe(4);
+  it('soma com o caderno: Capa Dura em Nanquim tem 4 vidas', () => {
+    expect(engine.rules({ notebook: 'capadura', ink: 4, relicPool: [], notebookPool: [], enemyPool: [] }).playerLife).toBe(4);
   });
 });

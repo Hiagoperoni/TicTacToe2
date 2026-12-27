@@ -58,7 +58,8 @@ export function BattleDialog({ session, enemy, result, epilogue }: BattleDialogP
     <Dialog key={over ? 'end' : 'interlude'} labelledBy="battle-dialog-title" testId={over ? 'battle-end' : 'interlude'}>
       <div className={`modal-card battle-dialog battle-dialog--${battle.status}`}>
         <h2 id="battle-dialog-title" className="modal-card__title">{title}</h2>
-        {hits.length > 0 ? <ScoreBreakdown hits={hits} /> : null}
+        {/* Na vitória a conta acabou de passar na tela: vem logo o que o chefe tem a dizer. */}
+        {hits.length > 0 && battle.status !== 'won' ? <ScoreBreakdown hits={hits} /> : null}
         {news.map((text) => (
           <p key={text} className="battle-dialog__bad">{text}</p>
         ))}

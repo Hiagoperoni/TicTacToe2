@@ -111,7 +111,7 @@
 }
 
 .home__stats {
-  display: none;
+  grid-column: 1 / -1;
   margin: 0;
   font-size: calc(13px * var(--type, 1));
   font-weight: 600;

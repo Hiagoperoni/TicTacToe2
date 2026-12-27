@@ -7,6 +7,7 @@ import type { SynthController } from '../audio/synth';
 import { Layer } from '../a11y/Layer';
 import { LeaveDialog } from '../app/LeaveDialog';
 import { useLeave } from '../app/use-leave';
+import { RIVAL_OF } from '../home/rivals';
 import { dayOf, recordFromVersus } from '../replay/match-record';
 import { ResultModal } from '../screens/ResultModal';
 import { randomSeed } from '../session/use-ai-port';
@@ -72,6 +73,7 @@ function Match({ route, match, inputMode, synth, haptics, onReplay }: VersusLaye
   return (
     <>
       <VersusScreen
+        rival={RIVAL_OF[match.difficulty]}
         snapshot={snapshot}
         inputMode={inputMode}
         onAct={(action) => (void synth.resume(), session.act(action))}

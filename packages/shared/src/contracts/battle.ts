@@ -89,7 +89,7 @@ export type HitKind = 'straight' | 'diagonal' | 'double' | 'execution';
 
 /** Um passo da conta, para a tela animar de onde veio o dano. */
 export interface ScoreStep {
-  readonly source: 'base' | 'chain' | 'velha' | 'sharp' | 'apontador' | 'repeat' | 'defuse' | 'shine' | 'shell' | 'slant' | 'blast' | RelicId | FinishId | SheetId;
+  readonly source: 'base' | 'chain' | 'row' | 'carry' | 'velha' | 'sharp' | 'apontador' | 'repeat' | 'defuse' | 'shine' | 'shell' | 'slant' | 'blast' | RelicId | FinishId | SheetId;
   readonly force: number; // valores acumulados DEPOIS deste passo
   readonly mult: number;
 }

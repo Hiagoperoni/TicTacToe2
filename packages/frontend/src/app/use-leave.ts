@@ -1,6 +1,6 @@
 /** Guarda a ação que largaria uma partida em andamento até o jogador confirmar. */
 
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 
 export interface Leave {
   readonly asking: boolean;
@@ -12,8 +12,12 @@ export interface Leave {
 
 export function useLeave(atStake: boolean): Leave {
   const [pending, setPending] = useState<{ readonly action: () => void } | null>(null);
+  // A partida acabou com a pergunta aberta: não há mais o que abandonar.
+  useEffect(() => {
+    if (!atStake) setPending(null);
+  }, [atStake]);
   return {
-    asking: pending !== null,
+    asking: pending !== null && atStake,
     ask: (action) => (atStake ? setPending({ action }) : action()),
     stay: () => setPending(null),
     go: () => {

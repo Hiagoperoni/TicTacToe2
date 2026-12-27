@@ -26,3 +26,15 @@ describe('oferta (SPEC-032 §2.1)', () => {
     expect(new Set(SEEDS.flatMap((s) => ROUNDS.flatMap((r) => versusEngine.offerOf(s, r)))).size).toBe(VERSUS_CONFIG.pool.length);
   });
 });
+
+describe('ofertas da mesma partida (SPEC-036 §6)', () => {
+  it('a segunda não repete carta comum da primeira', () => {
+    for (const seed of SEEDS) {
+      const [a, b] = [versusEngine.offerOf(seed, 0), versusEngine.offerOf(seed, 1)];
+      const common = VERSUS_CONFIG.pool.filter((id) => !isStrong(id));
+      const again = b.filter((id) => !isStrong(id) && a.includes(id)).length;
+      const left = common.length - a.filter((id) => !isStrong(id)).length;
+      expect(again).toBeLessThanOrEqual(Math.max(0, VERSUS_CONFIG.cards - left));
+    }
+  });
+});

@@ -28,6 +28,7 @@ export const finishText = (t: Translate, id: FinishId): string => t(`finish.${id
 /** O efeito da relíquia e, se houver, o do acabamento. */
 export const relicLines = (t: Translate, relic: OwnedRelic): string[] => [
   relicText(t, relic),
+  ...(relic.id === 'matamoscas' && (relic.stack ?? 0) > 0 ? [t('relic.matamoscas.now', { n: relic.stack! })] : []),
   ...(relic.finish === undefined ? [] : [`${t(`finish.${relic.finish}.name`)}: ${finishText(t, relic.finish)}`]),
 ];
 

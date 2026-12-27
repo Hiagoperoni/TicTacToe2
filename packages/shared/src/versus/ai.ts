@@ -65,11 +65,16 @@ function bestUse(s: VersusState, tries: number, judge: Judge, rng: Rng, seed: nu
   if (win !== undefined) return { use: win.use, gain: Infinity };
   const rest = [...all];
   const tried = tries >= rest.length ? rest : Array.from({ length: tries }, () => rest.splice(rng.nextInt(rest.length), 1)[0]!);
+  // A busca trataria a tranca como eterna, e ela solta logo: vale a média entre trancado e solto.
+  const judged = (use: TechniqueUse, game: GameState, at: number, iterations: number): number => {
+    const value = valueOf(game, me, at, iterations);
+    return use.id === 'lock' ? (value + valueOf(s.game, me, at, iterations)) / 2 : value;
+  };
   const finalists = tried
-    .map((t) => ({ ...t, value: valueOf(t.game, me, seed, judge.screen) }))
+    .map((t) => ({ ...t, value: judged(t.use, t.game, seed, judge.screen) }))
     .sort((a, b) => b.value - a.value)
     .slice(0, judge.finalists)
-    .map((t) => ({ ...t, value: valueOf(t.game, me, seed + 1, judge.confirm) }))
+    .map((t) => ({ ...t, value: judged(t.use, t.game, seed + 1, judge.confirm) }))
     .sort((a, b) => b.value - a.value);
   const top = finalists[0];
   return top === undefined ? null : { use: top.use, gain: top.value - valueOf(s.game, me, seed + 1, judge.confirm) };
