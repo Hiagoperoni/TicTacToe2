@@ -6,7 +6,7 @@ import { demoOf } from '../../../src/run/preview/demos';
 import { filmOf, outcomeOf } from '../../../src/run/preview/film';
 
 const CARDS: readonly ShopCard[] = [
-  ...RELIC_IDS.flatMap((id): ShopCard[] => [{ kind: 'relic', id }, { kind: 'upgrade', id, to: 2 }, { kind: 'upgrade', id, to: 3 }]),
+  ...RELIC_IDS.flatMap((id): ShopCard[] => [{ kind: 'relic', id }, ...(id === 'carbono' ? [] : [{ kind: 'upgrade', id, to: 2 }, { kind: 'upgrade', id, to: 3 }] as const)]),
   ...FINISH_IDS.flatMap((id) => RELIC_IDS.map((relic): ShopCard => ({ kind: 'finish', id, relic }))),
   ...TECHNIQUE_IDS.flatMap((id): ShopCard[] => [{ kind: 'technique', id }, { kind: 'sharpen', id }]),
   ...SHEET_IDS.flatMap((id) => (id === 'chainStart' ? [1] : [1, 2, 3]).map((to): ShopCard => ({ kind: 'sheet', id, to: to as 1 }))),

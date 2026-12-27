@@ -129,7 +129,7 @@ export function Shop({ run, onAct, onBack, onFeedback }: ShopProps) {
       <Bag run={run} onMove={move} onSell={sell} />
 
       {/* Uma compra abre um momento novo: a lição seguinte espera por ela. */}
-      <Coach moment={`${run.place.stage}-${run.place.trail.length}-${sold}`} limit={sold === 0 ? 2 : 1} lessons={shopLessons(run)} />
+      <Coach moment={`${run.place.stage}-${run.place.trail.length}-${sold}`} limit={sold === 0 ? 2 : 1} lessons={shopLessons(run, sold)} />
 
       {seen === null || offers[seen] === undefined ? null : (
         <Preview

@@ -1,11 +1,12 @@
 /** O que você já tem, embaixo das bancas (SPEC-015 I11): relíquias na ordem da conta, técnicas, folhas e materiais. */
 
-import { useEffect, useState } from 'react';
+import { useEffect, useState, type MouseEvent } from 'react';
 import { SHEET_IDS, TECHNIQUE_IDS, type RelicId, type RunState } from '@ttt/shared/contracts';
 import { slotsUsed } from '@ttt/shared/battle';
 import { runEngine as engine } from '@ttt/shared/run';
 import { relicLines, relicName, sheetName, sheetText, supplyText } from '../i18n/names';
 import { useT } from '../i18n/use-i18n';
+import { useFreshTap } from '../a11y/use-fresh-tap';
 import { ItemIcon } from '../items/ItemIcon';
 import { techniqueName } from './card-text';
 import { Numbers } from './Numbers';
@@ -30,10 +31,12 @@ export function Bag({ run, onMove, onSell }: BagProps) {
     const timer = setTimeout(() => setAsked(null), ASK_MS);
     return () => clearTimeout(timer);
   }, [asked]);
+  const fresh = useFreshTap(asked ?? 'none');
   const techniques = TECHNIQUE_IDS.filter((id) => loadout.techniques[id].uses > 0);
   const learned = SHEET_IDS.filter((id) => sheets[id] > 0);
-  const sell = (id: RelicId) => {
+  const sell = (event: MouseEvent, id: RelicId) => {
     if (asked !== id) return setAsked(id);
+    if (fresh(event)) return;
     setAsked(null);
     onSell(id);
   };
@@ -55,7 +58,7 @@ export function Bag({ run, onMove, onSell }: BagProps) {
                 <button type="button" aria-label={t('shop.earlier', { relic: name })} disabled={i === 0} onClick={() => onMove(i, i - 1)}><span className="back-arrow" aria-hidden="true">◀</span></button>
                 <button type="button" aria-label={t('shop.later', { relic: name })} disabled={i === loadout.relics.length - 1} onClick={() => onMove(i, i + 1)}><span className="back-arrow" aria-hidden="true">▶</span></button>
                 {canSell ? (
-                  <button type="button" data-testid={`sell-${relic.id}`} aria-label={`${name}: ${t(asked === relic.id ? 'shop.sellSure' : 'shop.sell', { price: engine.sellPrice(run, relic.id) })}`} data-asked={asked === relic.id ? 'true' : undefined} onBlur={() => setAsked(null)} onClick={() => sell(relic.id)}>
+                  <button type="button" data-testid={`sell-${relic.id}`} aria-label={`${name}: ${t(asked === relic.id ? 'shop.sellSure' : 'shop.sell', { price: engine.sellPrice(run, relic.id) })}`} data-asked={asked === relic.id ? 'true' : undefined} onBlur={() => setAsked(null)} onClick={(e) => sell(e, relic.id)}>
                     {t(asked === relic.id ? 'shop.sellSure' : 'shop.sell', { price: engine.sellPrice(run, relic.id) })}
                   </button>
                 ) : null}

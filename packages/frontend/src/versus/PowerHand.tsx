@@ -61,11 +61,11 @@ export function HeldCards({ hand }: { readonly hand: readonly HeldPower[] }) {
   );
 }
 
-export function FoeHand({ hand }: { readonly hand: readonly HeldPower[] }) {
+export function FoeHand({ hand, name }: { readonly hand: readonly HeldPower[]; readonly name: string }) {
   const t = useT();
   return (
-    <div className="foe-hand plank tip-row" data-testid="foe-hand">
-      <span className="foe-hand__label">{t('versus.foeHand')}</span>
+    <div className="foe-hand plank tip-row" role="group" aria-label={`${name} · ${t('versus.foeHand')}`} data-testid="foe-hand">
+      <span className="foe-hand__label">{name} · {t('versus.foeHand')}</span>
       {hand.length === 0 ? <span className="foe-hand__none">{t('versus.none')}</span> : keyed(hand).map(({ id, key }) => (
         <Tip key={key} title={powerName(t, id)} lines={[powerText(t, id)]}>
           <button type="button" className="foe-hand__card" aria-label={powerName(t, id)}><ItemIcon id={id} /></button>

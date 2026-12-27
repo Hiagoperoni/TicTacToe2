@@ -103,9 +103,12 @@ export function OnlineLobbyScreen({ state, now, onCancel, onRetry, onPlayAi, onS
         {state.phase === 'failed' ? (
           <>
             <h1 className="online-wait__title" data-testid="online-failed"><span role="alert">{t(`online.failed.${state.reason}`)}</span></h1>
-            <button type="button" className="primary-btn" data-testid="online-retry" onClick={onRetry}>
-              {t('common.retry')}
-            </button>
+            {/* Link quebrado não se conserta tentando de novo. */}
+            {state.reason === 'BAD_INVITE' ? null : (
+              <button type="button" className="primary-btn" data-testid="online-retry" onClick={onRetry}>
+                {t('common.retry')}
+              </button>
+            )}
             <button type="button" className="secondary-btn" data-testid="online-play-ai" onClick={onPlayAi}>
               {t('online.playAi')}
             </button>

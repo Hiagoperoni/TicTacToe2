@@ -30,5 +30,5 @@ it('quadrante que só mudou de lugar não é contado como fechado', () => {
   const move = { board: 4, cell: 7 };
   const view = render(<><Announcer /><View state={owned} last={null} /></>);
   view.rerender(<><Announcer /><View state={applyMove(moved, move)} last={move} /></>);
-  expect(screen.getByTestId('announcer').textContent).toMatch(/quadrante 5, célula 8\.$/);
+  expect(screen.getByTestId('announcer').textContent).toMatch(/quadrante 5, casa 8\.$/);
 });

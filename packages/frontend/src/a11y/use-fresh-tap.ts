@@ -1,6 +1,7 @@
 /**
  * O segundo toque de um toque duplo cai em botões que acabaram de aparecer no mesmo lugar
  * (SPEC-036 §6). Devolve se o painel já está ali há tempo bastante para o toque ser de propósito.
+ * `fromStart`: vale também para a tela que acabou de abrir.
  */
 
 import { useEffect, useRef } from 'react';
@@ -8,9 +9,9 @@ import type { MouseEvent } from 'react';
 
 const FRESH_MS = 350;
 
-export function useFreshTap(panel: string | number): (event: MouseEvent) => boolean {
+export function useFreshTap(panel: string | number, fromStart = false): (event: MouseEvent) => boolean {
   const since = useRef(-Infinity);
-  const first = useRef(true);
+  const first = useRef(!fromStart);
   useEffect(() => {
     if (!first.current) since.current = performance.now();
     first.current = false;

@@ -13,6 +13,7 @@ import { useScreenFocus } from '../a11y/focus';
 import { usePuzzle } from '../puzzles/use-puzzle';
 import type { ShareOutcome } from '../replay/share-replay';
 import type { TimerPort } from '../replay/use-replay';
+import { useMissed } from '../ui/use-missed';
 import { Board } from '../ui/board';
 import { Icon } from '../ui/icons';
 import { HERO } from '../characters/hero';
@@ -66,6 +67,8 @@ export function PuzzleScreen({ puzzle, title, daily = false, inputMode, onBack, 
 
   const [shared, setShared] = useState<ShareOutcome | null>(null);
 
+  const { missed, miss } = useMissed(view.state);
+
   const retry = () => {
     reported.current = false;
     view.retry();
@@ -101,7 +104,7 @@ export function PuzzleScreen({ puzzle, title, daily = false, inputMode, onBack, 
         ) : null}
       </div>
 
-      <div className="board-stage" data-notebook={useSheet()}>
+      <div className="board-stage" data-notebook={useSheet()} data-missed={missed}>
         <Sheet>
         <Board
           state={view.state}
@@ -110,6 +113,7 @@ export function PuzzleScreen({ puzzle, title, daily = false, inputMode, onBack, 
           lastMove={view.lastMove}
           hintMode={run.status === 'playing' ? 'play' : 'none'}
           onPlay={play}
+          onInvalidMove={miss}
         />
         </Sheet>
       </div>

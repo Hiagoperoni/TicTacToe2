@@ -117,7 +117,7 @@ export function scoreHit(ctx: HitContext, relics: readonly OwnedRelic[], config:
   if (ctx.sharp && ctx.kind !== 'execution') step('sharp', { ...tally, mult: tally.mult + SHARP_MULT });
   relics.forEach(({ id, level, finish, stack = 0 }, i) => {
     const right = id === 'carbono' ? relics[i + 1] : undefined;
-    const [effect, power, blocks] = right === undefined ? [RELICS[id], RELIC_LEVELS[id][level], stack] : [RELICS[right.id], RELIC_LEVELS[right.id][level], right.stack ?? 0];
+    const [effect, power, blocks] = right === undefined ? [RELICS[id], RELIC_LEVELS[id][level], stack] : [RELICS[right.id], RELIC_LEVELS[right.id][right.level], right.stack ?? 0];
     step(id, effect(tally, { ...ctx, compass }, power, blocks));
     if (finish !== undefined) step(finish, POLISH[finish](tally));
   });

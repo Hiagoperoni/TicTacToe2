@@ -42,6 +42,7 @@ import { useBattleSounds } from '../battle/use-battle-sounds';
 import { useBattleAnnouncements } from '../battle/use-battle-announcements';
 import { announce } from '../a11y/announcer';
 import { focusLost, focusPlay, useScreenFocus } from '../a11y/focus';
+import { useFreshTap } from '../a11y/use-fresh-tap';
 import { useEscape } from '../a11y/use-escape';
 import { FOE_SPRITES } from '../characters/blots';
 import { enemyPose, heroPose } from '../characters/poses';
@@ -165,8 +166,11 @@ export function BattleScreen({ enemy, rank = 'boss', ink = 1, stageName, loadout
   const threat = targets.length === 0 ? null : threatOf(plan);
 
   const pick = (board: number) => setPicking((p) => (p === null ? p : pickBoard(p, board)));
+  /** O toque duplo em "Continuar a luta" cairia no tabuleiro novo. */
+  const fresh = useFreshTap(session.interlude ? 'pause' : 'fight');
   /** Mirando, qualquer toque no tabuleiro escolhe o quadrante em vez de jogar. */
   const aim = (event: MouseEvent<HTMLElement>) => {
+    if (fresh(event)) return event.stopPropagation();
     if (playing || foe !== null) {
       event.stopPropagation();
       session.skip();

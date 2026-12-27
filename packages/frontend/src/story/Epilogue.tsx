@@ -24,7 +24,7 @@ function LastGame({ onMark }: { readonly onMark: () => void }) {
     <div className="last-game" dir="ltr" data-testid="last-game">
       {Array.from(LAST_GAME).map((mark, i) =>
         mark === '.' ? (
-          <button key={i} type="button" autoFocus aria-label={t('end.lastX')} data-testid="last-x" onClick={onMark}><Mark id="X" /></button>
+          <button key={i} type="button" data-first autoFocus aria-label={t('end.lastX')} data-testid="last-x" onClick={onMark}><Mark id="X" /></button>
         ) : (
           <span key={i} className={`last-game__cell last-game__cell--${mark}`} aria-hidden="true"><Mark id={mark === 'x' ? 'X' : 'O'} /></span>
         ),
@@ -56,7 +56,7 @@ export function Epilogue({ boss, onDone }: { readonly boss: Ending; readonly onD
       {at === 0 ? null : <p className="story__text" data-testid="story-text">{text}</p>}
       <footer className="story__foot">
         {at === 0 ? <small /> : <small>{t('story.page', { n: at, total })}</small>}
-        {waiting ? null : <button key={at} type="button" className="primary-btn" data-testid="epilogue-next" autoFocus onClick={next}>{at === total ? t('common.close') : t('story.next')}</button>}
+        {waiting ? null : <button key={at} type="button" className="primary-btn" data-testid="epilogue-next" data-first autoFocus onClick={next}>{at === total ? t('common.close') : t('story.next')}</button>}
       </footer>
     </div>
   );
