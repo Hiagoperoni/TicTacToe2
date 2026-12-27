@@ -64,8 +64,8 @@ export function BossBar({ battle, enemy, about, sprite, pose, plan, life, boardN
         </div>
         {/* No celular em pé, o botão fica no lugar do aviso por extenso: conta os turnos e explica ao toque. */}
         <Tip className="boss__info" title={enemy} lines={about.includes(notice) ? about : [...about, notice]}>
-          <button type="button" className={`boss__about${soon ? ' boss__about--soon' : ''}`} aria-label={notice} data-testid="boss-about">
-            !{phase.strike !== 'none' && strikeIn > 0 ? <b>{strikeIn}</b> : null}
+          <button type="button" className={`boss__about${soon ? ' boss__about--soon' : phase.strike === 'none' ? ' boss__about--calm' : ''}`} aria-label={notice} data-testid="boss-about">
+            {phase.strike === 'none' ? 'i' : '!'}{phase.strike !== 'none' && strikeIn > 0 ? <b>{strikeIn}</b> : null}
           </button>
         </Tip>
         {landed !== null ? <span key={landed.dealt} className="boss__loss" data-testid="boss-loss" dir="ltr" aria-hidden="true">−{landed.held ?? landed.hit.damage}</span> : null}

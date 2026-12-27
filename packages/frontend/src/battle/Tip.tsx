@@ -19,6 +19,24 @@ export function Tip({ title, lines, className = '', children }: TipProps) {
   /** Como estava quando o dedo encostou: o foco abre antes de o toque terminar. `null` = mouse ou teclado. */
   const touched = useRef<boolean | null>(null);
 
+  // A descrição é do controle, não da moldura: é ele que o leitor de tela lê.
+  useEffect(() => {
+    const control = host.current?.querySelector('button, [tabindex]');
+    if (!open || control == null) return;
+    control.setAttribute('aria-describedby', id);
+    return () => control.removeAttribute('aria-describedby');
+  }, [open, id]);
+  // Aberta com o mouse, a dica não tem o foco: o Esc chega pela página.
+  useEffect(() => {
+    if (!open) return;
+    const onKey = (event: KeyboardEvent) => {
+      if (event.key !== 'Escape' || event.defaultPrevented) return;
+      event.preventDefault();
+      setOpen(false);
+    };
+    document.addEventListener('keydown', onKey);
+    return () => document.removeEventListener('keydown', onKey);
+  }, [open]);
   // Nem todo navegador tira o foco ao tocar fora.
   useEffect(() => {
     if (!open) return;
@@ -32,7 +50,6 @@ export function Tip({ title, lines, className = '', children }: TipProps) {
     <span
       ref={host}
       className={`tip-host ${className}`}
-      aria-describedby={open ? id : undefined}
       onMouseEnter={() => setOpen(true)}
       onMouseLeave={() => setOpen(false)}
       onFocus={() => setOpen(true)}
@@ -43,9 +60,6 @@ export function Tip({ title, lines, className = '', children }: TipProps) {
       onClick={() => {
         if (touched.current !== null) setOpen(!touched.current);
         touched.current = null;
-      }}
-      onKeyDown={(e) => {
-        if (e.key === 'Escape') setOpen(false);
       }}
     >
       {children}

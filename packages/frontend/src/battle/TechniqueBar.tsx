@@ -56,14 +56,15 @@ export function TechniqueBar({ battle, owned, enabled, onChoose }: TechniqueBarP
     <div className="techniques tip-row" data-testid="techniques">
       {owned.map((id) => {
         const { uses, sharp } = battle.techniques[id];
+        const blocked = !enabled || uses === 0 || battle.techniqueUsedThisTurn || idle(battle, id);
         return (
           <Tip key={id} title={t(`technique.${id}.name`)} lines={[t(`technique.${id}.text`), ...(sharp ? [t('technique.sharpText', { n: SHARP_MULT })] : []), t('technique.when'), availability(t, battle, enabled, id)]}>
           <button
             type="button"
             className="secondary-btn"
             data-testid={`technique-${id}`}
-            disabled={!enabled || uses === 0 || battle.techniqueUsedThisTurn || idle(battle, id)}
-            onClick={() => onChoose(id)}
+            aria-disabled={blocked}
+            onClick={() => (blocked ? undefined : onChoose(id))}
           >
             <ItemIcon id={id} />
             {t(`technique.${id}.name`)}

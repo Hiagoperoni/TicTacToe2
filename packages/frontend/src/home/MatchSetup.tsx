@@ -67,6 +67,8 @@ export interface MatchSetupProps {
   readonly rules?: RuleSet;
   readonly onRulesChange?: (rules: RuleSet) => void;
   readonly onStart: () => void;
+  /** Convite ao treino da regra, para quem nunca o fez. */
+  readonly onTrain?: () => void;
   readonly puzzles?: ReactNode;
 }
 
@@ -124,6 +126,7 @@ export function MatchSetup(props: MatchSetupProps) {
         </>
       ) : null}
       <button type="button" className="primary-btn" data-testid="start-game" onClick={props.onStart}>{t('home.start')}</button>
+      {props.onTrain === undefined ? null : <button type="button" className="text-btn setup__train" data-testid="setup-train" onClick={props.onTrain}>{t('lesson.route.replay')}</button>}
     </>
   );
 }

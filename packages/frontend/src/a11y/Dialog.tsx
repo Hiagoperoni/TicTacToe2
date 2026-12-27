@@ -1,7 +1,7 @@
 /** Janela sobre a tela (SPEC-016 §2.5): prende o foco, fecha com Esc e devolve o foco. */
 
 import { useEffect, useRef, useState, type ReactNode } from 'react';
-import { focusPlay, focusablesIn } from './focus';
+import { focusLost, focusPlay, focusablesIn } from './focus';
 
 export interface DialogProps {
   /** `id` do título. */
@@ -46,7 +46,8 @@ export function Dialog({ labelledBy, testId, onClose, outcome, className, childr
     return () => {
       document.removeEventListener('keydown', onKey, true);
       if (opener instanceof HTMLElement && opener !== document.body && opener.isConnected) opener.focus({ preventScroll: true });
-      else focusPlay();
+      // Quem abriu pode estar coberto (`inert`) e não aceitar o foco.
+      if (focusLost()) focusPlay();
     };
   }, [opener]);
 

@@ -17,7 +17,8 @@ import { DANGER, FIRST, ROUNDS, nextTraining, playTraining, roundOf, routeOf, st
 export interface TrainingCardProps {
   /** Cores das peças da luta. */
   readonly style?: CSSProperties;
-  readonly onDone: () => void;
+  /** `true`: chegou ao fim, sem pular. */
+  readonly onDone: (finished: boolean) => void;
   /** Fora da luta (Como jogar), o último botão só fecha. */
   readonly apart?: boolean;
 }
@@ -56,7 +57,7 @@ export function TrainingCard({ style, onDone, apart = false }: TrainingCardProps
   }, [step]);
 
   return (
-    <Dialog labelledBy="training-title" testId="training" className="training-layer" onClose={onDone}>
+    <Dialog labelledBy="training-title" testId="training" className="training-layer" onClose={() => onDone(step === 'done')}>
       <div className="lesson training" data-step={step} style={style}>
         <header className="lesson__top">
           <PixelSprite sprite={HERO} pose={wrong === null ? 'happy' : 'calm'} className="lesson__face" />
@@ -71,9 +72,9 @@ export function TrainingCard({ style, onDone, apart = false }: TrainingCardProps
         <div className="training__say">
           <p key={text} className="lesson__text" data-bad={wrong === null && !missed ? undefined : 'true'} data-testid="training-text">{text}</p>
           <footer className="lesson__foot">
-            {step === 'done' ? <span /> : <button type="button" className="text-btn" data-testid="training-skip" onClick={onDone}>{t('lesson.route.skip')}</button>}
+            {step === 'done' ? <span /> : <button type="button" className="text-btn" data-testid="training-skip" onClick={() => onDone(false)}>{t('lesson.route.skip')}</button>}
             {waits ? null : (
-              <button key={step} type="button" className="primary-btn" data-testid="training-next" autoFocus onClick={() => (step === 'done' ? onDone() : setNow(nextTraining(now)))}>
+              <button key={step} type="button" className="primary-btn" data-testid="training-next" autoFocus onClick={() => (step === 'done' ? onDone(true) : setNow(nextTraining(now)))}>
                 {step === 'done' ? t(apart ? 'tutorial.ok' : 'lesson.route.start') : t('lesson.next')}
               </button>
             )}

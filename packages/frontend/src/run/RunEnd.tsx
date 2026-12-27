@@ -1,9 +1,11 @@
 /** Fim da campanha ou das páginas em branco (SPEC-018 I7): o que valeu e o próximo passo. */
 
-import { STAGE_COUNT, type EnemyId, type FoeRank, type Ink, type Progress, type RunState } from '@ttt/shared/contracts';
+import { STAGE_COUNT, TECHNIQUE_IDS, type EnemyId, type FoeRank, type Ink, type Progress, type RunState } from '@ttt/shared/contracts';
 import { pageOf } from '@ttt/shared/run';
 import { useT } from '../i18n/use-i18n';
 import { FOE_SPRITES } from '../characters/blots';
+import { relicName } from '../i18n/names';
+import { ItemIcon } from '../items/ItemIcon';
 import { Memory } from '../story/Memory';
 import { Talk } from '../story/Talk';
 import { defeatTalk, victoryTalk } from '../story/lines';
@@ -24,16 +26,21 @@ export interface RunEndProps {
   /** As falas da queda já vieram antes do final. */
   readonly told?: boolean;
   readonly onTurn: () => void;
+  /** Volta à escolha de caderno e tinta. */
   readonly onNewRun: () => void;
+  /** Recomeça com o mesmo caderno e a mesma tinta. */
+  readonly onAgain: () => void;
   readonly onHome: () => void;
 }
 
-export function RunEnd({ settled, progress, foe: { enemy, rank }, memory, ink, told = false, onTurn, onNewRun, onHome }: RunEndProps) {
+export function RunEnd({ settled, progress, foe: { enemy, rank }, memory, ink, told = false, onTurn, onNewRun, onAgain, onHome }: RunEndProps) {
   const t = useT();
   const won = settled.stage === 'turn';
   const page = pageOf(settled);
   /** Caiu até a terceira luta: não vale drama. */
   const early = page === 0 && settled.place.stage === 0 && settled.place.trail.length <= 3;
+  const { relics } = settled.loadout;
+  const techniques = TECHNIQUE_IDS.filter((id) => settled.loadout.techniques[id].uses > 0);
   const best = progress.notebooks[settled.notebook]?.bestPage ?? 0;
   return (
     <div className="reward" data-testid={won ? 'run-won' : 'run-lost'}>
@@ -44,6 +51,15 @@ export function RunEnd({ settled, progress, foe: { enemy, rank }, memory, ink, t
       {best > 0 && page > 0 ? <p>{t('notebook.best', { n: best })}</p> : null}
       {/* Nas páginas em branco, o prêmio já apareceu na vitória: aqui só o total. */}
       <PagesRead progress={progress} gains={!won && page > 0 ? undefined : runGains(progress, settled, ink)} />
+      {won || relics.length + techniques.length === 0 ? null : (
+        <section className="run-carried" data-testid="run-carried">
+          <h3>{t('shop.mine')}</h3>
+          <ul>
+            {relics.map((relic) => <li key={relic.id}><ItemIcon id={relic.id} finish={relic.finish} />{relicName(t, relic)}</li>)}
+            {techniques.map((id) => <li key={id}><ItemIcon id={id} />{t(`technique.${id}.name`)}</li>)}
+          </ul>
+        </section>
+      )}
       {won ? <p>{t('run.turnText')}</p> : null}
       <div className="modal-card__actions">
         {won ? (
@@ -54,7 +70,8 @@ export function RunEnd({ settled, progress, foe: { enemy, rank }, memory, ink, t
         ) : (
           <>
             <button type="button" className="secondary-btn" data-testid="run-home" onClick={onHome}>{t('run.home')}</button>
-            <button type="button" className="primary-btn" data-testid="run-again" autoFocus onClick={onNewRun}>{t('run.again')}</button>
+            <button type="button" className="secondary-btn" data-testid="run-change" onClick={onNewRun}>{t('run.change')}</button>
+            <button type="button" className="primary-btn" data-testid="run-again" autoFocus onClick={onAgain}>{t('run.again')}</button>
           </>
         )}
       </div>

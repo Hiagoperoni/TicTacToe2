@@ -11,6 +11,7 @@ import { useT } from '../i18n/use-i18n';
 import { sfx } from '../audio/foley';
 import { announce } from '../a11y/announcer';
 import { useKeepFocus, useScreenFocus } from '../a11y/focus';
+import { useEscape } from '../a11y/use-escape';
 import { ItemIcon } from '../items/ItemIcon';
 import { AtticScene } from '../pixel/AtticScene';
 import { clipeLine } from '../story/lines';
@@ -46,6 +47,7 @@ export function Shop({ run, onAct, onBack, onFeedback }: ShopProps) {
   const [remark, setRemark] = useState<Remark>(() => ({ pose: 'idle', text: engine.combo(run).sharp ? t('shop.combo') : clipeLine(t, run.seed + run.place.stage * 5 + run.place.trail.length, isLastShop(run)) }));
   const [seen, setSeen] = useState<number | null>(null);
   const screen = useScreenFocus<HTMLElement>();
+  useEscape(screen, onBack);
   useKeepFocus(screen, run);
   /** `say` recebe a run já mudada: o aviso sai com o saldo novo. */
   const act = (event: ShopFeedback, action: (r: RunState) => RunState, say?: (after: RunState) => string) => {

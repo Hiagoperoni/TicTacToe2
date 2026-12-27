@@ -164,7 +164,7 @@ describe('SPEC-014 I14: técnicas e fim', () => {
     fireEvent.click(at('pick-confirm'));
     expect(cell(4, 0).getAttribute('aria-label')).toContain('marca O');
     expect(text('technique-invert')).toBe('Inversãousada');
-    expect((at('technique-swap') as HTMLButtonElement).disabled).toBe(true);
+    expect(at('technique-swap').getAttribute('aria-disabled')).toBe('true');
     expect(cell(4, 5).disabled).toBe(false);
   });
 
@@ -184,7 +184,7 @@ describe('SPEC-014 I14: técnicas e fim', () => {
   it('na vez do chefe tudo trava', () => {
     view(engineAt({}, {}, 4));
     fireEvent.click(cell(4, 2));
-    expect(document.querySelectorAll('.ttt-board button:not([aria-disabled="true"]), .techniques button:not([disabled])')).toHaveLength(0);
+    expect(document.querySelectorAll('.ttt-board button:not([aria-disabled="true"]), .techniques button:not([aria-disabled="true"])')).toHaveLength(0);
   });
 
   it('falha da IA oferece tentar de novo', async () => {

@@ -64,6 +64,11 @@
   overflow-wrap: anywhere;
 }
 
+.power-card__text { display: grid; min-width: 0; line-height: 1.2; }
+.power-card__text small { font-size: calc(12px * var(--type, 1)); font-weight: 500; }
+
+.held-cards { display: flex; gap: 6px; margin-inline-start: auto; }
+
 .px-ui .power-card[aria-pressed='true'] { --face: var(--px-gold); --edge: var(--px-gold2); --shine: var(--px-glow); }
 
 /* Desfazer continua à mão com a oferta aberta. */
@@ -95,7 +100,7 @@
   .versus__panel .game-actions { flex-direction: column; gap: 12px; }
   .versus__panel .game-actions > * { flex: none; }
   .versus__panel .picker { grid-template-columns: minmax(0, 1fr); justify-items: center; }
-  .versus__panel .picker__map { width: 112px; }
+  .versus__panel .picker__map { width: 138px; }
   .versus__panel .picker__actions { flex-wrap: wrap; }
 }
 

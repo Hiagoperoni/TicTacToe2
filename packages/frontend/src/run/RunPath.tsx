@@ -8,6 +8,7 @@ import { Lessons } from '../lessons/lesson-book';
 import { SettingsButton } from '../app/SettingsButton';
 import { useT } from '../i18n/use-i18n';
 import { useScreenFocus } from '../a11y/focus';
+import { useEscape } from '../a11y/use-escape';
 import { ItemIcon, type ItemId } from '../items/ItemIcon';
 import { AtticScene } from '../pixel/AtticScene';
 import { PageLight } from '../pixel/PageLight';
@@ -27,6 +28,7 @@ export interface RunPathProps {
 export function RunPath({ progress, onBack, onStart, onStory }: RunPathProps) {
   const t = useT();
   const screen = useScreenFocus<HTMLElement>();
+  useEscape(screen, onBack);
   const book = useContext(Lessons);
   const [choice, setChoice] = useState<Choice>(() => {
     const notebook = lastNotebook(progress);

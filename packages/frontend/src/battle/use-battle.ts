@@ -8,7 +8,7 @@ import { act, battleEngine, foeMove, thinkingOf } from '@ttt/shared/battle';
 import type { AiPort, BattleAction, BattleEngine, BattleConfig, BattleEvent, BattleLoadout, BattleState, TechniqueUse } from '@ttt/shared/contracts';
 import { applyMove, type GameState, type Move } from '@ttt/shared/domain';
 import { motionReduced } from '../platform/motion';
-import { beatsOf, carried, hurtAhead, nextPart, type Beat, type Scene, type ScenePhase } from './scene';
+import { beatsOf, carried, hurtAhead, nextPart, owed, type Beat, type Scene, type ScenePhase } from './scene';
 import { hitsIn, type HitFrame } from './sequence';
 
 /** Faixa de ids própria: a porta da IA é a mesma da partida local. */
@@ -89,6 +89,8 @@ export interface BattleSession extends View {
   readonly shownBossLife: number;
   /** Vida da Dona Ana a exibir: só cai quando o ataque chega. */
   readonly shownPlayerLife: number;
+  /** Ouro a exibir: só cai quando o roubo acontece. */
+  readonly shownPurse: number;
   /** Lance do inimigo em cena; `null` = nenhum. */
   readonly foe: FoeMove | null;
   readonly skip: () => void;
@@ -236,11 +238,16 @@ export function useBattle({ loadout, config, purse, seed, ai, engine = battleEng
     };
   }, [ai, aiError, battle, bossTurn, brief, engine, note, pace, playing, seed]);
 
+  /** Estado em que já se agiu: o segundo toque do mesmo instante não vale. */
+  const acted = useRef<BattleState | null>(null);
+  const ahead = owed(beats, at, battle.events);
+
   const myTurn = battle.status === 'fighting' && battle.game.player === 1 && !view.interlude && !playing;
 
   const play = useCallback(
     (move: Move) => {
-      if (!myTurn) return;
+      if (!myTurn || acted.current === battle) return;
+      acted.current = battle;
       const game = applyMove(battle.game, move);
       note({ by: 'player', ...move });
       setView((v) => (v.battle === battle ? advance(v, engine.playMove(battle, move), 'mine', move, game, game, pace, brief) : v));
@@ -249,7 +256,8 @@ export function useBattle({ loadout, config, purse, seed, ai, engine = battleEng
   );
   const technique = useCallback(
     (use: TechniqueUse) => {
-      if (!myTurn || !engine.canUse(battle, use)) return;
+      if (!myTurn || acted.current === battle || !engine.canUse(battle, use)) return;
+      acted.current = battle;
       note({ by: 'technique', use });
       setView((v) => (v.battle === battle ? advance(v, engine.useTechnique(battle, use), 'mine', null, battle.game, engine.previewTechnique(battle, use), pace, brief) : v));
     },
@@ -264,8 +272,9 @@ export function useBattle({ loadout, config, purse, seed, ai, engine = battleEng
     scene: beat?.scene ?? null,
     phase: beat?.phase ?? null,
     frame,
-    shownBossLife: frame !== null ? (frame.left ?? view.lifeBefore) : pending && step > 0 ? view.lifeBefore : battle.bossLife,
+    shownBossLife: frame !== null ? (frame.left ?? view.lifeBefore) : pending && step > 0 ? view.lifeBefore : battle.bossLife - ahead.healed,
     shownPlayerLife: Math.min(battle.config.playerLife, battle.playerLife + hurtAhead(beats, at)),
+    shownPurse: battle.purse + ahead.stolen,
     foe,
     skip: () => (playing ? setCursor({ step, at: nextPart(beats, at) }) : hurry.current?.()),
     play,

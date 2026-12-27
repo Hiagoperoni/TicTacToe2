@@ -75,7 +75,7 @@ export function createWebPreferences(): PreferencesPort {
         pieceColors: parsePieceColors(saved.pieceColors),
         language: isLanguageChoice(saved.language) ? saved.language : DEFAULT_PREFERENCES.language,
         reducedMotion: saved.reducedMotion === 'on' || saved.reducedMotion === 'off' ? saved.reducedMotion : DEFAULT_PREFERENCES.reducedMotion,
-        hitPace: saved.hitPace === 'slow' || saved.hitPace === 'fast' ? saved.hitPace : DEFAULT_PREFERENCES.hitPace,
+        hitPace: saved.hitPace === 'slow' || saved.hitPace === 'fast' || saved.hitPace === 'fastest' ? saved.hitPace : DEFAULT_PREFERENCES.hitPace,
         volume: VOLUME_STEPS.find((v) => v === saved.volume) ?? DEFAULT_PREFERENCES.volume,
         textSize: saved.textSize === 'large' ? 'large' : DEFAULT_PREFERENCES.textSize,
       };

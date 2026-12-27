@@ -8,12 +8,14 @@ import type { Difficulty } from '@ttt/shared/ai/difficulty';
 import type { AiPort, HapticsPort, MatchMode, PreferencesPort, UserPreferences, VersusAiPort } from '@ttt/shared/contracts';
 import { DEFAULT_TIME_CONTROL, type TimeControlId } from '@ttt/shared/contracts';
 import type { Move, Player } from '@ttt/shared/domain';
+import { LeaveDialog } from './app/LeaveDialog';
 import { useAppliedPrefs } from './app/use-applied-prefs';
+import { useLeave } from './app/use-leave';
 import { createSynth } from './audio/synth';
 import { CampaignCard, useCampaignRoute } from './battle/Campaign';
 import { createPlatform } from './platform/create-platform';
 import { LOCKED_MODES, type LockableMode } from './home/LockedItem';
-import { GameScreen, type GameScreenProps } from './screens/GameScreen';
+import { GameScreen } from './screens/GameScreen';
 import { HomeScreen, type HomePage } from './screens/HomeScreen';
 import { OnlineFlow } from './online/OnlineFlow';
 import { useOnlineApp } from './online/use-online-app';
@@ -28,6 +30,8 @@ import { dayOf, recordFromLocal } from './replay/match-record';
 import { useReplayRoute } from './replay/use-replay-route';
 import { SkinProvider } from './skins/skin-context';
 import { TutorialModal } from './screens/TutorialModal';
+import { trained } from './lessons/lesson-book';
+import { useMatchMoments } from './session/use-match-moments';
 import { useGameSession } from './session/use-game-session';
 import { randomSeed, useAiPort } from './session/use-ai-port';
 import { RankedCard } from './ranked/RankedLayer';
@@ -63,13 +67,10 @@ export function App(props: AppProps = {}) {
   const [timeControl, setTimeControl] = useState<TimeControlId>(DEFAULT_TIME_CONTROL);
   const [setupDifficulty, setSetupDifficulty] = useState<Difficulty>(prefs.defaultDifficulty);
   const [setupSide, setSetupSide] = useState<Player>(1);
-  const [showTutorial, setShowTutorial] = useState(false);
+  const [showTutorial, setShowTutorial] = useState<false | 'read' | 'train'>(false);
   const [showSettings, setShowSettings] = useState<OpenDialog>(false);
   const openSettings = useCallback(() => setShowSettings('settings'), []);
-  const [resultDismissed, setResultDismissed] = useState(false);
-  const [showResult, setShowResult] = useState(false);
   const [shaking, setShaking] = useState(false);
-  const [fxBurst, setFxBurst] = useState<GameScreenProps['fxBurst']>({ key: 0, board: null, color: 'var(--piece-x)', intensity: 'quadrant' });
 
   const { snapshot, play, undo, reset, error } = useGameSession({
     ai: aiPort,
@@ -90,7 +91,12 @@ export function App(props: AppProps = {}) {
 
   const isCompact = useIsCompactViewport();
   const effectiveInputMode = isCompact ? prefs.mobileInputMode : 'direct';
-  const recordedGameRef = useRef<boolean>(false);
+  const moments = useMatchMoments({ snapshot, active: screen === 'game', synth, haptics, record: recordStats });
+  const leave = useLeave(screen === 'game' && snapshot.state.status === 'in_progress' && snapshot.state.moveCount > 0);
+  const goHome = useCallback(() => setScreen('home'), []);
+  /** Já saiu da entrada uma vez: na volta, ela recebe o foco. */
+  const away = useRef(false);
+  if (screen !== 'home') away.current = true;
 
   useEffect(() => {
     return platform.onHardwareBack(() => {
@@ -98,9 +104,11 @@ export function App(props: AppProps = {}) {
       if (replay.record !== null) return (replay.close(), true);
       if (campaign.active) return (campaign.close(), true);
       if (ranked.back()) return true;
-      if (versus.match !== null) return (versus.close(), true);
+      if (versus.match !== null) return (versus.back.current(), true);
       if (puzzles.session !== null) return (puzzles.close(), true);
       if (showTutorial) return (setShowTutorial(false), true);
+      if (leave.asking) return (leave.stay(), true);
+      if (screen === 'game') return (leave.ask(goHome), true);
       if (screen === 'online') online.flow.cancel();
       if (screen !== 'home') {
         setScreen('home');
@@ -108,7 +116,7 @@ export function App(props: AppProps = {}) {
       }
       return special !== 'menu' && (setSpecial('menu'), true);
     });
-  }, [platform, showTutorial, showSettings, screen, special, online.flow, replay.record, replay.close, puzzles.session, puzzles.close, campaign.active, campaign.close, versus.match, versus.close, ranked.route.active, ranked.route.change]);
+  }, [platform, showTutorial, showSettings, screen, special, online.flow, replay.record, replay.close, puzzles.session, puzzles.close, campaign.active, campaign.close, versus.match, versus.back, leave.asking, leave.ask, ranked.route.active, ranked.route.change]);
 
   const updatePrefs = useCallback(
     (patch: Partial<UserPreferences>) => {
@@ -135,51 +143,13 @@ export function App(props: AppProps = {}) {
     if (error !== null) triggerShake();
   }, [error, triggerShake]);
 
-  useEffect(() => {
-    if (snapshot.lastCapturedBoard !== null && snapshot.state.status === 'in_progress') {
-      synth.play('quadrantWin');
-      haptics.trigger('quadrantWin');
-      const winnerColor = snapshot.state.player === 2 ? 'var(--piece-x)' : 'var(--piece-o)';
-      setFxBurst((prev) => ({ key: prev.key + 1, board: snapshot.lastCapturedBoard, color: winnerColor, intensity: 'quadrant' }));
-    }
-  }, [snapshot.lastCapturedBoard, snapshot.state.moveCount, snapshot.state.player, snapshot.state.status, synth, haptics]);
-
-  useEffect(() => {
-    if (snapshot.state.status === 'in_progress') {
-      recordedGameRef.current = false;
-      setShowResult(false);
-      return;
-    }
-    if (screen !== 'game') return;
-
-    const won =
-      snapshot.mode === 'local-2p' || snapshot.state.winner === snapshot.humanPlayer;
-    if (snapshot.state.status !== 'draw') {
-      synth.play(won ? 'gameOverWin' : 'gameOverLose');
-      haptics.trigger(won ? 'victory' : 'error');
-      const winColor = snapshot.state.winner === 1 ? 'var(--piece-x)' : 'var(--piece-o)';
-      setFxBurst((prev) => ({ key: prev.key + 1, board: null, color: winColor, intensity: 'victory' }));
-    }
-
-    if (snapshot.mode === 'vs-ai' && !recordedGameRef.current) {
-      recordedGameRef.current = true;
-      const isDraw = snapshot.state.status === 'draw';
-      recordStats(isDraw ? 'draw' : snapshot.state.winner === snapshot.humanPlayer ? 'win' : 'loss');
-    }
-
-    const timer = setTimeout(() => setShowResult(true), 340);
-    return () => clearTimeout(timer);
-  }, [snapshot.state.status, snapshot.state.winner, snapshot.mode, snapshot.humanPlayer, screen, synth, haptics, recordStats]);
-
   const startNewMatch = useCallback(() => {
     void synth.resume();
     if (setupMode === 'vs-ai' && versus.rules === 'powers') return versus.start({ difficulty: setupDifficulty, humanPlayer: setupSide });
-    setResultDismissed(false);
-    setShowResult(false);
-    recordedGameRef.current = false;
+    moments.begin();
     reset({ mode: setupMode, difficulty: setupDifficulty, humanPlayer: setupSide, seed: randomSeed() });
     setScreen('game');
-  }, [reset, setupMode, setupDifficulty, setupSide, synth, versus.rules, versus.start]);
+  }, [reset, setupMode, setupDifficulty, setupSide, synth, versus.rules, versus.start, moments.begin]);
 
   const handlePlay = useCallback(
     (move: Move) => {
@@ -239,7 +209,9 @@ export function App(props: AppProps = {}) {
           }}
           onHumanPlayerChange={setSetupSide}
           onStart={startNewMatch}
-          onOpenTutorial={() => setShowTutorial(true)}
+          onOpenTutorial={() => setShowTutorial('read')}
+          onTrain={trained() ? undefined : () => setShowTutorial('train')}
+          returning={away.current}
           onOpenSettings={openSettings}
           onOpenSkins={() => setShowSettings('skins')}
           onToggleTheme={() => updatePrefs({ theme: theme === 'light' ? 'dark' : 'light' })}
@@ -262,25 +234,26 @@ export function App(props: AppProps = {}) {
           snapshot={snapshot}
           inputMode={effectiveInputMode}
           shaking={shaking}
-          fxBurst={fxBurst}
+          fxBurst={moments.burst}
           onPlay={handlePlay}
           onSelect={handleSelect}
           onInvalidMove={handleInvalidMove}
           onUndo={undo}
-          onReset={startNewMatch}
-          onBackHome={() => setScreen('home')}
+          onReset={() => leave.ask(startNewMatch)}
+          onBackHome={() => leave.ask(goHome)}
           onOpenSettings={openSettings}
         />
       )}
 
-      {showTutorial ? <TutorialModal onClose={() => setShowTutorial(false)} /> : null}
-      {screen === 'game' && showResult && !resultDismissed && snapshot.state.status !== 'in_progress' ? (
+      {showTutorial !== false ? <TutorialModal train={showTutorial === 'train'} onClose={() => setShowTutorial(false)} /> : null}
+      {leave.asking ? <LeaveDialog onStay={leave.stay} onLeave={leave.go} /> : null}
+      {screen === 'game' && moments.showResult ? (
         <ResultModal
           snapshot={snapshot}
           stats={stats}
           onRematch={startNewMatch}
-          onMenu={() => setScreen('home')}
-          onInspect={() => setResultDismissed(true)}
+          onMenu={goHome}
+          onInspect={moments.inspect}
           onReplay={() => replay.open(recordFromLocal(snapshot, dayOf(new Date())))}
         />
       ) : null}

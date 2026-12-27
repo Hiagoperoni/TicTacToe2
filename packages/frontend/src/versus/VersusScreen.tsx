@@ -9,6 +9,7 @@ import { bitCount, type Player } from '@ttt/shared/domain';
 import { VERSUS_CONFIG, versusEngine } from '@ttt/shared/versus';
 import { announce } from '../a11y/announcer';
 import { focusLost, focusPlay, useScreenFocus } from '../a11y/focus';
+import { useEscape } from '../a11y/use-escape';
 import { useMoveAnnouncer } from '../a11y/use-move-announcer';
 import { OpenSettings } from '../app/SettingsButton';
 import { hazardsOf } from '../battle/marks';
@@ -18,13 +19,14 @@ import { ItemIcon } from '../items/ItemIcon';
 import { AtticScene } from '../pixel/AtticScene';
 import { Face, PieceTile, Sheet, useSheet } from '../pixel/Sheet';
 import { Board } from '../ui/board';
+import { FxCanvas } from '../ui/fx-canvas';
 import { Icon } from '../ui/icons';
-import { FoeHand, PowerHand } from './PowerHand';
+import { FoeHand, HeldCards, PowerHand } from './PowerHand';
 import { PowerOffer } from './PowerOffer';
 import { boardsOf, powerName, useText } from './texts';
 import { useStage } from './use-stage';
 
-export type VersusFeedback = 'move' | 'select' | 'power' | 'invalid';
+export type VersusFeedback = 'move' | 'select' | 'power' | 'closed' | 'invalid';
 
 export interface VersusScreenProps {
   readonly snapshot: VersusSnapshot;
@@ -48,6 +50,7 @@ export function VersusScreen({ snapshot, inputMode, onAct, onUndo, onRetry, onRe
   const root = useRef<HTMLElement>(null);
   const [picking, setPicking] = useState<Picking | null>(null);
   const [shake, setShake] = useState(0);
+  const [burst, setBurst] = useState<{ readonly key: number; readonly board: number | null; readonly color: string }>({ key: 0, board: null, color: 'var(--piece-x)' });
   const { stage, skip } = useStage(snapshot);
   const { humanPlayer: me, aiPending, aiError } = snapshot;
   const state = stage?.state ?? snapshot.state;
@@ -82,14 +85,20 @@ export function VersusScreen({ snapshot, inputMode, onAct, onUndo, onRetry, onRe
   useEffect(() => {
     if (offer !== null) announce(t('versus.offered', { cards: offer.cards.map((id) => powerName(t, id)).join(', ') }));
   }, [offer?.round]);
+  useEscape(root, () => (picking === null ? onBack() : setPicking(null)));
+
+  // A peça da IA soa ao cair; quadrante fechado, de qualquer lado, soa e solta tinta.
+  const heard = useRef(game);
   useEffect(() => {
-    if (picking === null) return undefined;
-    const onKey = (e: KeyboardEvent) => {
-      if (e.key === 'Escape' && !e.defaultPrevented && document.querySelector('[role="dialog"]') === null) setPicking(null);
-    };
-    window.addEventListener('keydown', onKey);
-    return () => window.removeEventListener('keydown', onKey);
-  }, [picking === null]);
+    const before = heard.current;
+    heard.current = game;
+    const [x, o] = [game.macroX & ~before.macroX, game.macroO & ~before.macroO];
+    if (game.moveCount < before.moveCount) return;
+    if ((x | o) !== 0) {
+      setBurst((b) => ({ key: b.key + 1, board: 31 - Math.clz32(x | o), color: x !== 0 ? 'var(--piece-x)' : 'var(--piece-o)' }));
+      if (!over) onFeedback('closed');
+    } else if (game.moveCount > before.moveCount && game.player === me) onFeedback('move');
+  }, [game]);
 
   useEffect(() => {
     if (stage?.phase === 'aim') onFeedback('power');
@@ -127,6 +136,7 @@ export function VersusScreen({ snapshot, inputMode, onAct, onUndo, onRetry, onRe
 
   return (
     <section ref={root} className="desk desk--match desk--versus px-ui" data-testid="versus-screen" data-stage={stage?.phase} aria-label={t('versus.title')} onClickCapture={stage === null ? undefined : (e) => (e.stopPropagation(), skip())}>
+      <h1 className="ttt-visually-hidden">{t('versus.title')}</h1>
       <AtticScene scene="desk" />
       <header className="game-hud">
         <button type="button" className="icon-btn icon-btn--square" data-testid="back-home" aria-label={t('common.menu')} onClick={onBack}><Icon id="menu" /></button>
@@ -177,6 +187,7 @@ export function VersusScreen({ snapshot, inputMode, onAct, onUndo, onRetry, onRe
             onInvalidMove={() => (setShake((n) => n + 1), onFeedback('invalid'))}
           />
         </Sheet>
+        <FxCanvas burstKey={burst.key} boardIndex={burst.board} color={burst.color} intensity={over ? 'victory' : 'quadrant'} />
       </section>
 
       <div className="versus__panel" data-testid="versus-panel">
@@ -186,7 +197,7 @@ export function VersusScreen({ snapshot, inputMode, onAct, onUndo, onRetry, onRe
             <button type="button" className="secondary-btn" data-testid="ai-retry" onClick={onRetry}>{t('common.retry')}</button>
           </div>
         ) : offer !== null ? (
-          <PowerOffer key={offer.round} cards={offer.cards} undo={undo} onSelect={() => onFeedback('select')} onChoose={(option) => act({ kind: 'choose', option }, 'power')} />
+          <PowerOffer key={offer.round} cards={offer.cards} held={<HeldCards hand={state.hands[me]} />} undo={undo} onSelect={() => onFeedback('select')} onChoose={(option) => act({ kind: 'choose', option }, 'power')} />
         ) : picking !== null ? (
           <TechniquePicker picking={picking} legal={use === null ? null : preview !== null} onPick={pick} onCancel={() => setPicking(null)} onConfirm={() => use !== null && preview !== null && act({ kind: 'use', use }, 'power')} />
         ) : (

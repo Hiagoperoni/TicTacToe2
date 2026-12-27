@@ -7,7 +7,7 @@ const KEY = 'ttt2:lessons:v1';
 
 export interface LessonBook {
   readonly seen: readonly LessonId[];
-  readonly learn: (id: LessonId) => void;
+  readonly learn: (...ids: readonly LessonId[]) => void;
   /** Pula o que falta, menos o treino da regra do quadrante: sem ela não dá para jogar. */
   readonly skip: () => void;
   /** Ensina de novo, do começo. */
@@ -34,6 +34,15 @@ export function saveLessons(seen: readonly LessonId[]): void {
   }
 }
 
+/** O treino terminado já mostrou, quatro vezes, que uma jogada leva à outra. */
+export const TRAINED: readonly LessonId[] = ['route', 'send'];
+
+/** Já passou pelo treino da regra do quadrante neste aparelho. */
+export const trained = (): boolean => loadLessons().includes('route');
+
+/** Treino terminado fora da História. */
+export const markTrained = (): void => saveLessons([...new Set([...loadLessons(), ...TRAINED])]);
+
 export function useLessonBook(): LessonBook {
   const [seen, setSeen] = useState(loadLessons);
   return useMemo(() => {
@@ -41,6 +50,6 @@ export function useLessonBook(): LessonBook {
       saveLessons(next);
       setSeen(next);
     };
-    return { seen, learn: (id) => keep([...seen.filter((s) => s !== id), id]), skip: () => keep(LESSON_IDS.filter((id) => id !== 'route' || seen.includes(id))), restart: () => keep([]) };
+    return { seen, learn: (...ids) => keep([...seen.filter((s) => !ids.includes(s)), ...ids]), skip: () => keep(LESSON_IDS.filter((id) => id !== 'route' || seen.includes(id))), restart: () => keep([]) };
   }, [seen]);
 }

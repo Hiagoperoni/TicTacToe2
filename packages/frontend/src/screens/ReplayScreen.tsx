@@ -10,6 +10,7 @@ import { boardName, toPgn, type ReplayFrame } from '@ttt/shared/notation';
 import { buildMatchReplay } from '@ttt/shared/versus';
 import { useT } from '../i18n/use-i18n';
 import { useScreenFocus } from '../a11y/focus';
+import { useEscape } from '../a11y/use-escape';
 import { hazardsOf } from '../battle/marks';
 import { replayUrl, type ShareEnv, type ShareOutcome } from '../replay/share-replay';
 import { useReplayCursor, type CursorAction, type TimerPort } from '../replay/use-replay';
@@ -37,6 +38,7 @@ export function ReplayScreen({ record, shareEnv, onShare, onCopyPgn, onBack, tim
   const t = useT();
   const sheet = useSheet();
   const screen = useScreenFocus<HTMLElement>();
+  useEscape(screen, onBack);
   const replay = useMemo(() => buildMatchReplay(record), [record]);
   const frames = replay.ok ? replay.value.frames : [];
   const cursor = useReplayCursor(frames.length, timers);
