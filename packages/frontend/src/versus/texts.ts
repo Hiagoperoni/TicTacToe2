@@ -6,10 +6,17 @@ import { VERSUS_CONFIG, versusEngine } from '@ttt/shared/versus';
 import { quadrantName } from '../i18n/names';
 import type { Translate } from '../i18n/types';
 
+type OfferedId = Exclude<TechniqueId, 'invert' | 'tear'>;
+/** Rasgo e Inversão não entram no sorteio (SPEC-032). */
+export const isOffered = (id: TechniqueId): id is OfferedId => id !== 'invert' && id !== 'tear';
+
 export const powerName = (t: Translate, id: TechniqueId): string => t(`technique.${id}.name`);
 
 /** A Bombinha da História fala em dano, que aqui não existe. */
 export const powerText = (t: Translate, id: TechniqueId): string => (id === 'bomb' ? t('versus.bomb') : t(`technique.${id}.text`));
+
+/** Uma linha, para caber na carta. Só para quem está no sorteio da oferta. */
+export const powerShort = (t: Translate, id: OfferedId): string => t(`versus.short.${id}`);
 
 export const boardsOf = (use: TechniqueUse): readonly number[] => (use.id === 'swap' ? [use.a, use.b] : use.id === 'carousel' ? [] : [use.board]);
 

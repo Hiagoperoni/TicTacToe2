@@ -9,12 +9,14 @@ import type { MobileInputMode, OnlineSnapshot, OpponentKind } from '@ttt/shared/
 import { bitCount, type Move, type Player } from '@ttt/shared/domain';
 import type { Translate } from '../i18n/types';
 import { useT } from '../i18n/use-i18n';
+import { Dialog } from '../a11y/Dialog';
 import { useScreenFocus } from '../a11y/focus';
+import { useEscape } from '../a11y/use-escape';
 import { useMoveAnnouncer } from '../a11y/use-move-announcer';
 import { announce } from '../a11y/announcer';
 import { ROOM_CLIENT_CONFIG } from '../net/config';
 import { Board } from '../ui/board';
-import { chargedSide, liveClocks } from '../ui/clock-display';
+import { chargedSide, isLowTime, liveClocks } from '../ui/clock-display';
 import { Icon } from '../ui/icons';
 import { AtticScene } from '../pixel/AtticScene';
 import { PieceTile, Sheet, useSheet } from '../pixel/Sheet';
@@ -32,6 +34,8 @@ export interface OnlineGameScreenProps {
   readonly onSelect: () => void;
   readonly onInvalidMove: () => void;
   readonly onResign: () => void;
+  /** A conexão foi dada por perdida: tentar a mesma sala outra vez. */
+  readonly onReconnect: () => void;
   readonly onBackHome: () => void;
 }
 
@@ -39,7 +43,7 @@ const other = (p: Player): Player => (p === 1 ? 2 : 1);
 
 function turnText(t: Translate, s: OnlineSnapshot, opponent: OpponentKind): string {
   if (s.result !== null || s.status === 'FINISHED') return t('online.turn.over');
-  if (s.status === 'DISCONNECTED_GRACE_PERIOD') return t('online.turn.paused');
+  if (s.status === 'DISCONNECTED_GRACE_PERIOD' || s.connection === 'closed') return t('online.turn.paused');
   if (s.myPlayer === null || s.status === 'WAITING_PLAYERS' || s.status === 'READY_CHECK') return t('online.turn.starting');
   if (s.pending === 'awaiting-server') return t('online.turn.sending');
   if (s.turn === s.myPlayer) return t('turn.yours');
@@ -65,6 +69,8 @@ export function OnlineGameScreen(props: OnlineGameScreenProps) {
   const clocks = liveClocks(s, now);
   const active = chargedSide(s);
   const live = s.status === 'IN_PROGRESS' || s.status === 'DISCONNECTED_GRACE_PERIOD';
+  /** Acabou o tempo de tentar voltar e não há resultado: sem saída própria, a tela ficaria presa. */
+  const lost = live && s.result === null && s.connection === 'closed';
   const canPlay = s.status === 'IN_PROGRESS' && s.pending === 'idle' && s.myPlayer !== null && s.turn === s.myPlayer && s.connection === 'open';
   const ms = (p: Player) => (p === 1 ? clocks.p1 : clocks.p2);
   const opponentName = opponent === 'bot' ? t('common.bot') : t('common.opponent');
@@ -76,10 +82,18 @@ export function OnlineGameScreen(props: OnlineGameScreenProps) {
     if (graceLeft !== null) announce(t('online.opponentLeft', { seconds: graceLeft }));
   }, [graceLeft === null]);
 
-  const back = () => (live && s.result === null ? setConfirming(true) : props.onBackHome());
+  const hurry = live && s.result === null && isLowTime(ms(me));
+  useEffect(() => {
+    if (hurry) announce(t('online.lowTime'));
+  }, [hurry]);
+
+  const back = () => (live && s.result === null && !lost ? setConfirming(true) : props.onBackHome());
+
+  useEscape(screen, back);
 
   return (
     <section className="desk desk--online px-ui" data-testid="online-screen">
+      <h1 className="ttt-visually-hidden">{t('online.mode')}</h1>
       <AtticScene scene="desk" />
       <header className="game-hud" data-testid="online-hud">
         <button type="button" className="icon-btn icon-btn--square" data-testid="online-game-back" aria-label={t('common.menu')} onClick={back}>
@@ -104,7 +118,13 @@ export function OnlineGameScreen(props: OnlineGameScreenProps) {
         <span>{turnText(t, s, opponent)}</span>
       </div>
 
-      {s.connection === 'reconnecting' ? (
+      {lost ? (
+        <div className="online-banner online-banner--warn online-lost" role="alert" data-testid="banner-lost">
+          {t('online.lost')}
+          <button type="button" className="secondary-btn" data-testid="online-reconnect" onClick={props.onReconnect}>{t('common.retry')}</button>
+        </div>
+      ) : null}
+      {live && s.result === null && (s.connection === 'reconnecting' || s.connection === 'connecting') ? (
         <div className="online-banner online-banner--warn" role="alert" data-testid="banner-reconnecting">{t('online.reconnecting')}</div>
       ) : null}
       {graceLeft !== null ? (
@@ -119,22 +139,22 @@ export function OnlineGameScreen(props: OnlineGameScreenProps) {
       <PlayerClock testId="clock-me" side="me" face="me" player={me} name={t('common.you')} rank={props.rank} ms={ms(me)} active={active === me} />
 
       <nav className="game-actions">
-        {confirming ? (
-          <div className="resign-confirm" role="alertdialog" aria-label={t('online.resignConfirm')} data-testid="resign-confirm">
-            <span>{t('online.resignConfirm')}</span>
-            <button type="button" className="secondary-btn" data-testid="resign-no" autoFocus onClick={() => setConfirming(false)}>
-              {t('online.resignNo')}
-            </button>
-            <button type="button" className="primary-btn primary-btn--danger" data-testid="resign-yes" onClick={() => (setConfirming(false), props.onResign())}>
-              {t('online.resignYes')}
-            </button>
-          </div>
-        ) : (
-          <button type="button" className="icon-btn" data-testid="resign-btn" disabled={!live || s.result !== null} onClick={() => setConfirming(true)}>
-            {t('online.resign')}
-          </button>
-        )}
+        <button type="button" className="icon-btn" data-testid="resign-btn" disabled={!live || s.result !== null || lost} onClick={() => setConfirming(true)}>
+          {t('online.resign')}
+        </button>
       </nav>
+      {confirming ? (
+        <Dialog labelledBy="resign-title" testId="resign-confirm" onClose={() => setConfirming(false)}>
+          <div className="modal-card">
+            <h2 id="resign-title" className="modal-card__title">{t('online.resign')}</h2>
+            <p>{t('online.resignConfirm')}</p>
+            <div className="modal-card__actions">
+              <button type="button" className="secondary-btn" data-testid="resign-no" autoFocus onClick={() => setConfirming(false)}>{t('online.resignNo')}</button>
+              <button type="button" className="primary-btn primary-btn--danger" data-testid="resign-yes" onClick={() => (setConfirming(false), props.onResign())}>{t('online.resignYes')}</button>
+            </div>
+          </div>
+        </Dialog>
+      ) : null}
     </section>
   );
 }

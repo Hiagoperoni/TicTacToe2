@@ -12,7 +12,7 @@ const START = runEngine.start(1);
 afterEach(cleanup);
 
 function view(patch: Partial<RunState>, progress: Partial<Progress>, ink: Ink | null = null) {
-  const on = { onTurn: vi.fn(), onNewRun: vi.fn(), onHome: vi.fn() };
+  const on = { onTurn: vi.fn(), onNewRun: vi.fn(), onAgain: vi.fn(), onHome: vi.fn() };
   render(<RunEnd settled={{ ...runEngine.start(1), ...patch }} progress={{ ...progressEngine.empty, ...progress }} foe={{ enemy: 'espelho', rank: patch.stage === 'lost' ? 'minion' : 'boss' }} memory={null} ink={ink} {...on} />);
   return on;
 }
@@ -27,8 +27,9 @@ describe('SPEC-018 I7: fim de run', () => {
     expect(text('pages-read')).toMatch(/\+3Total: 6Abriu: Miolo.*Abriu: Compasso.*Abriu: Caderno de Receitas/);
     expect(text('pages-read')).toContain('Próximo: Rabisco · páginas que faltam: 2');
     click('run-again');
+    click('run-change');
     click('run-home');
-    expect([on.onNewRun.mock.calls.length, on.onHome.mock.calls.length]).toEqual([1, 1]);
+    expect([on.onAgain.mock.calls.length, on.onNewRun.mock.calls.length, on.onHome.mock.calls.length]).toEqual([1, 1, 1]);
   });
   it('vitória garante a tinta nova e oferece encerrar ou virar a página', () => {
     const on = view({ ...versus('espelho'), stage: 'turn' }, { pagesRead: 5, notebooks: { velho: { bestInk: 1, bestPage: 0 } } }, 2);

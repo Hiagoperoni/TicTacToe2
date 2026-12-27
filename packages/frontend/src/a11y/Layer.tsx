@@ -4,6 +4,7 @@
  */
 
 import { useEffect, useRef, useState, type ReactNode } from 'react';
+import { focusLost, focusPlay } from './focus';
 
 export function Layer({ className, children }: { readonly className: string; readonly children: ReactNode }) {
   const root = useRef<HTMLDivElement>(null);
@@ -17,6 +18,7 @@ export function Layer({ className, children }: { readonly className: string; rea
     return () => {
       covered.forEach((el) => el.removeAttribute('inert'));
       if (opener instanceof HTMLElement && opener.isConnected) opener.focus({ preventScroll: true });
+      if (focusLost()) focusPlay();
     };
   }, [opener]);
   return <div ref={root} className={className}>{children}</div>;

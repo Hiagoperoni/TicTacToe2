@@ -5,6 +5,7 @@ import { STAGE_COUNT, type Branch, type MapView, type RunState } from '@ttt/shar
 import { BASE_RULES, RISK, RIVALS, pageOf, runEngine as engine } from '@ttt/shared/run';
 import { Dialog } from '../a11y/Dialog';
 import { useScreenFocus } from '../a11y/focus';
+import { useEscape } from '../a11y/use-escape';
 import { foeAbout, inkName } from '../i18n/names';
 import { Coach } from '../lessons/Coach';
 import { mapLessons } from '../lessons/lessons';
@@ -36,6 +37,7 @@ export interface MapScreenProps {
 export function MapScreen({ run, view = engine.view(run), onBack, onChoose, onResume, onClose }: MapScreenProps) {
   const t = useT();
   const screen = useScreenFocus<HTMLElement>();
+  useEscape(screen, onBack);
   const options = useRef<HTMLDivElement>(null);
   const [sure, setSure] = useState(false);
   const [about, setAbout] = useState(false);

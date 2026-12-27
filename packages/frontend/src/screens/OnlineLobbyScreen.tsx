@@ -3,9 +3,10 @@
  * vista), convite com link para compartilhar, ou falha com saída clara (C2 · R8.9).
  */
 
-import { useState } from 'react';
+import { useRef, useState } from 'react';
 import { useT } from '../i18n/use-i18n';
 import { useScreenFocus } from '../a11y/focus';
+import { useEscape } from '../a11y/use-escape';
 import { timeControlLabel } from '../online/time-control-label';
 import type { OnlineFlowState } from '../session/online-flow';
 import { AtticScene } from '../pixel/AtticScene';
@@ -22,7 +23,8 @@ export interface OnlineLobbyScreenProps {
   readonly onPlayAi: () => void;
   /** Compartilha o link (Web Share API); `false` = indisponível, a tela copia. */
   readonly onShare: (link: string) => Promise<boolean>;
-  readonly onCopy: (link: string) => Promise<void>;
+  /** `false`: o navegador não deixou copiar. */
+  readonly onCopy: (link: string) => Promise<boolean>;
 }
 
 const seconds = (ms: number) => Math.max(0, Math.ceil(ms / 1_000));
@@ -52,23 +54,26 @@ function Inviting(props: {
   readonly onCopy: OnlineLobbyScreenProps['onCopy'];
 }) {
   const t = useT();
-  const [copied, setCopied] = useState(false);
+  const [copied, setCopied] = useState<boolean | null>(null);
+  const url = useRef<HTMLSpanElement>(null);
   const { link, timeControl } = props.state;
   const share = async () => {
     if (await props.onShare(link)) return;
-    await props.onCopy(link);
-    setCopied(true);
+    const done = await props.onCopy(link);
+    setCopied(done);
+    if (!done && url.current !== null) window.getSelection()?.selectAllChildren(url.current);
   };
   return (
     <>
       <h2 className="online-wait__title"><span role="status">{t('online.inviteTitle')}</span></h2>
       <p className="online-wait__hint">{t('online.inviteHint')}</p>
       <div className="invite-link" data-testid="invite-link">
-        <span className="invite-link__url">{link}</span>
+        <span ref={url} className="invite-link__url">{link}</span>
       </div>
       <button type="button" className="primary-btn" data-testid="invite-share" onClick={() => void share()}>
-        {copied ? t('online.copied') : t('online.share')}
+        {copied === true ? t('online.copied') : t('online.share')}
       </button>
+      {copied === false ? <p className="online-wait__hint" role="alert" data-testid="invite-failed">{t('online.copyFailed')}</p> : null}
       <p className="online-wait__meta">
         <span className="online-wait__dot" aria-hidden="true" /> {t('online.waitingFriend')} · {timeControlLabel(t, timeControl)}
       </p>
@@ -79,6 +84,7 @@ function Inviting(props: {
 export function OnlineLobbyScreen({ state, now, onCancel, onRetry, onPlayAi, onShare, onCopy }: OnlineLobbyScreenProps) {
   const t = useT();
   const screen = useScreenFocus<HTMLElement>();
+  useEscape(screen, onCancel);
   return (
     <section ref={screen} tabIndex={-1} data-screen aria-label={t('online.mode')} className="online-wait px-ui" data-testid="online-lobby" data-phase={state.phase}>
       <AtticScene />

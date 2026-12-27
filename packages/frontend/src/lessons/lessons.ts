@@ -28,11 +28,11 @@ const lessons = (...list: readonly (Lesson | false)[]): readonly Lesson[] => lis
 const quadrant = (board: number) => `.ttt-quadrant[data-board="${board}"]`;
 const cell = ({ board, cell }: Move) => `.ttt-cell[data-board="${board}"][data-cell="${cell}"]`;
 
-/** Casa que fecharia uma trinca deste lado num quadrante em que se pode jogar agora. */
-export function closingMove(game: GameState, side: 'x' | 'o'): Move | null {
+/** Casa que fecharia uma trinca deste lado num quadrante em que se pode jogar agora, fora o de `skip`. */
+export function closingMove(game: GameState, side: 'x' | 'o', skip: number | null = null): Move | null {
   const boards = game.activeBoard === null ? Array.from({ length: 9 }, (_, i) => i) : [game.activeBoard];
   for (const board of boards) {
-    if (isShut(game, board)) continue;
+    if (board === skip || isShut(game, board)) continue;
     const at = winningCell(game[side][board]!, occupiedMask(game, board));
     if (at >= 0) return { board, cell: at };
   }

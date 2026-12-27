@@ -125,6 +125,22 @@ describe('RoomClient (SPEC-004 A1)', () => {
     expect(ctx.sockets).toHaveLength(1);
   });
 
+  it('SPEC-036 Q17: depois de desistir, conectar de novo recomeça a contagem', () => {
+    const ctx = setup();
+    ctx.client.connect();
+    ctx.sock().h.onOpen();
+    for (let i = 0; i < 100 && ctx.client.connection() !== 'closed'; i += 1) {
+      ctx.sock().h.onClose(1006);
+      if (ctx.client.connection() !== 'closed') ctx.clock.t += ctx.tick() ?? 0;
+    }
+    expect(ctx.client.connection()).toBe('closed');
+    ctx.client.connect();
+    expect(ctx.client.connection()).toBe('connecting');
+    ctx.sock().h.onClose(1006);
+    expect(ctx.client.connection()).toBe('reconnecting');
+    expect(ctx.tick()).toBe(ROOM_CLIENT_CONFIG.backoffMs[0]);
+  });
+
   it('queda anormal: backoff configurado, zera ao reabrir e desiste após a janela de graça', () => {
     const ctx = setup();
     ctx.client.connect();

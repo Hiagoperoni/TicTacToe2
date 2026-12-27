@@ -138,7 +138,8 @@
   font-weight: 400;
   line-height: 1.4;
   text-transform: uppercase;
-  overflow-wrap: anywhere;
+  overflow-wrap: break-word;
+  hyphens: auto;
 }
 
 /* Fora da letra de pixel, o título volta a um corpo comum. */
@@ -152,8 +153,12 @@
   font-weight: 600;
 }
 
+.menu-item > span { min-width: 0; }
+
 .menu-item--small,
 .menu-item--quiet {
+  overflow-wrap: anywhere;
+  hyphens: auto;
   font-size: calc(14px * var(--type, 1));
   font-weight: 700;
 }
@@ -201,6 +206,7 @@
   align-items: center;
   gap: 8px;
   min-height: 92px;
+  container-type: inline-size;
   position: relative;
   overflow: hidden;
   background: var(--px-gold);
@@ -235,8 +241,10 @@
 
 .menu-hero .menu-item__title {
   color: var(--px-gold);
-  font-size: calc(var(--u) * 8 + 4px);
+  /* A palavra mais longa das línguas tem dez letras: encolhe antes de quebrar. */
+  font-size: min(calc(var(--u) * 8 + 4px), 6.8cqi);
   line-height: 1.1;
+  hyphens: manual;
 }
 
 .menu-hero__go {
@@ -503,3 +511,16 @@
 
 .menu-item--daily > .menu-item__art { grid-row: 1 / span 2; }
 .menu-item--daily > .menu-item__meta { font-size: calc(13px * var(--type, 1)); font-weight: 600; }
+
+/* Etiqueta estreita: o desenho sobe e o nome fica com a largura toda. */
+.home__row:has(.menu-item--small) { container-type: inline-size; }
+
+@container (max-width: 250px) {
+  .menu-item.menu-item--small { display: flex; flex-direction: column; gap: 4px; padding-inline: 4px; }
+  .menu-item.menu-item--small > :not(.menu-item__art) { align-self: center; text-align: center; }
+}
+
+@media (max-width: 340px) {
+  .home__row .menu-item--quiet { padding-inline: 2px; font-size: calc(12px * var(--type, 1)); }
+  .notebook .segmented:has(> :nth-child(4)) { grid-template-columns: 1fr 1fr; }
+}

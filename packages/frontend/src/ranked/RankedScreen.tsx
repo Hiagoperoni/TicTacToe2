@@ -1,9 +1,10 @@
 /** Página da ranqueada (SPEC-034 §4): seu elo, quanto vale a próxima, como subir e a escada dos elos. */
 
-import { useEffect, type ReactNode } from 'react';
+import type { ReactNode } from 'react';
 import type { RankedProfile, RuleSet } from '@ttt/shared/contracts';
 import { RANKED_CONFIG, TIER_FLOOR, atRisk, dropLine, gamesOf, placementLeft, rankInfo, shownPoints, stakes, tierOf } from '@ttt/shared/ranked';
 import { useScreenFocus } from '../a11y/focus';
+import { useEscape } from '../a11y/use-escape';
 import { PixelSprite } from '../characters/PixelSprite';
 import { useT } from '../i18n/use-i18n';
 import { AtticScene } from '../pixel/AtticScene';
@@ -65,13 +66,7 @@ export function RankedScreen({ profiles, rules, onRules, onPlay, onBack }: Ranke
   const profile = profiles[rules];
   const { win, loss } = stakes(profile, today());
   const mine = profile.rank === null ? null : tierOf(profile.rank);
-  useEffect(() => {
-    const onKey = (e: KeyboardEvent) => {
-      if (e.key === 'Escape' && !e.defaultPrevented && document.querySelector('[role="dialog"]') === null) onBack();
-    };
-    window.addEventListener('keydown', onKey);
-    return () => window.removeEventListener('keydown', onKey);
-  }, [onBack]);
+  useEscape(screen, onBack);
 
   return (
     <section ref={screen} tabIndex={-1} data-screen className="ranked px-ui" data-testid="ranked-screen" aria-label={t('ranked.title')}>
@@ -91,7 +86,8 @@ export function RankedScreen({ profiles, rules, onRules, onPlay, onBack }: Ranke
           <div className="result-summary ranked__facts">
             <Fact label={t('ranked.record')} testId="ranked-record">{profile.wins}–{profile.losses}–{profile.draws}</Fact>
             <Fact label={t('ranked.best')} testId="ranked-best">{profile.best === null ? '–' : rankName(t, profile.best)}</Fact>
-            <Fact label={t('ranked.stakes')} testId="ranked-stakes"><span className="ranked__up"><Signed n={win} /></span> / <span className="ranked__down"><Signed n={loss} /></span></Fact>
+            {/* Na classificação o ajuste é grande e provisório: o número só assustaria. */}
+            {profile.rank === null ? null : <Fact label={t('ranked.stakes')} testId="ranked-stakes"><span className="ranked__up"><Signed n={win} /></span> / <span className="ranked__down"><Signed n={loss} /></span></Fact>}
           </div>
           <button type="button" className="primary-btn" data-testid="ranked-play" aria-disabled={onPlay === null} aria-describedby={onPlay === null ? 'ranked-closed' : undefined} onClick={() => onPlay?.()}>{t('ranked.play')}</button>
           {onPlay === null ? <p id="ranked-closed" className="ranked__closed" data-testid="ranked-closed">{t('ranked.closed')}</p> : null}

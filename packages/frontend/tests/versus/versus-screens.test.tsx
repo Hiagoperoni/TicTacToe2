@@ -64,7 +64,7 @@ describe('SPEC-032 §4: partida com poderes', () => {
     click('offer-confirm');
     await until(() => offer() === null, 'oferta fechada');
     const card = screen.getByTestId('power-hand').querySelector('button')!;
-    expect(card.disabled).toBe(true);
+    expect(card.getAttribute('aria-disabled')).toBe('true');
   }, 20_000);
 
   it('chega ao fim, com resultado e replay', async () => {

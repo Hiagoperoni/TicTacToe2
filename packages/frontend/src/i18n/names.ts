@@ -46,7 +46,7 @@ export const foeName = (t: Translate, enemy: EnemyId, rank: FoeRank): string => 
 
 /** O que este adversário faz, em frases. O golpe do Agiota tem números próprios no miniboss. */
 /** O que muda na metade da vida do chefe; sem golpe por turnos, ele só segura. */
-export const halfText = (t: Translate, enemy: EnemyId): string => (ENEMIES[enemy].phases[0]!.strike === 'none' ? t('boss.half') : `${t('boss.half')} ${t('boss.halfPower')}`);
+export const halfText = (t: Translate, enemy: EnemyId): string => [t('boss.half'), ...(ENEMIES[enemy].phases[0]!.strike === 'none' ? [] : [t('boss.halfPower')]), t('boss.tear')].join(' ');
 
 export function foeAbout(t: Translate, enemy: EnemyId, rank: FoeRank, quirk: QuirkId | null = null): readonly string[] {
   if (rank === 'boss') return [t(`enemy.${enemy}.text`), halfText(t, enemy)];

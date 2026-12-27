@@ -97,7 +97,7 @@ export function SettingsModal({ prefs, onUpdate, onClose, onOpenSkins }: Setting
           onPick={(reducedMotion) => onUpdate({ reducedMotion })}
           options={[['auto', t('settings.auto')], ['on', t('settings.yes')], ['off', t('settings.no')]]}
         />
-        <Segmented label={t('settings.pace')} testId="pace" value={prefs.hitPace} onPick={(hitPace) => onUpdate({ hitPace })} options={[['slow', t('settings.paceSlow')], ['normal', t('settings.paceNormal')], ['fast', t('settings.paceFast')]]} />
+        <Segmented label={t('settings.pace')} testId="pace" value={prefs.hitPace} onPick={(hitPace) => onUpdate({ hitPace })} options={[['slow', t('settings.paceSlow')], ['normal', t('settings.paceNormal')], ['fast', t('settings.paceFast')], ['fastest', t('settings.paceFastest')]]} />
         <Segmented
           label={t('settings.touch')}
           testId="touch"

@@ -22,7 +22,7 @@ export type LanguageCode = (typeof LANGUAGE_CODES)[number];
 export type LanguageChoice = LanguageCode | 'auto';
 /** `auto`: o que o sistema pede. */
 export type ReducedMotionChoice = 'auto' | 'on' | 'off';
-export type HitPace = 'normal' | 'slow' | 'fast';
+export type HitPace = 'normal' | 'slow' | 'fast' | 'fastest';
 /** Emenda SPEC-030: volume em degraus e tamanho do texto. */
 export const VOLUME_STEPS = [1, 2, 3, 4] as const;
 export type VolumeStep = (typeof VOLUME_STEPS)[number];

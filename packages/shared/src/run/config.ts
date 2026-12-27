@@ -43,6 +43,9 @@ export const RIVALS: readonly (readonly [EnemyId, EnemyId])[] = [
 /** Chefes que podem ser ilha em cada etapa (SPEC-023 §2.1). */
 export const STAGE_BOSSES: readonly (readonly EnemyId[])[] = [['aprendiz', 'gato'], ['moinho', 'traca', 'agiota', 'carteiro', 'apressado', 'professora', 'panela', 'diario', 'branco', 'trofeu'], ['espelho', 'autor', 'bicho']];
 
+/** Do mais difícil ao mais fácil para o jogador médio, medido (SPEC-036 §4): é o que torna uma ilha perigosa. */
+export const DANGER_ORDER: readonly EnemyId[] = ['espelho', 'bicho', 'agiota', 'apressado', 'autor', 'professora', 'trofeu', 'carteiro', 'traca', 'panela', 'branco', 'moinho', 'diario', 'gato', 'aprendiz'];
+
 /** Lacaios e minibosses (SPEC-023 §2.3), por etapa. */
 export const FOES = {
   minion: { life: [110, 200, 420], difficulty: ['iniciante', 'casual', 'casual'], headStart: [4, 2, 1], prize: 5, detour: 4, heal: 1 },

@@ -7,7 +7,7 @@
 
 import type { OnlineSession, OpponentKind, TimeControlId } from '@ttt/shared/contracts';
 import { createLobbyClient, type LobbyClient, type LobbyFailure } from '../net/lobby-client';
-import { createRoomClient, type SocketFactory, type Timers, type TokenStore } from '../net/room-client';
+import { createRoomClient, type RoomClient, type SocketFactory, type Timers, type TokenStore } from '../net/room-client';
 import { buildInviteLink } from '../net/room-link';
 import { createOnlineSession } from './online-session';
 
@@ -49,6 +49,8 @@ export interface OnlineFlow {
   start(entry: OnlineEntry): void;
   /** Repete a última entrada (convidado volta pela fila rápida). */
   again(): void;
+  /** Conexão dada por perdida: tenta de novo a mesma sala. */
+  reconnect(): void;
   cancel(): void;
   dispose(): void;
 }
@@ -61,6 +63,7 @@ export function createOnlineFlow(env: OnlineEnv): OnlineFlow {
   let state: OnlineFlowState = { phase: 'idle' };
   let lobby: LobbyClient | null = null;
   let current: OnlineSession | null = null;
+  let room: RoomClient | null = null;
   let offSession: (() => void) | null = null;
   let lastEntry: OnlineEntry | null = null;
 
@@ -76,6 +79,7 @@ export function createOnlineFlow(env: OnlineEnv): OnlineFlow {
     offSession = null;
     current?.dispose();
     current = null;
+    room = null;
   };
 
   const fail = (reason: OnlineFailure, entry: OnlineEntry) => {
@@ -96,6 +100,7 @@ export function createOnlineFlow(env: OnlineEnv): OnlineFlow {
     });
     const session = createOnlineSession({ client, now: env.now });
     current = session;
+    room = client;
     let readySent = false;
     offSession = session.subscribe(() => {
       const s = session.getSnapshot();
@@ -163,6 +168,10 @@ export function createOnlineFlow(env: OnlineEnv): OnlineFlow {
       const guestLike = lastEntry.kind === 'invite-guest' || lastEntry.kind === 'resume';
       const entry: OnlineEntry = guestLike ? { kind: 'quick', timeControl: lastEntry.timeControl } : lastEntry;
       this.start(entry);
+    },
+
+    reconnect() {
+      if (room?.connection() === 'closed') room.connect();
     },
 
     cancel() {

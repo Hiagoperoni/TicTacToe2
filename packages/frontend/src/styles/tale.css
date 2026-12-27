@@ -237,6 +237,14 @@
   pointer-events: none;
 }
 
+/* Ampliado, a miniatura do destino fica em cima: a conta ganha uma faixa própria embaixo da dica. */
+.battle .ttt-board--focused { padding-bottom: calc(28px * var(--type, 1)); }
+.board-stage:has(.ttt-board--focused) .forecast { inset-block: auto 0; }
+
+.forecast { display: flex; gap: 12px; }
+.forecast__risk { color: var(--px-pink); font-weight: 700; }
+.forecast[data-lethal] .forecast__risk { color: var(--px-white); }
+
 .forecast strong { color: var(--px-gold); }
 .forecast[data-lethal] { background: var(--px-red2); }
 .forecast[data-lethal] strong { color: var(--px-white); }
@@ -317,3 +325,13 @@
   font-size: calc(15px * var(--type, 1));
   line-height: 1.35;
 }
+
+/* ——— O que se levou, no fim da campanha ——— */
+
+.run-carried h3 { margin: 0 0 6px; }
+.run-carried ul { display: flex; flex-wrap: wrap; justify-content: center; gap: 6px 14px; margin: 0; padding: 0; list-style: none; }
+.run-carried li { display: inline-flex; align-items: center; gap: 6px; font-size: calc(13px * var(--type, 1)); }
+.run-carried .item-icon { width: 24px; height: 24px; }
+
+.online-lost { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 8px; }
+.online-lost .secondary-btn { min-height: 44px; }

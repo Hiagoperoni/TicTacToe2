@@ -1,10 +1,12 @@
 /** Rota e camada da partida com poderes (SPEC-032 A3), fora do App como a campanha. */
 
-import { useCallback, useState } from 'react';
+import { useCallback, useRef, useState, type MutableRefObject } from 'react';
 import type { HapticEvent, HapticsPort, LocalStats, MatchRecord, MobileInputMode, PreferencesPort, RuleSet, VersusAiPort } from '@ttt/shared/contracts';
 import type { SoundEvent } from '../audio/recipes';
 import type { SynthController } from '../audio/synth';
 import { Layer } from '../a11y/Layer';
+import { LeaveDialog } from '../app/LeaveDialog';
+import { useLeave } from '../app/use-leave';
 import { dayOf, recordFromVersus } from '../replay/match-record';
 import { ResultModal } from '../screens/ResultModal';
 import { randomSeed } from '../session/use-ai-port';
@@ -21,6 +23,8 @@ export interface VersusRoute {
   readonly match: VersusMatch | null;
   readonly start: (setup: Omit<VersusMatch, 'seed'>) => void;
   readonly close: () => void;
+  /** O botão voltar do aparelho: a camada aberta decide se pergunta antes. */
+  readonly back: MutableRefObject<() => void>;
   readonly ai?: VersusAiPort;
 }
 
@@ -29,10 +33,11 @@ export function useVersusRoute(port: PreferencesPort, ai?: VersusAiPort): Versus
   const [match, setMatch] = useState<VersusMatch | null>(null);
   const { stats, record } = useLocalStats(port, 'powers');
   const start = useCallback((setup: Omit<VersusMatch, 'seed'>) => setMatch({ ...setup, seed: randomSeed() }), []);
-  return { rules, setRules, stats, record, match, start, close: useCallback(() => setMatch(null), []), ai };
+  const close = useCallback(() => setMatch(null), []);
+  return { rules, setRules, stats, record, match, start, close, back: useRef(close), ai };
 }
 
-const FEEDBACK: Readonly<Record<VersusFeedback, readonly [SoundEvent, HapticEvent]>> = { move: ['impact', 'confirm'], select: ['select', 'tap'], power: ['quadrantWin', 'quadrantWin'], invalid: ['error', 'error'] };
+const FEEDBACK: Readonly<Record<VersusFeedback, readonly [SoundEvent, HapticEvent]>> = { move: ['impact', 'confirm'], select: ['select', 'tap'], power: ['quadrantWin', 'quadrantWin'], closed: ['quadrantWin', 'quadrantWin'], invalid: ['error', 'error'] };
 
 export interface VersusLayerProps {
   readonly route: VersusRoute;
@@ -51,6 +56,9 @@ function Match({ route, match, inputMode, synth, haptics, onReplay }: VersusLaye
   const [counted, setCounted] = useState(false);
   const { game } = snapshot.state;
   const again = () => route.start({ difficulty: match.difficulty, humanPlayer: match.humanPlayer });
+  const leave = useLeave(game.status === 'in_progress' && game.moveCount > 0);
+  const back = () => (leave.asking ? leave.stay() : leave.ask(route.close));
+  route.back.current = back;
   const finish = () => {
     setEnded('shown');
     const outcome = game.winner === null ? 'draw' : game.winner === match.humanPlayer ? 'win' : 'loss';
@@ -69,15 +77,17 @@ function Match({ route, match, inputMode, synth, haptics, onReplay }: VersusLaye
         onAct={(action) => (void synth.resume(), session.act(action))}
         onUndo={() => (setEnded('no'), session.undo())}
         onRetry={session.retryAi}
-        onReset={again}
-        onBack={route.close}
+        onReset={() => leave.ask(again)}
+        onBack={back}
         onOver={finish}
         onFeedback={(event) => (synth.play(FEEDBACK[event][0]), haptics.trigger(FEEDBACK[event][1]))}
       />
+      {leave.asking ? <LeaveDialog onStay={leave.stay} onLeave={leave.go} /> : null}
       {ended === 'shown' && game.status !== 'in_progress' ? (
         <ResultModal
           snapshot={{ state: game, mode: 'vs-ai', humanPlayer: match.humanPlayer }}
           stats={route.stats}
+          unused={snapshot.state.hands[match.humanPlayer].length}
           onRematch={again}
           onMenu={route.close}
           onInspect={() => setEnded('hidden')}

@@ -125,14 +125,24 @@ export function CampaignLayer({ ai, inputMode, pace, synth, haptics, onClose }: 
     setPlaying(true);
   };
   const endIntro = () => {
+    // A primeira de todas só tem um caderno e uma tinta: não há o que escolher.
+    const first = !introSeen() && session.progress.pagesRead === 0;
     markIntroSeen();
     setIntro(false);
+    if (first) start({ notebook: 'velho', ink: 1 });
   };
   const toMap = () => setPlaying(false);
   /** Run encerrada: volta à escolha de caderno e tinta. */
   const newRun = () => {
     setTold(false);
     session.close();
+    toMap();
+  };
+  /** Outra vez, com o mesmo caderno e a mesma tinta. */
+  const again = () => {
+    if (run === null) return;
+    setTold(false);
+    start({ notebook: run.notebook, ink: run.ink });
     toMap();
   };
   const node = run === null ? null : nodeOf(run);
@@ -151,7 +161,7 @@ export function CampaignLayer({ ai, inputMode, pace, synth, haptics, onClose }: 
     settled === null ? null : settled.stage === 'map' && run !== null ? (
       <Reward fought={run} settled={settled} progress={session.progress} gains={session.gains} onMap={session.advance} />
     ) : (
-      <RunEnd told={told} foe={node?.kind === 'fight' ? node : { enemy: 'aprendiz', rank: 'minion' }} memory={session.gains.memory} settled={settled} progress={session.progress} ink={session.gains.ink} onTurn={turnPage} onNewRun={newRun} onHome={onClose} />
+      <RunEnd told={told} foe={node?.kind === 'fight' ? node : { enemy: 'aprendiz', rank: 'minion' }} memory={session.gains.memory} settled={settled} progress={session.progress} ink={session.gains.ink} onTurn={turnPage} onNewRun={newRun} onAgain={again} onHome={onClose} />
     );
 
   return (

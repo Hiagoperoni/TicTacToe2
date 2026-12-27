@@ -184,6 +184,8 @@ export function createRoomClient(opts: RoomClientOptions): RoomClient {
       if (socket !== null || retryTimer !== null) return;
       stopped = false;
       finished = false;
+      attempt = 0;
+      lostAt = null;
       dial();
     },
     send,

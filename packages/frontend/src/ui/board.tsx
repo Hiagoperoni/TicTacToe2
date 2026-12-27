@@ -107,6 +107,7 @@ export function Board({
 
   const handleGridKeys = (event: ReactKeyboardEvent<HTMLElement>) => {
     if (event.key === 'Escape' && zoomedBoard !== null) {
+      event.preventDefault(); // só o zoom fecha; a tela fica
       handleBack();
       return;
     }
