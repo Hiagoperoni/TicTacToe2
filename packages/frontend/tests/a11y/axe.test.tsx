@@ -4,6 +4,9 @@ import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import { cleanup, fireEvent, render, screen } from '@testing-library/react';
 import { App } from '../../src/App';
 import { FakeAi } from '../../src/mocks/fake-ai';
+import { fakeVersusAi } from '../../src/mocks/fake-versus';
+import { RankChange } from '../../src/ranked/RankChange';
+import { NEW_PROFILE, settle } from '@ttt/shared/ranked';
 import { saveRun } from '../../src/run/run-storage';
 import { NO_SHEETS } from '@ttt/shared/battle';
 import { runEngine } from '@ttt/shared/run';
@@ -53,6 +56,23 @@ describe('SPEC-016 I11: estrutura acessível', () => {
     click('path-go');
     expect(await violations()).toEqual([]);
     click('battle-help-open');
+    expect(await violations()).toEqual([]);
+  }, 30_000);
+
+  it('SPEC-032 e SPEC-034: partida com poderes, ranqueada e cena dos pontos', async () => {
+    render(<App locked={[]} ai={new FakeAi()} versusAi={fakeVersusAi} />);
+    click('open-classic');
+    click('rules-powers');
+    click('start-game');
+    expect(screen.getByTestId('versus-screen')).toBeTruthy();
+    expect(await violations()).toEqual([]);
+    cleanup();
+    render(<App locked={[]} ai={new FakeAi()} />);
+    click('open-online');
+    click('open-ranked');
+    expect(await violations()).toEqual([]);
+    cleanup();
+    render(<RankChange change={settle(NEW_PROFILE, { points: 1_500, deviation: 80 }, 'win', 1)} onClose={() => undefined} />);
     expect(await violations()).toEqual([]);
   }, 30_000);
 

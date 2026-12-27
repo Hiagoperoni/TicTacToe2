@@ -20,6 +20,7 @@ Também alimentam as SPECs os documentos de alto nível do projeto:
 | [07-conformidade-privacy-appsec.md](07-conformidade-privacy-appsec.md) | Privacidade, LGPD/Kids, AppSec | ⏳ Não fatiado |
 | [08-game-design-arquitetura.md](08-game-design-arquitetura.md) | Visão de game design e arquitetura geral | ⏳ Referência transversal |
 | [09-ideias-para-depois.md](09-ideias-para-depois.md) | 3 DLCs, modo impossível contra IA, mapa em ilhas e controle de combo | ⏳ Só anotado; mapa depois da SPEC-022, controle de combo depois do mapa, o resto depois do jogo base pronto |
+| [10-plano-online-e-poderes.md](10-plano-online-e-poderes.md) | Modos do online, poderes na partida, pontos e elos | ⏳ Proposta; vira as SPECs 032 a 035 |
 
 ## Fluxo
 

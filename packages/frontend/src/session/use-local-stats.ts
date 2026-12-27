@@ -4,7 +4,7 @@
  */
 
 import { useCallback, useState } from 'react';
-import type { LocalStats, PreferencesPort } from '@ttt/shared/contracts';
+import type { LocalStats, PreferencesPort, RuleSet } from '@ttt/shared/contracts';
 
 export type StatsOutcome = 'win' | 'loss' | 'draw';
 
@@ -19,16 +19,16 @@ export function nextStats(prev: LocalStats, outcome: StatsOutcome): LocalStats {
   };
 }
 
-export function useLocalStats(port: PreferencesPort) {
-  const [stats, setStats] = useState<LocalStats>(() => port.loadStats());
+export function useLocalStats(port: PreferencesPort, rules?: RuleSet) {
+  const [stats, setStats] = useState<LocalStats>(() => port.loadStats(rules));
   const record = useCallback(
     (outcome: StatsOutcome) =>
       setStats((prev) => {
         const next = nextStats(prev, outcome);
-        port.saveStats(next);
+        port.saveStats(next, rules);
         return next;
       }),
-    [port],
+    [port, rules],
   );
   return { stats, record };
 }

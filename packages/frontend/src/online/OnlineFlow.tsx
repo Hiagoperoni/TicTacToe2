@@ -3,7 +3,7 @@
  * de partida e de resultado, e dispara som/háptico pelos ganchos do App.
  */
 
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useRef, useState, type ReactNode } from 'react';
 import type { MatchRecord, MobileInputMode } from '@ttt/shared/contracts';
 import type { Move } from '@ttt/shared/domain';
 import { OnlineGameScreen } from '../screens/OnlineGameScreen';
@@ -20,6 +20,9 @@ export interface OnlineFlowProps {
   readonly flow: Flow;
   readonly inputMode: MobileInputMode;
   readonly shaking: boolean;
+  readonly rank?: ReactNode;
+  /** A cena dos pontos vem antes da janela de resultado. */
+  readonly hold?: boolean;
   readonly onExit: () => void;
   readonly onPlayAi: () => void;
   readonly onFeedback: (event: OnlineFeedback) => void;
@@ -41,7 +44,7 @@ async function copyLink(link: string): Promise<void> {
   await navigator.clipboard?.writeText(link).catch(() => undefined);
 }
 
-export function OnlineFlow({ flow, inputMode, shaking, onExit, onPlayAi, onFeedback, onReplay }: OnlineFlowProps) {
+export function OnlineFlow({ flow, inputMode, shaking, rank, hold = false, onExit, onPlayAi, onFeedback, onReplay }: OnlineFlowProps) {
   const t = useT();
   const state = useOnlineFlow(flow);
   const session = flow.session();
@@ -97,13 +100,14 @@ export function OnlineFlow({ flow, inputMode, shaking, onExit, onPlayAi, onFeedb
         now={now}
         inputMode={inputMode}
         shaking={shaking}
+        rank={rank}
         onPlay={(move: Move) => session.submit(move)}
         onSelect={() => onFeedback('select')}
         onInvalidMove={() => onFeedback('invalid')}
         onResign={() => session.surrender()}
         onBackHome={exit}
       />
-      {snap.result !== null && snap.myPlayer !== null && !inspecting ? (
+      {snap.result !== null && snap.myPlayer !== null && !inspecting && !hold ? (
         <OnlineResultModal
           result={snap.result}
           myPlayer={snap.myPlayer}

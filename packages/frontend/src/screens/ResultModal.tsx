@@ -9,7 +9,7 @@ import { useT } from '../i18n/use-i18n';
 import { Icon } from '../ui/icons';
 
 export interface ResultModalProps {
-  readonly snapshot: GameSnapshot;
+  readonly snapshot: Pick<GameSnapshot, 'state' | 'mode' | 'humanPlayer'>;
   readonly stats: LocalStats;
   readonly onRematch: () => void;
   readonly onMenu: () => void;

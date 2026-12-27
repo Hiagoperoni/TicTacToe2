@@ -4,6 +4,7 @@
 
 import type { Difficulty } from '../ai/difficulty';
 import { DEFAULT_SKIN, type SkinId } from './skins';
+import type { RuleSet } from './versus';
 import { DEFAULT_PIECE_COLORS, type PieceColors } from './piece-colors';
 
 export type ThemeId = 'light' | 'dark';
@@ -81,6 +82,7 @@ export const DEFAULT_STATS: LocalStats = {
 export interface PreferencesPort {
   readonly loadPreferences: () => UserPreferences;
   readonly savePreferences: (prefs: UserPreferences) => void;
-  readonly loadStats: () => LocalStats;
-  readonly saveStats: (stats: LocalStats) => void;
+  /** Sem `rules`, o clássico (SPEC-032 T9). */
+  readonly loadStats: (rules?: RuleSet) => LocalStats;
+  readonly saveStats: (stats: LocalStats, rules?: RuleSet) => void;
 }

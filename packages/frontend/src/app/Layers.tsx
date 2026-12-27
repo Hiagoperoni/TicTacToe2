@@ -15,11 +15,17 @@ import type { PuzzleRoute } from '../puzzles/use-puzzle-route';
 import type { ReplayRoute } from '../replay/use-replay-route';
 import { PuzzleScreen, type PuzzleFeedback } from '../screens/PuzzleScreen';
 import { ReplayScreen } from '../screens/ReplayScreen';
+import { RankChange } from '../ranked/RankChange';
+import { RankedLayer } from '../ranked/RankedLayer';
+import type { RankedApp } from '../ranked/use-ranked-app';
+import { VersusLayer, type VersusRoute } from '../versus/VersusLayer';
 
 export interface LayersProps {
   readonly replay: ReplayRoute;
   readonly puzzles: PuzzleRoute;
   readonly campaign: CampaignRoute;
+  readonly versus: VersusRoute;
+  readonly ranked: RankedApp;
   readonly ai: AiPort;
   readonly inputMode: MobileInputMode;
   readonly hitPace: HitPace;
@@ -29,7 +35,7 @@ export interface LayersProps {
 
 const PACE: Readonly<Record<HitPace, number>> = { slow: 2, normal: 1, fast: 0.6 };
 
-export function Layers({ replay, puzzles, campaign, ai, inputMode, hitPace, synth, haptics }: LayersProps) {
+export function Layers({ replay, puzzles, campaign, versus, ranked, ai, inputMode, hitPace, synth, haptics }: LayersProps) {
   const t = useT();
   const session = puzzles.session;
   const feedback = (event: PuzzleFeedback) => {
@@ -40,6 +46,9 @@ export function Layers({ replay, puzzles, campaign, ai, inputMode, hitPace, synt
   return (
     <>
       {campaign.active ? <CampaignLayer pace={PACE[hitPace]} ai={ai} inputMode={inputMode} synth={synth} haptics={haptics} onClose={campaign.close} /> : null}
+      {versus.match !== null ? <VersusLayer route={versus} match={versus.match} inputMode={inputMode} synth={synth} haptics={haptics} onReplay={replay.open} /> : null}
+      {ranked.route.active ? <RankedLayer route={ranked.route} onPlay={ranked.onPlay} /> : null}
+      {ranked.route.change === null ? null : <RankChange change={ranked.route.change} onClose={ranked.route.dismiss} onMoved={(up) => synth.play(up ? 'quadrantWin' : 'alert')} />}
       {session !== null ? (
         <Layer className="puzzle-layer">
           <PuzzleScreen

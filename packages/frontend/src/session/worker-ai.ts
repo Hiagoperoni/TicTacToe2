@@ -4,22 +4,26 @@
  * atraso mínimo humanizado para o jogador acompanhar a jogada da IA.
  */
 
-import type { AiPort, AiRequest, AiResponse } from '@ttt/shared/contracts';
+import type { AiRequest, AiResponse } from '@ttt/shared/contracts';
 
-export interface WorkerLike {
-  readonly postMessage: (message: AiRequest) => void;
+interface WithId {
+  readonly id: number;
+}
+
+export interface WorkerLike<Req extends WithId = AiRequest, Res extends WithId = AiResponse> {
+  readonly postMessage: (message: Req) => void;
   readonly terminate?: () => void;
-  onmessage: ((event: MessageEvent<AiResponse>) => void) | null;
+  onmessage: ((event: MessageEvent<Res>) => void) | null;
   onerror: ((event: ErrorEvent) => void) | null;
 }
 
-export interface WorkerAiOptions {
+export interface WorkerAiOptions<Req extends WithId = AiRequest, Res extends WithId = AiResponse> {
   readonly minDelayMs?: number;
-  readonly createWorker?: () => WorkerLike;
+  readonly createWorker?: () => WorkerLike<Req, Res>;
 }
 
-interface PendingRequest {
-  readonly resolve: (response: AiResponse) => void;
+interface PendingRequest<Res> {
+  readonly resolve: (response: Res) => void;
   readonly reject: (error: Error) => void;
 }
 
@@ -33,15 +37,16 @@ function sleep(ms: number): Promise<void> {
   return new Promise((resolve) => setTimeout(resolve, ms));
 }
 
-export class WorkerAi implements AiPort {
-  private readonly worker: WorkerLike;
-  private readonly pending = new Map<number, PendingRequest>();
+/** `Req` e `Res` mudam na partida com poderes (SPEC-032 A1); sem eles, é a porta clássica. */
+export class WorkerAi<Req extends WithId = AiRequest, Res extends WithId = AiResponse> {
+  private readonly worker: WorkerLike<Req, Res>;
+  private readonly pending = new Map<number, PendingRequest<Res>>();
   private readonly minDelayMs: number;
   private disposed = false;
 
-  constructor(options: WorkerAiOptions = {}) {
+  constructor(options: WorkerAiOptions<Req, Res> = {}) {
     this.minDelayMs = options.minDelayMs ?? DEFAULT_MIN_DELAY_MS;
-    this.worker = (options.createWorker ?? defaultCreateWorker)();
+    this.worker = (options.createWorker ?? (defaultCreateWorker as unknown as () => WorkerLike<Req, Res>))();
 
     this.worker.onmessage = (event) => {
       const item = this.pending.get(event.data.id);
@@ -57,10 +62,10 @@ export class WorkerAi implements AiPort {
     };
   }
 
-  readonly request: AiPort['request'] = async (request) => {
+  readonly request = async (request: Req): Promise<Res> => {
     if (this.disposed) throw new Error('WorkerAi encerrado');
     const startedAt = Date.now();
-    const response = await new Promise<AiResponse>((resolve, reject) => {
+    const response = await new Promise<Res>((resolve, reject) => {
       this.pending.set(request.id, { resolve, reject });
       this.worker.postMessage(request);
     });
