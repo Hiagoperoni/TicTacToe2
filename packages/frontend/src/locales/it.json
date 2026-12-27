@@ -1285,5 +1285,7 @@
   "versus.short.carousel": "gira tutto il tabellone",
   "versus.short.detour": "scegli dove giocare",
   "versus.short.lock": "blocca un riquadro",
-  "versus.short.bomb": "svuota un riquadro"
+  "versus.short.bomb": "svuota un riquadro",
+  "puzzles.findNow": "Trova la mossa che vince subito.",
+  "result.lineAi": "L'IA ha allineato tre riquadri."
 }

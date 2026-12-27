@@ -1240,5 +1240,7 @@
   "versus.short.carousel": "旋转整个大棋盘",
   "versus.short.detour": "由你选择在哪里落子",
   "versus.short.lock": "锁住一个棋盘",
-  "versus.short.bomb": "清空一个棋盘"
+  "versus.short.bomb": "清空一个棋盘",
+  "puzzles.findNow": "找出立刻获胜的一步。",
+  "result.lineAi": "AI把三个棋盘连成了一线。"
 }

@@ -1351,5 +1351,7 @@
   "versus.short.carousel": "вращает всю большую доску",
   "versus.short.detour": "вы выбираете, куда ходить",
   "versus.short.lock": "запирает поле",
-  "versus.short.bomb": "очищает поле"
+  "versus.short.bomb": "очищает поле",
+  "puzzles.findNow": "Найдите ход, который выигрывает сразу.",
+  "result.lineAi": "ИИ: три поля в ряд."
 }

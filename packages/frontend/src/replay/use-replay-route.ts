@@ -19,14 +19,16 @@ export interface ReplayRoute {
   readonly openCount: number;
   readonly notice: string | null;
   readonly shareEnv: ShareEnv;
-  readonly open: (record: MatchRecord) => void;
+  /** Abre no fim da partida; a solução de um puzzle abre no começo. */
+  readonly open: (record: MatchRecord, fromStart?: boolean) => void;
+  readonly fromStart: boolean;
   readonly close: () => void;
   readonly share: (record: MatchRecord) => ReturnType<typeof shareReplay>;
   readonly copyPgn: (record: MatchRecord) => ReturnType<typeof copyPgn>;
 }
 
 export function useReplayRoute(): ReplayRoute {
-  const [opened, setOpened] = useState<{ readonly record: MatchRecord | null; readonly count: number }>({ record: null, count: 0 });
+  const [opened, setOpened] = useState<{ readonly record: MatchRecord | null; readonly count: number; readonly fromStart: boolean }>({ record: null, count: 0, fromStart: false });
   const [notice, setNotice] = useState<string | null>(null);
   const shareEnv = useMemo(() => browserShareEnv(), []);
 
@@ -35,7 +37,7 @@ export function useReplayRoute(): ReplayRoute {
       const link = readReplayLink(window.location.hash);
       if (link.kind === 'none') return;
       clearHash(window);
-      if (link.kind === 'ok') setOpened((o) => ({ record: link.record, count: o.count + 1 }));
+      if (link.kind === 'ok') setOpened((o) => ({ record: link.record, count: o.count + 1, fromStart: false }));
       else setNotice(t('replay.invalidLink'));
     };
     fromHash();
@@ -52,7 +54,7 @@ export function useReplayRoute(): ReplayRoute {
   const share = useCallback((r: MatchRecord) => shareReplay(r, { ...shareEnv, href: window.location.href }, t('replay.title')), [shareEnv]);
   const copy = useCallback((r: MatchRecord) => copyPgn(r, shareEnv), [shareEnv]);
 
-  const open = useCallback((r: MatchRecord) => setOpened((o) => ({ record: r, count: o.count + 1 })), []);
+  const open = useCallback((r: MatchRecord, fromStart = false) => setOpened((o) => ({ record: r, count: o.count + 1, fromStart })), []);
   const close = useCallback(() => setOpened((o) => ({ ...o, record: null })), []);
-  return { record: opened.record, openCount: opened.count, notice, shareEnv, open, close, share, copyPgn: copy };
+  return { record: opened.record, openCount: opened.count, fromStart: opened.fromStart, notice, shareEnv, open, close, share, copyPgn: copy };
 }

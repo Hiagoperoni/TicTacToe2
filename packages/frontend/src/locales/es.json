@@ -1285,5 +1285,7 @@
   "versus.short.carousel": "gira el tablero entero",
   "versus.short.detour": "eliges dónde juegas",
   "versus.short.lock": "bloquea un cuadrante",
-  "versus.short.bomb": "vacía un cuadrante"
+  "versus.short.bomb": "vacía un cuadrante",
+  "puzzles.findNow": "Encuentra la jugada que gana ahora mismo.",
+  "result.lineAi": "La IA alineó tres cuadrantes."
 }

@@ -26,7 +26,9 @@ export function ResultModal({ snapshot, stats, unused = 0, onRematch, onMenu, on
   const xBoards = bitCount(state.macroX);
   const oBoards = bitCount(state.macroO);
 
-  const reason = state.winner === null ? t('online.drawReason') : mode === 'vs-ai' && state.winner === humanPlayer ? t('online.win.WIN') : t('result.line', { who: mode === 'vs-ai' ? t('hud.ai') : state.winner === 1 ? 'X' : 'O' });
+  const reason = state.winner === null ? t('online.drawReason') : mode === 'vs-ai' && state.winner === humanPlayer ? t('online.win.WIN') : mode === 'vs-ai' ? t('result.lineAi') : t('result.line', { who: state.winner === 1 ? 'X' : 'O' });
+  // Contra a IA, você vem primeiro: "1 – 5" numa vitória não se entende.
+  const [mine, theirs] = mode === 'vs-ai' && humanPlayer === 2 ? [oBoards, xBoards] : [xBoards, oBoards];
 
   const title =
     state.status === 'draw'
@@ -51,8 +53,8 @@ export function ResultModal({ snapshot, stats, unused = 0, onRematch, onMenu, on
         {unused === 0 ? null : <p className="online-result__reason" data-testid="result-unused">{t('result.unused', { n: unused })}</p>}
         <div className="result-summary">
           <div className="result-stat">
-            <span className="result-stat__val">{xBoards} – {oBoards}</span>
-            <span className="result-stat__lbl">{t('result.quadrants')}</span>
+            <span className="result-stat__val">{mine} – {theirs}</span>
+            <span className="result-stat__lbl">{t('result.quadrants')}<br />{mode === 'vs-ai' ? `${t('common.you')} – ${t('hud.ai')}` : 'X – O'}</span>
           </div>
           <div className="result-stat">
             <span className="result-stat__val">{state.moveCount}</span>

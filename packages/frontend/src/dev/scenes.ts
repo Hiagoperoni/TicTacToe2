@@ -2,7 +2,7 @@
 
 import { battleEngine, techniquesWith } from '@ttt/shared/battle';
 import { ENEMY_IDS, RELIC_IDS, TECHNIQUE_IDS, type AiPort, type BattleConfig, type BattleEngine, type BattleLoadout, type BattleState, type EnemyId, type FoeRank, type RelicId, type TechniqueUse } from '@ttt/shared/contracts';
-import { stateFromBoards, type Move } from '@ttt/shared/domain';
+import { isLegalMove, legalMoves, stateFromBoards, type Move } from '@ttt/shared/domain';
 import { runEngine } from '@ttt/shared/run';
 
 export const SCENES = ['entrada', 'poder', 'ataque', 'golpe fraco', 'golpe forte', 'diagonal', 'dupla', 'execução', 'chefe perde', 'chefe vence', 'passivas', ...TECHNIQUE_IDS] as const;
@@ -67,7 +67,8 @@ export function setupOf(enemy: EnemyId, rank: FoeRank, scene: LabScene): Setup {
     loadout: { relics: relics.map((id) => ({ id, level: 1 })), techniques: techniquesWith(isTechnique(scene) ? 2 : 0) },
     config,
     engine: { ...battleEngine, start: (...args) => ({ ...battleEngine.start(...args), ...patch }) },
-    ai: { request: async () => ({ id: 0, move: { board: 1, cell: scene === 'poder' ? 5 : 2 }, iterations: 1, elapsedMs: 0 }) },
+    // A cena pede um lance fixo; onde ele não vale, joga o primeiro que valer.
+    ai: { request: async ({ state }) => { const wish = { board: 1, cell: scene === 'poder' ? 5 : 2 }; return { id: 0, move: isLegalMove(state, wish) ? wish : legalMoves(state)[0]!, iterations: 1, elapsedMs: 0 }; } },
     act: foes || scene === 'entrada' ? null : use !== null ? { use: use as TechniqueUse } : { move: { board: 4, cell: scene === 'diagonal' ? 8 : 2 } },
   };
 }

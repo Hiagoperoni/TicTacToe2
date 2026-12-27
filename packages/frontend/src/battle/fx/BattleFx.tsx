@@ -3,7 +3,7 @@
  * chefe, a poeira e a derrota. É decoração: quem narra é o avisador, e sem animação o jogo segue igual.
  */
 
-import { useLayoutEffect, useMemo, useRef, useState, type RefObject } from 'react';
+import { useLayoutEffect, useMemo, useRef, useState, type CSSProperties, type RefObject } from 'react';
 import type { BattleEvent, EnemyId, FoeRank, TechniqueId } from '@ttt/shared/contracts';
 import { TECHNIQUE_IDS } from '@ttt/shared/contracts';
 import { isBoardResolved, type GameState } from '@ttt/shared/domain';
@@ -12,7 +12,7 @@ import type { EnemyPose, Sprite } from '../../characters/types';
 import { useT } from '../../i18n/use-i18n';
 import { ItemIcon } from '../../items/ItemIcon';
 import { motionReduced } from '../../platform/motion';
-import { castMs, defeatMs, type Scene } from '../scene';
+import { bannerPace, castMs, defeatMs, type Scene } from '../scene';
 import type { BattleSession } from '../use-battle';
 import { ELEMENT } from './bits';
 import { Crew, type Box } from './crew';
@@ -32,12 +32,12 @@ import { winOf } from './wins';
 
 const isTechnique = (id: string): id is TechniqueId => (TECHNIQUE_IDS as readonly string[]).includes(id);
 
-export function PowerBanner({ scene, enemy, sprite }: { readonly scene: Scene; readonly enemy: EnemyId; readonly sprite: Sprite<EnemyPose> }) {
+export function PowerBanner({ scene, enemy, sprite, pace }: { readonly pace: number; readonly scene: Scene; readonly enemy: EnemyId; readonly sprite: Sprite<EnemyPose> }) {
   const t = useT();
   const technique = isTechnique(scene.id) ? scene.id : null;
   const mine = scene.by === 'me' && technique !== null;
   return (
-    <div className="power-banner" data-by={scene.by} data-testid="power-banner" aria-hidden="true">
+    <div className="power-banner" data-by={scene.by} data-testid="power-banner" aria-hidden="true" style={{ '--pace': bannerPace(pace) } as CSSProperties}>
       {mine ? <ItemIcon id={technique} /> : <PixelSprite sprite={sprite} pose="idle" className="power-banner__face" />}
       <p>
         <strong>{mine ? t(`technique.${technique}.name`) : t(`power.${enemy}`)}</strong>
@@ -245,7 +245,7 @@ export function BattleFx({ session, stage, game, boardKey, enemy, rank, sprite, 
         </div>
         <HeroFx session={session} sprite={sprite} live={live} power={frame === null ? 0.4 : Math.min(1, frame.hit.damage / (bossLife * 0.25))} hire={hire} near={near} room={room} />
       </div>
-      {scene !== null && phase === 'banner' ? <PowerBanner scene={scene} enemy={enemy} sprite={sprite} /> : null}
+      {scene !== null && phase === 'banner' ? <PowerBanner pace={pace} scene={scene} enemy={enemy} sprite={sprite} /> : null}
     </>
   );
 }

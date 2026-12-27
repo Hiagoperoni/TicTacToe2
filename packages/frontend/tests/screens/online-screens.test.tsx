@@ -73,6 +73,13 @@ describe('OnlineGameScreen (SPEC-008 R8.5–R8.7)', () => {
     expect(screen.queryByTestId('resign-confirm')).toBeNull();
   });
 
+  it('sem rede, confirmar a desistência sai da partida em vez de não fazer nada', () => {
+    const h = game({ connection: 'reconnecting' });
+    fireEvent.click(screen.getByTestId('resign-btn'));
+    fireEvent.click(screen.getByTestId('resign-yes'));
+    expect([h.onResign.mock.calls.length, h.onBackHome.mock.calls.length]).toEqual([0, 1]);
+  });
+
   it('SPEC-036 Q28: desistir é uma janela, e Esc fecha só ela', () => {
     const h = game();
     fireEvent.click(screen.getByTestId('resign-btn'));

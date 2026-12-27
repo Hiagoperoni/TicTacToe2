@@ -1277,5 +1277,7 @@
   "versus.short.carousel": "کل تخته را می‌چرخاند",
   "versus.short.detour": "انتخاب می‌کنی کجا بازی کنی",
   "versus.short.lock": "یک صفحه را قفل می‌کند",
-  "versus.short.bomb": "یک صفحه را خالی می‌کند"
+  "versus.short.bomb": "یک صفحه را خالی می‌کند",
+  "puzzles.findNow": "حرکتی را پیدا کن که همین حالا می‌برد.",
+  "result.lineAi": "هوش مصنوعی سه صفحه را در یک خط چید."
 }

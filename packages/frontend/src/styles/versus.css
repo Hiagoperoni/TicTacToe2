@@ -36,12 +36,14 @@
 
 .power-hand__next {
   margin: 0;
+  padding: 4px 8px;
+  background: var(--px-night1);
   text-align: center;
   font-size: calc(13px * var(--type, 1));
   color: var(--px-paper);
 }
 
-.power-offer { display: grid; gap: 8px; padding: 8px 12px 14px; }
+.power-offer { display: grid; grid-template-columns: minmax(0, 1fr); gap: 8px; padding: 8px 12px 14px; }
 
 .power-offer__title {
   margin: 0;
@@ -64,6 +66,10 @@
   overflow-wrap: anywhere;
 }
 
+/* Escolher sem ver a posição não é escolha: o tabuleiro tem altura mínima e a tela rola. */
+.desk--versus:has(.power-offer) { overflow: hidden auto; }
+.desk--versus:has(.power-offer) > .board-stage { min-height: 200px; }
+
 .power-card__text { display: grid; min-width: 0; line-height: 1.2; }
 .power-card__text small { font-size: calc(12px * var(--type, 1)); font-weight: 500; }
 
@@ -72,7 +78,7 @@
 .px-ui .power-card[aria-pressed='true'] { --face: var(--px-gold); --edge: var(--px-gold2); --shine: var(--px-glow); }
 
 /* Desfazer continua à mão com a oferta aberta. */
-.power-offer__head { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.power-offer__head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; }
 .power-offer__head .icon-btn { flex: none; min-height: 44px; }
 
 /* Três linhas reservadas: o tabuleiro não muda de tamanho ao trocar de carta. */
@@ -108,4 +114,12 @@
   .desk--versus .power-offer { gap: 5px; padding: 6px 8px 10px; }
   .desk--versus .power-offer__cards { gap: 6px; }
   .desk--versus .power-card .item-icon { display: none; }
+}
+
+/* Celular baixo: durante a oferta, cede tudo o que não ajuda a escolher. */
+@media (max-height: 740px) and (max-width: 699.98px) {
+  .desk--versus:has(.power-offer) .foe-hand { display: none; }
+  .desk--versus:has(.power-offer) { grid-template: 'back news tools' auto 'score score score' max-content 'stage stage stage' minmax(200px, 1fr) 'panel panel panel' auto / auto minmax(0, 1fr) auto; }
+  .desk--versus .power-offer { gap: 5px; padding: 6px 10px 10px; }
+  .desk--versus .power-card__text small { display: none; }
 }

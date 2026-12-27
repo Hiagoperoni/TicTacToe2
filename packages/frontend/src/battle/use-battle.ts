@@ -8,7 +8,7 @@ import { act, battleEngine, foeMove, thinkingOf } from '@ttt/shared/battle';
 import type { AiPort, BattleAction, BattleEngine, BattleConfig, BattleEvent, BattleLoadout, BattleState, TechniqueUse } from '@ttt/shared/contracts';
 import { applyMove, type GameState, type Move } from '@ttt/shared/domain';
 import { motionReduced } from '../platform/motion';
-import { beatsOf, carried, hurtAhead, nextPart, owed, type Beat, type Scene, type ScenePhase } from './scene';
+import { beatMs, beatsOf, carried, hurtAhead, nextPart, owed, type Beat, type Scene, type ScenePhase } from './scene';
 import { hitsIn, type HitFrame } from './sequence';
 
 /** Faixa de ids própria: a porta da IA é a mesma da partida local. */
@@ -180,7 +180,7 @@ export function useBattle({ loadout, config, purse, seed, ai, engine = battleEng
 
   useEffect(() => {
     if (beat === null) return;
-    const timer = setTimeout(() => setCursor({ step, at: at + 1 }), beat.ms * pace);
+    const timer = setTimeout(() => setCursor({ step, at: at + 1 }), beatMs(beat, pace));
     return () => clearTimeout(timer);
   }, [beat, at, step, pace]);
 

@@ -23,3 +23,12 @@ it('narra o fechamento e dá nome ao dono do quadrante', () => {
   expect(screen.getByTestId('announcer').textContent).toContain('Você fechou o quadrante');
   expect(document.querySelector('.ttt-quadrant[data-board="0"], [data-quadrant="0"]')?.getAttribute('aria-label') ?? document.body.innerHTML).toContain('fechado por X');
 });
+
+it('quadrante que só mudou de lugar não é contado como fechado', () => {
+  const owned = stateFromBoards({ x: nine({ 0: 0b111 }), o: nine({}), activeBoard: 4, player: 1 });
+  const moved = stateFromBoards({ x: nine({ 8: 0b111 }), o: nine({}), activeBoard: 4, player: 1 });
+  const move = { board: 4, cell: 7 };
+  const view = render(<><Announcer /><View state={owned} last={null} /></>);
+  view.rerender(<><Announcer /><View state={applyMove(moved, move)} last={move} /></>);
+  expect(screen.getByTestId('announcer').textContent).toMatch(/quadrante 5, célula 8\.$/);
+});

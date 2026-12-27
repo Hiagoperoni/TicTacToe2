@@ -140,7 +140,7 @@
   color: var(--px-paper);
   text-align: center;
   pointer-events: none;
-  animation: banner-sweep 620ms steps(12) both;
+  animation: banner-sweep calc(620ms * var(--pace, 1)) steps(12) both;
 }
 
 .power-banner[data-by='me'] {
@@ -164,7 +164,7 @@
   text-transform: uppercase;
   line-height: 1.2;
   overflow-wrap: anywhere;
-  animation: banner-name 620ms steps(10) both;
+  animation: banner-name calc(620ms * var(--pace, 1)) steps(10) both;
 }
 
 .power-banner small {
@@ -188,7 +188,7 @@
 }
 
 .power-banner > :first-child {
-  animation: banner-face 620ms steps(10) both;
+  animation: banner-face calc(620ms * var(--pace, 1)) steps(10) both;
 }
 
 :root[data-motion='reduce'] .power-banner,

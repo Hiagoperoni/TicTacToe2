@@ -335,3 +335,7 @@
 
 .online-lost { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 8px; }
 .online-lost .secondary-btn { min-height: 44px; }
+
+/* No PC a dica embaixo do tabuleiro sempre cabe: não precisa repetir. */
+.battle__where { font-weight: 700; }
+@media (min-width: 700px) and (orientation: landscape) { .battle__where { display: none; } }

@@ -43,11 +43,12 @@ export function useMatchMoments({ snapshot, active, synth, haptics, record }: Ma
     const isNew = state.moveCount > moves.current;
     moves.current = state.moveCount;
     if (state.status !== 'in_progress') return;
+    if (!isNew) return;
     if (lastCapturedBoard !== null) {
       synth.play('quadrantWin');
       haptics.trigger('quadrantWin');
       setBurst((prev) => ({ key: prev.key + 1, board: lastCapturedBoard, color: colorOf(state.player === 2 ? 1 : 2), intensity: 'quadrant' }));
-    } else if (isNew && active && mode === 'vs-ai' && state.player === humanPlayer) synth.play('impact');
+    } else if (active) synth.play('impact');
   }, [lastCapturedBoard, state.moveCount, state.player, state.status]);
 
   useEffect(() => {

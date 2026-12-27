@@ -35,9 +35,10 @@ describe('SPEC-016 I9: anúncios', () => {
     const cell = (b: number, c: number) => document.querySelector(`.ttt-cell[data-board="${b}"][data-cell="${c}"]`)!;
     fireEvent.click(cell(4, 2));
     const mine = said();
-    expect(mine).toHaveLength(2);
+    expect(mine).toHaveLength(3);
     expect(mine[0]).toBe('Você: quadrante 5, célula 3.');
-    expect(mine[1]).toMatch(/^\d+ de dano\. Vida do inimigo: \d+\.$/);
+    expect(mine[1]).toBe('Você fechou o quadrante central.');
+    expect(mine[2]).toMatch(/^\d+ de dano\. Vida do inimigo: \d+\.$/);
     await waitFor(() => expect(ai.request).toHaveBeenCalled());
     await act(async () => ai.reply({ board: 2, cell: 0 }));
     expect(said()).toEqual(['O Espelho: quadrante 3, célula 1.', expect.stringMatching(/^Inverte em 1 turno · alvo: /)]);

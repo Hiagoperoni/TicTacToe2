@@ -62,10 +62,10 @@ export interface ReplayCursor extends CursorState {
 }
 
 /** `frameCount` = quantidade de quadros (lances + 1). Começa no último (fim da partida). */
-export function useReplayCursor(frameCount: number, timers: TimerPort = browserTimers, stepMs: number = REPLAY_CONFIG.stepMs): ReplayCursor {
+export function useReplayCursor(frameCount: number, timers: TimerPort = browserTimers, stepMs: number = REPLAY_CONFIG.stepMs, fromStart = false): ReplayCursor {
   const last = Math.max(frameCount - 1, 0);
   const reducer = useCallback((s: CursorState, a: CursorAction) => cursorReducer(s, a, last), [last]);
-  const [state, dispatch] = useReducer(reducer, { index: last, playing: false });
+  const [state, dispatch] = useReducer(reducer, { index: fromStart ? 0 : last, playing: false });
 
   useEffect(() => {
     if (!state.playing) return undefined;

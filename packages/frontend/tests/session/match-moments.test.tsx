@@ -50,14 +50,15 @@ describe('momentos da partida clássica', () => {
     expect(record.mock.calls).toEqual([['win'], ['loss']]);
   });
 
-  it('a peça da IA soa; a do jogador já soou no toque, e desfazer não soa', () => {
-    const { synth, go } = setup();
+  it('cada peça soa uma vez; fechar quadrante troca o som, e desfazer não soa', () => {
+    const { synth, go, view } = setup();
     go({ moveCount: 1, player: 2 });
-    expect(synth.play).not.toHaveBeenCalled();
     go({ moveCount: 2, player: 1 });
-    expect(synth.play.mock.calls).toEqual([['impact']]);
-    go({ moveCount: 0, player: 1 });
-    expect(synth.play).toHaveBeenCalledTimes(1);
+    expect(synth.play.mock.calls).toEqual([['impact'], ['impact']]);
+    view.rerender({ snapshot: { ...at({ moveCount: 3, player: 2 }), lastCapturedBoard: 4 } });
+    expect(synth.play.mock.calls.slice(2)).toEqual([['quadrantWin']]);
+    view.rerender({ snapshot: { ...at({ moveCount: 1, player: 2 }), lastCapturedBoard: 4 } });
+    expect(synth.play).toHaveBeenCalledTimes(3);
   });
 });
 

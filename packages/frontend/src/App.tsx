@@ -154,8 +154,7 @@ export function App(props: AppProps = {}) {
   const handlePlay = useCallback(
     (move: Move) => {
       void synth.resume();
-      play(move);
-      synth.play('impact');
+      play(move); // o som é de `useMatchMoments`: peça ou quadrante fechado, um só
       haptics.trigger('confirm');
     },
     [play, synth, haptics],
