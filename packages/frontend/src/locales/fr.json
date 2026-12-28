@@ -1244,6 +1244,7 @@
   "ranked.how": "Comment monter",
   "ranked.how.place": "Jouez {n} parties de placement pour recevoir votre rang.",
   "ranked.how.win": "Gagner donne des points et perdre en retire. Battre plus fort que soi rapporte plus.",
+  "ranked.how.bot": "Contre le Bot, les points ne montent que jusqu’au rang {rank}. Au-delà, seulement contre des personnes.",
   "ranked.how.size": "Au début, chaque partie compte beaucoup. Plus vous jouez, moins elle compte : jusqu'à {low} points, entre égaux.",
   "ranked.how.up": "Chaque rang a trois divisions de {n} points : III, II et I. La ligne franchie, vous montez aussitôt.",
   "ranked.how.down": "Vous ne descendez qu'à plus de {n} points sous la ligne.",

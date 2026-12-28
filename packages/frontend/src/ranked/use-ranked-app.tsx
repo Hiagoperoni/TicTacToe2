@@ -22,15 +22,17 @@ export interface RankedApp {
 
 export function useRankedApp({ flow, startOnline, onFeedback }: ReturnType<typeof useOnlineApp>): RankedApp {
   const route = useRanked();
-  const { begin, rearm, cancel, settle, playing } = route;
+  const { begin, rearm, cancel, faces, settle, playing } = route;
   const open = resolveOnlineTransport(import.meta.env.VITE_ONLINE_TRANSPORT) === 'mock' && route.rules === 'classic';
 
   useEffect(() => {
     let last = flow.getState().phase;
     return flow.subscribe(() => {
-      const { phase } = flow.getState();
+      const state = flow.getState();
+      const { phase } = state;
       const from = last;
       last = phase;
+      if (state.phase === 'playing') faces(state.opponent === 'bot');
       // "Jogar de novo" volta à fila sem passar pela página: a partida nova também vale.
       if (phase === 'searching') return rearm();
       // Saiu, abriu um convite ou retomou outra sala: dali em diante não vale pontos.
@@ -40,7 +42,7 @@ export function useRankedApp({ flow, startOnline, onFeedback }: ReturnType<typeo
         cancel();
       }
     });
-  }, [flow, rearm, cancel, settle]);
+  }, [flow, rearm, cancel, faces, settle]);
 
   return {
     route,

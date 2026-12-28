@@ -45,7 +45,7 @@ function useCount(from: number, to: number, ms: number, on: boolean): number {
 
 export function RankChange({ change, onClose, onMoved }: RankChangeProps) {
   const t = useT();
-  const { before, after, delta, move, outcome } = change;
+  const { before, after, delta, move, outcome, capped } = change;
   const moved = MOVED.has(move);
   const up = move === 'placed' || move === 'tier-up' || move === 'division-up';
   const [phase, setPhase] = useState<Phase>(() => (motionReduced() ? 'done' : 'count'));
@@ -55,7 +55,7 @@ export function RankChange({ change, onClose, onMoved }: RankChangeProps) {
   const rank = rankName(t, after.rank);
   const title = { placing: t(`ranked.outcome.${outcome}`), placed: t('ranked.move.placed'), 'tier-up': t('ranked.move.tierUp'), 'division-up': t('ranked.move.divisionUp'), stay: t(`ranked.outcome.${outcome}`), shielded: t('ranked.move.shielded'), 'division-down': t('ranked.move.divisionDown'), 'tier-down': t('ranked.move.tierDown') }[move];
   const left = placementLeft(after);
-  const detail = move === 'placing' ? t('ranked.placement', { n: gamesOf(after), total: RANKED_CONFIG.placement }) : move === 'shielded' ? t('ranked.shieldHeld', { rank, n: after.shield }) : move === 'tier-up' ? t('ranked.shield', { n: after.shield }) : null;
+  const detail = move === 'placing' ? t('ranked.placement', { n: gamesOf(after), total: RANKED_CONFIG.placement }) : move === 'shielded' ? t('ranked.shieldHeld', { rank, n: after.shield }) : move === 'tier-up' ? t('ranked.shield', { n: after.shield }) : capped ? t('ranked.how.bot', { rank: t(`ranked.tier.${RANKED_CONFIG.botTop}`) }) : null;
 
   useEffect(() => {
     if (phase === 'done') {

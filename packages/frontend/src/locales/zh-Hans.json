@@ -1199,6 +1199,7 @@
   "ranked.how": "如何升段",
   "ranked.how.place": "先打 {n} 局定级赛，获得你的段位。",
   "ranked.how.win": "赢了加分，输了扣分。战胜更强的对手得分更多。",
+  "ranked.how.bot": "与机器人对战，积分最多升到{rank}段位。之后只有与真人对战才会上升。",
   "ranked.how.size": "开始时每局分值很大。打得越多，变化越小：同水平之间最低 {low} 分。",
   "ranked.how.up": "每个段位有三个小段，各 {n} 分：III、II、I。越过分数线就立即上升。",
   "ranked.how.down": "只有低于分数线超过 {n} 分才会下降。",

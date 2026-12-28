@@ -127,3 +127,28 @@ it('em 20.000 partidas ao acaso: vencer nunca derruba, perder nunca promove, e o
     p = c.after;
   }
 });
+
+describe('contra o bot (SPEC-034 §2.3)', () => {
+  const bot = (p: RankedProfile) => ({ points: p.points, ...EVEN, bot: true });
+
+  it('vencer sem parar chega ao fim do Ouro e para ali, com aviso', () => {
+    let p = NEW_PROFILE;
+    let change = settle(p, bot(p), 'win', DAY);
+    for (let i = 0; i < 60; i++) p = (change = settle(p, bot(p), 'win', DAY)).after;
+    expect([shownPoints(p), rankInfo(p.rank!).tier, rankInfo(p.rank!).division, change.capped, change.delta]).toEqual([1_649, 'gold', 1, true, 0]);
+    // Contra uma pessoa, a próxima vitória já é Platina.
+    const human = settle(p, { points: p.points, ...EVEN }, 'win', DAY);
+    expect([human.capped, rankInfo(human.after.rank!).tier]).toEqual([false, 'platinum']);
+  });
+
+  it('quem já passou não perde por vencer, mas perde por perder', () => {
+    const p = at(1_820);
+    expect(settle(p, bot(p), 'win', DAY)).toMatchObject({ delta: 0, capped: true, move: 'stay' });
+    expect(settle(p, bot(p), 'loss', DAY).delta).toBeLessThan(0);
+  });
+
+  it('abaixo do teto, vale igual a qualquer partida', () => {
+    const p = at(1_300);
+    expect(settle(p, bot(p), 'win', DAY)).toEqual(settle(p, { points: p.points, ...EVEN }, 'win', DAY));
+  });
+});

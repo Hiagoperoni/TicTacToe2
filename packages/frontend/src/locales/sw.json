@@ -1236,6 +1236,7 @@
   "ranked.how": "Jinsi ya kupanda",
   "ranked.how.place": "Cheza mechi {n} za upangaji upate daraja lako.",
   "ranked.how.win": "Kushinda huongeza pointi na kushindwa hupunguza. Kumshinda aliye na nguvu zaidi kuna thamani zaidi.",
+  "ranked.how.bot": "Dhidi ya Boti, pointi hupanda hadi daraja la {rank} tu. Baada ya hapo, dhidi ya watu tu.",
   "ranked.how.size": "Mwanzoni kila mechi ina thamani kubwa. Ukicheza zaidi, thamani hupungua: hadi pointi {low} kati ya walio sawa.",
   "ranked.how.up": "Kila daraja lina ngazi tatu za pointi {n}: III, II na I. Ukivuka mstari unapanda papo hapo.",
   "ranked.how.down": "Unashuka tu ukiwa zaidi ya pointi {n} chini ya mstari.",

@@ -1236,6 +1236,7 @@
   "ranked.how": "So steigst du auf",
   "ranked.how.place": "Spiele {n} Einstufungspartien, um deinen Rang zu bekommen.",
   "ranked.how.win": "Siege geben Punkte, Niederlagen kosten welche. Stärkere zu schlagen zählt mehr.",
+  "ranked.how.bot": "Gegen den Bot steigen die Punkte nur bis zum Rang {rank}. Danach nur noch gegen Menschen.",
   "ranked.how.size": "Anfangs zählt jede Partie viel. Je mehr du spielst, desto weniger bewegt sie: bis auf {low} Punkte unter Gleichstarken.",
   "ranked.how.up": "Jeder Rang hat drei Stufen zu {n} Punkten: III, II und I. Über der Linie steigst du sofort auf.",
   "ranked.how.down": "Du steigst erst ab, wenn du mehr als {n} Punkte unter der Linie liegst.",
