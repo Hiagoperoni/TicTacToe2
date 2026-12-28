@@ -231,3 +231,16 @@ button:disabled {
   scrollbar-width: thin;
   scrollbar-color: var(--line-micro) transparent;
 }
+
+/* No aplicativo, a página passa por baixo das barras do sistema: uma faixa escura as mantém legíveis (SPEC-037 S10). */
+html[data-native]::before,
+html[data-native]::after {
+  content: '';
+  position: fixed;
+  inset-inline: 0;
+  z-index: 2147483647;
+  background: #241b2e;
+  pointer-events: none;
+}
+html[data-native]::before { top: 0; height: env(safe-area-inset-top); }
+html[data-native]::after { bottom: 0; height: env(safe-area-inset-bottom); }

@@ -80,7 +80,8 @@ export class Surface {
     canvas.width = this.width;
     canvas.height = this.height;
     const context = canvas.getContext('2d');
-    if (context === null) return;
+    // No Android, a página pode abrir antes de ter tamanho: desenha quando ele chegar (SPEC-037 S11).
+    if (context === null || !(this.width > 0 && this.height > 0)) return;
     const image = context.createImageData(this.width, this.height);
     this.pixels.forEach((color, i) => image.data.set([...RGB[color]!, 255], i * 4));
     context.putImageData(image, 0, 0);

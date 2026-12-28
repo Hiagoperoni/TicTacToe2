@@ -6,7 +6,6 @@
 import { App as CapApp } from '@capacitor/app';
 import { Haptics, ImpactStyle, NotificationType } from '@capacitor/haptics';
 import { SplashScreen } from '@capacitor/splash-screen';
-import { StatusBar, Style } from '@capacitor/status-bar';
 import type { HapticsPort, PreferencesPort, ThemeId } from '@ttt/shared/contracts';
 import { createWebHaptics } from './web-haptics';
 import { isNativeApp } from './native-store';
@@ -53,10 +52,6 @@ export function createPlatform(isHapticsEnabled: () => boolean): PlatformBridge 
       if (typeof document !== 'undefined') {
         const meta = document.querySelector<HTMLMetaElement>('meta[name="theme-color"]');
         if (meta !== null) meta.content = color;
-      }
-      if (isNative) {
-        void StatusBar.setStyle({ style: theme === 'dark' ? Style.Dark : Style.Light }).catch(() => {});
-        void StatusBar.setBackgroundColor({ color }).catch(() => {});
       }
     },
     onHardwareBack: (handler) => {

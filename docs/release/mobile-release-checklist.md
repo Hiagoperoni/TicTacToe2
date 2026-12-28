@@ -34,8 +34,7 @@ Precisa do JDK 21 e do Android SDK 36, com `JAVA_HOME` e `ANDROID_HOME` apontand
 6. **Segurança dos dados (Data Safety):** o jogo não coleta nem compartilha dados. O progresso fica no aparelho e no backup do próprio Android, se a pessoa o usa.
 7. **Política de privacidade:** a loja pede um endereço público. O rascunho está em [politica-de-privacidade.md](politica-de-privacidade.md).
 
-O identificador `com.tictactoe2.uttt` **não muda depois do primeiro envio**. Para trocar antes: `capacitor.config.ts`, `android/app/build.gradle`,
-`strings.xml`, a pasta de `MainActivity.java` e o projeto do iOS.
+O identificador `com.thelastcross.game`, escolhido pelo dono, **não muda depois do primeiro envio**.
 
 ## 3. iOS (App Store — `.ipa`)
 1. Em ambiente macOS com Xcode e CocoaPods instalados:

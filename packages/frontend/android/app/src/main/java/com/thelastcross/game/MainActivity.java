@@ -1,4 +1,4 @@
-package com.tictactoe2.uttt;
+package com.thelastcross.game;
 
 import com.getcapacitor.BridgeActivity;
 

@@ -2,6 +2,6 @@
 <resources>
     <string name="app_name">The Last Cross</string>
     <string name="title_activity_main">The Last Cross</string>
-    <string name="package_name">com.tictactoe2.uttt</string>
-    <string name="custom_url_scheme">com.tictactoe2.uttt</string>
+    <string name="package_name">com.thelastcross.game</string>
+    <string name="custom_url_scheme">com.thelastcross.game</string>
 </resources>

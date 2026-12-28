@@ -16,6 +16,7 @@ const root = createRoot(container);
 
 // No aplicativo, os arquivos já vêm dentro dele (SPEC-037 S7).
 if (!isNativeApp()) registerServiceWorker();
+else document.documentElement.dataset.native = 'true';
 
 const lab = import.meta.env.DEV ? new URLSearchParams(location.search).get('lab') : null;
 /** Primeiro o que está salvo (no aplicativo, a cópia nativa pode repor a do navegador); depois a primeira tela. */

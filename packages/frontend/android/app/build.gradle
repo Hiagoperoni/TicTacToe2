@@ -6,10 +6,10 @@ def keystore = new Properties()
 if (keystoreFile.exists()) keystoreFile.withInputStream { keystore.load(it) }
 
 android {
-    namespace = "com.tictactoe2.uttt"
+    namespace = "com.thelastcross.game"
     compileSdk = rootProject.ext.compileSdkVersion
     defaultConfig {
-        applicationId "com.tictactoe2.uttt"
+        applicationId "com.thelastcross.game"
         minSdkVersion rootProject.ext.minSdkVersion
         targetSdkVersion rootProject.ext.targetSdkVersion
         // A loja recusa número repetido: `gradlew bundleRelease -PversionCode=2`.

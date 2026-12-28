@@ -1,6 +1,6 @@
 # SPEC-037 — Salvamento nativo e Android pronto para o teste fechado
 
-**Status:** código pronto; falta jogar em aparelho real (§4). Pedido do dono (28/12/2026). Steam e iOS ficam para depois.
+**Status:** pronto e conferido no emulador (Android 16); falta jogar em aparelho real (§4). Pedido do dono (28/12/2026). Steam e iOS ficam para depois.
 
 Fontes: [SPEC-006](SPEC-006-publicacao-pwa-android-ios.md) · [ADR-018](../adr/ADR-018-steam-ios-e-android-como-alvos.md)
 
@@ -19,6 +19,9 @@ sistema pode apagar. As preferências iam também para o armazenamento nativo, m
 - **S6 Link que abre.** Replay e convite saem com o endereço do site, não com o `https://localhost` do aplicativo.
 - **S7 Sem service worker no aplicativo.** Os arquivos já vêm dentro dele.
 - **S8 Assinatura fora do repositório.** O Gradle lê `android/keystore.properties`, ignorado pelo git; sem ele, a versão de loja sai sem assinatura.
+- **S9 Identificador.** `com.thelastcross.game` no Android e no iOS, por escolha do dono, no lugar do nome antigo.
+- **S10 Barras legíveis.** Relógio, bateria e botões do sistema ficam claros sobre a cor da tinta, em qualquer combinação de tema do jogo e do celular.
+- **S11 Abre mesmo sem tamanho.** O Android pode abrir a página antes de lhe dar tamanho; o cenário espera, em vez de derrubar a tela.
 
 ## 3. Contratos e tarefas
 
