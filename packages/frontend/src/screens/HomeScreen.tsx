@@ -44,6 +44,8 @@ export interface HomeScreenProps extends Omit<MatchSetupProps, 'mode' | 'onModeC
   readonly daily?: ReactNode;
   /** Modos ainda fechados, com cadeado e "Em breve" (§2.10). */
   readonly locked?: readonly LockableMode[];
+  /** No aplicativo, porta trancada nem aparece: as lojas recusam "Em breve" (SPEC-037 S5). */
+  readonly hideLocked?: boolean;
 }
 
 type Section = 'classic' | 'online' | 'puzzles';
@@ -52,7 +54,7 @@ const FIRST_MODE = { classic: 'vs-ai', online: 'online', puzzles: 'puzzles' } as
 
 const Art = ({ sprite }: { readonly sprite: ItemSprite }) => <PixelSprite sprite={sprite} pose="item" className="menu-item__art" />;
 
-export function HomeScreen({ theme, soundEnabled, stats, onOpenTutorial, onOpenSettings, onOpenSkins, onToggleTheme, onToggleSound, returning = false, campaign, daily, locked = [], ...setup }: HomeScreenProps) {
+export function HomeScreen({ theme, soundEnabled, stats, onOpenTutorial, onOpenSettings, onOpenSkins, onToggleTheme, onToggleSound, returning = false, campaign, daily, locked = [], hideLocked = false, ...setup }: HomeScreenProps) {
   const t = useT();
   const { mode, onModeChange } = setup;
   // Lido a cada render: a entrada é redesenhada quando a História fecha.
@@ -74,7 +76,7 @@ export function HomeScreen({ theme, soundEnabled, stats, onOpenTutorial, onOpenS
   }, [section]);
 
   const names: Readonly<Record<Section, string>> = { classic: t('home.classic'), online: t('online.mode'), puzzles: t('puzzles.mode') };
-  const open = (id: Section, className: string) => locked.includes(id) ? <LockedItem id={id} name={names[id]} sprite={MENU_ART[id]} className={className} /> : (
+  const open = (id: Section, className: string) => locked.includes(id) ? hideLocked ? null : <LockedItem id={id} name={names[id]} sprite={MENU_ART[id]} className={className} /> : (
     <button type="button" className={className} data-section={id} data-testid={`open-${id}`} onClick={() => onModeChange(FIRST_MODE[id])}>
       <Art sprite={MENU_ART[id]} />
       <span>{names[id]}</span>
@@ -117,7 +119,7 @@ export function HomeScreen({ theme, soundEnabled, stats, onOpenTutorial, onOpenS
               {open('classic', 'menu-item menu-item--single menu-item--classic')}
               {open('online', 'menu-item menu-item--single menu-item--online')}
               <div className="home__row">
-                {locked.includes('daily') ? <LockedItem id="daily" name={t('puzzles.daily')} sprite={MENU_ART.daily} className="menu-item menu-item--small" /> : daily}
+                {locked.includes('daily') ? hideLocked ? null : <LockedItem id="daily" name={t('puzzles.daily')} sprite={MENU_ART.daily} className="menu-item menu-item--small" /> : daily}
                 {open('puzzles', 'menu-item menu-item--small')}
               </div>
               <div className="home__row">

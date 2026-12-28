@@ -3,13 +3,15 @@
  * até a página fechar.
  */
 
+import { deviceStorage } from './device-storage';
+
 export type SafeStorage = Pick<Storage, 'getItem' | 'setItem' | 'removeItem'>;
 
 export function safeStorage(kind: 'localStorage' | 'sessionStorage'): SafeStorage {
   const memory = new Map<string, string>();
-  const real = (): Storage | null => {
+  const real = (): SafeStorage | null => {
     try {
-      return window[kind];
+      return kind === 'localStorage' ? deviceStorage : window[kind];
     } catch {
       return null;
     }

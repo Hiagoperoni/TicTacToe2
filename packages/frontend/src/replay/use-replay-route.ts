@@ -7,6 +7,7 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import type { MatchRecord } from '@ttt/shared/contracts';
 import { translate as t } from '../i18n/store';
+import { pageHref } from '../platform/page-url';
 import { clearHash, readReplayLink } from './replay-route';
 import { browserShareEnv, copyPgn, shareReplay, type ShareEnv } from './share-replay';
 
@@ -51,7 +52,7 @@ export function useReplayRoute(): ReplayRoute {
     return () => clearTimeout(id);
   }, [notice]);
 
-  const share = useCallback((r: MatchRecord) => shareReplay(r, { ...shareEnv, href: window.location.href }, t('replay.title')), [shareEnv]);
+  const share = useCallback((r: MatchRecord) => shareReplay(r, { ...shareEnv, href: pageHref() }, t('replay.title')), [shareEnv]);
   const copy = useCallback((r: MatchRecord) => copyPgn(r, shareEnv), [shareEnv]);
 
   const open = useCallback((r: MatchRecord, fromStart = false) => setOpened((o) => ({ record: r, count: o.count + 1, fromStart })), []);

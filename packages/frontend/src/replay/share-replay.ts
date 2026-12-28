@@ -6,6 +6,7 @@
 import type { MatchRecord } from '@ttt/shared/contracts';
 import { toPgn } from '@ttt/shared/notation';
 import { toMatchHash } from '@ttt/shared/versus';
+import { pageHref } from '../platform/page-url';
 
 export interface ShareEnv {
   /** `navigator.share` quando existir. */
@@ -55,6 +56,6 @@ export function browserShareEnv(): ShareEnv {
   return {
     share: typeof nav?.share === 'function' ? (data) => nav.share(data) : undefined,
     copy: nav?.clipboard !== undefined ? (text) => nav.clipboard.writeText(text) : undefined,
-    href: typeof window === 'undefined' ? '' : window.location.href,
+    href: pageHref(),
   };
 }

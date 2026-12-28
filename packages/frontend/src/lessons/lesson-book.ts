@@ -2,6 +2,7 @@
 
 import { createContext, useMemo, useState } from 'react';
 import { LESSON_IDS, type LessonId } from './lessons';
+import { deviceStorage } from '../platform/device-storage';
 
 const KEY = 'ttt2:lessons:v1';
 
@@ -19,7 +20,7 @@ export const Lessons = createContext<LessonBook | null>(null);
 
 export function loadLessons(): readonly LessonId[] {
   try {
-    const saved: unknown = JSON.parse(localStorage.getItem(KEY) ?? '[]');
+    const saved: unknown = JSON.parse(deviceStorage.getItem(KEY) ?? '[]');
     return Array.isArray(saved) ? LESSON_IDS.filter((id) => saved.includes(id)) : [];
   } catch {
     return [];
@@ -28,7 +29,7 @@ export function loadLessons(): readonly LessonId[] {
 
 export function saveLessons(seen: readonly LessonId[]): void {
   try {
-    localStorage.setItem(KEY, JSON.stringify(seen));
+    deviceStorage.setItem(KEY, JSON.stringify(seen));
   } catch {
     // As lições só voltam a aparecer na próxima visita.
   }

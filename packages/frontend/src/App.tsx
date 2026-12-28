@@ -206,6 +206,7 @@ export function App(props: AppProps = {}) {
         <HomeScreen
           mode={special ?? setupMode}
           locked={props.locked ?? LOCKED_MODES}
+          hideLocked={platform.isNative}
           campaign={<CampaignCard onOpen={campaign.open} />}
           daily={<DailyCard status={puzzles.dailyStatus} streak={puzzles.streak} onPlay={puzzles.openDaily} />}
           puzzles={<TrainingPanel level={puzzles.level} progress={puzzles.progress} onLevel={puzzles.setLevel} onTrain={puzzles.openTraining} />}

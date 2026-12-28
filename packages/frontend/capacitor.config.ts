@@ -1,19 +1,18 @@
 import type { CapacitorConfig } from '@capacitor/cli';
 
 const config: CapacitorConfig = {
-  appId: 'com.tictactoe2.uttt',
+  appId: 'com.thelastcross.game',
   appName: 'The Last Cross',
   webDir: 'dist',
   plugins: {
     SplashScreen: {
       launchAutoHide: true,
-      backgroundColor: '#F6F7FA',
+      backgroundColor: '#241B2E',
       showSpinner: false,
     },
-    StatusBar: {
-      style: 'LIGHT',
-      backgroundColor: '#F6F7FA',
-    },
+    // Barras do sistema sempre na cor da tinta, com ícones claros, em qualquer tema (SPEC-037 S10).
+    StatusBar: { style: 'DARK', backgroundColor: '#241B2E' },
+    SystemBars: { style: 'DARK' },
   },
 };
 
