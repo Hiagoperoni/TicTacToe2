@@ -3,6 +3,7 @@
 import { INK_FROM_SIX, RunStateSchema, type RunState } from '@ttt/shared/contracts';
 import { slotsUsed } from '@ttt/shared/battle';
 import { FIRST_ENEMIES, convertRun, isConsistent, runEngine, type RunFive } from '@ttt/shared/run';
+import { deviceStorage } from '../platform/device-storage';
 
 const KEY = 'ttt2:run:v1';
 
@@ -31,7 +32,7 @@ const isOver = ({ stage }: RunState): boolean => stage === 'won' || stage === 'l
 
 export function loadRun(): RunState | null {
   try {
-    const raw = localStorage.getItem(KEY);
+    const raw = deviceStorage.getItem(KEY);
     const parsed = raw === null ? null : RunStateSchema.safeParse(upgrade(JSON.parse(raw)));
     if (parsed === null || !parsed.success) return null;
     const run = parsed.data;
@@ -49,8 +50,8 @@ export function loadRun(): RunState | null {
 /** Run encerrada não tem o que retomar: apaga. */
 export function saveRun(run: RunState | null): void {
   try {
-    if (run === null || isOver(run)) localStorage.removeItem(KEY);
-    else localStorage.setItem(KEY, JSON.stringify(run));
+    if (run === null || isOver(run)) deviceStorage.removeItem(KEY);
+    else deviceStorage.setItem(KEY, JSON.stringify(run));
   } catch {
     // Sem armazenamento (modo privado, cota): a run segue só em memória.
   }

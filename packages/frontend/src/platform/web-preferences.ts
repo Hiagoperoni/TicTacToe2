@@ -15,6 +15,7 @@ import {
   type ThemeId,
   type UserPreferences,
 } from '@ttt/shared/contracts';
+import { deviceStorage } from './device-storage';
 
 const PREFS_KEY = 'ttt2:prefs:v1';
 /** Sobe quando as skins são refeitas: quem escolheu antes volta uma vez à Clássica (SPEC-025 §2.1). */
@@ -31,8 +32,7 @@ function systemThemeFallback(): ThemeId {
 
 function safeReadJson<T>(key: string): Partial<T> | null {
   try {
-    if (typeof localStorage === 'undefined') return null;
-    const raw = localStorage.getItem(key);
+    const raw = deviceStorage.getItem(key);
     if (raw === null) return null;
     const parsed: unknown = JSON.parse(raw);
     return typeof parsed === 'object' && parsed !== null ? (parsed as Partial<T>) : null;
@@ -43,8 +43,7 @@ function safeReadJson<T>(key: string): Partial<T> | null {
 
 function safeWriteJson(key: string, value: unknown): void {
   try {
-    if (typeof localStorage === 'undefined') return;
-    localStorage.setItem(key, JSON.stringify(value));
+    deviceStorage.setItem(key, JSON.stringify(value));
   } catch {
     // Modo privado / cota cheia: mantém em memória sem falhar a partida.
   }

@@ -1,6 +1,7 @@
 /** O que a história já mostrou neste aparelho: a abertura (SPEC-017 §2.4) e quem já foi enfrentado (SPEC-030). */
 
 import type { EnemyId } from '@ttt/shared/contracts';
+import { deviceStorage } from '../platform/device-storage';
 
 const KEY = 'ttt2:story:v1';
 const TOLD_KEY = 'ttt2:told:v1';
@@ -8,7 +9,7 @@ const FACED_KEY = 'ttt2:faced:v1';
 
 export function introSeen(): boolean {
   try {
-    return localStorage.getItem(KEY) !== null;
+    return deviceStorage.getItem(KEY) !== null;
   } catch {
     return true; // Sem armazenamento, melhor não repetir a cada visita.
   }
@@ -16,7 +17,7 @@ export function introSeen(): boolean {
 
 export function markIntroSeen(): void {
   try {
-    localStorage.setItem(KEY, '1');
+    deviceStorage.setItem(KEY, '1');
   } catch {
     // A abertura só volta a aparecer.
   }
@@ -25,7 +26,7 @@ export function markIntroSeen(): void {
 /** O final já lido desta história: fechar o jogo no meio dele não o perde (SPEC-036 §6). */
 export function endingTold(seed: number): boolean {
   try {
-    return localStorage.getItem(TOLD_KEY) === String(seed);
+    return deviceStorage.getItem(TOLD_KEY) === String(seed);
   } catch {
     return true;
   }
@@ -33,7 +34,7 @@ export function endingTold(seed: number): boolean {
 
 export function markEndingTold(seed: number): void {
   try {
-    localStorage.setItem(TOLD_KEY, String(seed));
+    deviceStorage.setItem(TOLD_KEY, String(seed));
   } catch {
     // O final só volta a aparecer.
   }
@@ -41,7 +42,7 @@ export function markEndingTold(seed: number): void {
 
 function faced(): readonly string[] {
   try {
-    const saved: unknown = JSON.parse(localStorage.getItem(FACED_KEY) ?? '[]');
+    const saved: unknown = JSON.parse(deviceStorage.getItem(FACED_KEY) ?? '[]');
     return Array.isArray(saved) ? saved.filter((id): id is string => typeof id === 'string') : [];
   } catch {
     return [];
@@ -53,7 +54,7 @@ export const hasFaced = (enemy: EnemyId): boolean => faced().includes(enemy);
 export function markFaced(enemy: EnemyId): void {
   if (hasFaced(enemy)) return;
   try {
-    localStorage.setItem(FACED_KEY, JSON.stringify([...faced(), enemy]));
+    deviceStorage.setItem(FACED_KEY, JSON.stringify([...faced(), enemy]));
   } catch {
     // O chefe só se apresenta de novo.
   }

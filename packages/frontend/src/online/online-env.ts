@@ -8,6 +8,7 @@ import { MockLobby } from '../mocks/mock-lobby';
 import { MockRoom } from '../mocks/mock-room';
 import type { OnlineTransport } from '../net/config';
 import { browserSocketFactory, browserTimers, memoryTokenStore, storageTokenStore } from '../net/room-client';
+import { pageHref } from '../platform/page-url';
 import { safeStorage } from '../platform/safe-storage';
 import { newInviteRoomId } from '../net/room-link';
 import type { OnlineEnv } from '../session/online-flow';
@@ -32,7 +33,7 @@ export function createOnlineEnv(transport: OnlineTransport, serverUrl: string): 
     timers: browserTimers,
     now: () => Date.now(),
     newRoomId: () => newInviteRoomId(),
-    pageHref: () => window.location.href,
+    pageHref,
   };
   if (transport === 'ws') {
     return { ...base, roomSocketFactory: () => browserSocketFactory, lobbySocketFactory: browserSocketFactory, tokens: sessionTokens() };

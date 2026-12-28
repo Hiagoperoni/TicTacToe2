@@ -2,6 +2,7 @@
 
 import { RankedProfileSchema, type RankedPort, type RankedProfile, type RuleSet } from '@ttt/shared/contracts';
 import { NEW_PROFILE } from '@ttt/shared/ranked';
+import { deviceStorage } from '../platform/device-storage';
 
 export const RANKED_KEYS: Readonly<Record<RuleSet, string>> = { classic: 'ttt2:ranked:classic:v1', powers: 'ttt2:ranked:powers:v1' };
 
@@ -13,7 +14,7 @@ export const deviceRanked: RankedPort = {
     const kept = unsaved.get(rules);
     if (kept !== undefined) return kept;
     try {
-      const parsed = RankedProfileSchema.safeParse(JSON.parse(localStorage.getItem(RANKED_KEYS[rules]) ?? 'null'));
+      const parsed = RankedProfileSchema.safeParse(JSON.parse(deviceStorage.getItem(RANKED_KEYS[rules]) ?? 'null'));
       return parsed.success ? parsed.data : NEW_PROFILE;
     } catch {
       return NEW_PROFILE;
@@ -21,7 +22,7 @@ export const deviceRanked: RankedPort = {
   },
   save: (rules, profile) => {
     try {
-      localStorage.setItem(RANKED_KEYS[rules], JSON.stringify(profile));
+      deviceStorage.setItem(RANKED_KEYS[rules], JSON.stringify(profile));
       unsaved.delete(rules);
     } catch {
       unsaved.set(rules, profile);

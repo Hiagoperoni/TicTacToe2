@@ -2,6 +2,7 @@
 
 import { INKS, NOTEBOOK_IDS, ProgressSchema, type Ink, type NotebookId, type Progress, type StartOptions } from '@ttt/shared/contracts';
 import { progressEngine } from '@ttt/shared/progress';
+import { deviceStorage } from '../platform/device-storage';
 
 const KEY = 'ttt2:progress:v1';
 const LAST_KEY = 'ttt2:notebook:v1';
@@ -9,7 +10,7 @@ const INK_KEY = 'ttt2:ink:v1';
 
 function read(key: string): string | null {
   try {
-    return localStorage.getItem(key);
+    return deviceStorage.getItem(key);
   } catch {
     return null;
   }
@@ -17,7 +18,7 @@ function read(key: string): string | null {
 
 function write(key: string, value: string): void {
   try {
-    localStorage.setItem(key, value);
+    deviceStorage.setItem(key, value);
   } catch {
     // Sem armazenamento: vale só enquanto a página estiver aberta.
   }

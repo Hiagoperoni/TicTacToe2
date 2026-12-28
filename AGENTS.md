@@ -16,6 +16,7 @@ npm test              # vitest run (test suite inteira)
 npm run test:watch    # vitest em watch mode (TDD)
 npm run typecheck     # tsc --noEmit — deve passar sempre
 npx tsx packages/shared/scripts/bench.ts  # benchmark dos presets
+npm run build:android # compila o jogo e atualiza o projeto Android; guia em docs/release/mobile-release-checklist.md
 npm run deploy:web:preview  # prévia do site; o passo a passo está em docs/release/publicar-web.md
 ```
 
@@ -158,6 +159,7 @@ tsconfig.json         paths @ttt/shared/* · include de packages/*
 - [x] **Passo 28 — SPEC-032 partida com poderes contra a IA** (ADR-022) — falta o dono jogar (§10)
 - [x] **Passo 29 — SPEC-034 pontos, elos e página da ranqueada** (ADR-023) — valer pontos espera o servidor (SPEC-035)
 - [x] **Passo 30 — SPEC-036 rodadas de qualidade** (crítica, acessibilidade e jogo, com agentes testando, quatro vezes) — falta leitor de tela e celular reais
+- [x] **Passo 31 — SPEC-037 salvamento nativo e Android pronto para o teste fechado** — falta jogar em aparelho real (§4)
 - [ ] SPEC-033 online com poderes e correções da sala · SPEC-035 ranqueada no servidor — plano em `docs/specs/base/10-plano-online-e-poderes.md`
 - [ ] Depois do jogo pronto: 3 DLCs (a 1ª, Elementos) e modo impossível contra IA — só anotado em `docs/specs/base/09-ideias-para-depois.md`
 - [ ] Pie Rule, relógio Fischer e variantes (bases 01/03/05)

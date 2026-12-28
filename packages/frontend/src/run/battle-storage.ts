@@ -3,12 +3,13 @@
 import type { BattleAction, RunState } from '@ttt/shared/contracts';
 import { act, battleEngine } from '@ttt/shared/battle';
 import { runEngine } from '@ttt/shared/run';
+import { deviceStorage } from '../platform/device-storage';
 
 const KEY = 'ttt2:battle:v1';
 
 export function loadBattle(seed: number): readonly BattleAction[] {
   try {
-    const saved: unknown = JSON.parse(localStorage.getItem(KEY) ?? 'null');
+    const saved: unknown = JSON.parse(deviceStorage.getItem(KEY) ?? 'null');
     // As ações em si são conferidas ao refazer a luta: uma ilegal descarta tudo.
     return typeof saved === 'object' && saved !== null && 'seed' in saved && saved.seed === seed && 'actions' in saved && Array.isArray(saved.actions) ? (saved.actions as BattleAction[]) : [];
   } catch {
@@ -32,7 +33,7 @@ export function lifeNow(run: RunState): { readonly life: number; readonly gold: 
 
 export function saveBattle(seed: number, actions: readonly BattleAction[]): void {
   try {
-    localStorage.setItem(KEY, JSON.stringify({ seed, actions }));
+    deviceStorage.setItem(KEY, JSON.stringify({ seed, actions }));
   } catch {
     // Sem armazenamento: a luta recomeça se a página fechar.
   }
