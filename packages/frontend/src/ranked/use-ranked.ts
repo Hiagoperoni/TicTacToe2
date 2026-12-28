@@ -20,6 +20,8 @@ export interface RankedRoute {
   readonly cancel: () => void;
   /** Partida nova na mesma sessão ranqueada. */
   readonly rearm: () => void;
+  /** Quem está do outro lado: contra o bot, os pontos têm teto. */
+  readonly faces: (bot: boolean) => void;
   readonly settle: (outcome: RankedOutcome) => void;
   /** Regra da partida ranqueada em andamento. */
   readonly playing: RuleSet | null;
@@ -34,6 +36,7 @@ export function useRanked(port: RankedPort = deviceRanked): RankedRoute {
   /** Uma partida mexe nos pontos uma vez, mesmo que o resultado chegue repetido. */
   const counting = useRef(false);
   const live = useRef<RuleSet | null>(null);
+  const bot = useRef(false);
 
   const arm = useCallback((next: RuleSet | null) => {
     live.current = next;
@@ -51,7 +54,7 @@ export function useRanked(port: RankedPort = deviceRanked): RankedRoute {
     counting.current = false;
     const now = port.load(of);
     // Sem servidor não há a força do outro: ele vale como um igual.
-    const next = settle(now, equalTo(now), outcome, today());
+    const next = settle(now, { ...equalTo(now), bot: bot.current }, outcome, today());
     port.save(of, next.after);
     setProfiles((all) => ({ ...all, [of]: next.after }));
     setChange(next);
@@ -64,6 +67,7 @@ export function useRanked(port: RankedPort = deviceRanked): RankedRoute {
     begin: useCallback(() => (setActive(false), arm(rules)), [arm, rules]),
     cancel: useCallback(() => arm(null), [arm]),
     rearm: useCallback(() => void (counting.current = live.current !== null), []),
+    faces: useCallback((is: boolean) => void (bot.current = is), []),
     settle: onOutcome,
   };
 }

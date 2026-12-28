@@ -159,6 +159,28 @@ describe('SPEC-034 §2.4: guardar e contar', () => {
     expect(games()).toBe(2);
   });
 
+  it('o teto do bot só vale quando é ele do outro lado, e a cena explica', () => {
+    let state: object = { phase: 'idle' };
+    let tell = () => undefined as void;
+    const go = (next: object) => act(() => ((state = next), tell()));
+    const flow = { getState: () => state, subscribe: (f: () => void) => ((tell = f), () => undefined) } as unknown as Parameters<typeof useRankedApp>[0]['flow'];
+    const top = at(1_649);
+    const { result } = renderHook(() => useRankedApp({ flow, startOnline: vi.fn(), onFeedback: vi.fn() }));
+    const win = (opponent: 'bot' | 'human') => {
+      deviceRanked.save('classic', top);
+      act(() => result.current.route.begin());
+      go({ phase: 'searching' });
+      go({ phase: 'playing', opponent });
+      act(() => result.current.onFeedback('win'));
+      return result.current.route.change!;
+    };
+    const change = win('bot');
+    expect([change.capped, change.delta]).toEqual([true, 0]);
+    render(<RankChange change={change} onClose={vi.fn()} />);
+    expect(screen.getByTestId('rank-change-detail').textContent).toBe('Contra o Bot, os pontos só sobem até o elo Ouro. Dali em diante, só contra pessoas.');
+    expect([win('human').capped, result.current.route.change!.delta > 0]).toEqual([false, true]);
+  });
+
   it('dado estragado no aparelho volta ao começo, sem quebrar', () => {
     for (const bad of ['{', '{"points":"x"}', 'null', '[]']) {
       localStorage.setItem(RANKED_KEYS.classic, bad);

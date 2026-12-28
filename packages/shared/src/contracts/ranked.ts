@@ -48,6 +48,8 @@ export interface RankedChange {
   /** Diferença dos pontos à mostra. */
   readonly delta: number;
   readonly move: RankMove;
+  /** O bot não dá mais pontos a partir daqui. */
+  readonly capped: boolean;
 }
 
 /** De onde vêm os perfis: hoje o aparelho; com o servidor no ar, ele. */

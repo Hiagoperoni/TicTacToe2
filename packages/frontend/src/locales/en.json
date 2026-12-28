@@ -1236,6 +1236,7 @@
   "ranked.how": "How to climb",
   "ranked.how.place": "Play {n} placement matches to get your rank.",
   "ranked.how.win": "Winning gives points and losing takes them. Beating someone stronger is worth more.",
+  "ranked.how.bot": "Against the Bot, points only rise up to the {rank} rank. Beyond that, only against people.",
   "ranked.how.size": "At first each match is worth a lot. The more you play, the less it moves: down to {low} points, between equals.",
   "ranked.how.up": "Each tier has three divisions of {n} points: III, II and I. Cross the line and you move up at once.",
   "ranked.how.down": "You only drop when you fall more than {n} points below the line.",

@@ -1,7 +1,7 @@
 /** O que uma partida ranqueada muda no perfil (SPEC-034 §2): pontos, degrau, proteção e histórico. */
 
 import type { RankMove, RankedChange, RankedOutcome, RankedProfile, Rating } from '../contracts/ranked';
-import { RANKED_CONFIG as C } from './config';
+import { BOT_CEILING, RANKED_CONFIG as C } from './config';
 import { rate } from './glicko2';
 import { dropLine, rankOf, tierEntry, tierOf } from './tiers';
 
@@ -39,10 +39,13 @@ function step(p: RankedProfile, points: number, outcome: RankedOutcome): Pick<Ra
   return tierOf(low) === tierOf(rank) ? { rank: low, shield, move: 'division-down' } : { rank: low, shield: 0, move: 'tier-down' };
 }
 
-export function settle(profile: RankedProfile, foe: Pick<Rating, 'points' | 'deviation'>, outcome: RankedOutcome, today: number): RankedChange {
+/** `bot`: ganhar pontos dele só vale até `BOT_CEILING`; perder custa sempre, e quem já passou não volta. */
+export function settle(profile: RankedProfile, foe: Pick<Rating, 'points' | 'deviation'> & { readonly bot?: boolean }, outcome: RankedOutcome, today: number): RankedChange {
   const before = rested(profile, today);
-  const next = rate(before, [{ ...foe, score: SCORE[outcome] }]);
-  const points = clamp(next.points, C.minPoints, 4_000);
+  const next = rate(before, [{ points: foe.points, deviation: foe.deviation, score: SCORE[outcome] }]);
+  const ceiling = foe.bot === true ? Math.max(BOT_CEILING, before.points) : 4_000;
+  const capped = foe.bot === true && next.points > ceiling;
+  const points = clamp(next.points, C.minPoints, ceiling);
   const { move, rank, shield } = step(before, shownPoints({ points }), outcome);
   const delta = shownPoints({ points }) - shownPoints(before);
   const after: RankedProfile = {
@@ -58,7 +61,7 @@ export function settle(profile: RankedProfile, foe: Pick<Rating, 'points' | 'dev
     lastDay: today,
     recent: [{ outcome, delta, points: shownPoints({ points }) }, ...before.recent].slice(0, C.recent),
   };
-  return { outcome, before: profile, after, delta, move };
+  return { outcome, before: profile, after, delta, move, capped };
 }
 
 /** Alguém com os mesmos pontos e já firme: a referência de "um igual". */

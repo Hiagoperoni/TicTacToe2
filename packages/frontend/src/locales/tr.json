@@ -1236,6 +1236,7 @@
   "ranked.how": "Nasıl yükselirsin",
   "ranked.how.place": "Kümeni almak için {n} yerleştirme maçı oyna.",
   "ranked.how.win": "Kazanmak puan verir, kaybetmek alır. Senden güçlüyü yenmek daha değerlidir.",
+  "ranked.how.bot": "Bot’a karşı puanlar yalnızca şu kademeye kadar artar: {rank}. Sonrası yalnızca insanlara karşı.",
   "ranked.how.size": "Başta her maç çok değerlidir. Oynadıkça etkisi azalır: denkler arasında {low} puana kadar iner.",
   "ranked.how.up": "Her kümede {n} puanlık üç basamak var: III, II ve I. Çizgiyi geçince hemen yükselirsin.",
   "ranked.how.down": "Ancak çizginin {n} puandan fazla altına inince düşersin.",

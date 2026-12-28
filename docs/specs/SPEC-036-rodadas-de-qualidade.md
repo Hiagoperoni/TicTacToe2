@@ -174,7 +174,7 @@ Os mesmos cinco papéis conferiram a terceira rodada. Notas dos críticos: diver
 
 ### Fica para depois
 
-- Decisão do dono: vitória contra o Bot valer pontos (cinco seguidas levam ao elo máximo; decidir antes da SPEC-035) e revanche na mesma sala com o amigo.
+- Decisão do dono: revanche na mesma sala com o amigo.
 - Garantir a banca de melhorias quando os espaços de relíquia estão cheios; não repetir chefe nas páginas em branco; última bifurcação antes do chefe final; medir a Permuta na partida com poderes.
 - Mostrar a Execução quando o golpe do quadrante já matou; dizer qual carta fechou a linha.
 - Recarregar durante o epílogo perde as páginas de prêmios (o progresso fica salvo).

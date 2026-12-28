@@ -1239,6 +1239,7 @@
   "ranked.how": "Como subir",
   "ranked.how.place": "Jogue {n} partidas de classificação para receber seu elo.",
   "ranked.how.win": "Vencer dá pontos e perder tira. Vencer alguém mais forte vale mais.",
+  "ranked.how.bot": "Contra o Bot, os pontos só sobem até o elo {rank}. Dali em diante, só contra pessoas.",
   "ranked.how.size": "No começo cada partida vale muito. Quanto mais você joga, menos ela mexe: até {low} pontos, entre iguais.",
   "ranked.how.up": "Cada elo tem três divisões de {n} pontos: III, II e I. Cruzou a linha, subiu na hora.",
   "ranked.how.down": "Você só desce ao ficar mais de {n} pontos abaixo da linha.",
