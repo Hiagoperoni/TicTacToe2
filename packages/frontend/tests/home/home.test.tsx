@@ -4,6 +4,7 @@ import { act, cleanup, fireEvent, render, screen } from '@testing-library/react'
 import { App } from '../../src/App';
 import { setLanguage } from '../../src/i18n/store';
 import { FakeAi } from '../../src/mocks/fake-ai';
+import { lockedModes } from '../../src/home/LockedItem';
 
 beforeEach(() => localStorage.clear());
 afterEach(async () => {
@@ -85,5 +86,15 @@ describe('SPEC-022 §2.8: nome', () => {
     await act(async () => void (await setLanguage('ja')));
     expect([document.title, document.querySelector('h1 .ttt-visually-hidden')!.textContent]).toEqual(['The Last Cross', 'The Last Cross']);
     expect(document.querySelector('.logo__last')!.textContent).toBe('Cross');
+  });
+});
+
+describe('site publicado sem servidor (docs/release/publicar-web.md)', () => {
+  it('só o Online tranca, e abre quando há endereço de servidor', () => {
+    expect(lockedModes({ PROD: true })).toEqual(['online']);
+    expect(lockedModes({ PROD: true, VITE_ROOM_SERVER_URL: ' ' })).toEqual(['online']);
+    expect(lockedModes({ PROD: true, VITE_ROOM_SERVER_URL: 'wss://sala.example' })).toEqual([]);
+    expect(lockedModes({ PROD: true, VITE_ONLINE_TRANSPORT: 'mock' })).toEqual([]);
+    expect(lockedModes({ PROD: false })).toEqual([]);
   });
 });

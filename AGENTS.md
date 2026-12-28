@@ -16,6 +16,7 @@ npm test              # vitest run (test suite inteira)
 npm run test:watch    # vitest em watch mode (TDD)
 npm run typecheck     # tsc --noEmit — deve passar sempre
 npx tsx packages/shared/scripts/bench.ts  # benchmark dos presets
+npm run deploy:web:preview  # prévia do site; o passo a passo está em docs/release/publicar-web.md
 ```
 
 Regra: nenhuma task é entregue com `typecheck` ou testes vermelhos.

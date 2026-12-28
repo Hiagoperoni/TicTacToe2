@@ -11,7 +11,10 @@
     "test": "vitest run",
     "test:watch": "vitest",
     "typecheck": "tsc --noEmit",
-    "check": "npm run typecheck && npm test && node scripts/check-limits.mjs && node scripts/check-texts.mjs"
+    "check": "npm run typecheck && npm test && node scripts/check-limits.mjs && node scripts/check-texts.mjs",
+    "build:web": "npm run build -w @ttt/frontend",
+    "deploy:web:preview": "npm run build:web && wrangler pages deploy packages/frontend/dist --project-name ultimate-ttt --branch quality",
+    "deploy:web": "npm run check && npm run build:web && wrangler pages deploy packages/frontend/dist --project-name ultimate-ttt --branch main"
   },
   "devDependencies": {
     "typescript": "^5.6.3",

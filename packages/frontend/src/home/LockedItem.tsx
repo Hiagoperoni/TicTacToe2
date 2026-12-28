@@ -8,11 +8,18 @@ import { PixelSprite } from '../characters/PixelSprite';
 import { announce } from '../a11y/announcer';
 import type { ItemSprite } from '../items/item';
 import { MENU_ART } from '../items/menu';
+import { resolveOnlineTransport } from '../net/config';
 import { useT } from '../i18n/use-i18n';
 
 export type LockableMode = 'classic' | 'daily' | 'online' | 'puzzles';
-/** Modos cuja tela ainda não ganhou a identidade nova. Para abrir um, tire-o daqui. */
-export const LOCKED_MODES: readonly LockableMode[] = [];
+
+/**
+ * Compilação publicada sem servidor de salas: o Online (e a ranqueada, que mora nele) fica trancado
+ * em vez de levar a um erro. Abre sozinho quando a compilação recebe `VITE_ROOM_SERVER_URL`.
+ */
+export const lockedModes = (env: Pick<ImportMetaEnv, 'PROD' | 'VITE_ROOM_SERVER_URL' | 'VITE_ONLINE_TRANSPORT'>): readonly LockableMode[] =>
+  env.PROD && !env.VITE_ROOM_SERVER_URL?.trim() && resolveOnlineTransport(env.VITE_ONLINE_TRANSPORT) === 'ws' ? ['online'] : [];
+export const LOCKED_MODES = lockedModes(import.meta.env);
 
 /** Tempo do aviso depois do toque. */
 const SHOWN_MS = 1800;
