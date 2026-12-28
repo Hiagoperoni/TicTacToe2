@@ -35,6 +35,8 @@ Cada elo tem as divisões III, II e I, de 50 pontos; o Último X não tem divis�
 - Desce só **perdendo** e abaixo da linha menos **25**. Se a proteção acabar com os pontos já abaixo, a página avisa que a próxima derrota derruba.
 - Ao entrar num elo, **3 partidas** em que não se cai dele. A proteção gasta uma a cada partida.
 
+- **Contra o bot**, os pontos só sobem até 1649, o fim do Ouro (`botTop`); a cena do fim e o "Como subir" dizem isso. Derrota conta inteira, em qualquer elo.
+
 ### 2.4 Guardar
 - `RankedPort` lê e grava os perfis. A versão do aparelho valida com Zod: dado estragado volta ao começo.
 - Uma partida mexe nos pontos uma vez só, mesmo que o resultado chegue repetido.

@@ -1244,6 +1244,7 @@
   "ranked.how": "Come salire",
   "ranked.how.place": "Gioca {n} partite di piazzamento per ricevere il tuo grado.",
   "ranked.how.win": "Vincere dà punti e perdere li toglie. Battere chi è più forte vale di più.",
+  "ranked.how.bot": "Contro il Bot i punti salgono solo fino al grado {rank}. Oltre, solo contro persone.",
   "ranked.how.size": "All'inizio ogni partita vale molto. Più giochi, meno sposta: fino a {low} punti, tra pari.",
   "ranked.how.up": "Ogni grado ha tre divisioni da {n} punti: III, II e I. Superi la linea e sali subito.",
   "ranked.how.down": "Scendi solo se finisci più di {n} punti sotto la linea.",

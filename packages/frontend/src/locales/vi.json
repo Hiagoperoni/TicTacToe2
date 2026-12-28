@@ -1199,6 +1199,7 @@
   "ranked.how": "Cách lên hạng",
   "ranked.how.place": "Chơi {n} trận phân hạng để nhận hạng.",
   "ranked.how.win": "Thắng được điểm, thua mất điểm. Thắng người mạnh hơn được nhiều hơn.",
+  "ranked.how.bot": "Đấu với Bot, điểm chỉ tăng đến bậc {rank}. Sau đó chỉ tăng khi đấu với người.",
   "ranked.how.size": "Lúc đầu mỗi trận đáng nhiều điểm. Càng chơi nhiều, điểm mỗi trận càng ít: còn {low} điểm giữa người ngang sức.",
   "ranked.how.up": "Mỗi hạng có ba bậc, mỗi bậc {n} điểm: III, II và I. Qua vạch là lên ngay.",
   "ranked.how.down": "Bạn chỉ rớt khi thấp hơn vạch quá {n} điểm.",

@@ -1236,6 +1236,7 @@
   "ranked.how": "Yadda ake hawa",
   "ranked.how.place": "Buga wasannin tantancewa {n} don samun matsayinka.",
   "ranked.how.win": "Nasara tana ba da maki, kaye yana ragewa. Doke wanda ya fi ƙarfi ya fi daraja.",
+  "ranked.how.bot": "A kan Bot, maki suna hawa har zuwa matakin {rank} kawai. Bayan haka, sai a kan mutane.",
   "ranked.how.size": "Da farko kowane wasa yana da maki da yawa. Yawan wasanka yana rage tasirinsa: har maki {low} tsakanin masu ƙarfi ɗaya.",
   "ranked.how.up": "Kowane matsayi yana da rukuni uku na maki {n}: III, II da I. Idan ka ketare layi, za ka hau nan take.",
   "ranked.how.down": "Kana sauka ne kawai idan ka yi ƙasa da layi da fiye da maki {n}.",

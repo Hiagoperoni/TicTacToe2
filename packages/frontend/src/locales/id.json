@@ -1199,6 +1199,7 @@
   "ranked.how": "Cara naik",
   "ranked.how.place": "Mainkan {n} laga penempatan untuk mendapat peringkat.",
   "ranked.how.win": "Menang memberi poin dan kalah menguranginya. Mengalahkan yang lebih kuat bernilai lebih.",
+  "ranked.how.bot": "Melawan Bot, poin hanya naik sampai peringkat {rank}. Setelah itu, hanya melawan orang.",
   "ranked.how.size": "Awalnya tiap laga bernilai besar. Makin sering bermain, makin kecil nilainya: sampai {low} poin antara yang setara.",
   "ranked.how.up": "Tiap peringkat punya tiga divisi berisi {n} poin: III, II, dan I. Lewati garis dan kamu langsung naik.",
   "ranked.how.down": "Kamu hanya turun jika lebih dari {n} poin di bawah garis.",

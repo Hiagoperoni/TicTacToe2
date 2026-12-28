@@ -110,6 +110,7 @@ export function RankedScreen({ profiles, rules, onRules, onPlay, onBack }: Ranke
             <ul className="ranked__how" data-testid="ranked-how">
               <li>{t('ranked.how.place', { n: RANKED_CONFIG.placement })}</li>
               <li>{t('ranked.how.win')}</li>
+              <li>{t('ranked.how.bot', { rank: t(`ranked.tier.${RANKED_CONFIG.botTop}`) })}</li>
               <li>{t('ranked.how.size', { low: 10 })}</li>
               <li>{t('ranked.how.up', { n: RANKED_CONFIG.division })}</li>
               <li>{t('ranked.how.down', { n: RANKED_CONFIG.slack })}</li>

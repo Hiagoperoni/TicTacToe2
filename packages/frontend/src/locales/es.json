@@ -1244,6 +1244,7 @@
   "ranked.how": "Cómo subir",
   "ranked.how.place": "Juega {n} partidas de clasificación para recibir tu rango.",
   "ranked.how.win": "Ganar da puntos y perder los quita. Vencer a alguien más fuerte vale más.",
+  "ranked.how.bot": "Contra el Bot, los puntos solo suben hasta el rango {rank}. A partir de ahí, solo contra personas.",
   "ranked.how.size": "Al principio cada partida vale mucho. Cuanto más juegas, menos cambia: hasta {low} puntos, entre iguales.",
   "ranked.how.up": "Cada rango tiene tres divisiones de {n} puntos: III, II y I. Si cruzas la línea, subes al momento.",
   "ranked.how.down": "Solo bajas al quedar más de {n} puntos por debajo de la línea.",
