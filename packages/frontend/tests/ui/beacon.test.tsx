@@ -9,13 +9,18 @@ const none = () => undefined;
 const board = () => document.querySelector<HTMLElement>('.ttt-board')!;
 
 describe('SPEC-038 §2.3: o brilho da próxima jogada', () => {
-  it('jogada livre: em volta do tabuleiro; com destino: só no quadrante da vez', () => {
+  const lit = () => screen.queryAllByTestId('beacon').map((b) => Number(b.closest<HTMLElement>('.ttt-quadrant')!.dataset.board));
+  it('jogada livre: em volta de cada quadrante; com destino: só no quadrante da vez', () => {
     const start = createInitialState();
     const { rerender } = render(<Board state={start} onPlay={none} />);
-    expect([screen.queryAllByTestId('beacon').length, screen.queryAllByTestId('beacon-free').length]).toEqual([0, 1]);
+    expect(lit()).toEqual([0, 1, 2, 3, 4, 5, 6, 7, 8]);
     rerender(<Board state={applyMove(start, { board: 4, cell: 2 })} onPlay={none} />);
-    expect(screen.queryByTestId('beacon-free')).toBeNull();
-    expect(screen.getAllByTestId('beacon').map((b) => b.closest<HTMLElement>('.ttt-quadrant')!.dataset.board)).toEqual(['2']);
+    expect(lit()).toEqual([2]);
+  });
+  it('jogada livre: quadrante fechado não brilha', () => {
+    const start = { ...createInitialState(), x: Uint16Array.of(0b111, 0, 0, 0, 0, 0, 0, 0, 0), macroX: 1 };
+    render(<Board state={start} onPlay={none} />);
+    expect(lit()).toEqual([1, 2, 3, 4, 5, 6, 7, 8]);
   });
   it('diz de quem é a vez e se é hora de esperar', () => {
     const start = createInitialState();

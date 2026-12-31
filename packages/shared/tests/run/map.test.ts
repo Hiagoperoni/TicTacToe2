@@ -130,16 +130,14 @@ describe('SPEC-023 I4: lacaio e miniboss', () => {
       expect([c.phases[0]!.strike, c.greed, c.repeatDivisor, c.headStart, c.bossLife]).toEqual(['none', null, 1, FOES.minion.headStart[1], FOES.minion.life[1]]);
     }
   });
-  it('miniboss tem o golpe do chefe, 2 turnos mais lento, ou metade da regra dele', () => {
-    for (const boss of STAGE_BOSSES[2]!) {
-      const c = engine.battleConfig(facing(boss, 2));
-      const real = ENEMIES[boss].phases[0]!;
-      expect([c.phases[0]!.strike, c.phases[0]!.strikeEvery]).toEqual([real.strike, real.strike === 'none' ? 0 : real.strikeEvery + 2]);
+  it('SPEC-040: miniboss tem mania, e nada do que é do chefe', () => {
+    for (const boss of ENEMY_IDS) {
+      for (const stage of [1, 2]) {
+        const c = foeOf(placed(start, { stage, step: 0 }), { kind: 'fight', rank: 'elite', enemy: boss });
+        expect([c.phases.map((p) => p.strike), c.greed, c.repeatDivisor, c.secondPage, c.life]).toEqual([['none', 'none', 'none'], undefined, undefined, false, FOES.elite.life[stage]]);
+        expect(c.quirk).not.toBeNull();
+      }
     }
-    // Campanha salva antes da SPEC-038 ainda tem miniboss na etapa 2.
-    const old = (boss: EnemyId) => foeOf(facing(boss), { kind: 'fight', rank: 'elite', enemy: boss });
-    expect(old('agiota').greed).toEqual({ steal: 1, brokeDamage: 0 });
-    expect(old('professora').repeatDivisor).toBe(1.25);
   });
   it('ilha perigosa: chefe com 20% mais vida e 6 de ouro a mais no miniboss (2 na calma), ou no chefe onde não há um', () => {
     const [calm, hot] = (['calm', 'dangerous'] as const).map((risk) => start.map[1]!.islands.findIndex((i) => i.risk === risk) as Branch);

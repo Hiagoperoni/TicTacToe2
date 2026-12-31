@@ -19,7 +19,6 @@ const receipt = piece('wsrnS', 32, (g) => {
   return g.rect(10, 22, 12, 1, 'n').line(11, 24, 20, 26, 'r', 2).rect(22, 1, 2, 27, 's');
 });
 /** O Apressado contra o vidro: mostrador rachado, molas e engrenagens. */
-const splat = piece('nNwcgGsSr', 32, (g) => g.disc(16, 15, 12, 10, 'n').disc(16, 15, 9.5, 7.8, 'w').disc(5, 7, 3, 3, 'g').disc(27, 8, 3, 3, 'g').disc(5, 7, 1, 1, 'G').disc(27, 8, 1, 1, 'G').line(7, 23, 4, 29, 's', 2).line(25, 23, 28, 29, 's', 2).disc(13, 28, 2, 2, 'G').disc(21, 29, 1.6, 1.6, 'g').line(8, 9, 14, 14, 'k', 1).line(14, 14, 11, 21, 'k', 1).line(14, 14, 24, 18, 'S', 1).line(10, 11, 13, 14, 'k', 1).line(13, 11, 10, 14, 'k', 1).line(19, 11, 22, 14, 'k', 1).line(22, 11, 19, 14, 'k', 1).rect(14, 18, 6, 2, 'k').rect(15, 19, 4, 3, 'r').line(16, 6, 12, 2, 'r', 1).line(17, 6, 23, 1, 'r', 1));
 const lamp = piece('gGywSrs', 32, (g) => {
   g.rect(15, 0, 2, 7, 'S').rect(13, 7, 6, 3, 's');
   for (let y = 0; y < 8; y++) g.rect(13 - y, 10 + y, 6 + y * 2, 1, y < 2 ? 'g' : 'r');
@@ -52,4 +51,4 @@ const page = piece('awcrs', 32, (g) => {
   return g.rect(28, 2, 2, 28, 's');
 });
 
-export const PIECES = { sharpener, flag, safe, receipt, splat, lamp, mailbox, pie, paperball, bin, dunce, stamp, glasses, page } as const;
+export const PIECES = { sharpener, flag, safe, receipt, lamp, mailbox, pie, paperball, bin, dunce, stamp, glasses, page } as const;

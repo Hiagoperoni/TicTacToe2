@@ -223,7 +223,6 @@ export function Board({
           );
         })}
         <GridLines variant="macro" />
-        {isFreeMove ? <span className="ttt-beacon ttt-beacon--board" data-testid="beacon-free" aria-hidden="true" /> : null}
         {state.status === 'wonX' ? <WinLine mask={state.macroX} winner={1} strokeWidth={3.2} /> : null}
         {state.status === 'wonO' ? <WinLine mask={state.macroO} winner={2} strokeWidth={3.2} /> : null}
       </div>

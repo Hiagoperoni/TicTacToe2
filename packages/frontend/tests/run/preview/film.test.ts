@@ -34,6 +34,19 @@ describe('SPEC-030 §2.2: prévia dos itens', () => {
     }
   });
 
+  it('SPEC-040: joga sem e depois com, e cada relíquia tem o seu tabuleiro', () => {
+    for (const card of CARDS) {
+      const passes = filmOf(card).map((shot) => shot.on);
+      expect(passes[0], nameOf(card)).toBe(false);
+      expect(passes.at(-1), nameOf(card)).toBe(true);
+      expect(passes.lastIndexOf(false), nameOf(card)).toBeLessThan(passes.indexOf(true));
+      const [without, outcome] = [filmOf(card).filter((shot) => !shot.on).at(-1)!, outcomeOf(card)];
+      if (outcome?.measure === 'damage') expect(without.dealt, nameOf(card)).toBe(outcome.without);
+    }
+    const boards = RELIC_IDS.map((id) => JSON.stringify([demoOf({ kind: 'relic', id }).boards, demoOf({ kind: 'relic', id }).active]));
+    expect(new Set(boards).size).toBe(RELIC_IDS.length);
+  });
+
   it('com os poderes do jogador, o ganho cresce', () => {
     const own = { ...runEngine.start(1), loadout: simpleLoadout(['cantoneira'], 0) };
     const card: ShopCard = { kind: 'relic', id: 'regua' };

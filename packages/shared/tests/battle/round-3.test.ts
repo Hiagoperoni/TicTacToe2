@@ -84,12 +84,3 @@ describe('SPEC-030: o alvo anunciado não muda', () => {
     expect(at({ x: { 4: two }, o: { 2: won } })).toEqual({ id: 'invert', board: 4 });
   });
 });
-
-describe('SPEC-030: a conta do dano', () => {
-  it('a casca grossa não usa o nome do poder do Troféu', () => {
-    const config = { ...bossWith('none'), quirk: 'shell' as const };
-    const b = battleEngine.playMove(fightAt({ x: { 0: two }, active: 0 }, { config, shine: true }), { board: 0, cell: 2 });
-    const hit = b.events.find((e) => e.type === 'bossHit');
-    expect(hit?.type === 'bossHit' ? hit.hit.steps.map((s) => s.source) : []).toContain('shell');
-  });
-});

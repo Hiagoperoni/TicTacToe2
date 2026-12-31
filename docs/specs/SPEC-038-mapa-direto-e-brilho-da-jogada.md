@@ -21,7 +21,7 @@ O número 037 está em uso no PR #60.
 | 3 | Borrão → Grande Borrão → desvio → chefe | Grande Borrão → loja → chefe |
 
 - São sempre 6 lutas e 5 lojas (eram de 7 a 9 lutas e de 3 a 5 lojas). A escolha da ilha continua; o desvio só existe nas páginas em branco.
-- O Grande Borrão aparece uma vez, antes do chefe final, para mostrar o poder dele.
+- O Grande Borrão aparece uma vez, antes do chefe final. Desde a SPEC-040 ele não mostra mais o poder do chefe: a surpresa fica para a luta dele.
 - Sem Grande Borrão na etapa 2, quem paga o ouro da ilha é o chefe (regra que já existia).
 - A campanha vale 4 páginas lidas, e não 5: é uma luta de página a menos.
 - História salva mantém o mapa com que começou.
@@ -35,7 +35,7 @@ Agiota 350 → 310, Professora 330 → 290, Espelho 920 → 800, Bicho Ruim 740 
 | Sinal | Forma | Cor |
 |---|---|---|
 | Onde você joga agora | faísca que dá a volta na moldura do quadrante | dourado |
-| Jogada livre | a mesma faísca em volta do tabuleiro inteiro | dourado |
+| Jogada livre | a mesma faísca em cada quadrante aberto, todas no mesmo passo (pedido do dono em 31/12/2026; antes era uma só, em volta do tabuleiro inteiro) | dourado |
 | Vez do outro lado | a mesma faísca no quadrante em que ele vai jogar | a da peça dele |
 | Para onde o seu lance manda o outro | tracejado que anda (substitui o parado da SPEC-007 R7.7) | a da peça dele |
 

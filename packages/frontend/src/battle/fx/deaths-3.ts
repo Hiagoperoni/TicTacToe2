@@ -1,36 +1,12 @@
-/** Derrotas do Gato, da Panela e do Diário (SPEC-030 §2.5): ela resolve com o que tem em casa. */
+/** Derrotas da Panela e do Diário (SPEC-030 §2.5): ela resolve com o que tem em casa. */
 
 import { type Death } from './death-kit';
-import { FLOOR, GONE, ana, arrive, beat, foe, party, play, thing } from './finale-kit';
-
+import { FLOOR, GONE, ana, arrive, beat, party, play, thing } from './finale-kit';
 import { PIECES_2 } from './set-pieces-2';
 import { band, part, slice, type Mid } from './skit';
 import { TOOLS } from './tools';
 
-export const HOUSE_DEATHS: Readonly<Record<'gato' | 'panela' | 'diario', Death>> = {
-  // Nenhum gato resiste a uma caixa vazia. Ela só fecha a tampa.
-  gato: {
-    fall: play([
-      thing(PIECES_2.box, [[0, 0.34, 1.8, 0, 0.9], [0.14, 0.34, 1.4, 0, 0.9], [0.26, 0.34, 0.12, 0, 1, 0.78], [0.31, 0.34, 0.08, 0, 0.9], [0.62, 0.34, 0.08, 0, 0.9], [0.66, 0.34, 0.12, 0, 1.06, 0.76], [0.72, 0.34, 0.08, 0, 0.9], [0.85, 0.34, 0.08, 0, 0.9], [0.86, 0.34, 0.08, 0, 0.9, 0.9, GONE], [1, 0.34, 0.08, 0, 0.9, 0.9, GONE]]),
-      foe([['idle', 0.12, 1, 0, 0, 0.8], ['idle', 0.3, 1, 0.02, 0, 0.8], ['cast', 0.36, 1, -0.04, -6, 0.84], ['idle', 0.42, 0.9, 0.08, 6, 0.92, 0.66], ['idle', 0.46, 0.9, 0.08, -5, 0.92, 0.66], ['idle', 0.5, 0.9, 0.08, 6, 0.92, 0.66], ['idle', 0.54, 0.9, 0.08, -5, 0.92, 0.66], ['cast', 0.6, 0.62, -0.7, -26, 0.8, 0.9], ['idle', 0.66, 0.34, -0.12, 0, 0.8, 0.56], ['idle', 0.72, 0.34, -0.22, 0, 0.72], ['idle', 0.78, 0.34, -0.2, 5, 0.72], ['idle', 0.84, 0.34, -0.12, 0, 0.72, 0.6], ['idle', 0.86, 0.34, 0, 0, 0.6, 0.4, GONE], ['idle', 1, 0.34, 0, 0, 0.6, 0.4, GONE]], true),
-      thing(PIECES_2.shutBox, [[0, 0.34, 0.08, 0, 0.9, 0.9, GONE], [0.85, 0.34, 0.08, 0, 0.9, 0.9, GONE], [0.86, 0.34, 0.1, 0, 1.04, 0.76], [0.92, 0.34, 0.04, 0, 0.88, 0.96], [1, 0.34, 0.08, 0, 0.9]]),
-      ana([...arrive('up', -0.5), ['ready', 0.32, -0.56, FLOOR, 0, 0.85], ['smug', 0.42, -0.56, FLOOR, 0, 0.85], ['smug', 0.72, -0.56, FLOOR, 0, 0.85], ['up', 0.8, -0.2, FLOOR - 0.3, 10, 0.85], ['strike', 0.86, -0.12, FLOOR - 0.1, 14, 0.9], ['smug', 0.96, -0.5, FLOOR, 0, 0.85], ['smug', 1, -0.5, FLOOR, 0, 0.85]]),
-    ], (crew, s) => {
-      beat(crew, s, [0.26, 0.66, 0.86], (i, p) => {
-        crew.debris.dust(p(0.34, 0.46), s.w * 1.2, 10 + i * 6);
-        crew.debris.burst(i === 0 ? 'crumb' : 'fur', p(0.34, 0), 8 + i * 6, 3.6);
-        crew.shake(1.4 + i * 0.8);
-      });
-    }),
-    // De dentro da caixa vem um ronronado. Ninguém vai falar sobre isso.
-    end: play([
-      thing(PIECES_2.shutBox, [[0, 0.34, 0.08, 0, 0.9], ...Array.from({ length: 14 }, (_, i): Mid => [0.06 + i * 0.05, 0.34 + (i % 2 === 0 ? 0.008 : -0.008), 0.08, i % 2 === 0 ? 1 : -1, 0.9, i % 4 < 2 ? 0.93 : 0.88]), [1, 0.34, 0.08, 0, 0.9]]),
-      ana(party(0.12, -0.56), false),
-    ], (crew, s) => beat(crew, s, [0.05, 0.25, 0.45, 0.65], (_, p) => {
-      crew.debris.burst('heart', p(0.34, -0.3), 7, 2.2);
-      crew.debris.ring(p(0.34, 0.08), s.w * 0.6, 'p');
-    })),
-  },
+export const HOUSE_DEATHS: Readonly<Record<'panela' | 'diario', Death>> = {
   // Tirou o pino, acabou a braveza. O feijão, por sinal, ficou ótimo.
   panela: {
     fall: play([

@@ -8,6 +8,8 @@ import { FOE_SPRITES } from '../characters/blots';
 import { ENEMY_SPRITES } from '../characters/enemies';
 import { HERO } from '../characters/hero';
 import type { Color } from './palette';
+import { coastAt, isleSpots, printAt } from './places/place-art';
+import { PLACES, type Place } from './places/places';
 import { lurk, stamp } from './stamp';
 import { bayer, Surface } from './surface';
 
@@ -63,28 +65,30 @@ export function layoutOf(view: MapView, resting: boolean, width: number, height:
   return { past: view.visited.slice(0, here).map((_, i) => at(i)), current: resting ? spot : null, choices, hidden: Array.from({ length: Math.max(0, (view.stepsToBoss ?? 0) - 1) }, (_, i) => at(here + 1 + i)), boss: view.stepsToBoss === null || view.stepsToBoss === 0 ? null : at(here + view.stepsToBoss) };
 }
 
-function sea(s: Surface): void {
-  s.rect(0, 0, s.width, s.height, 'ink');
-  s.dither(0, 0, s.width, s.height, 'night1', 5);
+/** Fora das ilhas, o mar é de tinta. */
+const INK_SEA: Place['sea'] = ['ink', 'night1', 'night3', 'night2'];
+function sea(s: Surface, [deep, haze, crest, glint]: Place['sea'] = INK_SEA): void {
+  s.rect(0, 0, s.width, s.height, deep);
+  s.dither(0, 0, s.width, s.height, haze, 5);
   for (let y = 6; y < s.height - 2; y += 13) {
     for (let x = (y * 7) % 31; x < s.width - 9; x += 41) {
-      s.rect(x, y, 8, 1, 'night3');
-      s.rect(x + 3, y + 1, 8, 1, 'night2');
+      s.rect(x, y, 8, 1, crest);
+      s.rect(x + 3, y + 1, 8, 1, glint);
     }
   }
 }
 
-/** Ilha de borda irregular; `inked` está coberta de tinta. */
-function isle(s: Surface, cx: number, cy: number, rx: number, ry: number, shape: number, inked = false): void {
-  const wobble = (a: number): number => 1 + 0.07 * Math.sin(a * 3 + shape) + 0.05 * Math.sin(a * 7 + shape * 2);
-  const [top, edge, side, foam]: readonly Color[] = inked ? ['night2', 'night3', 'night0', 'night3'] : ['paper', 'paper1', 'paper3', 'lilac2'];
+/** Ilha com o contorno, o chão e a estampa de quem mora nela; `inked` está coberta de tinta; sem dono, é papel. */
+function isle(s: Surface, cx: number, cy: number, rx: number, ry: number, shape: number, { inked = false, place }: { readonly inked?: boolean; readonly place?: Place } = {}): void {
+  const [top, edge, side, foam]: readonly Color[] = inked ? ['night2', 'night3', 'night0', 'night3'] : (place?.land ?? ['paper', 'paper1', 'paper3', 'lilac2']);
   for (let j = -ry - 6; j <= ry + 10; j++) {
     for (let i = -rx - 6; i <= rx + 6; i++) {
       const a = Math.atan2(j / ry, i / rx);
-      const d = Math.hypot(i / rx, j / ry) / wobble(a);
-      const below = Math.hypot(i / rx, (j - 4) / ry) / wobble(a);
+      const reach = coastAt(place?.coast ?? 'blob', a, shape);
+      const d = Math.hypot(i / rx, j / ry) / reach;
+      const below = Math.hypot(i / rx, (j - 4) / ry) / reach;
       const [x, y] = [cx + i, cy + j];
-      if (d < 1) s.dot(x, y, d > 0.93 ? edge! : (cy + j) % 9 === 0 && d < 0.86 && !inked ? 'rule' : top!);
+      if (d < 1) s.dot(x, y, d > 0.93 ? edge! : (d < 0.88 && !inked ? (place === undefined ? ((cy + j) % 9 === 0 ? 'rule' : undefined) : printAt(place, i + rx, j + ry)) : undefined) ?? top!);
       else if (below < 1) s.dot(x, y, side!);
       else if (below < 1.1 && bayer(x, y) < 8) s.dot(x, y, foam!);
     }
@@ -177,16 +181,23 @@ export function drawMapArt({ view, resting, chosen, walk = 0 }: MapScene, width:
     const p = goal === undefined ? from : { x: Math.round(from.x + (goal.x - from.x) * walk), y: Math.round(from.y + (goal.y - from.y) * walk - Math.abs(Math.sin(walk * Math.PI * 4)) * 5) };
     stamp(s, HERO, goal === undefined ? 'calm' : 'happy', clamp(p.x - TILE / 2, 1, width - TILE - 1), clamp(p.y - TILE - 2, 1, height - TILE - 1));
   };
-  sea(s);
+  const place = view.boss === null ? undefined : PLACES[view.boss];
+  sea(s, place?.sea);
   if (view.boss === null) {
     const [rx, ry] = [Math.round(width * 0.2), Math.round(height * 0.25)];
     const home: Point = { x: Math.round(width / 2), y: Math.round(height * 0.9) };
     choices.forEach((p) => trail(s, [home, p], 'glow'));
     isle(s, home.x, home.y, Math.round(width * 0.2), Math.round(height * 0.12), 1);
-    choices.forEach((p, i) => isle(s, p.x, p.y, rx, ry, 2 + i * 3));
+    choices.forEach((p, i) => {
+      const choice = view.choices[i]!;
+      const own = choice.kind === 'island' ? PLACES[choice.boss] : undefined;
+      isle(s, p.x, p.y, rx, ry, 2 + i * 3, own === undefined ? {} : { place: own });
+      // O maior fica para o mapa da ilha: aqui o dono já aparece na foto.
+      own?.decor.slice(1, 3).forEach((sprite, k) => stamp(s, sprite, 'item', p.x + (k === 0 ? -rx + 4 : rx - 20), p.y + (k === 0 ? Math.round(ry * 0.3) : -Math.round(ry * 0.5) - 6)));
+    });
     if (view.locked !== null) {
       const p: Point = { x: Math.round(width * 0.73), y: Math.round(height * 0.46) };
-      isle(s, p.x, p.y, rx, ry, 5, true);
+      isle(s, p.x, p.y, rx, ry, 5, { inked: true });
       photo(s, p, view.locked, true);
     }
     choices.forEach((p, i) => {
@@ -195,13 +206,15 @@ export function drawMapArt({ view, resting, chosen, walk = 0 }: MapScene, width:
     });
     ana(home);
   } else {
-    isle(s, Math.round(width / 2), Math.round(height * 0.52), Math.round(width * 0.45), Math.round(height * 0.42), 2);
+    isle(s, Math.round(width / 2), Math.round(height * 0.52), Math.round(width * 0.45), Math.round(height * 0.42), 2, { place: place! });
+    isleSpots(place!, [...past, ...choices, ...hidden, ...[current, boss].filter((p) => p !== null)], width, height).forEach(({ sprite, x, y }) => stamp(s, sprite, 'item', x, y));
+    const path = place!.trail;
     const last = past[past.length - 1] ?? { x: Math.round(width * 0.06), y: Math.round(height * 0.9) };
-    trail(s, past, 'brown');
-    choices.forEach((p) => trail(s, [last, p], 'brown'));
+    trail(s, past, path);
+    choices.forEach((p) => trail(s, [last, p], path));
     past.forEach((p) => crossed(s, p));
     if (current !== null) {
-      trail(s, [last, current], 'brown');
+      trail(s, [last, current], path);
       node(s, current, view.visited[view.visited.length - 1]!);
     }
     hidden.forEach((p) => blotted(s, p));

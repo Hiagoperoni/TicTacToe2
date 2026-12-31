@@ -5,7 +5,7 @@
  * → mania do borrão. Cada passo que muda a conta é registrado para a tela explicar o dano.
  */
 
-import type { BattleConfig, FinishId, HitKind, OwnedRelic, RelicId, ScoredHit, ScoreStep, SheetId } from '../contracts/battle';
+import type { BattleConfig, FinishId, HitKind, OwnedRelic, QuirkId, RelicId, ScoredHit, ScoreStep, SheetId } from '../contracts/battle';
 import { BLAST_PER_PIECE, COFRINHO_STEP, DEFUSE_MULT, FINISHES, RELIC_LEVELS, ROW_MULT, SHARP_MULT, SHEET_STEP, relicPower } from './config';
 
 export interface HitContext {
@@ -92,6 +92,14 @@ const POLISH: Readonly<Record<FinishId, (t: Tally) => Tally>> = {
   vegetal: (t) => t,
 };
 
+/** Mania do borrão (SPEC-040 §2.4): o que dobra e o que corta a Força. Nenhuma mexe no tabuleiro: isso é coisa de chefe. */
+const WHIMS: Readonly<Record<QuirkId, (ctx: HitContext) => 0.5 | 1 | 2>> = {
+  slant: ({ kind }) => (kind === 'diagonal' ? 2 : kind === 'straight' ? 0.5 : 1),
+  corner: ({ board }) => (board === 4 ? 0.5 : board! % 2 === 0 ? 2 : 1),
+  late: ({ closed }) => (closed >= 2 ? 2 : 0.5),
+  quick: ({ empties }) => (empties >= 4 ? 2 : empties <= 1 ? 0.5 : 1),
+};
+
 export function scoreHit(ctx: HitContext, relics: readonly OwnedRelic[], config: BattleConfig): ScoredHit {
   let tally: Tally = config.base[ctx.kind];
   const steps: ScoreStep[] = [{ source: 'base', force: tally.force, mult: tally.mult }];
@@ -125,8 +133,8 @@ export function scoreHit(ctx: HitContext, relics: readonly OwnedRelic[], config:
   if (ctx.defused === true) step('defuse', { ...tally, mult: tally.mult * DEFUSE_MULT });
   // Força para cima: a conta continua em números inteiros.
   if (ctx.repeated && ctx.kind !== 'execution') step('repeat', { ...tally, force: Math.ceil(tally.force / config.repeatDivisor) });
-  if (config.quirk === 'slant' && ctx.kind === 'straight') step('slant', { ...tally, force: Math.ceil(tally.force / 2) });
-  if (config.quirk === 'slant' && ctx.kind === 'diagonal') step('slant', { ...tally, force: tally.force * 2 });
+  const whim = config.quirk === null || ctx.board === null ? 1 : WHIMS[config.quirk](ctx);
+  step('quirk', { ...tally, force: Math.ceil(tally.force * whim) });
   if (ctx.carry !== undefined) step('carry', { ...tally, mult: Math.max(tally.mult, ctx.carry) });
   return { kind: ctx.kind, board: ctx.board, steps, damage: tally.force * tally.mult };
 }
@@ -144,9 +152,9 @@ export function blastHit(board: number, pieces: number): ScoredHit {
   return { kind: 'blast', board, steps: [{ source: 'blast', force: damage, mult: 1 }], damage };
 }
 
-/** Lustrado, ou de casca grossa, ele sente metade. */
-export function dulled(hit: ScoredHit, source: 'shine' | 'shell'): ScoredHit {
+/** Lustrado, ele sente metade. */
+export function dulled(hit: ScoredHit): ScoredHit {
   const { force, mult } = hit.steps[hit.steps.length - 1]!;
   const half = Math.ceil(force / 2);
-  return { ...hit, steps: [...hit.steps, { source, force: half, mult }], damage: half * mult };
+  return { ...hit, steps: [...hit.steps, { source: 'shine', force: half, mult }], damage: half * mult };
 }

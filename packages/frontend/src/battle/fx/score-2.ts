@@ -13,7 +13,7 @@ export const POWER_SCORE_2: Readonly<Record<Newcomer, Score>> = {
 };
 
 export const FALL_SCORE_2: Readonly<Record<Newcomer, readonly [fall: Score, end: Score]>> = {
-  gato: [[[0.25, 'thud', 0.5], [0.34, 'meow', 0.8], ...every(0.42, 0.54, 4, 'leaf', 0.6), [0.59, 'whoosh', 0.7], [0.66, 'paper'], [0.76, 'purr', 0.8], [0.86, 'thud', 0.7], [0.88, 'rip', 0.5, 1.2]], [...every(0.04, 0.7, 4, 'purr', 0.9), [0.14, 'cheer', 0.8]]],
+  gato: [[[0.26, 'zip', 0.6], [0.31, 'paper', 0.7], [0.36, 'meow', 0.7, 1.2], ...every(0.42, 0.6, 5, 'leaf', 0.5), [0.64, 'purr', 0.5, 1.3], [0.7, 'whoosh', 0.8], [0.76, 'meow', 1, 1.3], ...every(0.81, 0.96, 4, 'tap', 0.9, 1, 0.08)], [...every(0.06, 0.36, 5, 'tap', 0.7, 1.2, -0.05), [0.44, 'thud', 0.5], [0.5, 'cheer', 0.7], ...every(0.58, 0.95, 4, 'purr', 0.9)]],
   panela: [[[0.14, 'clang', 0.4], ...every(0.2, 0.42, 5, 'rattle', 0.6, 0.9, 0.05), [0.42, 'whoosh', 0.7], [0.455, 'clang'], ...every(0.48, 0.9, 5, 'steam', 0.9, 1.2, -0.12), [0.92, 'sad', 0.6]], [[0.33, 'clang', 0.7], [0.36, 'rattle', 0.6], [0.52, 'sparkle', 0.6], [0.12, 'cheer', 0.8], [0.8, 'gulp']]],
   diario: [[[0.3, 'sparkle', 0.5], [0.46, 'rattle', 0.5], [0.54, 'lock'], ...every(0.6, 0.9, 6, 'page', 0.9, 0.9, 0.04), [0.66, 'rip', 0.6], [0.8, 'laugh', 0.6, 1.3]], [[0.3, 'thud', 0.8], ...every(0.1, 0.5, 4, 'paper', 0.6), [0.64, 'thud'], [0.18, 'cheer', 0.8]]],
   branco: [[[0.14, 'wind', 0.5], ...every(0.38, 0.86, 8, 'scratch', 0.8, 1, 0.03), [0.94, 'sparkle']], [...every(0.08, 0.24, 3, 'paper'), [0.32, 'whoosh', 0.8, 1.2], [0.52, 'whoosh', 0.7, 1.4], [0.72, 'whoosh', 0.7, 1.3], [0.28, 'cheer', 0.8]]],

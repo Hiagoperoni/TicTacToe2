@@ -59,10 +59,9 @@ export const TRICKS: Readonly<Record<Exclude<ScoreStep['source'], 'base' | 'repe
   matamoscas: { gesture: 'press', bit: 'moth', ray: 'e' },
   caneta: { gesture: 'draw', bit: 'ink', ray: 'r' },
   rabisco: { gesture: 'draw', bit: 'scrap', ray: 'l' },
-  shell: { gesture: 'shake', bit: 'ink', ray: 'n' },
   defuse: { gesture: 'snap', bit: 'steam', ray: 'y' },
   shine: { gesture: 'press', bit: 'foil', ray: 'y' },
-  slant: { gesture: 'peek', bit: 'dash', ray: 'c' },
+  quirk: { gesture: 'peek', bit: 'dash', ray: 'c' },
   blast: { gesture: 'press', bit: 'flame', ray: 'r' },
   chainStart: { gesture: 'snap', bit: 'scrap', ray: 'g' },
 };

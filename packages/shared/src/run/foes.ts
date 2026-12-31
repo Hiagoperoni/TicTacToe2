@@ -1,20 +1,9 @@
 /** Quem se enfrenta em cada ponto (SPEC-023 §2.3): lacaio, miniboss e chefe. */
 
-import { QUIRK_IDS, type BattlePhase, type FightNode, type IslandRisk, type QuirkId, type RunState } from '../contracts';
+import { QUIRK_IDS, type FightNode, type IslandRisk, type QuirkId, type RunState } from '../contracts';
 import { createRng } from '../ai/rng';
 import { ENEMIES, FOES, RISK, RUN_CONFIG, type EnemyConfig } from './config';
 import { islandOf, pageOf, placeKey, stepOf } from './map';
-
-/** Golpe especial do chefe em versão leve: 2 turnos mais lento, ou metade da regra dele. */
-function elite({ phases, greed, repeatDivisor }: EnemyConfig, stage: number): Pick<EnemyConfig, 'phases' | 'greed' | 'repeatDivisor'> {
-  const { slower, steal } = FOES.elite;
-  const difficulty = FOES.elite.difficulty[Math.min(stage, 2)]!;
-  return {
-    phases: phases.map((p): BattlePhase => ({ strike: p.strike, strikeEvery: p.strike === 'none' ? 0 : p.strikeEvery + slower, difficulty })),
-    ...(greed === undefined ? {} : { greed: { steal, brokeDamage: 0 } }),
-    ...(repeatDivisor === undefined ? {} : { repeatDivisor: 1 + (repeatDivisor - 1) / 2 }),
-  };
-}
 
 /** Vida sem o peso de caderno e tinta. */
 function lifeOf(run: RunState, { rank, enemy }: FightNode, risk: IslandRisk): number {
@@ -34,21 +23,17 @@ export interface Foe extends Pick<EnemyConfig, 'phases' | 'greed' | 'repeatDivis
 }
 
 const QUIRK_STRIDE = 23_456_789;
-/** Mania do lacaio, pela semente e pelo ponto do mapa; a primeira luta de todas não tem nenhuma. */
-export const quirkOf = ({ seed, place }: RunState): QuirkId | null => {
-  // Na última etapa a Casca grossa é mais comum: segura quem resolve tudo num golpe só.
-  const all: readonly QuirkId[] = place.stage < 2 ? QUIRK_IDS : [...QUIRK_IDS, 'shell', 'shell'];
-  return place.stage === 0 ? null : all[createRng(seed + placeKey(place, 0) * QUIRK_STRIDE).nextInt(all.length)]!;
-};
+/** Mania do borrão, pela semente e pelo ponto do mapa; a primeira luta de todas não tem nenhuma. */
+export const quirkOf = ({ seed, place }: RunState): QuirkId | null => (place.stage === 0 ? null : QUIRK_IDS[createRng(seed + placeKey(place, 0) * QUIRK_STRIDE).nextInt(QUIRK_IDS.length)]!);
 
 export function foeOf(run: RunState, node: FightNode): Foe {
   const life = lifeOf(run, node, islandOf(run)?.risk ?? 'calm');
   const boss = ENEMIES[node.enemy];
   if (node.rank === 'boss') return { ...boss, life, headStart: 0, quirk: null, secondPage: true };
-  if (node.rank === 'elite') return { ...elite(boss, run.place.stage), life, headStart: 0, quirk: null, secondPage: false };
-  const stage = Math.min(run.place.stage, FOES.minion.difficulty.length - 1);
-  const difficulty = FOES.minion.difficulty[stage]!;
-  return { phases: boss.phases.map(() => ({ strike: 'none', strikeEvery: 0, difficulty })), life, headStart: FOES.minion.headStart[stage]!, quirk: quirkOf(run), secondPage: false };
+  // Borrão não tem golpe especial nem regra do chefe (SPEC-040 §2.4): a surpresa é do chefe.
+  const { difficulty, headStart } = FOES[node.rank];
+  const stage = Math.min(run.place.stage, difficulty.length - 1);
+  return { phases: boss.phases.map(() => ({ strike: 'none', strikeEvery: 0, difficulty: difficulty[stage]! })), life, headStart: headStart[stage]!, quirk: quirkOf(run), secondPage: false };
 }
 
 /** Quem paga o ouro da ilha perigosa: o miniboss, antes da última loja; na ilha que não tem um, o chefe. */

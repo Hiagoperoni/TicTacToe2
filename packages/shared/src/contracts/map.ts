@@ -57,7 +57,7 @@ export interface MapPlace {
 
 export type MapChoice =
   | { readonly kind: 'island'; readonly boss: EnemyId; readonly risk: IslandRisk; readonly life: number; /** Quem paga o ouro da ilha perigosa. */ readonly payer: FoeRank }
-  | (FightNode & { readonly life: number; readonly prize: number; readonly loot: SupplyId | null; /** Mania do lacaio. */ readonly quirk: QuirkId | null })
+  | (FightNode & { readonly life: number; readonly prize: number; readonly loot: SupplyId | null; /** Mania do borrão. */ readonly quirk: QuirkId | null })
   | { readonly kind: 'shop'; readonly stalls: readonly StallId[] };
 
 export interface MapView {
