@@ -48,7 +48,7 @@ packages/frontend/    Presentation — roda no navegador
   src/battle/fx/      cenas da luta: objetos dos chefes, poeira e derrota (SPEC-027); o chefe no palco e o ataque de quem fecha (SPEC-028); dano e derrota em partes (SPEC-029)
   src/battle/fx/      (continua) canvas do elenco, marcas no tabuleiro, trilha das cenas e a Dona Ana em cena (SPEC-030)
   src/audio/          sons por receita, sem arquivo: efeitos e ruídos de cena (SPEC-030)
-  src/dev/            bancada de cenas, só em desenvolvimento: `/?lab`, `/?lab=art` (SPEC-030) e `/?lab=rank` (SPEC-034)
+  src/dev/            bancada de cenas, só em desenvolvimento: `/?lab`, `/?lab=art` (SPEC-030) `/?lab=rank` (SPEC-034), `/?lab=mapa`, `/?lab=previa` e `/?lab=loja` (SPEC-040)
   src/run/preview/    prévia animada dos itens da loja, jogada no motor de verdade (SPEC-030)
   src/versus/         tela da partida com poderes (SPEC-032)
   src/ranked/         badges dos elos, página e cena dos pontos (SPEC-034)
@@ -60,6 +60,7 @@ packages/frontend/    Presentation — roda no navegador
   src/story/          abertura, conversas, memórias do Bento e finais (SPEC-017, SPEC-030)
   src/lessons/        tutorial da História: lições, quando aparecem e onde ficam (SPEC-026)
   src/pixel/          paleta, letra, cenário, céu na hora do aparelho e logo em pixel art (SPEC-022, SPEC-030)
+  src/pixel/places/   o lugar de cada chefe: ilha, mesa, moldura e enfeites (SPEC-040)
   src/home/           páginas do caderno na entrada (SPEC-022)
   src/a11y/           diálogo, camada, foco e avisos para leitor de tela
   src/                UI React/Canvas (nascem na SPEC-003)
@@ -160,6 +161,7 @@ tsconfig.json         paths @ttt/shared/* · include de packages/*
 - [x] **Passo 30 — SPEC-036 rodadas de qualidade** (crítica, acessibilidade e jogo, com agentes testando, quatro vezes) — falta leitor de tela e celular reais
 - [x] **Passo 31 — SPEC-038 mapa direto (luta, loja, chefe, loja) e brilho da próxima jogada** — falta o dono jogar (§6)
 - [x] **Passo 32 — SPEC-039 vinte chefes e sombras com cor** — falta o dono jogar (§8)
+- [x] **Passo 33 — SPEC-040 lugar de cada chefe** (ilhas, mesas, derrotas, prévias; Borrão sem poder de chefe) — falta o dono jogar (§4)
 - [ ] SPEC-033 online com poderes e correções da sala · SPEC-035 ranqueada no servidor — plano em `docs/specs/base/10-plano-online-e-poderes.md`
 - [ ] Depois do jogo pronto: 3 DLCs (a 1ª, Elementos) e modo impossível contra IA — só anotado em `docs/specs/base/09-ideias-para-depois.md`
 - [ ] Pie Rule, relógio Fischer e variantes (bases 01/03/05)

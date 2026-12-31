@@ -6,7 +6,7 @@
 import { RELIC_IDS, type BattleEngine, type BattleEvent, type BattleState, type HitKind, type ScoredHit, type TechniqueUse } from '../contracts/battle';
 import { BOARD_COUNT, CELL_BITS, WIN_LINES, bitCount, applyMove, hasImmediateWin, hasLine, isShut, microStatus, occupiedMask, stateFromBoards, type GameState, type Move, type Player } from '../domain';
 import { BATTLE_CONFIG, TURNS, relicPower, slotsUsed } from './config';
-import { addSeal, leave, openHazards, piecesIn, settleHazards, tick } from './hazards';
+import { addSeal, leave, clearHazards, piecesIn, settleHazards, tick } from './hazards';
 import { openingState } from './opening';
 import { blastHit, dulled, scoreHit, tieHit, type HitContext } from './score';
 import { MARKS, applyStrike, markOf, planStrike, trackClosed } from './strike';
@@ -34,7 +34,7 @@ const TEAR = 1.5;
  * uma vez e meia a vida toda rasga as duas páginas (SPEC-030 §2.6).
  */
 function damageBoss(b: BattleState, scored: ScoredHit): BattleState {
-  const hit = b.shine ? dulled(scored, b.config.quirk === 'shell' ? 'shell' : 'shine') : scored;
+  const hit = b.shine ? dulled(scored) : scored;
   const full = b.config.bossLife;
   const after = Math.max(0, b.bossLife - hit.damage);
   const turns = b.config.secondPage && !b.turned && after < full / 2 && hit.damage < full * TEAR;
@@ -101,7 +101,7 @@ function nextBoard(b: BattleState, executed: boolean): BattleState {
   const pen = executed ? power(b, 'caneta') : 0;
   const game = openingState(b.seed, boardNumber, b.config.openingPieces, Math.min(BOARD_COUNT, b.config.headStart + pen));
   return emit(
-    { ...openHazards({ ...b, game }, b.config.quirk, b.seed + boardNumber, false), boardNumber, chain: pen > 0 ? b.chain : heldChain(b), closed: [], envelope: null, rushing: false, strikeIn: phase.strikeEvery },
+    { ...clearHazards({ ...b, game }), boardNumber, chain: pen > 0 ? b.chain : heldChain(b), closed: [], envelope: null, rushing: false, strikeIn: phase.strikeEvery },
     { type: 'nextBoard', boardNumber },
   );
 }
@@ -220,7 +220,7 @@ export const battleEngine: BattleEngine = {
       lossReason: null,
       events: [],
     };
-    return { ...openHazards(fresh, config.quirk, seed, true), snips: power(fresh, 'tesoura') };
+    return { ...clearHazards(fresh), snips: power(fresh, 'tesoura') };
   },
 
   playMove(battle, move) {

@@ -2,7 +2,7 @@
 
 import type { EnemyId, FinishId, FoeRank, Ink, OwnedRelic, QuirkId, SheetId, SupplyId, Unlock } from '@ttt/shared/contracts';
 import { BATTLE_CONFIG, FINISHES, RELIC_LEVELS, SHEET_STEP } from '@ttt/shared/battle';
-import { ENEMIES, FOES, SUPPLIES } from '@ttt/shared/run';
+import { ENEMIES, SUPPLIES } from '@ttt/shared/run';
 import type { MessageKey, Translate } from './types';
 
 /** Nome espacial do quadrante, índice = `board` (0..8, linha a linha). */
@@ -51,6 +51,6 @@ export const halfText = (t: Translate, enemy: EnemyId): string => [t('boss.half'
 
 export function foeAbout(t: Translate, enemy: EnemyId, rank: FoeRank, quirk: QuirkId | null = null): readonly string[] {
   if (rank === 'boss') return [t(`enemy.${enemy}.text`), halfText(t, enemy)];
-  if (rank === 'minion') return [quirk === null ? t('foe.minion.text') : `${t(`quirk.${quirk}.name`)}: ${t(`quirk.${quirk}.text`)}`];
-  return [t('foe.elite.text'), enemy === 'agiota' ? t('battle.greed', { n: FOES.elite.steal }) : t(`enemy.${enemy}.text`)];
+  const whim = quirk === null ? [] : [`${t(`quirk.${quirk}.name`)}: ${t(`quirk.${quirk}.text`)}`];
+  return rank === 'minion' && whim.length > 0 ? whim : [t(`foe.${rank}.text`), ...whim];
 }

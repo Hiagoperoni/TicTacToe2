@@ -45,6 +45,7 @@ import { focusLost, focusPlay, useScreenFocus } from '../a11y/focus';
 import { useFreshTap } from '../a11y/use-fresh-tap';
 import { useEscape } from '../a11y/use-escape';
 import { FOE_SPRITES } from '../characters/blots';
+import { PixelSprite } from '../characters/PixelSprite';
 import { enemyPose, heroPose } from '../characters/poses';
 import { Coach } from '../lessons/Coach';
 import { battleLessons } from '../lessons/lessons';
@@ -52,6 +53,7 @@ import { foeAbout, foeName, quadrantName } from '../i18n/names';
 import { useT } from '../i18n/use-i18n';
 import { AtticScene } from '../pixel/AtticScene';
 import { Sheet } from '../pixel/Sheet';
+import { frameOf, PLACES } from '../pixel/places/places';
 import { battleColors } from '../skins/campaign-colors';
 import { motionReduced } from '../platform/motion';
 import { useSkin } from '../skins/skin-context';
@@ -189,7 +191,7 @@ export function BattleScreen({ enemy, rank = 'boss', ink = 1, stageName, loadout
 
   return (
     <section ref={screen} tabIndex={-1} data-screen className="battle px-ui" data-enemy={enemy} data-moment={mood} data-testid="battle-screen" aria-label={name}>
-      <AtticScene scene="desk" />
+      <AtticScene scene="desk" place={PLACES[enemy]} />
       <BossBar battle={battle} enemy={name} about={foeAbout(t, enemy, rank, battle.config.quirk)} sprite={FOE_SPRITES[rank][enemy]} pose={enemyPose(moment, frame?.landed === true)} plan={plan} life={session.shownBossLife} boardNumber={shownBoard} frame={frame} piece={<PieceBadge mark="O" name={name} colors={colors} turn={foe !== null || (!myTurn && !playing && !session.interlude)} />} onBack={onBack} onHelp={() => setHelp(true)} />
 
       <div
@@ -207,7 +209,7 @@ export function BattleScreen({ enemy, rank = 'boss', ink = 1, stageName, loadout
         data-aiming={picking === null ? undefined : 'true'}
         data-pick-a={picking?.boards[0]}
         data-pick-b={picking?.boards[1]}
-        style={colors}
+        style={{ ...colors, ...frameOf(enemy) }}
         onClickCapture={aim}
       >
         {/* Sem skin escolhida, a luta é no papel do caderno, com peças de pixel. */}
@@ -226,6 +228,8 @@ export function BattleScreen({ enemy, rank = 'boss', ink = 1, stageName, loadout
             onInvalidMove={(move) => { onFeedback?.('invalid'); setMissed((m) => ({ step, n: m.n + 1, taken: (battle.game.activeBoard ?? move.board) === move.board && (((battle.game.x[move.board]! | battle.game.o[move.board]!) >> move.cell) & 1) === 1 })); }}
           />
         </Sheet>
+        {/* No celular não sobra mesa: dois enfeites do lugar moram na moldura. */}
+        {[1, 3].map((i) => <PixelSprite key={i} sprite={PLACES[enemy].decor[i]!} pose="item" className="battle__charm" />)}
         <Forecast {...(forecast ?? NO_OUTLOOK)} />
         <ScarLayer scars={scars} boardKey={shownBoard} />
         <FxCanvas

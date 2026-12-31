@@ -18,7 +18,7 @@ function choicesOf(run: RunState): readonly MapChoice[] {
       const inside = { ...run, place: { ...run.place, island: i as Branch } };
       return { kind: 'island', boss, risk, life: lifeFor(inside, { kind: 'fight', rank: 'boss', enemy: boss }), payer: payerOf(inside) };
     });
-  return stepOf(run).map((node, i): MapChoice => (node.kind === 'shop' ? { kind: 'shop', stalls: drawStalls(at(run, i as Branch)) } : { ...node, life: withDraft(run, lifeFor(run, node)), prize: prizeFor(run, node.rank), loot: lootOf(run), quirk: node.rank === 'minion' ? quirkOf(run) : null }));
+  return stepOf(run).map((node, i): MapChoice => (node.kind === 'shop' ? { kind: 'shop', stalls: drawStalls(at(run, i as Branch)) } : { ...node, life: withDraft(run, lifeFor(run, node)), prize: prizeFor(run, node.rank), loot: lootOf(run), quirk: node.rank === 'boss' ? null : quirkOf(run) }));
 }
 
 /** Última banca da história: na etapa final, e nenhuma outra no caminho até o chefe. */

@@ -99,10 +99,10 @@ describe('SPEC-030 §2.5–2.7', () => {
   const sources = (b: BattleState) => b.events.flatMap((e) => (e.type === 'bossHit' ? [e.hit.steps.map((s) => s.source), e.hit.damage] : []));
 
   it('manias do borrão', () => {
-    const start = (quirk: BattleState['config']['quirk']) => engine.start({ relics: [], techniques: fightAt({}).techniques }, 1, { ...BATTLE_CONFIG, quirk });
-    expect([start('shell').shine, start('puddle').blank?.turns, start('glue').seals.length]).toEqual([true, TURNS.quirk, 1]);
-    const slant = { config: { ...BATTLE_CONFIG, quirk: 'slant' as const } };
-    expect([sources(close(slant))[1], sources(close(slant, [], mask(0, 4), 8))[1]]).toEqual([15, 120]);
+    const whim = (quirk: BattleState['config']['quirk']) => ({ config: { ...BATTLE_CONFIG, quirk } });
+    expect([sources(close(whim('slant')))[1], sources(close(whim('slant'), [], mask(0, 4), 8))[1]]).toEqual([15, 120]);
+    // Quadrante 0: de canto, o primeiro fechado e com seis casas vazias.
+    expect([sources(close(whim('corner')))[1], sources(close(whim('late')))[1], sources(close(whim('quick')))[1]]).toEqual([60, 15, 60]);
   });
   it('segunda página: um golpe só não leva o chefe de mais da metade a menos de um quarto', () => {
     const config = { ...BATTLE_CONFIG, bossLife: 36, secondPage: true };

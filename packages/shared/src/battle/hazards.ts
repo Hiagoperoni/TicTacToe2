@@ -3,9 +3,8 @@
  * quadrantes escondidos. Uma rodada acaba quando a vez volta ao jogador.
  */
 
-import type { BattleState, QuirkId, StrikePlan, Timed } from '../contracts/battle';
-import { BOARD_COUNT, bitCount, isBoardResolved, isSealed, legalMoveCount, occupiedMask, type GameState } from '../domain';
-import { createRng } from '../ai/rng';
+import type { BattleState, StrikePlan, Timed } from '../contracts/battle';
+import { bitCount, isBoardResolved, isSealed, legalMoveCount, occupiedMask, type GameState } from '../domain';
 import { TURNS } from './config';
 
 type Hazards = Pick<BattleState, 'game' | 'seals' | 'blank' | 'shine'>;
@@ -47,16 +46,8 @@ export function leave<T extends Hazards>(b: T, plan: StrikePlan): T {
   return plan.id === 'shine' ? { ...b, shine: true } : b;
 }
 
-const QUIRK_STRIDE = 86_028_121;
-
-/** Começo de tabuleiro: nada sobra do anterior, e o borrão mostra a mania dele. */
-export function openHazards<T extends Hazards>(b: T, quirk: QuirkId | null, seed: number, first: boolean): T {
-  const clean: T = { ...b, seals: [], blank: null };
-  const board = createRng(seed + QUIRK_STRIDE).nextInt(BOARD_COUNT);
-  if (quirk === 'glue') return addSeal(clean, board, TURNS.quirk);
-  if (quirk === 'puddle') return { ...clean, blank: { board, turns: TURNS.quirk } };
-  return quirk === 'shell' && first ? { ...clean, shine: true } : clean;
-}
+/** Começo de tabuleiro: nada sobra do anterior. */
+export const clearHazards = <T extends Hazards>(b: T): T => ({ ...b, seals: [], blank: null });
 
 /** Peças de um quadrante, dos dois lados. */
 export const piecesIn = (game: GameState, board: number): number => bitCount(occupiedMask(game, board));

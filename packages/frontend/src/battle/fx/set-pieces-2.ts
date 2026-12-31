@@ -24,7 +24,6 @@ const bandaid = piece('fFwbr', 32, (g) => g.line(5, 20, 20, 5, 'f', 7).line(5, 2
 
 /** Caixa de papelão: se cabe, ele senta. */
 const box = piece('oOBswr', 32, (g) => g.rect(4, 13, 24, 16, 'o').rect(22, 13, 6, 16, 'O').line(1, 9, 5, 13, 'O', 3).line(27, 13, 29, 9, 'O', 2).rect(4, 13, 24, 2, 'B').rect(13, 15, 4, 14, 's').rect(7, 22, 4, 4, 'r').rect(8, 21, 2, 1, 'w'));
-const shutBox = piece('oOBsywnr', 32, (g) => g.rect(4, 10, 24, 19, 'o').rect(22, 10, 6, 19, 'O').rect(3, 8, 26, 4, 'o').rect(3, 11, 26, 1, 'B').rect(13, 8, 5, 21, 's').rect(7, 16, 6, 4, 'k').rect(19, 16, 6, 4, 'k').rect(8, 17, 3, 2, 'y').rect(20, 17, 3, 2, 'y').dot(9, 17, 'k').dot(21, 17, 'k').rect(8, 24, 4, 3, 'r'));
 const bowl = piece('nNwBOrescg', 32, (g) => g.disc(16, 18, 13, 5, 'B').disc(11, 17, 3, 1.8, 'O').disc(19, 18.5, 3, 1.6, 'O').rect(14, 15, 3, 2, 'r').rect(21, 16, 3, 2, 'r').rect(9, 19, 2, 1, 'e').disc(16, 24, 12, 5, 'n').rect(3, 19, 26, 5, 'n').rect(3, 19, 26, 1, 'w').rect(23, 20, 5, 6, 'N').rect(11, 29, 11, 1, 'N').line(10, 11, 12, 6, 's', 1).line(16, 10, 18, 4, 's', 1).line(22, 11, 23, 7, 's', 1));
 const lid = piece('sSwBr', 32, (g) => g.rect(3, 19, 26, 3, 'S').rect(6, 15, 20, 4, 's').rect(7, 15, 9, 1, 'w').rect(11, 11, 10, 4, 'B').rect(15, 7, 2, 4, 'r'));
 const key = piece('gGyr', 24, (g) => g.disc(6, 7, 5, 5, 'g').disc(6, 7, 2.4, 2.4, '.').line(9, 10, 20, 21, 'g', 2).line(10, 12, 20, 22, 'G', 1).line(15, 17, 18, 14, 'g', 2).line(18, 20, 21, 17, 'g', 2).dot(4, 4, 'y').dot(5, 3, 'y'));
@@ -64,4 +63,4 @@ const girl = piece('fFBrpnwRbs', 32, (g) => {
 const costume = piece('eEawoBO', 32, (g) => g.disc(16, 25, 13, 5, 'e').rect(4, 27, 25, 3, 'E').disc(14, 25, 4, 2.4, 'a').disc(20, 19, 7, 5, 'e').rect(21, 11, 2, 5, 'o').rect(27, 14, 3, 2, 'O').disc(18, 17, 2, 2, 'w').disc(24, 18, 2, 2, 'w').dot(18, 18, 'k').dot(24, 19, 'k').rect(2, 24, 1, 3, 'w').rect(29, 24, 1, 3, 'w'));
 const moustache = piece('nNr', 24, (g) => g.disc(8, 12, 4, 2.6, 'N').disc(16, 12, 4, 2.6, 'N').line(4, 12, 1, 8, 'N', 2).line(19, 12, 21, 8, 'N', 2).rect(6, 11, 4, 1, 'n'));
 
-export const PIECES_2 = { paw, cooker, padlock, sheet, cloth, bandaid, box, shutBox, bowl, lid, key, openBook, ghost, plane, doodle, flowers, girl, costume, moustache } as const;
+export const PIECES_2 = { paw, cooker, padlock, sheet, cloth, bandaid, box, bowl, lid, key, openBook, ghost, plane, doodle, flowers, girl, costume, moustache } as const;

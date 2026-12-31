@@ -40,6 +40,8 @@ function retime(el: Element | null, ms: number | 'done'): void {
   if (el === null || el.getAnimations === undefined) return;
   for (const motion of el.getAnimations({ subtree: true })) {
     if (!('animationName' in motion)) continue; // só o CSS; os nossos têm hora própria
+    // O brilho de onde jogar gira sem parar: não tem fim para adiantar.
+    if (motion.effect?.getComputedTiming().iterations === Infinity) continue;
     if (ms === 'done') motion.finish();
     else motion.currentTime = -ms;
   }

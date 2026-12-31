@@ -16,7 +16,7 @@ interface Props {
 }
 
 /** Canto da peça dentro do pai, sem contar a animação de entrada. */
-function cornerIn(parent: HTMLElement, page: HTMLElement): readonly [number, number] {
+export function cornerIn(parent: HTMLElement, page: HTMLElement): readonly [number, number] {
   let [x, y] = [0, 0];
   for (let at: HTMLElement | null = page; at !== null && at !== parent; at = at.offsetParent as HTMLElement | null) {
     x += at.offsetLeft;

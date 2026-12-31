@@ -160,3 +160,101 @@
 
 /* Conta comprida desce para a linha de baixo, em vez de passar por cima. */
 .preview__sum { flex-wrap: wrap; gap: 0 10px; text-align: center; line-height: 1.2; }
+
+/* ——— Sem e depois com o item (SPEC-040 §2.5) ——— */
+
+/* Qual das duas passadas está no palco: a etiqueta fica na borda de cima do tabuleiro. */
+.preview__pass {
+  position: absolute;
+  top: calc(var(--u) * -5);
+  left: 50%;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 2px 12px;
+  background: var(--px-night3);
+  box-shadow: 0 0 0 var(--u) var(--px-ink);
+  color: var(--px-white);
+  font-family: 'Last Cross Pixel', var(--font-sans);
+  font-size: calc(var(--u) * 8);
+  line-height: 1.3;
+  text-transform: uppercase;
+  transform: translateX(-50%);
+}
+
+.preview__pass[data-on='true'] { background: var(--px-gold); color: var(--px-ink); animation: number-pop 200ms steps(3); }
+.preview .preview__pass .item-icon { width: calc(var(--u) * 11); height: calc(var(--u) * 11); }
+
+/* O lugar que faz o item valer. */
+.preview__clue {
+  position: absolute;
+  box-sizing: border-box;
+  animation: lesson-blink 900ms steps(1) infinite;
+}
+
+.preview__clue--board { border: calc(var(--u) * 2) solid var(--px-gold2); background: rgb(240 184 60 / 0.22); }
+.preview__clue--cell { background: rgb(240 184 60 / 0.55); box-shadow: inset 0 0 0 var(--u) var(--px-gold2); }
+
+/* O item agindo. */
+.preview__pop {
+  position: absolute;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+  transform: translate(-50%, -50%);
+}
+
+.preview .preview__pop .item-icon { width: calc(var(--u) * 34); height: calc(var(--u) * 34); filter: drop-shadow(var(--u) var(--u) 0 rgb(var(--sh) / 0.55)); animation: preview-pop 420ms steps(6) both; }
+
+.preview__pop b {
+  padding: 2px 10px;
+  background: var(--px-glow);
+  box-shadow: 0 0 0 var(--u) var(--px-ink);
+  color: var(--px-ink);
+  font-size: calc(17px * var(--type, 1));
+  white-space: nowrap;
+}
+
+@keyframes preview-pop {
+  0% { transform: scale(0.3) rotate(-14deg); }
+  60% { transform: scale(1.25) rotate(8deg); }
+}
+
+.preview__meter { padding: 3px 8px; background: var(--px-paper1); white-space: nowrap; }
+.preview__meter[data-on='true'] { background: var(--px-glow); box-shadow: inset 0 0 0 var(--u) var(--px-gold2); }
+.preview__meter > span { display: inline-flex; align-items: center; gap: 4px; }
+.preview .preview__meter .item-icon { width: 28px; height: 28px; }
+.preview__slot { padding: 2px; border: var(--u) solid var(--px-ink); }
+.preview__slot[data-free='true'] { border-style: dashed; border-color: var(--px-silver2); }
+
+.preview__compare dl > [data-live='true'] { box-shadow: inset 0 0 0 calc(var(--u) * 1.5) var(--px-ink); }
+.preview__compare dl > [data-live='false'] { opacity: 0.72; }
+
+:root[data-motion='reduce'] .preview__clue,
+:root[data-motion='reduce'] .preview__pop .item-icon,
+:root[data-motion='reduce'] .preview__pass { animation: none; }
+
+/* ——— Botão da prévia na carta: o convite da loja ——— */
+
+.shop-card__look .shop-card__preview {
+  align-self: stretch;
+  min-height: 44px;
+  padding: 6px 8px;
+  background: var(--px-navy);
+  box-shadow: 0 0 0 var(--u) var(--px-ink), inset 0 var(--u) 0 var(--px-sky2), inset 0 calc(var(--u) * -2) 0 var(--px-navy2);
+  color: var(--px-white);
+  font-size: calc(16px * var(--type, 1));
+}
+
+.shop-card__look .shop-card__preview i { width: 13px; height: 16px; background: var(--px-gold); }
+.shop-card__look:hover .shop-card__preview { background: var(--px-sky2); text-decoration: none; }
+.shop-card__look:active .shop-card__preview { transform: translateY(var(--u)); }
+.shop-card__look:hover .shop-card__preview i,
+.shop-card__look:focus-visible .shop-card__preview i { animation: preview-nudge 600ms steps(2) infinite; }
+
+@keyframes preview-nudge {
+  50% { translate: 3px 0; }
+}
+
+:root[data-motion='reduce'] .shop-card__preview i { animation: none; }

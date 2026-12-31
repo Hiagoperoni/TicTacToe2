@@ -79,7 +79,7 @@ export type StrikePlan =
   | { readonly id: 'redo' | 'press'; readonly amount: number };
 
 /** Mania de um borrão lacaio (SPEC-030 §2.5): casca no 1º golpe, poça que esconde, cola que tranca, só gosta de diagonal. */
-export const QUIRK_IDS = ['shell', 'puddle', 'glue', 'slant'] as const;
+export const QUIRK_IDS = ['slant', 'corner', 'late', 'quick'] as const;
 export type QuirkId = (typeof QUIRK_IDS)[number];
 
 /** Quadrante com prazo: `turns` rodadas até voltar ao normal. */
@@ -92,7 +92,7 @@ export type HitKind = 'straight' | 'diagonal' | 'double' | 'execution';
 
 /** Um passo da conta, para a tela animar de onde veio o dano. */
 export interface ScoreStep {
-  readonly source: 'base' | 'chain' | 'row' | 'carry' | 'velha' | 'sharp' | 'apontador' | 'repeat' | 'defuse' | 'shine' | 'shell' | 'slant' | 'blast' | RelicId | FinishId | SheetId;
+  readonly source: 'base' | 'chain' | 'row' | 'carry' | 'velha' | 'sharp' | 'apontador' | 'repeat' | 'defuse' | 'shine' | 'quirk' | 'blast' | RelicId | FinishId | SheetId;
   readonly force: number; // valores acumulados DEPOIS deste passo
   readonly mult: number;
 }
