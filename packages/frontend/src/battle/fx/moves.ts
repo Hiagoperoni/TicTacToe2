@@ -10,8 +10,15 @@ import { LEAD_MS, SCENE_MS, castMs, type Scene } from '../scene';
 import type { Crew } from './crew';
 
 const CELLS = Array.from({ length: 9 }, (_, i) => i);
-const SHADE = 'drop-shadow(0 10px 0 rgb(23 17 31 / 0.35))';
-const BARE = 'drop-shadow(0 0 0 rgb(23 17 31 / 0))';
+/**
+ * Sombra da peça no papel (SPEC-039 §6): a cor da hora misturada com a tinta da própria peça. No alto
+ * ela se afasta e clareia; perto do papel volta para baixo da peça e escurece.
+ */
+const drop = (y: number, force: number): string => `drop-shadow(${(y * 0.3).toFixed(1)}px ${y}px 0 color-mix(in srgb, var(--cast-ink, currentColor) 34%, rgb(var(--sh) / ${force})))`;
+const HIGH = drop(15, 0.3);
+const SHADE = drop(10, 0.42);
+const NEAR = drop(3, 0.62);
+const BARE = drop(0, 0);
 
 const taken = (game: GameState, board: number, cell: number): boolean => (((game.x[board]! | game.o[board]!) >> cell) & 1) === 1;
 const at = (offset: number, transform: string, filter = BARE, easing = 'linear'): Keyframe => ({ offset, transform, filter, easing, opacity: 1, zIndex: 5 });
@@ -22,9 +29,9 @@ const FLOOR = 'translate(0px, calc(0px - 0%)) scale(1)';
 const HIT = 0.66;
 const flight = (dx: number, dy: number, big: number): Keyframe[] => [
   at(0, up(dx, dy, big), SHADE, 'cubic-bezier(0.4, 0, 0.2, 1)'),
-  at(0.5, up(0, 0, big), SHADE, 'cubic-bezier(0.6, 0, 1, 0.6)'),
-  at(HIT, `translate(0px, calc(0px + 4%)) scale(${1 + (big - 1) * 0.7}, ${1 - (big - 1) * 0.9})`),
-  at(0.8, `translate(0px, calc(0px - 6%)) scale(${1 - (big - 1) * 0.25}, ${1 + (big - 1) * 0.35})`),
+  at(0.5, up(0, 0, big), HIGH, 'cubic-bezier(0.6, 0, 1, 0.6)'),
+  at(HIT, `translate(0px, calc(0px + 4%)) scale(${1 + (big - 1) * 0.7}, ${1 - (big - 1) * 0.9})`, NEAR),
+  at(0.8, `translate(0px, calc(0px - 6%)) scale(${1 - (big - 1) * 0.25}, ${1 + (big - 1) * 0.35})`, NEAR),
   at(1, FLOOR),
 ];
 
@@ -39,7 +46,7 @@ function retime(el: Element | null, ms: number | 'done'): void {
 }
 
 function lift(crew: Crew, el: HTMLElement | null, wait: number, ms: number, scale: number): void {
-  crew.play(el, [at(0, FLOOR, BARE, 'cubic-bezier(0.2, 0, 0, 1.4)'), at(0.7, up(0, 0, scale * 1.04), SHADE), at(1, up(0, 0, scale), SHADE)], ms, { delay: wait, fill: 'forwards' });
+  crew.play(el, [at(0, FLOOR, BARE, 'cubic-bezier(0.2, 0, 0, 1.4)'), at(0.7, up(0, 0, scale * 1.04), HIGH), at(1, up(0, 0, scale), SHADE)], ms, { delay: wait, fill: 'forwards' });
 }
 
 export function castMoves(crew: Crew, scene: Scene): void {
@@ -72,6 +79,10 @@ export function castMoves(crew: Crew, scene: Scene): void {
     // Duas cutucadas de aviso; na terceira a peça sai do lugar.
     const poke = (offset: number, turn: number, dy = 0, scale = 1): Keyframe => ({ offset, transform: `translateY(${dy}%) rotate(${turn}deg) scale(${scale})`, zIndex: 5 });
     crew.play(crew.glyph(use.board, use.cell), [poke(0, 0), poke(0.33, 0), poke(0.36, -14), poke(0.42, 5), poke(0.48, 0), poke(0.52, 18), poke(0.6, -6), poke(0.68, 0), poke(0.77, 0), poke(0.82, -24, -8, 1.1), poke(1, 0, -26, 1.28)], total - LEAD_MS, { delay: LEAD_MS, fill: 'forwards' });
+  } else if (use.id === 'haunt') {
+    // Escurece devagar, encolhe debaixo da mão e some: quem volta é a peça dela.
+    const dusk = (offset: number, k: number, transform = 'none', opacity = 1): Keyframe => ({ offset, opacity, transform, filter: `brightness(${1 - k * 0.6}) hue-rotate(${Math.round(k * 50)}deg)`, zIndex: 5 });
+    crew.play(crew.glyph(use.board, use.cell), [dusk(0, 0), dusk(0.3, 0.2, 'skewX(-6deg)'), dusk(0.44, 0.4, 'skewX(8deg) scale(1.04)'), dusk(0.58, 0.7, 'skewX(-12deg) scale(1.08)'), dusk(0.72, 0.9, 'scale(1.14)'), dusk(0.8, 1, 'scale(0.5, 0.3)'), dusk(0.84, 1, 'scale(0.2, 0.05)', 0), dusk(1, 1, 'scale(0.2, 0.05)', 0)], total - LEAD_MS, { delay: LEAD_MS, fill: 'forwards' });
   } else if (use.id === 'bomb') {
     // Tudo treme cada vez mais; no estouro, cada peça voa para um lado.
     pieces.forEach((cell) => {
@@ -96,7 +107,7 @@ export function castMoves(crew: Crew, scene: Scene): void {
 export const impactMs = (scene: Scene | null): number => {
   if (scene === null) return 190;
   const { act } = SCENE_MS[scene.id];
-  return scene.id === 'invert' ? act * 0.55 : scene.id === 'redirect' || scene.id === 'erase' || ['tear', 'nibble', 'bomb', 'lock', 'blank'].includes(scene.id) ? 60 : act * 0.75 * HIT;
+  return scene.id === 'invert' ? act * 0.55 : scene.id === 'redirect' || scene.id === 'erase' || ['tear', 'nibble', 'bomb', 'lock', 'blank', 'stick', 'haunt'].includes(scene.id) ? 60 : act * 0.75 * HIT;
 };
 
 export function actMoves(crew: Crew, scene: Scene, after: GameState): void {
@@ -144,7 +155,7 @@ export function actMoves(crew: Crew, scene: Scene, after: GameState): void {
     crew.after(land(0), () => crew.slam(to, 1.6));
   } else if (use.id === 'invert') {
     pieces.forEach((cell, i) => {
-      crew.play(crew.glyph(use.board, cell), [at(0, 'translateY(-26%) scale(1.28) rotateY(-90deg)', SHADE, 'ease-out'), at(0.36, 'translateY(-30%) scale(1.3) rotateY(0deg)', SHADE, 'ease-in'), at(0.62, 'translateY(4%) scale(1.2, 0.74) rotateY(0deg)'), at(0.8, 'translateY(-6%) scale(0.93, 1.1) rotateY(0deg)'), at(1, 'translateY(0%) scale(1) rotateY(0deg)')], act * 0.88, { delay: i * 10, fill: 'backwards' });
+      crew.play(crew.glyph(use.board, cell), [at(0, 'translateY(-26%) scale(1.28) rotateY(-90deg)', SHADE, 'ease-out'), at(0.36, 'translateY(-30%) scale(1.3) rotateY(0deg)', SHADE, 'ease-in'), at(0.62, 'translateY(4%) scale(1.2, 0.74) rotateY(0deg)', NEAR), at(0.8, 'translateY(-6%) scale(0.93, 1.1) rotateY(0deg)'), at(1, 'translateY(0%) scale(1) rotateY(0deg)')], act * 0.88, { delay: i * 10, fill: 'backwards' });
       crew.after(act * 0.88 * 0.62 + i * 10, () => crew.slam(crew.cell(use.board, cell), i === pieces.length - 1 ? 1.8 : 0.4));
     });
   } else if (use.id === 'detour') {
@@ -154,6 +165,11 @@ export function actMoves(crew: Crew, scene: Scene, after: GameState): void {
     const [a, b] = [crew.box(old), crew.box(quadrant)];
     CELLS.forEach((i) => crew.after(i * 45, () => crew.debris.dust({ x: a.x + ((b.x - a.x) * i) / 8, y: a.y + ((b.y - a.y) * i) / 8 - Math.sin((i / 8) * Math.PI) * 18 }, 10, 3)));
     bounce(crew, quadrant, 330, 2);
+  } else if (use.id === 'stick' || use.id === 'haunt') {
+    // A peça nova brota do papel: a goma estica e volta; a sombra sobe do chão.
+    const grow = (offset: number, sx: number, sy: number, turn = 0): Keyframe => ({ offset, transform: `rotate(${turn}deg) scale(${sx}, ${sy})`, transformOrigin: '50% 100%', zIndex: 5 });
+    crew.play(crew.glyph(use.board, use.cell), use.id === 'stick' ? [grow(0, 1.7, 0.3), grow(0.34, 0.8, 1.4, -5), grow(0.6, 1.2, 0.84, 4), grow(0.8, 0.94, 1.08), grow(1, 1, 1)] : [grow(0, 1.4, 0.05), grow(0.5, 0.9, 1.24), grow(0.76, 1.06, 0.94), grow(1, 1, 1)], act * 0.8, { fill: 'backwards' });
+    crew.after(act * 0.4, () => crew.slam(crew.cell(use.board, use.cell), 1.6));
   } else if (use.id !== 'nibble') bounce(crew, quadrant, 0, use.id === 'redirect' || use.id === 'lock' ? 2.4 : use.id === 'bomb' ? 3 : 1.4);
 }
 

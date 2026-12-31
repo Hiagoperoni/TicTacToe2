@@ -1,6 +1,6 @@
 /** Desenhos prontos para o canvas (SPEC-030 §2.3): volume (luz de cima à esquerda), sombra, reflexo e rastro. */
 
-import { AGES, accentOf, castAt, css, echoAt, mirrorAt, shadeOf, type Ink, type Rgb, type Shade } from './shade';
+import { AGES, PLUM, accentOf, blend, castAt, css, echoAt, mirrorAt, shadeOf, type Ink, type Rgb, type Shade } from './shade';
 
 type Rows = readonly string[];
 export interface Raster {
@@ -13,9 +13,15 @@ export interface Raster {
   /** Sombra deitada e reflexo (`shade.ts`). */
   readonly cast: HTMLCanvasElement;
   readonly mirror: HTMLCanvasElement;
+  /** Silhueta para a sombra de quem está no ar. */
+  readonly blot: HTMLCanvasElement;
+  /** Onde o desenho encosta no chão: altura, meio e metade da largura, em lados do desenho. */
+  readonly foot: number;
+  readonly base: readonly [mid: number, half: number];
 }
 
-const made = new WeakMap<Rows, Raster | null>();
+let made = new WeakMap<Rows, Raster | null>();
+let tint = PLUM;
 const tokens = new Map<string, string>();
 
 /** `var(--px-…)` só vale no CSS: o canvas precisa da cor pronta. */
@@ -32,6 +38,16 @@ export function rgbOf(color: string): Rgb {
   if (!color.startsWith('#')) return (color.match(/[\d.]+/g)?.slice(0, 3).map(Number) ?? [43, 33, 54]) as unknown as Rgb;
   const hex = color.length === 4 ? [...color.slice(1)].map((c) => c + c).join('') : color.slice(1);
   return [0, 2, 4].map((i) => parseInt(hex.slice(i, i + 2), 16)) as unknown as Rgb;
+}
+
+/** A hora mudou a cor da sombra (`--sh`): os desenhos prontos são refeitos. */
+export function dye(el: Element): void {
+  const found = getComputedStyle(el).getPropertyValue('--sh').trim();
+  if (found === '') return;
+  const next = rgbOf(`rgb(${found})`);
+  if (next.join() === tint.join()) return;
+  tint = next;
+  made = new WeakMap();
 }
 
 /** O que está fora do desenho, alcançado pelas beiradas. */
@@ -84,8 +100,11 @@ export function rasterOf(rows: Rows, palette: Readonly<Record<string, string>>, 
     if (letter !== '.') inks.push({ x, y, own: rgbOf(colorOf(palette[letter], el)), edge: letter === 'k' });
   }));
   // O contorno é de todo mundo: quem dá a cor é o miolo.
-  const tones = shadeOf(accentOf(inks.filter((i) => !i.edge).map((i) => i.own)));
+  const tones = shadeOf(accentOf(inks.filter((i) => !i.edge).map((i) => i.own)), tint);
   const foot = Math.max(...inks.map((i) => i.y), 0) + 1;
+  // A pisada é a largura do terço de baixo: quem tem haste fina faz contato fino.
+  const low = inks.filter((i) => i.y >= foot - size * 0.3).map((i) => i.x);
+  const [left, right] = [Math.min(...low, size), Math.max(...low, 0) + 1];
   const draw = (color: (own: Rgb, x: number, y: number, h: number) => Ink): HTMLCanvasElement => {
     const [canvas, ctx] = sheet();
     for (const { x, y, own } of inks) {
@@ -103,6 +122,9 @@ export function rasterOf(rows: Rows, palette: Readonly<Record<string, string>>, 
     echoes: Array.from({ length: AGES }, (_, age) => draw((own, x, y) => echoAt(own, tones.accent, age, x, y))),
     cast: draw((_own, _x, _y, h) => castAt(tones, h)),
     mirror: draw((own, _x, _y, h) => mirrorAt(own, h)),
+    blot: draw((_own, x, y) => ({ color: out(x, y + 1) || out(x + 1, y) ? tones.bounce : blend(tones.body, tones.core, 0.3), alpha: 1 })),
+    foot: foot / size,
+    base: [(left + right) / 2 / size - 0.5, Math.max(0.06, ((right - left) / size) * 0.46)],
   };
   made.set(rows, raster);
   return raster;

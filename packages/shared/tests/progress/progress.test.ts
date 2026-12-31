@@ -98,18 +98,18 @@ describe('SPEC-019 I6: inimigos abertos', () => {
     expect([engine.enemies(engine.empty), engine.enemies(play(engine.empty, 2, 'velho', 1, 'lost'))]).toEqual([BASE, BASE]);
     expect(play(engine.empty, 3).beaten).toEqual([]); // miniboss não é o chefe
     const once = play(engine.empty, 2);
-    expect([once.beaten, engine.enemies(once), names(once)]).toEqual([['moinho'], [...BASE, 'traca'], ['traca']]);
+    expect([once.beaten, engine.enemies(once), names(once)]).toEqual([['moinho'], [...BASE, 'traca', 'meia'], ['traca', 'meia']]);
     const twice = play(once, 2);
-    expect([twice.beaten, names(twice)]).toEqual([['moinho'], ['traca']]);
+    expect([twice.beaten, names(twice)]).toEqual([['moinho'], ['traca', 'meia']]);
     expect(engine.enemies(beaten('aprendiz'))).toEqual([...BASE, 'gato', 'panela']);
   });
 
   it('o recém-aberto deixa de ser novidade depois da primeira campanha com ele', () => {
     const p = beaten('moinho', 'espelho');
-    expect(engine.fresh(p)).toEqual(['traca', 'autor', 'trofeu']);
+    expect(engine.fresh(p)).toEqual(['traca', 'autor', 'trofeu', 'meia']);
     const run = runEngine.start(1, { enemyPool: engine.enemies(p), fresh: engine.fresh(p) });
     const shown = run.map.flatMap((s) => s.islands.map((i) => i.boss));
-    expect(shown).toEqual(expect.arrayContaining(['aprendiz', 'traca', 'trofeu', 'espelho', 'autor']));
+    expect(shown).toEqual(expect.arrayContaining(['meia', 'traca', 'trofeu', 'espelho', 'autor']));
     expect(engine.fresh(engine.begin(p, run))).toEqual([]);
   });
 

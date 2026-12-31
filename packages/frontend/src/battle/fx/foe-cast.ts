@@ -28,6 +28,8 @@ export interface Cast {
   readonly purse: Element | null;
 }
 
+const at = ({ x, y }: Point): Point => ({ x, y });
+
 /** Sem isto o navegador apagaria o objeto aos poucos desde o começo, e não só na saída. */
 export const solid = (frames: readonly Keyframe[]): Keyframe[] => frames.map((f) => ({ opacity: 1, ...f }));
 
@@ -57,7 +59,10 @@ export function foeCast(crew: Crew, scene: Scene, { enemy, rank, coins, layer, s
     : from !== null ? crew.quadrant(from)
     : crew.board();
   if (face === null || star === null || target === null) return castMoves(crew, scene);
-  const [home, to, board, room] = [crew.box(face), crew.box(target), crew.box(crew.board()), crew.box(layer)];
+  const [home, board, room] = [crew.box(face), crew.box(crew.board()), crew.box(layer)];
+  // Chiclete e Sombra miram uma casa, mas o gesto é do tamanho do quadrante.
+  const cell = use?.id === 'stick' || use?.id === 'haunt' ? crew.cell(use.board, use.cell) : null;
+  const to = cell === null ? crew.box(target) : { ...crew.box(target), ...at(crew.box(cell)), w: crew.box(target).w * 0.72, h: crew.box(target).h * 0.72 };
   const wide = target === crew.board();
 
   const light = (box: Box, radius: number, until?: number): void => spotlight(crew, dim, box, radius, ms, until);

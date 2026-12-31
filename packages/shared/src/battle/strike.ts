@@ -1,5 +1,5 @@
 /**
- * Plano do golpe do chefe (SPEC-014 §2.7 · SPEC-017 §2.3 · SPEC-019 §2.2 · SPEC-030 §2.4): o que ele faria agora. O motor
+ * Plano do golpe do chefe (SPEC-014 §2.7 · SPEC-017 §2.3 · SPEC-019 §2.2 · SPEC-030 §2.4 · SPEC-039): o que ele faria agora. O motor
  * executa exatamente este plano, e a tela mostra o mesmo antes de acontecer.
  */
 
@@ -125,13 +125,29 @@ function paw(game: GameState, only: number | null): StrikePlan | null {
   return best?.plan ?? null;
 }
 
-export type StrikeContext = Pick<BattleState, 'game' | 'lastTechnique' | 'closed' | 'envelope'> & Partial<Pick<BattleState, 'blank' | 'shine' | 'lastDamage'>>;
+/** O Chiclete: a casa vazia que mais faz falta às suas trincas. Nunca fecha trinca nem enche o quadrante. */
+function stick(game: GameState, only: number | null): StrikePlan | null {
+  const board = only ?? dearest(game, openBoards(game).filter((b) => gaps(game, b).length > 1));
+  const cell = board === null ? null : top(gaps(game, board).filter((c) => !hasLine(game.o[board]! | (1 << c))), (c) => weight(hopes(game, board).filter((line) => line.cells.includes(c))));
+  return board === null || cell === null || gaps(game, board).length < 2 ? null : { id: 'stick', board, cell };
+}
+const gaps = (game: GameState, board: number): number[] => Array.from({ length: CELL_BITS }, (_, cell) => cell).filter((cell) => (((game.x[board]! | game.o[board]!) >> cell) & 1) === 0);
+
+/** A Sombra: a peça sua que mais faz falta vira dela, sem fechar trinca. */
+function haunt(game: GameState, only: number | null): StrikePlan | null {
+  const taken = (board: number): number[] => Array.from({ length: CELL_BITS }, (_, cell) => cell).filter((c) => ((game.x[board]! >> c) & 1) === 1 && !hasLine(game.o[board]! | (1 << c)));
+  const board = only ?? dearest(game, openBoards(game).filter((b) => taken(b).length > 0));
+  const cell = board === null ? null : top(taken(board), (c) => weight(hopes(game, board).filter((line) => line.cells.includes(c))));
+  return board === null || cell === null ? null : { id: 'haunt', board, cell };
+}
+
+export type StrikeContext = Pick<BattleState, 'game' | 'lastTechnique' | 'closed' | 'envelope'> & Partial<Pick<BattleState, 'velha' | 'chain' | 'blank' | 'shine' | 'lastDamage'>>;
 
 /**
  * Golpes que travam o alvo antes, e quantos turnos antes: o quadrante marcado não muda mais, e
  * fechá-lo a tempo faz o golpe errar (SPEC-030 §2.4).
  */
-export const MARKS: Readonly<Partial<Record<StrikeKind, number>>> = { redirect: 1, bomb: 2, lock: 2, blank: 2, nibble: 2, paw: 2, rotate: 2, shuffle: 2, invert: 2, echo: 2 };
+export const MARKS: Readonly<Partial<Record<StrikeKind, number>>> = { redirect: 1, bomb: 2, lock: 2, blank: 2, nibble: 2, paw: 2, rotate: 2, shuffle: 2, invert: 2, echo: 2, gravity: 2, stick: 2, haunt: 2 };
 
 /** O quadrante que o golpe marcaria agora; `null` quando não há, ou quando mexe no tabuleiro todo. */
 export function markOf(b: StrikeContext, kind: StrikeKind): number | null {
@@ -153,6 +169,9 @@ export function planStrike(from: StrikeContext, kind: StrikeKind): StrikePlan | 
   if (kind === 'paw') return paw(game, only);
   if (kind === 'shine') return b.shine === true ? null : { id: 'shine' };
   if (kind === 'redo') return (b.lastDamage ?? 0) < 2 ? null : { id: 'redo', amount: Math.floor(b.lastDamage! / 2) };
+  if (kind === 'stick') return stick(game, only);
+  if (kind === 'haunt') return haunt(game, only);
+  if (kind === 'press') return (b.velha ?? 0) + (b.chain ?? 0) === 0 ? null : { id: 'press', amount: b.velha ?? 0 };
   if (kind === 'lock') {
     const open = openBoards(game);
     const board = open.length < 2 ? null : (only ?? dearest(game, open));
@@ -195,11 +214,12 @@ export function planStrike(from: StrikeContext, kind: StrikeKind): StrikePlan | 
 
 /** O tabuleiro depois do golpe. */
 export function applyStrike(game: GameState, plan: StrikePlan): GameState {
-  if (plan.id === 'shine' || plan.id === 'redo' || plan.id === 'blank') return game;
-  if (plan.id !== 'nibble' && plan.id !== 'redirect' && plan.id !== 'erase' && plan.id !== 'paw') return applyTechnique(game, plan as TechniqueUse)!;
+  if (plan.id === 'shine' || plan.id === 'redo' || plan.id === 'press' || plan.id === 'blank') return game;
+  if (plan.id !== 'nibble' && plan.id !== 'redirect' && plan.id !== 'erase' && plan.id !== 'paw' && plan.id !== 'stick' && plan.id !== 'haunt') return applyTechnique(game, plan as TechniqueUse)!;
   const x = Array.from(game.x);
   const o = Array.from(game.o);
-  if (plan.id === 'nibble' || plan.id === 'paw') x[plan.board]! &= ~(1 << plan.cell);
+  if (plan.id === 'nibble' || plan.id === 'paw' || plan.id === 'haunt') x[plan.board]! &= ~(1 << plan.cell);
+  if (plan.id === 'stick' || plan.id === 'haunt') o[plan.board]! |= 1 << plan.cell;
   if (plan.id === 'paw') x[plan.to]! |= 1 << plan.cell;
   if (plan.id === 'erase') x[plan.board] = o[plan.board] = 0;
   const at = (activeBoard: number | null): GameState => stateFromBoards({ x, o, activeBoard, player: game.player, moveCount: game.moveCount, sealed: game.sealed });

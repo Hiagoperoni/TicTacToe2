@@ -5,8 +5,8 @@
  */
 
 import type { Point } from './debris';
-import { colorOf, rasterOf, type Raster } from './raster';
-import { AGES, blend, css, paintFall, type Fall } from './shade';
+import { colorOf, dye, rasterOf, rgbOf, type Raster } from './raster';
+import { AGES, blend, css, opposite, paintDrop, paintFall, type Drop, type Fall } from './shade';
 
 /** Subpixels por ponto do desenho: o pixel continua quadrado e o movimento não anda aos pulos. */
 const FINE = 4;
@@ -30,6 +30,8 @@ interface Actor {
   bendV: number;
   long: number;
   longV: number;
+  /** Altura do voo de quem não tem chão marcado, de 0 a 1. */
+  lift: number;
   seen: boolean;
   /** Onde ficou a última marca do rastro. */
   mark: Point;
@@ -71,12 +73,13 @@ class Troupe {
   }
 
   join(canvas: HTMLCanvasElement, host: HTMLElement, rows: readonly string[], palette: Readonly<Record<string, string>>, soft: number): () => void {
+    dye(host);
     const [ctx, raster] = [canvas.getContext?.('2d') ?? null, rasterOf(rows, palette, canvas)];
     if (ctx === null || raster === null) return () => undefined;
     const side = Math.round(raster.size * FINE * (1 + MARGIN * 2));
     canvas.width = canvas.height = side;
     ctx.imageSmoothingEnabled = false;
-    const actor: Actor = { canvas, host, ctx, raster, soft, phase: Math.random() * 6, x: 0, y: 0, bend: 0, bendV: 0, long: 0, longV: 0, seen: false, mark: { x: 0, y: 0 }, last: '' };
+    const actor: Actor = { canvas, host, ctx, raster, soft, phase: Math.random() * 6, x: 0, y: 0, bend: 0, bendV: 0, long: 0, longV: 0, lift: 0, seen: false, mark: { x: 0, y: 0 }, last: '' };
     this.actors.add(actor);
     // O recorte rente ao corpo (CSS) também leva a cor dele.
     host.style.setProperty('--shade', css(blend(raster.tones.body, raster.tones.core, 0.35), 0.5));
@@ -103,13 +106,13 @@ class Troupe {
     this.last = now;
     this.lights = this.lights.filter((l) => l.until > now);
     this.ghosts = this.ghosts.filter((g) => now - g.from < GHOST_MS);
-    const shades: Fall[] = [];
-    for (const actor of this.actors) this.live(actor, now, dt, shades);
-    this.paintGround(now, shades);
+    const [shades, drops]: [Fall[], Drop[]] = [[], []];
+    for (const actor of this.actors) this.live(actor, now, dt, shades, drops);
+    this.paintGround(now, shades, drops);
     this.frame = this.actors.size > 0 || this.lights.length > 0 || this.dirty ? requestAnimationFrame(this.tick) : 0;
   };
 
-  private live(a: Actor, now: number, dt: number, shades: Fall[]): void {
+  private live(a: Actor, now: number, dt: number, shades: Fall[], drops: Drop[]): void {
     const style = getComputedStyle(a.host);
     const shown = style.display !== 'none' && Number(style.opacity) > 0.02 && style.transform !== 'none' && getComputedStyle(a.canvas).opacity !== '0';
     if (!shown) {
@@ -148,15 +151,29 @@ class Troupe {
       a.mark = { x, y };
     }
     const line = parseFloat(a.host.dataset[FLOOR_KEY] ?? '');
-    if (Number.isFinite(line) && a.soft >= 0.5) {
-      // Deitado, a altura do corpo é a largura dele; e quem corre para baixo leva o chão junto.
-      const foot = y + (w * (Math.abs(Math.cos(turn)) * scaleY + Math.abs(Math.sin(turn)) * scaleX) * 0.94) / 2;
-      const floor = Math.max(line, foot);
-      const k = 1 - Math.min(1, (floor - foot) / (w * 1.1));
-      // Um clarão perto empurra a sombra para o outro lado.
-      const push = near.reduce((sum, l) => sum + ((x - l.x) / (l.r + w)) * (1 - (now - l.from) / (l.until - l.from)), 0);
-      if (k > 0) shades.push({ x, floor, w: w * scaleX, flip, near: k, lean: clamp(this.slope * 0.16 + push * 0.6, 0.7), tones: a.raster.tones, cast: a.raster.cast, mirror: a.raster.mirror });
+    const fade = Number(style.opacity);
+    // Ferramenta voando por cima do papel faz sombra no papel, não no chão lá embaixo.
+    if (!Number.isFinite(line) || a.soft < 0.5) {
+      // Descola rápido e assenta devagar: o olho acompanha a sombra chegando.
+      const lift = jump ? 0 : Math.min(1, speed / 7);
+      a.lift += (lift - a.lift) * Math.min(1, dt * (lift > a.lift ? 16 : 11));
+      drops.push({ matrix: m, w, lift: a.lift, slope: this.slope, fade, blot: a.raster.blot });
+      return;
     }
+    // Deitado, a altura do corpo é a largura dele; e quem corre para baixo leva o chão junto.
+    const { foot: heel, base, tones, cast, mirror } = a.raster;
+    const stand = Math.max(0, Math.cos(turn)) * (heel - 0.5) * 2 + (1 - Math.max(0, Math.cos(turn))) * 0.94;
+    const foot = y + (w * (Math.abs(Math.cos(turn)) * scaleY + Math.abs(Math.sin(turn)) * scaleX) * stand) / 2;
+    const floor = Math.max(line, foot);
+    const k = 1 - Math.min(1, (floor - foot) / (w * 1.1));
+    if (k <= 0) return;
+    // Cada clarão perto faz a própria sombra, do outro lado e na cor que falta nele.
+    const kicks = near.slice(-2).map((l) => {
+      const power = 1 - (now - l.from) / (l.until - l.from);
+      return { lean: clamp(((x - l.x) / (l.r + w)) * 1.5, 1.1), power, color: opposite(rgbOf(l.color)) };
+    });
+    // O corpo verga e a sombra verga com ele.
+    shades.push({ x, floor, w: w * scaleX, flip, near: k, lean: clamp(this.slope * 0.16 - a.bend * flip * 0.9, 0.7), long: clamp(a.long, 0.3), fade, base, kicks, tones, cast, mirror });
   }
 
   private paint(a: Actor, now: number, lights: readonly Light[], turn = 0): void {
@@ -197,9 +214,9 @@ class Troupe {
     }
   }
 
-  private paintGround(now: number, shades: readonly Fall[]): void {
+  private paintGround(now: number, shades: readonly Fall[], drops: readonly Drop[]): void {
     const ctx = this.ground;
-    const busy = shades.length > 0 || this.ghosts.length > 0;
+    const busy = shades.length > 0 || drops.length > 0 || this.ghosts.length > 0;
     if (ctx === null || (!busy && !this.dirty)) {
       this.dirty = false;
       return;
@@ -209,6 +226,7 @@ class Troupe {
     if (canvas.width !== w || canvas.height !== h) Object.assign(canvas, { width: w, height: h });
     ctx.setTransform(1, 0, 0, 1, 0, 0);
     ctx.clearRect(0, 0, w, h);
+    for (const drop of drops) paintDrop(ctx, drop);
     for (const shade of shades) paintFall(ctx, shade);
     ctx.imageSmoothingEnabled = false;
     for (const g of this.ghosts) {

@@ -1,17 +1,10 @@
 /** Como cada inimigo leva a pancada (SPEC-029 §2.1): sai do retrato, apanha do jeito dele e volta. */
 
 import type { EnemyId, FoeRank } from '@ttt/shared/contracts';
-import type { BitId } from './bits';
-import type { Crew } from './crew';
+import { HIT, splash, trip } from './hurt-kit';
+import { HURTS_2 } from './hurts-2';
 import { PROP } from './props';
-import { HIDE, band, part, slice, spotAt, track, type Mid, type Skit, type Spot } from './skit';
-
-/** Momento em que o golpe acerta. */
-export const HIT = 0.24;
-const trip = (s: Spot, mids: readonly Mid[], turn = 0): Keyframe[] => track(s, [[0.15, 0, 0], [HIT, 0, 0], ...mids, [0.88, 0, 0, turn]], { home: true, back: true, turn });
-/** Tudo o que voa cresce com o tamanho do golpe. */
-const splash = (crew: Crew, s: Spot, bit: BitId, count: number, force = 4, dy = 0, at = HIT): void =>
-  crew.after(s.ms * at, () => crew.debris.burst(bit, spotAt(s, 0, dy), Math.round(count * (0.7 + s.power)), force * (0.9 + s.power * 0.5)));
+import { HIDE, band, part, slice, spotAt, track, type Mid, type Skit } from './skit';
 
 export const HURTS: Readonly<Record<EnemyId, Skit>> = {
   // A ponta quebra e sai voando; o lápis vibra como régua na beira da mesa.
@@ -187,6 +180,7 @@ export const HURTS: Readonly<Record<EnemyId, Skit>> = {
       splash(crew, s, 'heart', 5, 3, -0.2, 0.7);
     },
   },
+  ...HURTS_2,
 };
 
 /** Borrão é gelatina: afunda, treme e respinga. */

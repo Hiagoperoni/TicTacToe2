@@ -3,7 +3,7 @@
 import { useEffect } from 'react';
 import type { ThemeId, UserPreferences } from '@ttt/shared/contracts';
 import type { SynthController } from '../audio/synth';
-import { slantOf, themeAt, useClock, useSky } from '../pixel/sky';
+import { slantOf, themeAt, tintAt, useClock, useSky } from '../pixel/sky';
 import { applyMotion } from '../platform/motion';
 
 /** Quatro degraus de volume; o ouvido percebe a razão, não a diferença. */
@@ -25,6 +25,8 @@ export function useAppliedPrefs(prefs: UserPreferences, synth: SynthController, 
   }, [theme]);
   // As sombras do CSS caem para o mesmo lado que a luz da janela.
   useEffect(() => document.documentElement.style.setProperty('--cast', (slantOf(sky) * 2.6).toFixed(2)), [sky]);
+  // …e têm a cor que a luz da hora deixa.
+  useEffect(() => document.documentElement.style.setProperty('--sh', tintAt(sky, theme).join(' ')), [sky, theme]);
   useEffect(() => {
     document.documentElement.dataset.text = prefs.textSize;
   }, [prefs.textSize]);

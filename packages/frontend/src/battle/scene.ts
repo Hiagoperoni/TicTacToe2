@@ -61,6 +61,9 @@ export const SCENE_MS: Readonly<Record<SceneId, { readonly cast: number; readonl
   lock: { cast: 900, act: 420 },
   blank: { cast: 1_800, act: 420 },
   shine: { cast: 1_900, act: 0 },
+  stick: { cast: 1_900, act: 460 },
+  haunt: { cast: 2_000, act: 460 },
+  press: { cast: 2_000, act: 0 },
   redo: { cast: 1_900, act: 0 },
   rush: { cast: 1_700, act: 0 },
   greed: { cast: 1_800, act: 0 },
@@ -74,7 +77,7 @@ export const BRIEF_LOST = { cast: 1_700, act: 0 } as const;
 /** Com movimento reduzido fica só a faixa com o nome, parada. */
 const STILL_MS = 1_100;
 
-const OWN: ReadonlySet<SceneId> = new Set(['paw', 'blank', 'shine', 'redo', 'nibble', 'redirect', 'erase', 'rush', 'greed', 'claim', 'defeat', 'lost']);
+const OWN: ReadonlySet<SceneId> = new Set(['stick', 'haunt', 'press', 'paw', 'blank', 'shine', 'redo', 'nibble', 'redirect', 'erase', 'rush', 'greed', 'claim', 'defeat', 'lost']);
 export const defeatMs = ({ id, brief }: Scene): { readonly cast: number; readonly act: number } => (id === 'lost' ? (brief === true ? BRIEF_LOST : SCENE_MS.lost) : brief === true ? BRIEF_DEFEAT : SCENE_MS.defeat);
 export const castMs = ({ id, by }: Scene): number => SCENE_MS[id].cast + (by === 'foe' && !OWN.has(id) ? FOE_CAST_MS : 0);
 
@@ -148,7 +151,7 @@ export function carried(move: Move | null, use: StrikePlan | null, before: GameS
   if (boards !== null) return { ...move, board: boards.indexOf(move.board) };
   if (!('board' in use) || use.board !== move.board) return move;
   if (use.id === 'paw') return use.cell === move.cell ? { ...move, board: use.to } : move;
-  if (use.id === 'erase' || use.id === 'bomb' || use.id === 'tear' || (use.id === 'nibble' && use.cell === move.cell)) return null;
-  const cells = use.id === 'nibble' || use.id === 'redirect' || use.id === 'blank' ? null : cellOrigins(before, use as TechniqueUse);
+  if (use.id === 'erase' || use.id === 'bomb' || use.id === 'tear' || ((use.id === 'nibble' || use.id === 'haunt') && use.cell === move.cell)) return null;
+  const cells = use.id === 'nibble' || use.id === 'stick' || use.id === 'haunt' || use.id === 'redirect' || use.id === 'blank' ? null : cellOrigins(before, use as TechniqueUse);
   return cells === null ? move : { ...move, cell: cells.indexOf(move.cell) };
 }

@@ -159,6 +159,7 @@ tsconfig.json         paths @ttt/shared/* · include de packages/*
 - [x] **Passo 29 — SPEC-034 pontos, elos e página da ranqueada** (ADR-023) — valer pontos espera o servidor (SPEC-035)
 - [x] **Passo 30 — SPEC-036 rodadas de qualidade** (crítica, acessibilidade e jogo, com agentes testando, quatro vezes) — falta leitor de tela e celular reais
 - [x] **Passo 31 — SPEC-038 mapa direto (luta, loja, chefe, loja) e brilho da próxima jogada** — falta o dono jogar (§6)
+- [x] **Passo 32 — SPEC-039 vinte chefes e sombras com cor** — falta o dono jogar (§8)
 - [ ] SPEC-033 online com poderes e correções da sala · SPEC-035 ranqueada no servidor — plano em `docs/specs/base/10-plano-online-e-poderes.md`
 - [ ] Depois do jogo pronto: 3 DLCs (a 1ª, Elementos) e modo impossível contra IA — só anotado em `docs/specs/base/09-ideias-para-depois.md`
 - [ ] Pie Rule, relógio Fischer e variantes (bases 01/03/05)

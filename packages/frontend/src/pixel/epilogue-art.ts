@@ -1,14 +1,16 @@
-/** Quadros dos três finais (SPEC-030 §2.8), na mesma folha de pixels da abertura. */
+/** Quadros dos cinco finais (SPEC-030 §2.8, SPEC-039 §5), na mesma folha de pixels da abertura. */
 
 import { PIECES_2 } from '../battle/fx/set-pieces-2';
+import { PIECES_3 } from '../battle/fx/set-pieces-3';
 import { ENEMY_SPRITES } from '../characters/enemies';
+import { HERO } from '../characters/hero';
 import { TONES, beam, room, roundWindow } from './attic';
 import { STORY_HEIGHT, STORY_WIDTH, cross, hero, page, ring } from './story-art';
 import { stamp } from './stamp';
 import { Surface } from './surface';
 
 /** Chefes que encerram a história, e quantos quadros tem o final de cada um. */
-export const EPILOGUES = { espelho: 3, autor: 3, bicho: 5 } as const;
+export const EPILOGUES = { espelho: 3, autor: 3, bicho: 5, sombra: 3, ferro: 3 } as const;
 export type Ending = keyof typeof EPILOGUES;
 export const isEnding = (id: string | null): id is Ending => id !== null && id in EPILOGUES;
 
@@ -48,6 +50,20 @@ function lastGame(s: Surface, left: number, top: number, cell: number, done: boo
     if (mark === 'o') ring(s, x, y, cell - 7, 'red');
     else if (mark === 'x' || done) cross(s, x, y, cell - 7, mark === 'x' ? 'navy' : 'lilac');
   });
+}
+
+/** Letra corrida do Bento: `rows` linhas, e a última para no meio. */
+function scrawl(s: Surface, left: number, top: number, right: number, rows: number, stop: number): void {
+  const random = (i: number) => ((i * 37) % 7) + 3;
+  for (let row = 0; row < rows; row++) for (let i = 0, x = left; x < (row === rows - 1 ? stop : right); i++, x += random(i + row) + 2) s.rect(x, top + row * 9 + (i % 2), random(i + row), 1 + (i % 3 === 0 ? 1 : 0), 'navy');
+}
+/** Escada do sótão, descendo para a direita. */
+function stairs(s: Surface, x: number, y: number, steps: number): void {
+  for (let i = 0; i < steps; i++) {
+    s.rect(x + i * 20, y + i * 7, s.width, s.height, 'wood2');
+    s.rect(x + i * 20, y + i * 7, s.width, 2, 'wood');
+    s.rect(x + i * 20, y + i * 7 + 2, 1, 5, 'brown');
+  }
 }
 
 const FRAMES: Readonly<Record<Ending, readonly ((s: Surface) => void)[]>> = {
@@ -93,9 +109,7 @@ const FRAMES: Readonly<Record<Ending, readonly ((s: Surface) => void)[]>> = {
       page(s, 22, 3, 156, 65);
       s.rect(34, 3, 1, 65, 'margin');
       lastGame(s, 44, 12, 15, false);
-      // A letra corrida do Bento, que para no meio da linha.
-      const random = (i: number) => ((i * 37) % 7) + 3;
-      for (let row = 0; row < 4; row++) for (let i = 0, x = 102; x < (row === 3 ? 124 : 168); i++, x += random(i + row) + 2) s.rect(x, 14 + row * 9 + (i % 2), random(i + row), 1 + (i % 3 === 0 ? 1 : 0), 'navy');
+      scrawl(s, 102, 14, 168, 4, 124);
       s.rect(126, 38, 2, 5, 'ink');
       s.shade([{ x: 116, y: 34, radius: 78 }], 2);
     },
@@ -148,6 +162,74 @@ const FRAMES: Readonly<Record<Ending, readonly ((s: Surface) => void)[]>> = {
       s.rect(175, 44, 2, 5, 'ink');
       s.rect(186, 44, 2, 5, 'ink');
       s.rect(170, 53, 21, 2, 'silver2');
+    },
+  ],
+  sombra: [
+    (s) => {
+      night(s);
+      s.shade([{ x: 72, y: 34, radius: 64 }], 4);
+      // Luz em cima, sombra curta: cabe debaixo dos chinelos.
+      s.shaft(56, 4, 26, 0, 52, 'sun', 2);
+      hero(s, 'happy', 44);
+      stamp(s, PIECES_3.puddle, 'item', 84, FLOOR - 21);
+      stamp(s, PIECES_3.lamp, 'item', 116, FLOOR - 28);
+      s.glow({ x: 132, y: 38, radius: 34 }, 'warm', 3);
+    },
+    (s) => {
+      night(s);
+      s.shade([{ x: MIDDLE, y: 48, radius: 66 }], 4);
+      stamp(s, PIECES_3.lamp, 'item', 134, FLOOR - 28);
+      s.glow({ x: 150, y: 38, radius: 36 }, 'warm', 2);
+      hero(s, 'calm', 28);
+      stamp(s, PIECES_3.puddle, 'item', 72, FLOOR - 53, 2);
+      s.glow({ x: 104, y: 50, radius: 26 }, 'cool', 1);
+    },
+    (s) => {
+      room(s, FLOOR - 2, TONES.night);
+      roundWindow(s, 34, 22, 15, 'night');
+      stairs(s, 74, 48, 5);
+      s.shade([{ x: 34, y: 24, radius: 52 }, { x: 116, y: 34, radius: 52 }], 3);
+      s.shaft(26, 38, 26, 1.2, 26, 'cool', 2);
+      // Lado a lado: a sombra tem o tamanho dela, e a cor da noite na janela.
+      stamp(s, HERO, 'calm', 130, 21, 2, 'lilac');
+      stamp(s, HERO, 'calm', 131, 22, 2, 'lilac2');
+      hero(s, 'calm', 86, 8);
+    },
+  ],
+  ferro: [
+    (s) => {
+      night(s);
+      s.shade([{ x: 128, y: 42, radius: 60 }, { x: 46, y: 40, radius: 40 }], 3);
+      hero(s, 'alert', 26);
+      stamp(s, ENEMY_SPRITES.ferro, 'hit', 94, FLOOR - 42, 2);
+      // O bilhete enrolado no fio.
+      s.rect(148, 46, 18, 11, 'paper');
+      s.rect(148, 56, 18, 1, 'paper2');
+      s.rect(151, 49, 11, 1, 'navy');
+      s.rect(151, 52, 7, 1, 'navy');
+      s.glow({ x: 156, y: 50, radius: 22 }, 'warm', 2);
+    },
+    (s) => {
+      s.rect(0, 0, s.width, s.height, 'night3');
+      page(s, 22, 3, 156, 65);
+      s.rect(34, 3, 1, 65, 'margin');
+      scrawl(s, 42, 14, 168, 5, 96);
+      // O amassado que o ferro ainda não alcançou.
+      for (const [x, y, n] of [[132, 10, 26], [146, 24, 30], [138, 44, 20]] as const) for (let i = 0; i < n; i++) s.dot(x + i, y + ((i * 5) % 9), i % 2 === 0 ? 'paper3' : 'paper2');
+      s.dither(96, 34, 22, 30, 'white', 7);
+      stamp(s, PIECES_3.press, 'item', 104, 32);
+      s.glow({ x: 120, y: 48, radius: 30 }, 'warm', 2);
+      s.shade([{ x: 104, y: 36, radius: 84 }], 2);
+    },
+    (s) => {
+      room(s, FLOOR - 2, TONES.day);
+      beam(s, 0, 66, 34);
+      roundWindow(s, 34, 22, 15, 'day');
+      stairs(s, 74, 48, 5);
+      s.shaft(26, 38, 28, 1.4, 26, 'sun', 2);
+      hero(s, 'happy', 92, 8);
+      stamp(s, PIECES_3.press, 'item', 132, 26);
+      s.glow({ x: 134, y: 34, radius: 34 }, 'warm', 1);
     },
   ],
 };

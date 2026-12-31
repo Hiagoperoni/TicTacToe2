@@ -175,7 +175,8 @@ function strikeBack(b: BattleState, rushed: boolean): BattleState {
   const spared = use === null && b.envelope !== null && !isShut(b.game, b.envelope);
   const game = use === null ? b.game : applyStrike(b.game, use);
   const bossLife = use?.id === 'redo' ? Math.min(b.config.bossLife, b.bossLife + use.amount) : b.bossLife;
-  const next = emit({ ...b, game, bossLife, lastDamage: 0, closed: trackClosed(b.closed, game, use), envelope: null, strikeIn: strikeEvery }, { type: 'strike', kind: strike, use, ...(spared ? { open: true } : {}) });
+  const flat = use?.id === 'press' ? { velha: 0, chain: 0 } : {};
+  const next = emit({ ...b, ...flat, game, bossLife, lastDamage: 0, closed: trackClosed(b.closed, game, use), envelope: null, strikeIn: strikeEvery }, { type: 'strike', kind: strike, use, ...(spared ? { open: true } : {}) });
   return settleHazards(use === null ? next : leave(next, use));
 }
 

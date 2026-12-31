@@ -82,7 +82,7 @@
   color: var(--px-ink);
   text-align: start;
   transform: rotate(-0.7deg);
-  box-shadow: var(--u) var(--u) 0 rgb(23 17 31 / 0.22);
+  box-shadow: var(--u) var(--u) 0 rgb(var(--sh) / 0.22);
 }
 
 .memory::before {

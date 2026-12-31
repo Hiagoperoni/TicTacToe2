@@ -30,6 +30,11 @@ export const BOSS_COLORS: Readonly<Record<EnemyId, string>> = {
   branco: '#80785f',
   trofeu: '#8c6a00',
   bicho: '#3c7d2a',
+  ioio: '#c2410f',
+  meia: '#0f7f6e',
+  chiclete: '#d13f86',
+  sombra: '#7a35b0',
+  ferro: '#cc2222',
 };
 
 /** Cada skin pinta a mesma tinta no seu material; na de pixel o fundo é escuro. */

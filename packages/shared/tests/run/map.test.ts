@@ -36,7 +36,7 @@ describe('SPEC-023 I1: o mapa', () => {
       const [, second, last] = mapOf(seed, FIRST_ENEMIES);
       bosses(second!).forEach((id) => expect(FIRST_ENEMIES).toContain(id));
       expect([bosses(last!), last!.locked, last!.islands[0].risk]).toEqual([['espelho'], 'autor', 'calm']);
-      expect(mapOf(seed, FIRST_ENEMIES)[0]!.locked).toBe('gato');
+      expect(['gato', 'meia']).toContain(mapOf(seed, FIRST_ENEMIES)[0]!.locked);
     }
   });
   it('o recém-aberto vem com certeza', () => {

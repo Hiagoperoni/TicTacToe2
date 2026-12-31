@@ -19,32 +19,38 @@ const thrice = (p: BattlePhase): readonly BattlePhase[] => [p, p, p];
 export const ENEMIES: Readonly<Record<EnemyId, EnemyConfig>> = {
   aprendiz: { life: 150, phases: thrice(phase('shuffle', 4, 'iniciante')) },
   moinho: { life: 340, phases: thrice(phase('rotate', 4, 'casual')) },
-  agiota: { life: 310, phases: thrice(phase('none', 0, 'casual')), greed: { steal: 3, brokeDamage: 1 }, interestFactor: 2 },
+  agiota: { life: 280, phases: thrice(phase('none', 0, 'casual')), greed: { steal: 3, brokeDamage: 1 }, interestFactor: 2 },
   apressado: { life: 280, phases: [phase('rush', 4, 'competitivo'), phase('rush', 3, 'competitivo'), phase('rush', 3, 'competitivo')] },
   espelho: { life: 800, phases: [phase('echo', 4, 'casual'), phase('echo', 3, 'competitivo'), phase('echo', 3, 'competitivo')] },
   traca: { life: 285, phases: thrice(phase('nibble', 4, 'casual')) },
   carteiro: { life: 410, phases: thrice(phase('redirect', 3, 'casual')) },
-  professora: { life: 290, phases: thrice(phase('none', 0, 'competitivo')), repeatDivisor: 1.5 },
+  professora: { life: 270, phases: thrice(phase('none', 0, 'competitivo')), repeatDivisor: 1.5 },
   autor: { life: 760, phases: [phase('erase', 6, 'casual'), phase('erase', 5, 'competitivo'), phase('erase', 5, 'competitivo')] },
   gato: { life: 150, phases: thrice(phase('paw', 4, 'iniciante')) },
   panela: { life: 340, phases: thrice(phase('bomb', 5, 'casual')) },
   diario: { life: 350, phases: thrice(phase('lock', 4, 'casual')) },
   branco: { life: 350, phases: thrice(phase('blank', 4, 'casual')) },
   trofeu: { life: 320, phases: thrice(phase('shine', 4, 'casual')) },
-  bicho: { life: 660, phases: [phase('redo', 4, 'casual'), phase('redo', 3, 'competitivo'), phase('redo', 3, 'competitivo')] },
+  bicho: { life: 600, phases: [phase('redo', 4, 'casual'), phase('redo', 3, 'competitivo'), phase('redo', 3, 'competitivo')] },
+  ioio: { life: 150, phases: thrice(phase('gravity', 4, 'iniciante')) },
+  meia: { life: 150, phases: thrice(phase('swap', 4, 'iniciante')) },
+  chiclete: { life: 150, phases: thrice(phase('stick', 5, 'iniciante')) },
+  sombra: { life: 630, phases: [phase('haunt', 5, 'casual'), phase('haunt', 4, 'competitivo'), phase('haunt', 4, 'competitivo')] },
+  ferro: { life: 680, phases: [phase('press', 4, 'casual'), phase('press', 3, 'competitivo'), phase('press', 3, 'competitivo')] },
 };
 
-/** Vencer o primeiro abre o segundo (SPEC-019 §2.1 · SPEC-030 §2.4). */
+/** Vencer o primeiro abre o segundo (SPEC-019 §2.1 · SPEC-030 §2.4 · SPEC-039). */
 export const RIVALS: readonly (readonly [EnemyId, EnemyId])[] = [
   ['moinho', 'traca'], ['agiota', 'carteiro'], ['apressado', 'professora'], ['espelho', 'autor'],
   ['aprendiz', 'gato'], ['aprendiz', 'panela'], ['carteiro', 'diario'], ['professora', 'branco'], ['espelho', 'trofeu'], ['autor', 'bicho'],
+  ['gato', 'ioio'], ['moinho', 'meia'], ['panela', 'chiclete'], ['trofeu', 'sombra'], ['bicho', 'ferro'],
 ];
 
 /** Chefes que podem ser ilha em cada etapa (SPEC-023 §2.1). */
-export const STAGE_BOSSES: readonly (readonly EnemyId[])[] = [['aprendiz', 'gato'], ['moinho', 'traca', 'agiota', 'carteiro', 'apressado', 'professora', 'panela', 'diario', 'branco', 'trofeu'], ['espelho', 'autor', 'bicho']];
+export const STAGE_BOSSES: readonly (readonly EnemyId[])[] = [['aprendiz', 'gato', 'ioio', 'meia', 'chiclete'], ['moinho', 'traca', 'agiota', 'carteiro', 'apressado', 'professora', 'panela', 'diario', 'branco', 'trofeu'], ['espelho', 'autor', 'bicho', 'sombra', 'ferro']];
 
 /** Do mais difícil ao mais fácil para o jogador médio, medido (SPEC-036 §4): é o que torna uma ilha perigosa. */
-export const DANGER_ORDER: readonly EnemyId[] = ['espelho', 'bicho', 'agiota', 'apressado', 'autor', 'professora', 'trofeu', 'carteiro', 'traca', 'panela', 'branco', 'moinho', 'diario', 'gato', 'aprendiz'];
+export const DANGER_ORDER: readonly EnemyId[] = ['sombra', 'espelho', 'ferro', 'bicho', 'agiota', 'apressado', 'autor', 'professora', 'trofeu', 'carteiro', 'traca', 'panela', 'branco', 'moinho', 'diario', 'gato', 'chiclete', 'ioio', 'meia', 'aprendiz'];
 
 /** Lacaios e minibosses (SPEC-023 §2.3), por etapa. */
 export const FOES = {

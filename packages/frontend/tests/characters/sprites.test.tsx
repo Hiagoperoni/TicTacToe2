@@ -33,7 +33,7 @@ it('SPEC-017 §2.5: o desenho é decorativo e cobre exatamente os pixels da pose
   expect(covered).toBe(HERO.poses.clever.join('').replaceAll('.', '').length);
 });
 
-it('SPEC-023 A1: 15 lacaios e 15 minibosses, todos diferentes', () => {
+it('SPEC-023 A1: 20 lacaios e 20 minibosses, todos diferentes', () => {
   const blots = [FOE_SPRITES.minion, FOE_SPRITES.elite].flatMap((all) => Object.values(all).map((s) => s.poses.idle.join()));
-  expect([blots.length, new Set(blots).size]).toEqual([30, 30]);
+  expect([blots.length, new Set(blots).size]).toEqual([40, 40]);
 });

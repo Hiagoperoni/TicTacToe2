@@ -49,7 +49,7 @@
   box-shadow:
     inset 0 var(--u) 0 var(--px-night4),
     0 var(--u) 0 var(--px-night0),
-    var(--u) calc(var(--u) * 2) 0 rgb(23 17 31 / 0.45);
+    var(--u) calc(var(--u) * 2) 0 rgb(var(--sh) / 0.45);
 }
 
 .run-top,
@@ -526,7 +526,7 @@
   overflow-wrap: anywhere;
   background: var(--px-paper);
   color: var(--px-ink);
-  box-shadow: 0 calc(var(--u) * 1.5) 0 var(--px-paper2), calc(var(--u) * var(--cast, 2)) calc(var(--u) * 3) 0 rgb(23 17 31 / 0.5);
+  box-shadow: 0 calc(var(--u) * 1.5) 0 var(--px-paper2), calc(var(--u) * var(--cast, 2)) calc(var(--u) * 3) 0 rgb(var(--sh) / 0.5);
   text-align: center;
   font-size: calc(13px * var(--type, 1));
   line-height: 1.35;
@@ -717,7 +717,7 @@
   margin-right: calc(var(--u) * 2);
   padding: 12px;
   background: var(--px-paper1);
-  box-shadow: 0 calc(var(--u) * 1.5) 0 var(--px-paper3), calc(var(--u) * var(--cast, 2)) calc(var(--u) * 3) 0 rgb(23 17 31 / 0.5);
+  box-shadow: 0 calc(var(--u) * 1.5) 0 var(--px-paper3), calc(var(--u) * var(--cast, 2)) calc(var(--u) * 3) 0 rgb(var(--sh) / 0.5);
 }
 
 .shop-relics {
@@ -850,7 +850,7 @@
   padding: 10px 12px;
   background: var(--px-paper);
   color: var(--px-ink);
-  box-shadow: 0 calc(var(--u) * 1.5) 0 var(--px-paper3), calc(var(--u) * var(--cast, 2)) calc(var(--u) * 3) 0 rgb(23 17 31 / 0.5);
+  box-shadow: 0 calc(var(--u) * 1.5) 0 var(--px-paper3), calc(var(--u) * var(--cast, 2)) calc(var(--u) * 3) 0 rgb(var(--sh) / 0.5);
 }
 
 .pixel-sprite.shop-next__face {

@@ -58,8 +58,10 @@ export interface BattleLoadout {
  * SPEC-030 §2.4 — `paw`: empurra uma peça para o quadrante ao lado; `bomb`: explode um quadrante marcado dois
  * turnos antes; `lock`: tranca; `blank`: esconde as peças; `shine`: o próximo golpe vale metade; `redo`: devolve
  * metade da vida que o seu último golpe tirou.
+ * SPEC-039 — `gravity`: derruba as peças; `swap`: troca dois quadrantes de lugar; `stick`: gruda uma peça dele onde
+ * mais atrapalha; `haunt`: uma peça sua vira dele; `press`: alisa as Velhas guardadas e a corrente.
  */
-export type StrikeKind = 'none' | 'rotate' | 'shuffle' | 'invert' | 'rush' | 'echo' | 'nibble' | 'redirect' | 'erase' | 'paw' | 'bomb' | 'lock' | 'blank' | 'shine' | 'redo';
+export type StrikeKind = 'none' | 'rotate' | 'shuffle' | 'invert' | 'rush' | 'echo' | 'nibble' | 'redirect' | 'erase' | 'paw' | 'bomb' | 'lock' | 'blank' | 'shine' | 'redo' | 'gravity' | 'swap' | 'stick' | 'haunt' | 'press';
 
 export type TechniqueUse =
   | { readonly id: 'invert' | 'rotate' | 'shuffle' | 'gravity' | 'tear' | 'detour' | 'lock' | 'bomb'; readonly board: number }
@@ -69,11 +71,12 @@ export type TechniqueUse =
 /** O que o golpe do chefe fará. */
 export type StrikePlan =
   | TechniqueUse
-  | { readonly id: 'nibble'; readonly board: number; readonly cell: number }
+  | { readonly id: 'nibble' | 'stick' | 'haunt'; readonly board: number; readonly cell: number }
   | { readonly id: 'redirect' | 'erase' | 'blank'; readonly board: number }
   | { readonly id: 'paw'; readonly board: number; readonly cell: number; readonly to: number }
   | { readonly id: 'shine' }
-  | { readonly id: 'redo'; readonly amount: number };
+  /** `press`: `amount` são as Velhas que somem. */
+  | { readonly id: 'redo' | 'press'; readonly amount: number };
 
 /** Mania de um borrão lacaio (SPEC-030 §2.5): casca no 1º golpe, poça que esconde, cola que tranca, só gosta de diagonal. */
 export const QUIRK_IDS = ['shell', 'puddle', 'glue', 'slant'] as const;

@@ -11,9 +11,10 @@ import type { Crew } from './crew';
 export type { Score } from './notes';
 import { every, type Score } from './notes';
 import { FALL_SCORE_2, POWER_SCORE_2, WIN_SCORE_2 } from './score-2';
+import { FALL_SCORE_3, POWER_SCORE_3, WIN_SCORE_3 } from './score-3';
 
 /** O som do que cada pedaço é feito. */
-export const BIT_SFX: Readonly<Record<BitId, Sfx>> = { ink: 'splash', scrap: 'paper', blade: 'spin', coin: 'coins', dash: 'whoosh', shard: 'glass', crumb: 'crumble', wing: 'flutter', letter: 'paper', chalk: 'scratch', rubber: 'rub', spark: 'sparkle', gust: 'wind', leaf: 'leaf', moth: 'flutter', pulp: 'bite', flame: 'fire', fur: 'leaf', steam: 'steam', bean: 'crumble', heart: 'sparkle', blank: 'paper', foil: 'sparkle', crayon: 'rattle' };
+export const BIT_SFX: Readonly<Record<BitId, Sfx>> = { ink: 'splash', scrap: 'paper', blade: 'spin', coin: 'coins', dash: 'whoosh', shard: 'glass', crumb: 'crumble', wing: 'flutter', letter: 'paper', chalk: 'scratch', rubber: 'rub', spark: 'sparkle', gust: 'wind', leaf: 'leaf', moth: 'flutter', pulp: 'bite', flame: 'fire', fur: 'leaf', steam: 'steam', bean: 'crumble', heart: 'sparkle', blank: 'paper', foil: 'sparkle', crayon: 'rattle', thread: 'zip', wool: 'leaf', gum: 'splash', gloom: 'wind', ember: 'fire' };
 
 export const CRAFT_SCORE: Readonly<Record<TechniqueId, Score>> = {
   invert: [[0.06, 'hop'], [0.3, 'sweep', 0.5], [0.44, 'whoosh', 0.7], [0.48, 'clang', 0.7], [0.64, 'clang', 1, 0.8]],
@@ -50,6 +51,7 @@ export const POWER_SCORE: Readonly<Record<EnemyId, Score>> = {
   carteiro: [[0.2, 'thud', 0.6], ...every(0.28, 0.7, 5, 'paper', 0.8), [0.78, 'whistle', 0.4], [0.85, 'stamp']],
   professora: [[0.2, 'thud', 0.7], ...every(0.28, 0.8, 6, 'scratch', 0.8), [0.84, 'groan', 0.5]],
   ...POWER_SCORE_2,
+  ...POWER_SCORE_3,
   autor: [[0.2, 'thud', 0.8], ...every(0.34, 0.86, 8, 'rub', 0.8, 0.8, 0.03), [0.93, 'poof', 0.8]],
 };
 
@@ -64,6 +66,7 @@ export const FALL_SCORE: Readonly<Record<EnemyId, readonly [fall: Score, end: Sc
   carteiro: [[...every(0.34, 0.5, 3, 'paper'), [0.7, 'stamp'], [0.86, 'whoosh'], [0.97, 'lock', 0.7]], [[0.02, 'gulp'], ...every(0.28, 0.52, 4, 'rattle', 0.5), [0.55, 'poof', 0.8], [0.6, 'cheer']]],
   professora: [[[0.4, 'bite'], [0.58, 'bite', 1, 0.9], [0.76, 'bite', 1, 1.1], [0.86, 'gulp', 0.8]], [[0.4, 'thud', 0.6], [0.56, 'whistle', 0.4], [0.7, 'poof'], [0.76, 'cheer']]],
   ...FALL_SCORE_2,
+  ...FALL_SCORE_3,
   autor: [[[0.22, 'whoosh', 0.7], ...every(0.4, 0.9, 9, 'rub', 0.9, 0.9, 0.03), [0.94, 'groan', 0.6]], [[0, 'poof'], [0.58, 'tap', 0.6], [0.66, 'scratch'], [0.78, 'scratch', 1, 0.9], [0.86, 'boom', 0.5], [0.88, 'cheer']]],
 };
 
@@ -78,6 +81,7 @@ export const WIN_SCORE: Readonly<Record<EnemyId, Score>> = {
   carteiro: [[0.3, 'paper'], [0.52, 'page'], [0.68, 'stamp'], [0.8, 'whoosh'], [0.86, 'laugh', 0.8, 1.2], [0.92, 'sad']],
   professora: [...every(0.32, 0.56, 4, 'scratch'), [0.67, 'thud', 0.7], [0.76, 'laugh', 0.8, 0.9], [0.88, 'sad']],
   ...WIN_SCORE_2,
+  ...WIN_SCORE_3,
   autor: [...every(0.4, 0.76, 8, 'rub', 0.8, 0.8, 0.03), [0.86, 'boom', 0.8], [0.9, 'sad', 1, 0.8]],
 };
 export const BLOT_FALL: readonly [Score, Score] = [[[0.1, 'splash', 0.5], [0.36, 'whistle', 0.5], [0.58, 'slap'], [0.6, 'splash']], [[0, 'poof', 0.7], [0.3, 'cheer', 0.8]]];
