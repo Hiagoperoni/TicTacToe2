@@ -113,6 +113,28 @@ export const STAR: Readonly<Record<EnemyId, (s: Stage) => Keyframe[]>> = {
   },
   // Pose de campeão: devagar, para todo mundo ver.
   trofeu: (s) => stand(s, 5, 9, 0.04),
+  // Sobe e desce no próprio barbante, girando; o tombo grande vem junto com o do ioiô no alvo.
+  ioio: (s) => {
+    const span = 0.9 - s.lead;
+    return [...enter(s, s.anchor, s.lead), ...([[0.16, -0.5, 200], [0.3, 0.06, 360], [0.44, -0.36, 560], [0.6, -0.62, 720], [0.76, 0.08, 1_080], [0.84, -0.04, 1_080]] as const).map(([k, dy, turn], i) => key(s.lead + span * k, body(off(s.anchor, 0, dy * s.star), turn, dy > 0 ? 1.16 : 0.94, dy > 0 ? 0.84 : 1.08), i % 2 === 0 ? 'ease-in' : 'ease-out')), ...leave(s, body(s.anchor, 1_080, 1))];
+  },
+  // Serpenteia de um lado ao outro, procurando.
+  meia: (s) => {
+    const span = 0.9 - s.lead;
+    return [...enter(s, s.anchor, s.lead), ...Array.from({ length: 8 }, (_, i) => key(s.lead + (span * (i + 1)) / 9, body(off(s.anchor, (i % 2 === 0 ? 0.12 : -0.12) * s.star, 0), i % 2 === 0 ? 12 : -12, (i % 4 < 2 ? 1 : -1) * (i % 2 === 0 ? 0.94 : 1.06), i % 2 === 0 ? 1.1 : 0.92), 'ease-in-out')), ...leave(s, body(s.anchor, 0, 1))];
+  },
+  // Masca, incha, incha mais, e murcha quando o puxão arrebenta.
+  chiclete: (s) => {
+    const at = (k: number): number => s.lead + (1 - s.lead) * k;
+    return [...enter(s, s.anchor, s.lead), key(at(0.1), body(s.anchor, 0, 1.12, 0.86)), key(at(0.2), body(s.anchor, 0, 0.92, 1.1)), key(at(0.42), body(s.anchor, s.dir * 8, 1.1, 0.94), 'ease-in'), key(at(0.72), body(off(s.anchor, -s.dir * s.star * 0.16, 0), -s.dir * 18, 1.24, 0.86)), key(at(0.76), body(off(s.anchor, s.dir * s.star * 0.05, 0), s.dir * 12, 0.84, 1.18)), key(at(0.84), body(s.anchor, 0, 1.06, 0.95)), ...leave(s, body(s.anchor, 0, 1))];
+  },
+  // Cresce na parede, como sombra de quem chega perto da vela, e se debruça sobre a peça.
+  sombra: (s) => {
+    const at = (k: number): number => s.lead + (1 - s.lead) * k;
+    return [...enter(s, s.anchor, s.lead), key(at(0.3), body(off(s.anchor, 0, -s.star * 0.14), 0, 1.06, 1.3), 'ease-in-out'), key(at(0.56), body(off(s.anchor, s.dir * s.star * 0.1, -s.star * 0.24), s.dir * 7, 1.2, 1.5), 'ease-in-out'), key(at(0.72), body(off(s.anchor, s.dir * s.star * 0.14, -s.star * 0.24), s.dir * 12, 1.24, 1.5), 'ease-in'), key(at(0.8), body(off(s.anchor, 0, s.star * 0.06), 0, 1.24, 0.84)), key(0.88, body(s.anchor, 0, 1)), ...leave(s, body(s.anchor, 0, 1))];
+  },
+  // Acompanha as passadas, inclinando o peso.
+  ferro: (s) => stand(s, 6, 9, 0.05),
   // Pisa forte três vezes; depois cruza os braços.
   bicho: (s) => {
     const stomps = [0.1, 0.22, 0.34].flatMap((k, i) => {

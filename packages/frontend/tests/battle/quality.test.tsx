@@ -27,7 +27,7 @@ describe('Q1: risco do lance', () => {
     render(<Forecast held={null} hits={[]} lethal={false} fatal={false} risk={lost} />);
     expect(screen.getByTestId('forecast').textContent).toBe(`Risco: −${lost} de vida`);
   });
-  it('conta o pior fechamento, e a pior dupla do Apressado, igual ao motor nos 15 chefes', () => {
+  it('conta o pior fechamento, e a pior dupla do Apressado, igual ao motor nos 20 chefes', () => {
     // Referência ingênua: experimenta tudo, sem os atalhos da prévia.
     const worst = (after: BattleState): number =>
       after.status !== 'fighting' || after.game.player !== 2 ? 0 : Math.max(0, ...legalMoves(after.game).filter((m) => m.board !== after.blank?.board).map((m) => {

@@ -39,6 +39,12 @@ export const slantOf = ({ at }: Sky): number => -0.15 - at;
 /** Perto do horizonte a luz do dia fica alaranjada. */
 export const lowSun = ({ at }: Sky): boolean => at < 0.12 || at > 0.88;
 
+/**
+ * Cor da sombra (SPEC-039 §6): o que falta na luz da hora, sem cair no cinza em cima da madeira.
+ * Sol amarelo faz ameixa; sol baixo, laranja, faz índigo; lua fria faz vinho.
+ */
+export const tintAt = (sky: Sky, theme: ThemeId): readonly [number, number, number] => (theme === 'dark' ? [96, 20, 78] : lowSun(sky) ? [52, 28, 120] : [84, 20, 104]);
+
 /** Relógio do aparelho, conferido a cada meio minuto; só redesenha quando algo muda. */
 export function useClock<T>(read: (now: Date) => T, key: (value: T) => string): T {
   const [value, setValue] = useState(() => read(new Date()));

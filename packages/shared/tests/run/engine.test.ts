@@ -28,10 +28,10 @@ describe('SPEC-023 I9: formato salvo', () => {
     for (const bad of [null, {}, { ...run, version: 5 }, { ...run, gold: -1 }, { ...run, map: [] }, { ...run, ink: 7 }, { ...run, sheets: {} }, { ...run, notebook: 'novo' }]) expect(RunStateSchema.safeParse(bad).success).toBe(false);
   });
   it('lugar que não existe no mapa é percebido', () => {
-    const run = placed(engine.start(1), { stage: 1, step: 1 });
+    const run = placed(engine.start(1), { stage: 1, step: 2 });
     expect(isConsistent(run)).toBe(true);
     const at = (place: object) => ({ ...run, place: { ...run.place, ...place } });
-    for (const bad of [at({ trail: [1] }), at({ trail: [0, 0, 0, 0, 0, 0, 0] }), at({ stage: 0, island: 1 }), at({ branch: null }), at({ island: null }), { ...run, stage: 'shop' as const }]) expect(isConsistent(bad)).toBe(false);
+    for (const bad of [at({ trail: [0, 1] }), at({ trail: [0, 0, 0, 0, 0, 0, 0] }), at({ stage: 0, island: 1 }), at({ branch: null }), at({ island: null }), { ...run, stage: 'shop' as const }]) expect(isConsistent(bad)).toBe(false);
   });
 
   const five = (fight: number, stage = 'fight'): RunFive => {

@@ -30,6 +30,11 @@ const STYLE: Readonly<Partial<Record<EnemyId, Style>>> = {
   branco: { skew: 14 },
   trofeu: { spin: 360 },
   bicho: { tilt: -16, skew: 8 },
+  ioio: { spin: 720 },
+  meia: { skew: -16, tilt: 14 },
+  chiclete: { skew: 12 },
+  sombra: { flip: true, skew: -20 },
+  ferro: { tilt: 20 },
 };
 /** Mesmas funções em todo quadro: assim o giro completo não some na interpolação. */
 const pose = (x: number, y: number, sx = 1, sy = sx, turn = 0, skew = 0): string => `translate(${x}px, ${y}px) rotate(${turn}deg) skewX(${skew}deg) scale(${sx}, ${sy})`;

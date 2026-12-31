@@ -11,7 +11,7 @@ afterEach(cleanup);
 const text = (id: string) => screen.getByTestId(id).textContent;
 const cell = (board: number, c: number) => document.querySelector(`.ttt-cell[data-board="${board}"][data-cell="${c}"]`) as HTMLButtonElement;
 
-function fight(enemy: 'traca' | 'carteiro' | 'professora' | 'autor', x: Record<number, number>, o: Record<number, number>, active: number, patch: Partial<BattleState> = {}) {
+function fight(enemy: 'traca' | 'carteiro' | 'professora' | 'autor' | 'chiclete' | 'sombra' | 'ferro', x: Record<number, number>, o: Record<number, number>, active: number, patch: Partial<BattleState> = {}) {
   const ai = manualAi();
   const config = runEngine.battleConfig(versus(enemy));
   render(<BattleScreen enemy={enemy} loadout={LOADOUT} config={config} gold={7} result={null} seed={1} ai={ai.ai} inputMode="direct" engine={engineAt(x, o, active, patch)} pace={0} onBack={vi.fn()} onEnd={vi.fn()} />);
@@ -54,5 +54,30 @@ describe('SPEC-019 I9: cada inimigo novo avisa e narra', () => {
     await boss(8, 0);
     expect(text('battle-news')).toContain('O Autor apagou o quadrante: superior direito');
     expect(cell(2, 0).dataset.status).toBe('active');
+  });
+
+  it('Chiclete: marca a casa vazia onde vai grudar e conta depois', async () => {
+    const boss = fight('chiclete', { 4: PAIR }, {}, 0, { strikeIn: 1 });
+    expect(text('strike')).toContain('Gruda uma peça em 1 turno');
+    expect(document.querySelectorAll('[data-marked="true"]')).toHaveLength(1);
+    fireEvent.click(cell(0, 8));
+    await boss(8, 0);
+    expect(text('battle-news')).toContain('O Chiclete grudou uma peça dele: central');
+  });
+
+  it('Sombra: marca a peça que vai tomar e conta depois', async () => {
+    const boss = fight('sombra', { 4: PAIR }, {}, 0, { strikeIn: 1 });
+    expect(text('strike')).toContain('Toma uma peça em 1 turno');
+    fireEvent.click(cell(0, 8));
+    await boss(8, 0);
+    expect(text('battle-news')).toContain('central');
+  });
+
+  it('Ferro: diz quantas velhas vai apagar, e apaga', async () => {
+    const boss = fight('ferro', { 4: PAIR }, {}, 0, { strikeIn: 1, velha: 2 });
+    expect(text('strike')).toBe('Passa a ferro em 1 turno · Velhas −2');
+    fireEvent.click(cell(0, 8));
+    await boss(8, 0);
+    expect(text('battle-news')).toContain('ferro');
   });
 });

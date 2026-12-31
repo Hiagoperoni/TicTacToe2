@@ -7,6 +7,7 @@ import { PIECES } from './set-pieces';
 import { clip } from './death-kit';
 import { zigzag } from './shows';
 import { WINS_2 } from './wins-2';
+import { WINS_3 } from './wins-3';
 import { spotAt, type Mid, type Skit } from './skit';
 
 const X = -0.4;
@@ -141,6 +142,7 @@ export const WINS: Readonly<Record<EnemyId, Skit>> = {
     for (let r = 1; r <= 4; r++) crew.debris.draw(Array.from({ length: 13 }, (_, i) => spotAt(s, X + Math.cos(i * 0.524) * r * 0.035, 0.3 + Math.sin(i * 0.524) * r * 0.035)), 'k', 40, 3, s.ms * 0.86, 120);
   }),
   ...WINS_2,
+  ...WINS_3,
 };
 
 /** Borrão ganha rápido: pula em cima dela e a deixa azul. */

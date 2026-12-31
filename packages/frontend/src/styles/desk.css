@@ -39,7 +39,7 @@
   box-shadow:
     inset 0 var(--u) 0 var(--px-night4),
     0 var(--u) 0 var(--px-night0),
-    var(--u) calc(var(--u) * 2) 0 rgb(23 17 31 / 0.45);
+    var(--u) calc(var(--u) * 2) 0 rgb(var(--sh) / 0.45);
 }
 
 .desk > .board-stage { grid-area: stage; }
@@ -515,7 +515,7 @@
   border-radius: 0;
   background: var(--px-night1);
   color: var(--px-paper);
-  box-shadow: calc(var(--u) * var(--cast, 1)) calc(var(--u) * 2) 0 rgb(23 17 31 / 0.45);
+  box-shadow: calc(var(--u) * var(--cast, 1)) calc(var(--u) * 2) 0 rgb(var(--sh) / 0.45);
 }
 
 .puzzle-layer,

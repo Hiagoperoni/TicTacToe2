@@ -5,6 +5,7 @@
 
 import { Grid } from './grid';
 import { palette } from './palette';
+import { ROOKIES } from './newcomers-2';
 import type { EnemyPose, Sprite } from './types';
 
 type Draw = (pose: EnemyPose) => readonly string[];
@@ -170,4 +171,5 @@ export const NEWCOMERS = {
   branco: drawn('kwsSac', blank),
   trofeu: drawn('kgGywsSoO', cup),
   bicho: drawn('keEawoOBfrnbc', beast),
+  ...ROOKIES,
 } as const;

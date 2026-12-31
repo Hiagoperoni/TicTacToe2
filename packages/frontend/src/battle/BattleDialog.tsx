@@ -17,7 +17,7 @@ export function bossNews(t: Translate, events: readonly BattleEvent[], enemy: st
       if (e.use === null) return [t(e.open === true ? 'battle.missedOpen' : 'battle.missed', { enemy })];
       if (e.use.id === 'swap') return [t('battle.struck.swap', { enemy, a: quadrantName(t, e.use.a), b: quadrantName(t, e.use.b) })];
       if (e.use.id === 'tear' || e.use.id === 'detour') return []; // só o jogador usa
-      return [t(`battle.struck.${e.use.id}`, { enemy, quadrant: 'board' in e.use ? quadrantName(t, e.use.board) : '', n: e.use.id === 'redo' ? e.use.amount : 0 })];
+      return [t(`battle.struck.${e.use.id}`, { enemy, quadrant: 'board' in e.use ? quadrantName(t, e.use.board) : '', n: 'amount' in e.use ? e.use.amount : 0 })];
     }
     if (e.type === 'goldStolen') return [t('battle.stolen', { enemy, n: e.amount })];
     if (e.type === 'playerHit') return [t(`battle.hurt.${e.cause}`, { n: e.amount })];

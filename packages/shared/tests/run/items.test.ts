@@ -29,9 +29,9 @@ describe('SPEC-020 I3: acabamento na loja', () => {
     expect(() => battleEngine.start(after.loadout, 1)).not.toThrow();
   });
   it('Folha de Ouro e Bilhete rendem ouro por vitória', () => {
-    const run = withRelics({ ...placed(engine.start(1), { stage: 1, step: 0 }), gold: 0 }, { id: 'bilhete', level: 2, finish: 'folhadeouro' });
+    const run = withRelics({ ...placed(engine.start(1), { stage: 2, step: 0 }), gold: 0 }, { id: 'bilhete', level: 2, finish: 'folhadeouro' });
     const paid = engine.settle(run, ended(run));
-    expect([paid.lastIncome, paid.gold]).toEqual([{ interest: 0, prize: engine.view(placed(engine.start(1), { stage: 1, step: 0, branch: null })).choices.map((c) => (c.kind === 'fight' ? c.prize : 0))[0], flawless: 2, items: 7 }, paid.lastIncome!.prize + 9]);
+    expect([paid.lastIncome, paid.gold]).toEqual([{ interest: 0, prize: engine.view(placed(engine.start(1), { stage: 2, step: 0, branch: null })).choices.map((c) => (c.kind === 'fight' ? c.prize : 0))[0], flawless: 2, items: 7 }, paid.lastIncome!.prize + 9]);
   });
 });
 
@@ -65,7 +65,7 @@ describe('SPEC-020 I4: materiais', () => {
 describe('SPEC-020 I5 · SPEC-023 I5: nenhuma carta inútil', () => {
   it('em 600 lojas, duas bancas diferentes e nenhuma vazia; tudo o que aparece serve; todo item aparece', () => {
     const seen = new Set<string>();
-    const spots = [{ stage: 0, step: 1 }, { stage: 0, step: 3 }, { stage: 1, step: 1 }, { stage: 1, step: 3 }, { stage: 2, step: 2 }, { stage: 3, step: 0 }];
+    const spots = [{ stage: 0, step: 1 }, { stage: 0, step: 3 }, { stage: 1, step: 1 }, { stage: 1, step: 3 }, { stage: 2, step: 1 }, { stage: 3, step: 0 }];
     for (let seed = 1; seed <= 600; seed++) {
       const first = seed % spots.length === 0;
       const relics: readonly OwnedRelic[] = first ? [] : [{ id: RELIC_IDS[seed % RELIC_IDS.length]!, level: 1 }];

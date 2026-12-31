@@ -22,7 +22,6 @@
   left: 0;
   z-index: 1;
   opacity: 0;
-  filter: drop-shadow(calc(var(--u) * 0.6 * var(--cast, 1)) calc(var(--u) * 2) 0 var(--shade, rgb(52 30 92 / 0.45)));
 }
 
 /* O elenco (SPEC-030 §2.3): o canvas sobra em volta para o corpo vergar sem ser cortado. */
@@ -85,12 +84,16 @@
   opacity: 0;
 }
 
+/* Um quadrante no ar faz a sombra da hora; uma peça, a dela mesma (`moves.ts`). */
+.ttt-quadrant { --cast-ink: rgb(var(--sh)); }
+.ttt-cell__glyph { --cast-ink: currentColor; }
+
 /* Luz no alvo, sombra no resto. */
 .fx-dim {
   position: absolute;
   inset: 0;
   opacity: 0;
-  background: radial-gradient(circle at var(--x, 50%) var(--y, 50%), transparent var(--r, 50%), rgb(23 17 31 / 0.55) calc(var(--r, 50%) + 2px));
+  background: radial-gradient(circle at var(--x, 50%) var(--y, 50%), transparent var(--r, 50%), rgb(34 16 52 / 0.55) calc(var(--r, 50%) + 2px));
 }
 
 .battle :is(.fx-prop, .fx-star, .fx-part) > .pixel-sprite {
@@ -108,7 +111,6 @@
   top: 0;
   left: 0;
   opacity: 0;
-  filter: drop-shadow(calc(var(--u) * 0.5 * var(--cast, 1)) calc(var(--u) * 1.5) 0 var(--shade, rgb(52 30 92 / 0.4)));
 }
 
 /* Derrotado: o retrato fica vazio, o corpo está em pedaços pela mesa. */

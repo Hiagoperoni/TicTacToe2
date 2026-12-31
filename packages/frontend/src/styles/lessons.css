@@ -8,7 +8,7 @@
   backdrop-filter: none;
 }
 
-.modal-backdrop.lesson-layer--plain { background: rgb(23 17 31 / 0.72); }
+.modal-backdrop.lesson-layer--plain { background: rgb(34 16 52 / 0.72); }
 
 .lesson-spot,
 .lesson-mark {
@@ -18,7 +18,7 @@
 
 .lesson-spot {
   outline: var(--u) solid var(--px-glow);
-  box-shadow: 0 0 0 200vmax rgb(23 17 31 / 0.72);
+  box-shadow: 0 0 0 200vmax rgb(34 16 52 / 0.72);
 }
 
 .lesson-mark {
@@ -40,7 +40,7 @@
   overflow-y: auto;
   border: var(--u) solid var(--px-ink);
   background: var(--px-paper);
-  box-shadow: var(--u) calc(var(--u) * 2) 0 rgb(23 17 31 / 0.6);
+  box-shadow: var(--u) calc(var(--u) * 2) 0 rgb(var(--sh) / 0.6);
   color: var(--px-ink);
   animation: lesson-in 180ms steps(3) both;
 }

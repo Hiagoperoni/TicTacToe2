@@ -132,6 +132,7 @@ export function Quadrant({
       {here.map((h) => (
         <span key={h.kind} className={`ttt-quadrant__hold ttt-quadrant__hold--${h.kind}`} data-testid={`hold-${h.kind}`} aria-hidden="true">{h.icon}<b>{h.turns}</b></span>
       ))}
+      {isActive && !finalized ? <span className="ttt-beacon" data-testid="beacon" aria-hidden="true" /> : null}
       {finalized ? <FinalOverlay board={board} status={status} /> : null}
     </div>
   );

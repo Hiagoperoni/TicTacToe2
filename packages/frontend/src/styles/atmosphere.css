@@ -15,6 +15,11 @@
 [data-enemy='branco'] { --mood: var(--px-paper); }
 [data-enemy='trofeu'] { --mood: var(--px-gold); }
 [data-enemy='bicho'] { --mood: var(--px-green); }
+[data-enemy='ioio'] { --mood: var(--px-red); }
+[data-enemy='meia'] { --mood: var(--px-sky); }
+[data-enemy='chiclete'] { --mood: var(--px-pink); }
+[data-enemy='sombra'] { --mood: var(--px-lilac); }
+[data-enemy='ferro'] { --mood: var(--px-gold); }
 
 /* Respiro em passos, como em jogo de pixel. */
 .boss__face[data-pose='idle'] > *,

@@ -104,7 +104,7 @@
   padding: 8px;
   background: var(--px-paper);
   color: var(--px-ink);
-  box-shadow: 0 calc(var(--u) * 1.5) 0 var(--px-paper2), calc(var(--u) * var(--cast, 2)) calc(var(--u) * 3) 0 rgb(23 17 31 / 0.5);
+  box-shadow: 0 calc(var(--u) * 1.5) 0 var(--px-paper2), calc(var(--u) * var(--cast, 2)) calc(var(--u) * 3) 0 rgb(var(--sh) / 0.5);
   font-size: calc(13px * var(--type, 1));
   line-height: 1.35;
   text-align: start;

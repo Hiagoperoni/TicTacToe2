@@ -8,7 +8,7 @@ import type { BodyPose } from '../../characters/hero-body';
 import { acted, heroParts, hers, loop, type Cue } from './acting';
 import type { BitId } from './bits';
 import type { Crew } from './crew';
-import { HIT } from './hurts';
+import { HIT } from './hurt-kit';
 import { off } from './place';
 import { HIDE, spotAt, track, type Mid, type Part, type Skit, type Spot } from './skit';
 import { TOOLS, type ToolId } from './tools';

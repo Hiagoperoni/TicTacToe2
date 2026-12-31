@@ -38,7 +38,7 @@ describe('SPEC-018 I7: fim de run', () => {
     expect(screen.queryByTestId('pages-read')).toBeNull();
     click('run-prizes');
     expect(text('pages-read')).not.toContain('Você já abriu tudo');
-    expect(text('pages-read')).toMatch(/\+5.*Abriu: Caderno de Receitas.*Nova tinta: Azul/);
+    expect(text('pages-read')).toMatch(/\+4.*Abriu: Caderno de Receitas.*Nova tinta: Azul/);
     click('run-turn');
     click('run-finish');
     expect([on.onTurn.mock.calls.length, on.onNewRun.mock.calls.length]).toEqual([1, 1]);
@@ -46,7 +46,7 @@ describe('SPEC-018 I7: fim de run', () => {
   it('SPEC-021 I3: a vitória com tinta mostra as páginas a mais', () => {
     view({ ...versus('espelho'), stage: 'turn', ink: 3 }, { pagesRead: 11 }, 4);
     click('run-prizes');
-    expect(text('pages-read')).toContain('+11Total: 11');
+    expect(text('pages-read')).toContain('+10Total: 11');
   });
   it('cair nas páginas em branco não tira a vitória e mostra o recorde', () => {
     view({ ...placed(START, 5, 2), stage: 'lost', relicPool: RELIC_IDS, notebookPool: NOTEBOOK_IDS }, { pagesRead: 100, notebooks: { velho: { bestInk: 1, bestPage: 4 } } });

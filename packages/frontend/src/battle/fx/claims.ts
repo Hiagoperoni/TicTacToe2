@@ -55,6 +55,24 @@ export const CLAIMS: Readonly<Record<EnemyId, Claim>> = {
     crew.debris.draw(zigzag(ana, ana.w, ana.h * 0.9, 5), 'e', ms * 0.12, 3, ms * IMPACT, 40);
     crew.debris.draw(zigzag(ana, ana.w * 0.8, ana.h * -0.9, 5), 'p', ms * 0.12, 3, ms * (IMPACT + 0.06), 40);
   } },
+  // O barbante dá três voltas nela antes de a madeira chegar.
+  ioio: { bit: 'thread', count: 12, prop: 'throw', mark: (crew, from, ana, ms) => {
+    crew.debris.draw([from, ana], 'w', ms * (IMPACT - THROW), 1.4, ms * THROW, 14);
+    crew.debris.draw(Array.from({ length: 28 }, (_, i) => off(ana, Math.cos(i * 0.7) * ana.w * 0.56, (i / 27 - 0.5) * ana.h * 0.9)), 'w', ms * 0.12, 1.6, ms * IMPACT, 30);
+  } },
+  // Morde a orelha dela e não larga.
+  meia: { bit: 'wool', count: 16, charge: true, mark: (crew, _, ana, ms) => crew.debris.draw(zigzag(ana, ana.w * 0.9, ana.h * 0.3, 7), 'e', ms * 0.1, 2.6, ms * IMPACT, 34) },
+  chiclete: { bit: 'gum', count: 22, prop: 'throw', mark: (crew, from, ana, ms) => [-8, 0, 8].forEach((d) => crew.debris.draw([off(from, 0, d), off(mix(from, ana, 0.5), 0, 34 + d), off(ana, d, d)], d === 0 ? 'p' : 'R', ms * 0.1, 2, ms * IMPACT, 26)) },
+  // Não encosta: estica pelo chão até engolir a sombra dela.
+  sombra: { bit: 'gloom', count: 44, mark: (crew, from, ana, ms) => {
+    [-10, -4, 4, 10].forEach((d, i) => crew.debris.draw([off(from, d, 24), off(ana, d * 1.8, ana.h * 0.4)], i % 2 === 0 ? 'n' : 'L', ms * (IMPACT - THROW), 3.4, ms * THROW, 26));
+    crew.after(ms * IMPACT, () => crew.glow(ana, ana.w * 1.3, 'l', 420));
+  } },
+  // Passa por cima. Sem mágoa: é o trabalho dele.
+  ferro: { bit: 'steam', count: 26, charge: true, mark: (crew, _, ana, ms) => {
+    crew.debris.draw([off(ana, -ana.w * 0.7, 0), off(ana, ana.w * 0.7, 0)], 'w', ms * 0.1, 7, ms * IMPACT, 18);
+    crew.after(ms * (IMPACT + 0.06), () => crew.debris.burst('steam', ana, 24, 4.4));
+  } },
   autor: { bit: 'rubber', count: 12, prop: 'scrub', mark: (crew, _, ana, ms) => crew.debris.draw(zigzag(ana, ana.w * 1.1, ana.h * 1.1, 7), 'w', ms * 0.24, 3.5, ms * 0.62, 24) },
 };
 /** O lacaio não tem objeto: cospe tinta. */
