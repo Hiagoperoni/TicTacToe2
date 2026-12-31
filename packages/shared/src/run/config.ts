@@ -19,19 +19,19 @@ const thrice = (p: BattlePhase): readonly BattlePhase[] => [p, p, p];
 export const ENEMIES: Readonly<Record<EnemyId, EnemyConfig>> = {
   aprendiz: { life: 150, phases: thrice(phase('shuffle', 4, 'iniciante')) },
   moinho: { life: 340, phases: thrice(phase('rotate', 4, 'casual')) },
-  agiota: { life: 350, phases: thrice(phase('none', 0, 'casual')), greed: { steal: 3, brokeDamage: 1 }, interestFactor: 2 },
+  agiota: { life: 310, phases: thrice(phase('none', 0, 'casual')), greed: { steal: 3, brokeDamage: 1 }, interestFactor: 2 },
   apressado: { life: 280, phases: [phase('rush', 4, 'competitivo'), phase('rush', 3, 'competitivo'), phase('rush', 3, 'competitivo')] },
-  espelho: { life: 920, phases: [phase('echo', 4, 'casual'), phase('echo', 3, 'competitivo'), phase('echo', 3, 'competitivo')] },
+  espelho: { life: 800, phases: [phase('echo', 4, 'casual'), phase('echo', 3, 'competitivo'), phase('echo', 3, 'competitivo')] },
   traca: { life: 285, phases: thrice(phase('nibble', 4, 'casual')) },
   carteiro: { life: 410, phases: thrice(phase('redirect', 3, 'casual')) },
-  professora: { life: 330, phases: thrice(phase('none', 0, 'competitivo')), repeatDivisor: 1.5 },
+  professora: { life: 290, phases: thrice(phase('none', 0, 'competitivo')), repeatDivisor: 1.5 },
   autor: { life: 760, phases: [phase('erase', 6, 'casual'), phase('erase', 5, 'competitivo'), phase('erase', 5, 'competitivo')] },
   gato: { life: 150, phases: thrice(phase('paw', 4, 'iniciante')) },
   panela: { life: 340, phases: thrice(phase('bomb', 5, 'casual')) },
   diario: { life: 350, phases: thrice(phase('lock', 4, 'casual')) },
   branco: { life: 350, phases: thrice(phase('blank', 4, 'casual')) },
   trofeu: { life: 320, phases: thrice(phase('shine', 4, 'casual')) },
-  bicho: { life: 740, phases: [phase('redo', 4, 'casual'), phase('redo', 3, 'competitivo'), phase('redo', 3, 'competitivo')] },
+  bicho: { life: 660, phases: [phase('redo', 4, 'casual'), phase('redo', 3, 'competitivo'), phase('redo', 3, 'competitivo')] },
 };
 
 /** Vencer o primeiro abre o segundo (SPEC-019 §2.1 · SPEC-030 §2.4). */
@@ -48,9 +48,9 @@ export const DANGER_ORDER: readonly EnemyId[] = ['espelho', 'bicho', 'agiota', '
 
 /** Lacaios e minibosses (SPEC-023 §2.3), por etapa. */
 export const FOES = {
-  minion: { life: [110, 200, 420], difficulty: ['iniciante', 'casual', 'casual'], headStart: [4, 2, 1], prize: 5, detour: 4, heal: 1 },
+  minion: { life: [110, 200, 340], difficulty: ['iniciante', 'casual', 'casual'], headStart: [4, 2, 1], prize: 5, detour: 4, heal: 1 },
   /** Nunca pensa melhor que o chefe que imita. `slower`: turnos a mais entre golpes; `steal`: ouro que o do Agiota leva. */
-  elite: { life: [170, 260, 440], difficulty: ['casual', 'casual', 'casual'], slower: 2, steal: 1, prize: 8 },
+  elite: { life: [170, 260, 380], difficulty: ['casual', 'casual', 'casual'], slower: 2, steal: 1, prize: 8 },
   boss: { prize: 8 },
   /** Vida do lacaio nas páginas em branco, em relação ao chefe. */
   pageMinion: 0.35,

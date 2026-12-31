@@ -59,7 +59,7 @@ describe('SPEC-018 I6: progresso salvo', () => {
     expect(again.current.run!.stage).toBe('turn');
     act(() => again.current.turnPage());
     winUntil(again, 'boss', 3);
-    expect(loadProgress()).toMatchObject({ pagesRead: 6, notebooks: { velho: { bestInk: 1, bestPage: 1 } } });
+    expect(loadProgress()).toMatchObject({ pagesRead: 5, notebooks: { velho: { bestInk: 1, bestPage: 1 } } });
   });
 
   it('SPEC-021 I6: dois toques antes de a tela redesenhar compram as duas cartas', () => {

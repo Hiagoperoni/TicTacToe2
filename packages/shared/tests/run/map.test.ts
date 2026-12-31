@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { ENEMY_IDS, type Branch, type EnemyId, type MapStage, type RunState } from '@ttt/shared/contracts';
+import { foeOf } from '@ttt/shared/run/foes';
 import { ENEMIES, FIRST_ENEMIES, FOES, RISK, STAGE_BOSSES, isConsistent, nodeOf, pageOf, pagesWon, runEngine as engine } from '@ttt/shared/run';
 import { BOSS_STEP, atBoss, ended, placed } from './helpers';
 
@@ -8,15 +9,12 @@ const mapOf = (seed: number, pool: readonly EnemyId[] = ENEMY_IDS, fresh: readon
 const bosses = (stage: MapStage) => stage.islands.map((i) => i.boss);
 
 describe('SPEC-023 I1: o mapa', () => {
-  it('três etapas, 7 lutas fixas e 1 desvio por ilha; entre dois chefes, no máximo 4 pontos (SPEC-028)', () => {
+  it('três etapas de luta, loja, chefe e loja, sem desvio; a última acaba no chefe (SPEC-038)', () => {
     for (const seed of seeds) {
       const map = mapOf(seed);
-      const fixed = map.map(({ islands: [first] }) => first.steps.filter((s) => s.length === 1 && s[0].kind === 'fight').length);
-      expect(fixed).toEqual([2, 2, 3]);
-      // Loja depois do chefe mais o que vem antes do próximo.
-      const before = map.map(({ islands: [first] }) => first.steps.findIndex(([n]) => n.kind === 'fight' && n.rank === 'boss'));
-      expect(before).toEqual([2, 2, 3]);
-      for (const { islands } of map) for (const { steps } of islands) expect(steps.filter((s) => s.length === 2).length).toBeLessThanOrEqual(1);
+      const way = map.map(({ islands }) => islands.map(({ steps }) => steps.map((s) => s.map((n) => (n.kind === 'shop' ? 'shop' : n.rank)).join('/')).join(' ')));
+      const [first, second, last] = way;
+      expect([new Set(first), new Set(second), new Set(last)]).toEqual([new Set(['minion shop boss shop']), new Set(['minion shop boss shop']), new Set(['elite shop boss'])]);
       map.forEach((stage, n) => bosses(stage).forEach((id) => expect(STAGE_BOSSES[n]).toContain(id)));
     }
   });
@@ -75,24 +73,24 @@ describe('SPEC-023 I2 e I3: o que se vê e se escolhe', () => {
         expect(isConsistent(run)).toBe(true);
       });
   });
-  it('escolher o lacaio pula a loja, e o contrário também', () => {
+  it('são 6 lutas e 5 lojas', () => {
     const count = (branch: Branch) => {
       const kinds: string[] = [];
       walk(5, branch, (run) => run.stage !== 'map' && kinds.push(run.stage));
       return [kinds.filter((k) => k === 'fight').length, kinds.filter((k) => k === 'shop').length];
     };
-    expect([count(0), count(1)]).toEqual([[9, 3], [7, 5]]);
+    expect([count(0), count(1)]).toEqual([[6, 5], [6, 5]]);
   });
   it('a loja prometida no mapa é a que abre', () => {
     for (const seed of seeds) {
-      const run = placed(engine.start(seed), { stage: 1, step: 1, branch: null });
+      const run = placed(engine.start(seed), { stage: 3, step: 1, branch: null });
       const [fight, shop] = engine.view(run).choices;
       expect([fight!.kind, shop!.kind]).toEqual(['fight', 'shop']);
       expect(engine.choose(run, 1).stalls).toEqual(shop!.kind === 'shop' && shop!.stalls);
     }
   });
   it('o lacaio do desvio entrega o ouro e o material que prometeu', () => {
-    const run = placed(engine.start(3), { stage: 1, step: 1, branch: null });
+    const run = placed(engine.start(3), { stage: 3, step: 1, branch: null });
     const promised = engine.view(run).choices[0]!;
     const fight = engine.choose(run, 0);
     const paid = engine.settle(fight, ended(fight));
@@ -121,35 +119,38 @@ describe('SPEC-023 I2 e I3: o que se vê e se escolhe', () => {
 describe('SPEC-023 I4: lacaio e miniboss', () => {
   const start = engine.start(1, { enemyPool: ENEMY_IDS });
   /** A mesma etapa com a ilha do chefe pedido. */
-  const facing = (boss: EnemyId, step: number): RunState => {
-    const seed = seeds.find((s) => bosses(mapOf(s)[1]!).includes(boss))!;
+  const facing = (boss: EnemyId, stage = 1): RunState => {
+    const seed = seeds.find((s) => bosses(mapOf(s)[stage]!).includes(boss))!;
     const run = engine.start(seed, { enemyPool: ENEMY_IDS });
-    return placed(run, { stage: 1, step, island: bosses(run.map[1]!).indexOf(boss) as Branch });
+    return placed(run, { stage, step: 0, island: bosses(run.map[stage]!).indexOf(boss) as Branch });
   };
   it('lacaio não tem golpe e abre com vantagem do jogador', () => {
     for (const boss of STAGE_BOSSES[1]!) {
-      const c = engine.battleConfig(facing(boss, 1));
+      const c = engine.battleConfig(facing(boss));
       expect([c.phases[0]!.strike, c.greed, c.repeatDivisor, c.headStart, c.bossLife]).toEqual(['none', null, 1, FOES.minion.headStart[1], FOES.minion.life[1]]);
     }
   });
   it('miniboss tem o golpe do chefe, 2 turnos mais lento, ou metade da regra dele', () => {
-    for (const boss of STAGE_BOSSES[1]!) {
-      const c = engine.battleConfig(facing(boss, 0));
+    for (const boss of STAGE_BOSSES[2]!) {
+      const c = engine.battleConfig(facing(boss, 2));
       const real = ENEMIES[boss].phases[0]!;
       expect([c.phases[0]!.strike, c.phases[0]!.strikeEvery]).toEqual([real.strike, real.strike === 'none' ? 0 : real.strikeEvery + 2]);
     }
-    expect(engine.battleConfig(facing('agiota', 0)).greed).toEqual({ steal: 1, brokeDamage: 0 });
-    expect(engine.battleConfig(facing('professora', 0)).repeatDivisor).toBe(1.25);
+    // Campanha salva antes da SPEC-038 ainda tem miniboss na etapa 2.
+    const old = (boss: EnemyId) => foeOf(facing(boss), { kind: 'fight', rank: 'elite', enemy: boss });
+    expect(old('agiota').greed).toEqual({ steal: 1, brokeDamage: 0 });
+    expect(old('professora').repeatDivisor).toBe(1.25);
   });
   it('ilha perigosa: chefe com 20% mais vida e 6 de ouro a mais no miniboss (2 na calma), ou no chefe onde não há um', () => {
     const [calm, hot] = (['calm', 'dangerous'] as const).map((risk) => start.map[1]!.islands.findIndex((i) => i.risk === risk) as Branch);
     const life = (island: Branch) => engine.battleConfig(atBoss(start, 1, island)).bossLife / ENEMIES[start.map[1]!.islands[island]!.boss].life;
     expect([life(calm!), life(hot!)]).toEqual([1, RISK.dangerous.life]);
-    const prize = (island: Branch, step: number) => {
-      const run = placed(start, { stage: 1, step, island });
+    const prize = (stage: number, risk: 'calm' | 'dangerous', step: number) => {
+      const run = placed(start, { stage, step, island: start.map[stage]!.islands.findIndex((i) => i.risk === risk) as Branch });
       return engine.settle(run, ended(run)).lastIncome!.prize;
     };
-    expect([prize(calm!, 0), prize(hot!, 0), prize(calm!, 2), prize(hot!, 2)]).toEqual([10, 14, 8, 8]);
+    const all = (stage: number) => [0, 2].flatMap((step) => [prize(stage, 'calm', step), prize(stage, 'dangerous', step)]);
+    expect([all(1), all(2)]).toEqual([[5, 5, 10, 14], [10, 14, 8, 8]]);
     const first = Array.from({ length: 40 }, (_, i) => engine.start(i + 1, { enemyPool: ['aprendiz', 'gato', 'moinho', 'espelho'] })).find((r) => r.map[0]!.islands.length === 2)!;
     const hotFirst = first.map[0]!.islands.findIndex((i) => i.risk === 'dangerous') as Branch;
     const boss = placed(first, { stage: 0, step: 2, island: hotFirst });
@@ -162,9 +163,9 @@ describe('SPEC-023 I6: vida', () => {
     let run = placed(engine.start(1), { stage: 1, step: 0 });
     run = engine.settle(run, ended(run, 'won', 2));
     expect([run.life, run.stage]).toEqual([2, 'map']);
-    run = engine.choose(run, 0);
+    run = engine.choose(engine.leaveShop(engine.choose(run, 0)), 0);
     expect(engine.battleConfig(run)).toMatchObject({ startLife: 2, playerLife: 4 });
-    const shop = placed(run, { stage: 1, step: 3, branch: 0 });
+    const shop = placed(run, { stage: 1, step: 3 });
     expect(engine.leaveShop({ ...shop, healed: true })).toMatchObject({ life: 4, healed: false, place: { stage: 2, trail: [], branch: null } });
   });
   it('sem perder vida NESTA luta, o bônus vem mesmo para quem entrou ferido', () => {
@@ -185,7 +186,7 @@ describe('SPEC-018 I5: páginas em branco', () => {
     const boss = { ...atBoss(engine.start(1), 2), gold: 10 };
     const run = engine.settle(boss, ended(boss));
     expect(run).toMatchObject({ stage: 'turn', offers: [], lastIncome: { interest: 2, prize: 8, flawless: 2 }, gold: 22 });
-    expect([engine.finish(run).stage, engine.enemy(run), pagesWon(run)]).toEqual(['won', 'espelho', 5]);
+    expect([engine.finish(run).stage, engine.enemy(run), pagesWon(run)]).toEqual(['won', 'espelho', 4]);
     const next = engine.turnPage({ ...run, life: 1 });
     expect([next.stage, next.life, pageOf(next), engine.view(next).choices[0]!.kind]).toEqual(['map', 4, 1, 'shop']);
     for (const act of [engine.finish, engine.turnPage]) expect(() => act(next)).toThrow(RangeError);

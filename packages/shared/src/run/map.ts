@@ -10,12 +10,12 @@ const PAGE_STRIDE = 49_979_687;
 /** Abertos desde o começo; os outros vêm do progresso. */
 export const FIRST_ENEMIES: readonly EnemyId[] = ENEMY_IDS.filter((id) => !RIVALS.some(([, rival]) => rival === id));
 
-/** `/` = desvio: lacaio ou loja. Entre um chefe e outro, no máximo 3 pontos (SPEC-028 §2.1). */
+/** Luta, loja, chefe e loja, sempre nesta ordem (SPEC-038 §2.1). `/` = desvio, lacaio ou loja: só nas páginas em branco. */
 type Shape = FoeRank | 'shop' | '/';
 const SHAPES: readonly (readonly Shape[])[] = [
   ['minion', 'shop', 'boss', 'shop'],
-  ['elite', '/', 'boss', 'shop'],
-  ['minion', 'elite', '/', 'boss'],
+  ['minion', 'shop', 'boss', 'shop'],
+  ['elite', 'shop', 'boss'],
 ];
 const PAGE_SHAPE: readonly Shape[] = ['shop', '/', 'boss'];
 

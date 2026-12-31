@@ -49,7 +49,7 @@ describe('SPEC-015 A3: campanha pela Home', () => {
     click('path-go');
     expect(document.querySelector<HTMLElement>('.battle')!.dataset.enemy).toBe(loadRun()!.map[1]!.islands[0].boss);
     expect([text('gold'), screen.getByTestId('my-brasa').getAttribute('aria-label')]).toEqual(['5', 'Brasa']);
-    expect(loadRun()).toMatchObject({ place: { stage: 1, trail: [0, 1] }, stage: 'fight' });
+    expect(loadRun()).toMatchObject({ place: { stage: 1, trail: [0, 0] }, stage: 'fight' });
   });
 
   it('abandonar pede confirmação', () => {
