@@ -29,6 +29,24 @@
 
 .battle__board { grid-area: stage; }
 .me { grid-area: me; }
+
+/* Enfeite do chefe nos cantos de baixo da moldura, fora das casas (SPEC-040). */
+.battle .pixel-sprite.battle__charm {
+  position: absolute;
+  bottom: calc(var(--u) * -4);
+  left: calc(var(--u) * -1);
+  width: calc(var(--u) * 16);
+  height: calc(var(--u) * 16);
+  background: none;
+  pointer-events: none;
+}
+
+.battle .pixel-sprite.battle__charm + .battle__charm { left: auto; right: calc(var(--u) * -1); }
+
+/* Com mesa em volta do tabuleiro, os enfeites ficam nela. */
+@media (min-width: 600px), (orientation: landscape) {
+  .battle .pixel-sprite.battle__charm { display: none; }
+}
 .battle__panel { grid-area: panel; }
 
 /* ——— Painel de madeira: luz em cima, espessura embaixo ——— */
@@ -242,8 +260,8 @@
   --surface-radius: 0;
   --surface-bg: var(--px-paper);
   --surface-edge:
-    0 0 0 calc(var(--u) * 3) var(--px-red2),
-    0 calc(var(--u) * -1) 0 calc(var(--u) * 3) var(--px-red),
+    0 0 0 calc(var(--u) * 3) var(--frame-a, var(--px-red2)),
+    0 calc(var(--u) * -1) 0 calc(var(--u) * 3) var(--frame-b, var(--px-red)),
     calc(var(--u) * 3) calc(var(--u) * 4) 0 calc(var(--u) * 3) rgb(var(--sh) / 0.55);
   --surface-shadow: none;
   --grid-macro: var(--px-ink);

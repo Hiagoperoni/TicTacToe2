@@ -14,8 +14,7 @@ export function stepName(t: Translate, step: ScoreStep, hit: ScoredHit): string 
   if (step.source === 'repeat') return t('battle.repeated');
   if (step.source === 'velha') return t('battle.velha');
   if (step.source === 'chain') return t('battle.chain');
-  if (step.source === 'defuse' || step.source === 'shine' || step.source === 'slant' || step.source === 'row' || step.source === 'carry') return t(`battle.step.${step.source}`);
-  if (step.source === 'shell') return t('quirk.shell.name');
+  if (step.source === 'defuse' || step.source === 'shine' || step.source === 'quirk' || step.source === 'row' || step.source === 'carry') return t(`battle.step.${step.source}`);
   if (step.source === 'blast') return t('battle.kind.blast');
   if (step.source === 'apontador') return t('supply.apontador.name');
   if (isSheet(step.source)) return t(`sheet.${step.source}.name`);
@@ -26,7 +25,7 @@ export function stepGain(t: Translate, hit: ScoredHit, i: number): string {
   const { force, mult, times } = gainOf(hit.steps, i);
   if (i === 0) return `${force}×${mult}`;
   // Quem corta a Força mostra no que ela ficou: um ganho negativo confundiria.
-  if (hit.steps[i]!.source === 'slant' || force < 0) return `${t('battle.force')} → ${hit.steps[i]!.force}`;
+  if (hit.steps[i]!.source === 'quirk' || force < 0) return `${t('battle.force')} → ${hit.steps[i]!.force}`;
   if (times !== null) return `${t('battle.mult')} ×${times}`;
   return force > 0 ? `+${force} ${t('battle.force')}` : `+${mult} ${t('battle.mult')}`;
 }

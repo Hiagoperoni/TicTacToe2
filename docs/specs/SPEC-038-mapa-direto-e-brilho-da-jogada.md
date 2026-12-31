@@ -21,7 +21,7 @@ O número 037 está em uso no PR #60.
 | 3 | Borrão → Grande Borrão → desvio → chefe | Grande Borrão → loja → chefe |
 
 - São sempre 6 lutas e 5 lojas (eram de 7 a 9 lutas e de 3 a 5 lojas). A escolha da ilha continua; o desvio só existe nas páginas em branco.
-- O Grande Borrão aparece uma vez, antes do chefe final, para mostrar o poder dele.
+- O Grande Borrão aparece uma vez, antes do chefe final. Desde a SPEC-040 ele não mostra mais o poder do chefe: a surpresa fica para a luta dele.
 - Sem Grande Borrão na etapa 2, quem paga o ouro da ilha é o chefe (regra que já existia).
 - A campanha vale 4 páginas lidas, e não 5: é uma luta de página a menos.
 - História salva mantém o mapa com que começou.

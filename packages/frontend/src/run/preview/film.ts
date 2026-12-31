@@ -1,6 +1,6 @@
 /** Do lance ao filme (SPEC-030 §2.2): joga a demonstração no motor e corta em quadros. */
 
-import type { BattleConfig, BattleState, OwnedRelic, RunState, ShopCard } from '@ttt/shared/contracts';
+import type { BattleConfig, BattleState, OwnedRelic, RunState, ScoreStep, ShopCard } from '@ttt/shared/contracts';
 import { BATTLE_CONFIG, NO_SHEETS, battleEngine, techniquesWith } from '@ttt/shared/battle';
 import { itemGold, withSupplies } from '@ttt/shared/run';
 import { stateFromBoards, type GameState, type Move } from '@ttt/shared/domain';
@@ -9,6 +9,10 @@ import { hitsIn, type HitFrame } from '../../battle/sequence';
 import { demoOf, type Act, type Demo, type Measure } from './demos';
 
 export interface Shot {
+  /** Primeiro a jogada sem o item, depois a mesma jogada com ele (SPEC-040 §2.5). */
+  readonly on: boolean;
+  /** O resultado desta passada já está na tela. */
+  readonly done: boolean;
   readonly ms: number;
   /** Placar deste quadro. */
   readonly battle: BattleState;
@@ -38,11 +42,19 @@ interface Kit {
   readonly life: number;
 }
 
+/** A Cola vira Velha e a Corrente Firme vira corrente: na conta, o passo tem o nome do que elas dão. */
+const STEP_OF: Partial<Record<string, ScoreStep['source']>> = { chainStart: 'chain', cola: 'velha' };
+export const isMine = ({ source }: ScoreStep, item: string): boolean => source === item || source === 'sharp' || source === STEP_OF[item];
+
 const SLOTS = 99;
 const AIM_MS = 800;
 const DROP_MS = 620;
 const FOE_MS = 950;
-const STILL_MS = 1_300;
+/** O passo do item é o que se veio ver: fica o bastante para ler. */
+const MINE_MS = 1_400;
+const STILL_MS = 1_500;
+/** Sem o item só importa o resultado: a passada é curta. */
+const BRIEF = 0.7;
 
 const maskOf = (cells: string, mark: string): number => Array.from(cells).reduce((mask, c, i) => mask | (c === mark ? 1 << i : 0), 0);
 
@@ -116,17 +128,21 @@ export function outcomeOf(card: ShopCard, own: Pick<RunState, 'loadout' | 'sheet
 /** `own`: o lance com os poderes que o jogador já leva, para o número do filme ser o mesmo da conta. */
 export function filmOf(card: ShopCard, own: Pick<RunState, 'loadout' | 'sheets'> | null = null): readonly Shot[] {
   const demo = own === null ? demoOf(card) : { ...demoOf(card), bossLife: Math.max(BATTLE_CONFIG.bossLife, Math.ceil((outcomeOf(card, own)?.with ?? 0) * 1.3)) };
+  return [...passOf(card, demo, own, false), ...passOf(card, demo, own, true)];
+}
+
+function passOf(card: ShopCard, demo: Demo, own: Pick<RunState, 'loadout' | 'sheets'> | null, on: boolean): readonly Shot[] {
   const shots: Shot[] = [];
   let dealt = 0;
   const add = (ms: number, battle: BattleState, more: Partial<Shot> = {}): void => {
-    shots.push({ ms, battle, game: battle.game, dealt, gold: battle.purse, aim: null, last: null, frame: null, scene: null, phase: null, ...more });
+    shots.push({ on, done: false, ms: on ? ms : ms * BRIEF, battle, game: battle.game, dealt, gold: battle.purse, aim: null, last: null, frame: null, scene: null, phase: null, ...more });
   };
-  if (demo.acts.length === 0) {
-    add(STILL_MS, opening(demo, kitOf(card, false, demo, null)));
-    add(STILL_MS, opening(demo, kitOf(card, true, demo, null)));
+  let battle = opening(demo, kitOf(card, on, demo, own));
+  // Sem a técnica nova o lance não existe: o tabuleiro só espera.
+  if (demo.acts.length === 0 || (card.kind === 'technique' && !on)) {
+    add(STILL_MS, battle, { done: true });
     return shots;
   }
-  let battle = opening(demo, kitOf(card, true, demo, own));
   for (const act of demo.acts) {
     const [was, now] = [battle, play(battle, act)];
     const last = 'move' in act ? act.move : null;
@@ -134,13 +150,14 @@ export function filmOf(card: ShopCard, own: Pick<RunState, 'loadout' | 'sheets'>
     if (act.by === 'me') add(AIM_MS, was, { aim: last });
     if (last !== null) add(act.by === 'me' ? DROP_MS : FOE_MS, { ...was, playerLife: now.playerLife, velha: now.velha }, { game: now.game, last });
     for (const { ms, frame, scene, phase } of act.by === 'me' ? beatsOf(now, 'mine', was.game, false, last) : []) {
-      if (phase === 'banner' || scene?.id === 'defeat') continue;
+      if (phase === 'banner' || scene?.id === 'defeat' || (!on && frame !== null && !frame.landed)) continue;
       dealt = base + (frame?.dealt ?? 0);
-      add(ms, { ...now, purse: was.purse }, { game: phase === 'cast' ? was.game : now.game, last, frame, scene, phase });
+      const mine = frame !== null && !frame.landed && isMine(frame.hit.steps[frame.shown - 1]!, 'id' in card ? card.id : '');
+      add(mine ? MINE_MS : ms, { ...now, purse: was.purse }, { game: phase === 'cast' ? was.game : now.game, last, frame, scene, phase });
     }
     dealt = base + damageOf(now);
     battle = now;
   }
-  add(STILL_MS, battle, { gold: goldOf(battle) });
+  add(STILL_MS, battle, { gold: goldOf(battle), done: true });
   return shots;
 }

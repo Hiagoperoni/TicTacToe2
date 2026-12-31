@@ -15,8 +15,8 @@ const sheetCards = (run: RunState, ids: readonly SheetId[]): ShopCard[] =>
     return to > SHEET_PRICE[id].length ? [] : [{ kind: 'sheet', id, to: to as 1 | 2 | 3 }];
   });
 
-/** O Mata-borrão só serve contra quem tem golpe por turnos, e lacaio não tem. */
-const facesStrike = (run: RunState): boolean => fightsAhead(run).some((f) => f.rank !== 'minion' && ENEMIES[f.enemy].phases[0]!.strike !== 'none');
+/** O Mata-borrão só serve contra quem tem golpe por turnos, e borrão não tem. */
+const facesStrike = (run: RunState): boolean => fightsAhead(run).some((f) => f.rank === 'boss' && ENEMIES[f.enemy].phases[0]!.strike !== 'none');
 const supplyCards = (run: RunState): ShopCard[] =>
   SUPPLY_IDS.filter((id) => !run.supplies.includes(id) && (id !== 'mataborrao' || facesStrike(run))).map((id) => ({ kind: 'supply', id }));
 

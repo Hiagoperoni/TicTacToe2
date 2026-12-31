@@ -84,7 +84,7 @@ export const COFRINHO_STEP = 4;
 /** Bombinha: dano por peça que ela explode. */
 export const BLAST_PER_PIECE = 20;
 /** Rodadas de tranca (a do jogador e a do chefe) e de quadrante escondido. */
-export const TURNS = { lock: 2, bossLock: 3, blank: 3, quirk: 3 } as const;
+export const TURNS = { lock: 2, bossLock: 3, blank: 3 } as const;
 /** Fechar o quadrante em que a panela ia estourar. */
 export const DEFUSE_MULT = 2;
 

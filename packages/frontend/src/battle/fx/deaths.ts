@@ -9,7 +9,8 @@ import { RIVAL_DEATHS } from './deaths-2';
 import { HOUSE_DEATHS } from './deaths-3';
 import { LAST_DEATHS } from './deaths-4';
 import { ROOKIE_DEATHS } from './deaths-5';
-import { FLASH, FLOOR, GONE, PLAIN, ana, arrive, beat, foe, party, play, thing, work } from './finale-kit';
+import { REMADE_DEATHS } from './deaths-6';
+import { FLOOR, GONE, ana, arrive, beat, foe, party, play, thing, work } from './finale-kit';
 import { PROP } from './props';
 import { PIECES } from './set-pieces';
 import { band, part, slice, spotAt, type Mid } from './skit';
@@ -108,65 +109,7 @@ export const DEATHS: Readonly<Record<EnemyId, Death>> = {
       });
     }),
   },
-  // Ela estica a vassoura; ele tropeça, ricocheteia pela tela e se esborracha no vidro.
-  apressado: {
-    fall: play([
-      thing((s) => part(s, s.poses.cast), (s) => {
-        const reach = { x: Math.min(1.7, (s.room.w / 2 / s.w) * 0.86), y: Math.min(1.2, (s.room.h / 2 / s.w) * 0.8) };
-        const hits: readonly (readonly [number, number])[] = [[0.9, -0.5], [0.3, -1], [-0.9, -0.2], [-0.2, 1], [0.95, 0.4], [0, -0.95]];
-        return [[0.1, 1.2, 0.1, 0, -1, 1], [0.2, 2.6, 0.1, -8, -1.1, 0.9], [0.28, 2.6, 0.1, 0, -1.1, 0.9], [0.4, -0.1, 0.16, 6, -1.1, 0.9], ...hits.map(([x, y], i): Mid => [0.47 + i * 0.065, x * reach.x, y * reach.y, -400 * (i + 1), i % 2 === 0 ? 0.6 : 0.95, i % 2 === 0 ? 1.05 : 0.6]), [0.87, 0.2, -0.1, -2_880, 0.24], [0.97, 0.2, -0.1, -3_240, 2.3], [1, 0.2, -0.1, -3_240, 2.5]];
-      }, true),
-      thing(TOOLS.broom, [[0, -0.5, 0.2, 0, 0.4, 0.4, GONE], [0.24, -0.34, 0.2, 60, 0.8], [0.38, -0.28, 0.34, 78, 0.9], [0.41, -0.2, 0.3, 50, 0.9], [0.5, -0.36, 0.24, 66, 0.85], [0.9, -0.36, 0.24, 66, 0.85], [1, -0.4, 0.3, 66, 0.8, 0.8, GONE]]),
-      ana([...arrive('smug'), ['smug', 0.32, -0.62, FLOOR, 0, 0.85], ['strike', 0.37, -0.6, FLOOR, 6, 0.85], ['strike', 0.44, -0.62, FLOOR, 0, 0.85], ...work('stand', 'smug', 0.5, 0.9, 6), ['up', 0.96, -0.62, FLOOR, 0, 0.85], ['up', 1, -0.62, FLOOR, 0, 0.85]]),
-    ], (crew, s) => {
-      crew.debris.gust('dash', -1, 26, s.ms * 0.14, s.ms * 0.26);
-      beat(crew, s, [0.4, 0.47, 0.535, 0.6, 0.665, 0.73, 0.795], (i, p) => {
-        crew.debris.burst(i === 0 ? 'spark' : 'dash', p(0, 0), 5, 3);
-        crew.shake(2.2);
-      });
-    }),
-    end: play([
-      thing(PIECES.splat, [[0, 0.2, -0.1, 0, 2.7, 2.3], [0.06, 0.2, -0.1, 0, 2.2, 2.5], [0.12, 0.2, -0.1, 0, 2.4], [0.4, 0.2, -0.08, 0, 2.4], [0.86, 0.2, 0.5, 0, 2.2, 2.7], [1, 0.2, 0.64, 0, 2.1, 2.8]]),
-      ana(party(0.3), false),
-    ], (crew, s) => {
-      crew.debris.burst('ink', spotAt(s, 0.2, -0.1), 60, 9);
-      crew.debris.ring(spotAt(s, 0.2, -0.1), s.w * 1.4, 'w');
-      crew.shake(7);
-    }),
-  },
-  // Ela mostra um espelho ao espelho: ele se vê sem fim e não aguenta.
-  espelho: {
-    fall: play([
-      foe([['idle', 0.12, 0.36, 0, 0, 1], ['idle', 0.32, 0.36, 0, 0, 1], ['cast', 0.38, 0.3, 0, -5, 1.05], ['cast', 0.5, 0.3, 0, -5, 1.05], ...[0.54, 0.66, 0.78].flatMap((k, i) => [['hit', k, 0.36 + (i % 2 === 0 ? 0.04 : -0.04), 0, i % 2 === 0 ? 7 : -7, 1.06, 1.06, FLASH], ['hit', k + 0.06, 0.36, 0, 0, 1, 1, PLAIN]] as const), ['hit', 0.9, 0.36, 0, 0, 0.94, 1.08, PLAIN], ['hit', 1, 0.36, 0, 0, 1.14, 1.14, { filter: 'brightness(2.6)' }]], true),
-      thing(PROP.espelho, [[0, -0.3, 0, 0, 0.2, 0.2, GONE], [0.26, -0.3, 0.02, -10, 0.45], [0.36, -0.26, -0.02, 0, 0.6], [0.94, -0.26, -0.02, 0, 0.6], [1, -0.26, 0, 0, 0.6]]),
-      ana([...arrive('ready', -0.7), ['strike', 0.3, -0.68, FLOOR, 0, 0.85], ['strike', 0.6, -0.68, FLOOR, 0, 0.85], ['smug', 0.68, -0.7, FLOOR, 0, 0.85], ['smug', 1, -0.7, FLOOR, 0, 0.85]]),
-    ], (crew, s) => {
-      const face = spotAt(s, 0.36, -0.14);
-      for (let i = 0; i < 6; i++) crew.debris.ring(face, s.w * (0.5 - i * 0.07), i % 2 === 0 ? 'c' : 'y', s.ms * (0.4 + i * 0.05));
-      crew.debris.draw([spotAt(s, -0.2, -0.04), face], 'w', s.ms * 0.08, 2, s.ms * 0.38, 20);
-      crew.debris.draw([face, spotAt(s, -0.2, 0.04)], 'c', s.ms * 0.08, 2, s.ms * 0.46, 20);
-      [0.54, 0.66, 0.78].forEach((k, wave) => {
-        for (let i = 0; i < 5; i++) {
-          const a = i * 1.26 + wave * 0.5;
-          const [cos, sin, r] = [Math.cos(a), Math.sin(a), 0.24 + wave * 0.08];
-          crew.debris.draw([face, spotAt(s, 0.36 + cos * r * 0.5 - sin * 0.05, -0.14 + sin * r * 0.5 + cos * 0.05), spotAt(s, 0.36 + cos * r, -0.14 + sin * r)], i % 2 === 0 ? 'k' : 'w', 110, 1.3, s.ms * k, (s.ms * (1 - k)) / 17);
-        }
-        crew.after(s.ms * k, () => {
-          crew.debris.burst('shard', face, 10 + wave * 6, 3.5 + wave);
-          crew.shake(1.8 + wave);
-        });
-      });
-    }),
-    end: play([
-      thing((s) => part(s, band(s.poses.hit, 18)), [[0, 0.36, 0, 0], [0.3, 0.36, 0, 0], [0.4, 0.36, 0.02, -7], [0.5, 0.36, 0.02, 8], [0.72, 0.64, 0.12, 90], [0.8, 0.62, 0.1, 82], [0.88, 0.64, 0.12, 90], [1, 0.64, 0.12, 90]]),
-      thing(PROP.espelho, [[0, -0.26, 0, 0, 0.6], [0.3, -0.3, 0, -8, 0.6], [0.6, -0.34, 0.1, 10, 0.4], [0.7, -0.34, 0.1, 0, 0.2, 0.2, GONE], [1, -0.34, 0.1, 0, 0.2, 0.2, GONE]]),
-      ana(party(0.3, -0.7), false),
-    ], (crew, s, sprite) => {
-      crew.debris.breakup(band(sprite.poses.hit, 0, 18), spotAt(s, 0.36, 0), s.w, 'shatter');
-      boom(crew, { ...s, at: spotAt(s, 0.36, 0) }, 'shard', 60, 'c');
-      crew.debris.rain('shard', 40, s.ms * 0.4, 120);
-    }),
-  },
+  ...REMADE_DEATHS,
   ...RIVAL_DEATHS,
   ...HOUSE_DEATHS,
   ...LAST_DEATHS,

@@ -4,6 +4,9 @@ import { beamAt, beamOf, paneOf, type Beam, type Light } from './lights';
 import type { Color, Tone } from './palette';
 import { drawSky } from './heavens';
 import { lowSun, NOON, slantOf, type Sky } from './sky';
+import { deskSpots, drawCloth, tableTones, type Area } from './places/place-art';
+import type { Place } from './places/places';
+import { stamp } from './stamp';
 import { Surface, type Lamp } from './surface';
 
 export type { Light };
@@ -138,20 +141,34 @@ function cast(s: Surface, x: number, y: number, width: number, long: number, sky
   for (let i = 0; i < length; i++) s.dim(Math.round(x + slant * i), y + Math.round(i * 0.35), width, i > length * 0.7 ? 1 : 2);
 }
 
-/** A mesa de perto, durante a luta: pouca parede e a luz do abajur sobre o tabuleiro. */
-export function drawDesk(width: number, height: number, light: Light, sky: Sky = NOON): Surface {
+/** Quem recebe a luta: o lugar do chefe e onde estão as peças da tela, para nada ficar atrás delas. */
+export interface Host {
+  readonly place: Place;
+  readonly busy: readonly Area[];
+}
+
+/** A mesa de perto, durante a luta: pouca parede e a luz do abajur sobre o tabuleiro. Com `host`, é a mesa do chefe. */
+export function drawDesk(width: number, height: number, light: Light, sky: Sky = NOON, host?: Host): Surface {
   const s = new Surface(width, height);
   const wide = width >= 300 && width > height;
   const middle = Math.floor(width / 2);
   const desk = wide ? Math.min(60, Math.floor(height * 0.24)) : 40;
   const lampX = Math.max(30, middle - 150);
   const night = light === 'night';
-  room(s, desk, TONES[light]);
+  room(s, desk, host === undefined ? TONES[light] : tableTones(host.place, light));
+  if (host !== undefined) drawCloth(s, host.place, desk + 8, light);
   if (wide) {
     if (width >= 560) shelf(s, middle + 200, desk - 12, 5);
-    cast(s, Math.min(width - 40, middle + 160), height - 24, 14, 22, sky);
-    cup(s, Math.min(width - 40, middle + 160), height - 34);
+    if (host === undefined) {
+      cast(s, Math.min(width - 40, middle + 160), height - 24, 14, 22, sky);
+      cup(s, Math.min(width - 40, middle + 160), height - 34);
+    }
     lamp(s, lampX, desk - 50, 62, night);
+  }
+  for (const { sprite, x, y } of host === undefined ? [] : deskSpots(host.place, [...host.busy, { x: lampX - 16, y: 0, w: 36, h: desk + 14 }], width, height, desk)) {
+    const size = sprite.poses.item.length * 2;
+    cast(s, x + Math.round(size * 0.2), y + size - 5, Math.round(size * 0.6), size * 0.6, sky);
+    stamp(s, sprite, 'item', x, y, 2);
   }
   const lamps: Lamp[] = [wide ? { x: middle, y: Math.floor(height * 0.4), radius: 235 } : { x: Math.floor(width * 0.35), y: Math.floor(height * 0.42), radius: 260 }];
   s.shade(lamps, night ? 3.4 : dusk(sky));
