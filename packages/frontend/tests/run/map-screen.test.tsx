@@ -33,15 +33,14 @@ describe('SPEC-023 A3: tela do mapa', () => {
     expect(text('map-locked')).toBe('Ilha fechada: O Autor. Vença este chefe para abrir: O Espelho.');
   });
 
-  it('desvio: cada opção diz o que oferece antes do toque', () => {
-    open(MAPS.fork);
+  it('dentro da ilha há um ponto só, já marcado, e ele diz o que oferece', () => {
+    open(MAPS.shop);
     expect(text('map-way')).toContain('Faltam 3 pontos até o chefe');
-    expect(at('choice-0').getAttribute('aria-label')).toBe('Opção 1 de 2. O Borrão. 140 de vida. Prêmio: 4 de ouro. Deixa cair: Cola. +1 de vida ao vencer');
-    expect(at('choice-1').getAttribute('aria-label')).toBe('Opção 2 de 2. Loja. Cura: cura e materiais. Velha: folhas que fortalecem a Velha');
+    expect([at('choice-0').getAttribute('aria-label'), at('choice-0').getAttribute('aria-checked')]).toEqual(['Opção 1 de 1. Loja. Cura: cura e materiais. Velha: folhas que fortalecem a Velha', 'true']);
   });
 
   it('setas trocam de opção e Enter na marcada segue em frente', () => {
-    const on = open(MAPS.fork);
+    const on = open(MAPS.islands);
     fireEvent.keyDown(at('choice-0'), { key: 'ArrowRight' });
     expect([at('choice-1').getAttribute('aria-checked'), document.activeElement]).toEqual(['true', at('choice-1')]);
     fireEvent.keyDown(at('choice-1'), { key: 'Enter' });

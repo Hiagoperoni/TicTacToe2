@@ -6,7 +6,7 @@ import { islandOf, nodeOf, stageOf, stepOf } from './map';
 import { prizeFor } from './economy';
 import { payerOf, quirkOf } from './foes';
 import { withDraft } from './items';
-import { drawStalls, lootOf } from './stalls';
+import { drawStalls } from './stalls';
 
 /** A loja se sorteia pelo que o jogador já tem: a mesma conta aqui e ao entrar. */
 export const at = (run: RunState, branch: Branch): RunState => ({ ...run, place: { ...run.place, branch } });
@@ -18,7 +18,7 @@ function choicesOf(run: RunState): readonly MapChoice[] {
       const inside = { ...run, place: { ...run.place, island: i as Branch } };
       return { kind: 'island', boss, risk, life: lifeFor(inside, { kind: 'fight', rank: 'boss', enemy: boss }), payer: payerOf(inside) };
     });
-  return stepOf(run).map((node, i): MapChoice => (node.kind === 'shop' ? { kind: 'shop', stalls: drawStalls(at(run, i as Branch)) } : { ...node, life: withDraft(run, lifeFor(run, node)), prize: prizeFor(run, node.rank), loot: lootOf(run), quirk: node.rank === 'boss' ? null : quirkOf(run) }));
+  return stepOf(run).map((node, i): MapChoice => (node.kind === 'shop' ? { kind: 'shop', stalls: drawStalls(at(run, i as Branch)) } : { ...node, life: withDraft(run, lifeFor(run, node)), prize: prizeFor(run, node.rank), quirk: node.rank === 'boss' ? null : quirkOf(run) }));
 }
 
 /** Última banca da história: na etapa final, e nenhuma outra no caminho até o chefe. */

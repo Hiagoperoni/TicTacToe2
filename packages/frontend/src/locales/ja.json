@@ -613,7 +613,6 @@
   "say.sold": "売却：{relic}。ゴールド：{gold}。",
   "say.rerolled": "新しいカードが並びました。ゴールド：{gold}。",
   "say.reordered": "遺物の順番：{relics}。",
-  "reward.loot": "落とした物：{item}",
   "shop.kind.sheet": "練習用紙",
   "shop.kind.heal": "回復",
   "shop.about.sheet": "物語の終わりまで有効。枠を使わず、売れません。",
@@ -655,7 +654,6 @@
   "foe.elite.text": "ほかより体力の多い大きなしみ。特別な技を持つのはボスだけです。",
   "map.title": "地図",
   "map.pickIsland": "島を選ぶ",
-  "map.pickPath": "道を選ぶ",
   "map.next": "次の地点",
   "map.toBoss": {
     "other": "ボスまであと{n}地点"
@@ -668,7 +666,6 @@
   "map.dangerousBoss": "ボスの体力が{life}%多く、賞金が{gold}ゴールド増えます。",
   "map.dangerousText": "ボスの体力が{life}%多い。大きなシミの賞金が{gold}ゴールド増える。",
   "map.prize": "賞金：{n}ゴールド",
-  "map.loot": "落とす物：{item}",
   "map.goIsland": "島へ行く",
   "map.goShop": "店に入る",
   "map.backFight": "戦いに戻る",
@@ -1155,7 +1152,6 @@
   "battle.missedOpen": "{enemy}は外した：対象を動かしても得にならない",
   "battle.held": "踏みとどまった：通ったダメージは{n}だけ",
   "shop.combo": "コンボが研ぎ澄まされています！もう十分強いので、店は別のアイデアを並べます。",
-  "map.heals": "勝つと体力 +{n}",
   "home.rules": "ルール",
   "home.rulesNormal": "ノーマル",
   "home.rulesPowers": "パワーあり",

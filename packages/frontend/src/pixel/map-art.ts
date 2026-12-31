@@ -25,8 +25,6 @@ const PATHS: Readonly<Record<number, readonly (readonly [number, number])[]>> = 
   6: [[0.13, 0.78], [0.33, 0.62], [0.56, 0.76], [0.8, 0.64], [0.64, 0.36], [0.36, 0.28]],
 };
 const NODE = 14;
-/** Distância entre os dois pontos de um desvio. */
-const FORK = { x: 9, y: 17 } as const;
 const TILE = 24;
 
 const clamp = (v: number, low: number, high: number): number => Math.min(high, Math.max(low, v));
@@ -57,11 +55,7 @@ export function layoutOf(view: MapView, resting: boolean, width: number, height:
   };
   const here = view.visited.length - (resting ? 1 : 0);
   const spot = at(here);
-  const choices = view.choices.map((_, i): Point => {
-    if (view.choices.length === 1) return spot;
-    const side = i === 0 ? -1 : 1;
-    return { x: clamp(spot.x + side * FORK.x, NODE + 2, width - NODE - 2), y: clamp(spot.y + side * FORK.y, NODE + 2, height - NODE - 3) };
-  });
+  const choices = view.choices.map(() => spot);
   return { past: view.visited.slice(0, here).map((_, i) => at(i)), current: resting ? spot : null, choices, hidden: Array.from({ length: Math.max(0, (view.stepsToBoss ?? 0) - 1) }, (_, i) => at(here + 1 + i)), boss: view.stepsToBoss === null || view.stepsToBoss === 0 ? null : at(here + view.stepsToBoss) };
 }
 

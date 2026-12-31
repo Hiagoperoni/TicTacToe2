@@ -1,12 +1,11 @@
 /**
- * Mapa da campanha (SPEC-023 §3 · ADR-020): etapas com ilhas de chefe e desvios. A tela só
+ * Mapa da campanha (SPEC-023 §3 · ADR-020): etapas com ilhas de chefe. A tela só
  * conhece `MapView`; o que não está nela aparece como tinta.
  */
 
 import { z } from 'zod';
 import { ENEMY_IDS, type EnemyId } from './enemies';
 import type { QuirkId } from './battle';
-import type { SupplyId } from './supplies';
 
 /** Bancas da loja: cada loja abre com duas. */
 export const STALL_IDS = ['novelty', 'level', 'care', 'velha', 'chain', 'plays'] as const;
@@ -25,7 +24,7 @@ export interface FightNode {
 }
 export type MapNode = FightNode | { readonly kind: 'shop' };
 
-/** Uma opção (ponto fixo) ou duas (desvio). */
+/** Um ponto só. Dois, lacaio ou loja, só em jogo salvo antigo: `mendRun` deixa um (SPEC-041). */
 export type MapStep = readonly [MapNode] | readonly [MapNode, MapNode];
 export type IslandRisk = 'calm' | 'dangerous';
 
@@ -57,13 +56,13 @@ export interface MapPlace {
 
 export type MapChoice =
   | { readonly kind: 'island'; readonly boss: EnemyId; readonly risk: IslandRisk; readonly life: number; /** Quem paga o ouro da ilha perigosa. */ readonly payer: FoeRank }
-  | (FightNode & { readonly life: number; readonly prize: number; readonly loot: SupplyId | null; /** Mania do borrão. */ readonly quirk: QuirkId | null })
+  | (FightNode & { readonly life: number; readonly prize: number; /** Mania do borrão. */ readonly quirk: QuirkId | null })
   | { readonly kind: 'shop'; readonly stalls: readonly StallId[] };
 
 export interface MapView {
   /** Quantos passos a ilha tem, contando os que ainda não se vê; 0 escolhendo a ilha. */
   readonly steps: number;
-  /** 1 ou 2 no mapa; vazio dentro de uma luta ou loja. */
+  /** Duas ilhas, ou um ponto só dentro da ilha; vazio dentro de uma luta ou loja. */
   readonly choices: readonly MapChoice[];
   readonly visited: readonly MapNode[];
   /** Chefe da ilha; `null` enquanto se escolhe. */

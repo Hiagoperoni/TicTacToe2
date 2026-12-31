@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { ENEMY_IDS, type Branch, type EnemyId, type MapStage, type RunState } from '@ttt/shared/contracts';
 import { foeOf } from '@ttt/shared/run/foes';
-import { ENEMIES, FIRST_ENEMIES, FOES, RISK, STAGE_BOSSES, isConsistent, nodeOf, pageOf, pagesWon, runEngine as engine } from '@ttt/shared/run';
+import { ENEMIES, FIRST_ENEMIES, FOES, RISK, STAGE_BOSSES, isConsistent, mendRun, nodeOf, pageOf, pagesWon, runEngine as engine } from '@ttt/shared/run';
 import { BOSS_STEP, atBoss, ended, placed } from './helpers';
 
 const seeds = Array.from({ length: 300 }, (_, i) => i);
@@ -47,7 +47,7 @@ describe('SPEC-023 I1: o mapa', () => {
   });
 });
 
-/** Joga a campanha inteira vencendo tudo, com a mesma opção em todo desvio. */
+/** Joga a campanha inteira vencendo tudo, sempre com a ilha do mesmo lado. */
 function walk(seed: number, branch: Branch, seen: (run: RunState) => void = () => undefined): RunState {
   let run = engine.start(seed, { enemyPool: ENEMY_IDS });
   while (run.stage !== 'turn') {
@@ -83,24 +83,10 @@ describe('SPEC-023 I2 e I3: o que se vê e se escolhe', () => {
   });
   it('a loja prometida no mapa é a que abre', () => {
     for (const seed of seeds) {
-      const run = placed(engine.start(seed), { stage: 3, step: 1, branch: null });
-      const [fight, shop] = engine.view(run).choices;
-      expect([fight!.kind, shop!.kind]).toEqual(['fight', 'shop']);
-      expect(engine.choose(run, 1).stalls).toEqual(shop!.kind === 'shop' && shop!.stalls);
+      const run = placed(engine.start(seed), { stage: 3, step: 2, branch: null });
+      const [shop] = engine.view(run).choices;
+      expect(engine.choose(run, 0).stalls).toEqual(shop!.kind === 'shop' && shop!.stalls);
     }
-  });
-  it('o lacaio do desvio entrega o ouro e o material que prometeu', () => {
-    const run = placed(engine.start(3), { stage: 3, step: 1, branch: null });
-    const promised = engine.view(run).choices[0]!;
-    const fight = engine.choose(run, 0);
-    const paid = engine.settle(fight, ended(fight));
-    expect(promised).toMatchObject({ kind: 'fight', rank: 'minion', prize: 9, life: engine.battleConfig(fight).bossLife });
-    expect(promised.kind === 'fight' && promised.loot).toBe(paid.supplies[0]);
-    expect([paid.gold - fight.gold, paid.supplies.length, paid.lastIncome!.interest]).toEqual([9, 1, 0]);
-    // Custa uma loja: em troca, devolve 1 de vida, sem passar do máximo.
-    const life = (now: number) => { const f = { ...fight, life: now }; return engine.settle(f, { ...ended(f), playerLife: now }).life; };
-    expect([life(2), life(engine.rules(run).playerLife)]).toEqual([3, engine.rules(run).playerLife]);
-    expect(engine.view(engine.start(3)).choices[0]).toMatchObject({ loot: null });
   });
   it('opção ou ação fora de hora é ilegal', () => {
     const run = engine.start(1);
@@ -176,6 +162,67 @@ describe('SPEC-023 I6: vida', () => {
     expect(engine.battleConfig(run)).toMatchObject({ startLife: 3, playerLife: 5 });
     expect(engine.settle(run, ended(run, 'won', 3)).life).toBe(2);
   });
+});
+
+describe('SPEC-041: nunca duas lojas seguidas', () => {
+  it('nem depois do epílogo, nem de uma página para a outra', () => {
+    for (const seed of seeds.slice(0, 40))
+      for (const branch of [0, 1] as const) {
+        const kinds: string[] = [];
+        let run = engine.start(seed, { enemyPool: ENEMY_IDS });
+        while (pageOf(run) < 4) {
+          if (run.stage === 'turn') run = engine.turnPage(run);
+          else if (run.stage === 'map') run = engine.choose(run, engine.view(run).choices.length === 2 ? branch : 0);
+          else {
+            const node = nodeOf(run)!;
+            kinds.push(node.kind === 'shop' ? 'shop' : node.rank);
+            run = node.kind === 'shop' ? engine.leaveShop(run) : engine.settle(run, ended(run));
+          }
+        }
+        expect(kinds.slice(-13).join(' ')).toBe('boss shop minion shop boss shop minion shop boss shop minion shop boss');
+        expect(kinds.join(' ')).not.toContain('shop shop');
+      }
+  });
+  it('página salva no caminho antigo segue no ponto equivalente', () => {
+    const start = engine.start(1);
+    const old = (trail: readonly Branch[], branch: Branch | null, stage: RunState['stage']): RunState => ({ ...start, stage, place: { stage: 4, island: 0, trail, branch } });
+    const cases: readonly [RunState, readonly Branch[], string][] = [
+      [old([], null, 'map'), [], 'shop'],
+      [old([0], null, 'map'), [0], 'minion'],
+      [old([0], 0, 'fight'), [0], 'minion'],
+      [old([0], 1, 'shop'), [0, 0], 'shop'],
+      [old([0, 0], null, 'map'), [0, 0], 'shop'],
+      [old([0, 0], 0, 'fight'), [0, 0, 0], 'boss'],
+      [old([0, 1], null, 'map'), [0, 0, 0], 'boss'],
+      [old([0, 1], 0, 'fight'), [0, 0, 0], 'boss'],
+    ];
+    for (const [run, trail, next] of cases) {
+      const mended = mendRun(run);
+      const [step] = engine.view({ ...mended, stage: 'map', place: { ...mended.place, branch: null } }).choices;
+      expect([mended.place.trail, step!.kind === 'fight' ? step!.rank : step!.kind, mended.stage, isConsistent(mended)]).toEqual([trail, next, run.stage, true]);
+      expect(mendRun(mended)).toEqual(mended);
+    }
+    // Página nova e campanha passam intactas.
+    for (const run of [placed(start, { stage: 3, step: 2 }), placed(start, { stage: 3, step: 3 }), placed(start, { stage: 1, step: 2 })]) expect(mendRun(run)).toBe(run);
+  });
+});
+
+describe('SPEC-041: mapa salvo com desvio', () => {
+  const start = engine.start(1, { enemyPool: ENEMY_IDS });
+  const enemy = bosses(start.map[1]!)[0]!;
+  const minion = { kind: 'fight', rank: 'minion', enemy } as const;
+  const shop = { kind: 'shop' } as const;
+  const steps = [[minion], [minion, shop], [{ ...minion, rank: 'boss' }], [shop]] as const;
+  const [first, second, last] = start.map as [MapStage, MapStage, MapStage];
+  const map: readonly MapStage[] = [first, { ...second, islands: [{ ...second.islands[0], steps }] }, last];
+  const at = (trail: readonly Branch[], branch: Branch | null, stage: RunState['stage']): RunState => ({ ...start, map, stage, place: { stage: 1, island: 0, trail, branch } });
+  it('fica o ponto escolhido; no que falta, a loja', () => {
+    const kinds = (run: RunState) => mendRun(run).map[1]!.islands[0].steps.map((s) => s.map((n) => (n.kind === 'shop' ? 'shop' : n.rank)).join('/')).join(' ');
+    const cases = [at([], null, 'map'), at([0], null, 'map'), at([0], 1, 'shop'), at([0], 0, 'fight'), at([0, 0], 0, 'fight'), at([0, 1], null, 'map')];
+    expect(cases.map(kinds)).toEqual([...Array(3).fill('minion shop boss shop'), ...Array(2).fill('minion minion boss shop'), 'minion shop boss shop']);
+    for (const run of cases) expect([isConsistent(mendRun(run)), mendRun(run).place.trail.length]).toEqual([true, run.place.trail.length]);
+  });
+  it('lugar inventado continua inválido', () => expect(isConsistent(mendRun(at([1], null, 'map')))).toBe(false));
 });
 
 describe('SPEC-018 I5: páginas em branco', () => {

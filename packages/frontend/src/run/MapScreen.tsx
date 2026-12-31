@@ -67,7 +67,7 @@ export function MapScreen({ run, view = engine.view(run), onBack, onChoose, onRe
     : stepsToBoss === null ? t('map.bossDone')
     : stepsToBoss === 0 ? t('map.bossNext')
     : t('map.toBoss', { n: stepsToBoss });
-  const go = choice === undefined ? t(boss === null ? 'map.pickIsland' : 'map.pickPath') : choice.kind === 'island' ? t('map.goIsland') : choice.kind === 'shop' ? t('map.goShop') : t('run.fight');
+  const go = choice === undefined ? t('map.pickIsland') : choice.kind === 'island' ? t('map.goIsland') : choice.kind === 'shop' ? t('map.goShop') : t('run.fight');
   const [walking, setWalking] = useState(false);
   const take = (i: number) => {
     if (walking) return;
@@ -118,7 +118,7 @@ export function MapScreen({ run, view = engine.view(run), onBack, onChoose, onRe
       <div className="map-side">
         {turning ? <p className="map-note">{t('run.turnText')}</p> : null}
         {choices.length === 0 ? null : (
-          <div ref={options} className="map-choices" role="radiogroup" aria-label={t(choices.length === 1 ? 'map.next' : boss === null ? 'map.pickIsland' : 'map.pickPath')}>
+          <div ref={options} className="map-choices" role="radiogroup" aria-label={t(choices.length === 1 ? 'map.next' : 'map.pickIsland')}>
             {choices.map((c, i) => (
               <MapChoiceCard key={i} choice={c} index={i} total={choices.length} chosen={chosen === i} tabbable={chosen === null ? i === 0 : chosen === i} onChoose={() => (walking ? undefined : setChosen(i))} onKeyDown={(e) => onKeyDown(e, i)} />
             ))}

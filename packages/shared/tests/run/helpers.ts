@@ -25,9 +25,9 @@ export function placed(run: RunState, { stage, step, branch = 0, island = 0 }: S
   return { ...next, stage: kind === undefined ? 'map' : kind };
 }
 
-/** Passo do chefe em cada etapa; nas páginas em branco, o terceiro. */
+/** Passo do chefe em cada etapa; nas páginas em branco, o quarto. */
 export const BOSS_STEP = [2, 2, 2] as const;
-export const atBoss = (run: RunState, stage: number, island: Branch = 0): RunState => placed(run, { stage, step: stage < STAGE_COUNT ? BOSS_STEP[stage]! : 2, island });
+export const atBoss = (run: RunState, stage: number, island: Branch = 0): RunState => placed(run, { stage, step: stage < STAGE_COUNT ? BOSS_STEP[stage]! : 3, island });
 
 /** Loja de verdade num passo do mapa: a de depois do chefe da segunda ilha, se nada for pedido. */
 export function shopAt(patch: Partial<RunState> = {}, spot: Spot = { stage: 1, step: 3 }, seed = 1, setup: StartOptions = {}): RunState {

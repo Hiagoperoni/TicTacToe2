@@ -2,7 +2,7 @@
 
 import { INK_FROM_SIX, RunStateSchema, type RunState } from '@ttt/shared/contracts';
 import { slotsUsed } from '@ttt/shared/battle';
-import { FIRST_ENEMIES, convertRun, isConsistent, runEngine, type RunFive } from '@ttt/shared/run';
+import { FIRST_ENEMIES, convertRun, isConsistent, mendRun, runEngine, type RunFive } from '@ttt/shared/run';
 
 const KEY = 'ttt2:run:v1';
 
@@ -34,7 +34,7 @@ export function loadRun(): RunState | null {
     const raw = localStorage.getItem(KEY);
     const parsed = raw === null ? null : RunStateSchema.safeParse(upgrade(JSON.parse(raw)));
     if (parsed === null || !parsed.success) return null;
-    const run = parsed.data;
+    const run = mendRun(parsed.data);
     const { playerLife, relicSlots } = runEngine.rules(run);
     // Dado alterado à mão: relíquia demais derrubaria a luta ao abrir.
     if (isOver(run) || !isConsistent(run) || slotsUsed(run.loadout.relics) > relicSlots) return null;

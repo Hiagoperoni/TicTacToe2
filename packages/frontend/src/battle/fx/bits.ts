@@ -5,7 +5,7 @@
 
 import type { EnemyId } from '@ttt/shared/contracts';
 
-export type BitId = 'ink' | 'scrap' | 'blade' | 'coin' | 'dash' | 'shard' | 'crumb' | 'wing' | 'letter' | 'chalk' | 'rubber' | 'spark' | 'gust' | 'leaf' | 'moth' | 'pulp' | 'flame' | 'fur' | 'steam' | 'bean' | 'heart' | 'blank' | 'foil' | 'crayon' | 'thread' | 'wool' | 'gum' | 'gloom' | 'ember';
+export type BitId = 'ink' | 'scrap' | 'blade' | 'coin' | 'dash' | 'shard' | 'crumb' | 'wing' | 'letter' | 'chalk' | 'rubber' | 'spark' | 'gust' | 'leaf' | 'moth' | 'pulp' | 'flame' | 'fur' | 'steam' | 'bean' | 'heart' | 'blank' | 'foil' | 'crayon' | 'thread' | 'wool' | 'gum' | 'gloom' | 'ember' | 'drop';
 
 export interface Bit {
   readonly frames: readonly (readonly string[])[];
@@ -42,6 +42,7 @@ export const BITS: Readonly<Record<BitId, Bit>> = {
   gum: { gravity: 0.19, frames: [['ppp', 'pwp', '.pR'], ['pp', 'pR', 'p.', 'p.'], ['pppp', '.RR.']] },
   gloom: { gravity: -0.035, frames: [['.ln', 'lnn', 'nN.'], ['ln', 'nL'], ['.l.', 'LnN', '.N.']] },
   ember: { gravity: 0.09, frames: [['yg'], ['g', 'r'], ['y']] },
+  drop: { gravity: 0.2, frames: [['.c', 'cw', 'cC'], ['cc', 'wC'], ['c']] },
   spark: { gravity: 0.02, frames: [['.y.', 'yyy', '.y.'], ['y']] },
 };
 

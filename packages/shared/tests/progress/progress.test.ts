@@ -11,7 +11,7 @@ const names = (p: Progress) => engine.unlocked(p).map((u) => u.id);
 const SPOTS: readonly Spot[] = [{ stage: 0, step: 2 }, { stage: 1, step: 2 }, { stage: 2, step: 0 }, { stage: 2, step: 2 }];
 /** Semente em que o primeiro chefe da etapa 2 é o Moinho. */
 const SEED = Array.from({ length: 50 }, (_, s) => s).find((s) => runEngine.start(s).map[1]!.islands[0].boss === 'moinho')!;
-const spot = (n: number): Spot => SPOTS[n - 1] ?? { stage: n - 2, step: 2 };
+const spot = (n: number): Spot => SPOTS[n - 1] ?? { stage: n - 2, step: 3 };
 function play(p: Progress, n: number, notebook: NotebookId = 'velho', ink: Ink = 1, status: 'won' | 'lost' = 'won'): Progress {
   const run = placed(runEngine.start(SEED, { notebook, ink }), spot(n));
   return engine.record(p, run, runEngine.settle(run, ended(run, status)));

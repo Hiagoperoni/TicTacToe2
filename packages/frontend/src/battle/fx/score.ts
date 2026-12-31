@@ -14,7 +14,7 @@ import { FALL_SCORE_2, POWER_SCORE_2, WIN_SCORE_2 } from './score-2';
 import { FALL_SCORE_3, POWER_SCORE_3, WIN_SCORE_3 } from './score-3';
 
 /** O som do que cada pedaço é feito. */
-export const BIT_SFX: Readonly<Record<BitId, Sfx>> = { ink: 'splash', scrap: 'paper', blade: 'spin', coin: 'coins', dash: 'whoosh', shard: 'glass', crumb: 'crumble', wing: 'flutter', letter: 'paper', chalk: 'scratch', rubber: 'rub', spark: 'sparkle', gust: 'wind', leaf: 'leaf', moth: 'flutter', pulp: 'bite', flame: 'fire', fur: 'leaf', steam: 'steam', bean: 'crumble', heart: 'sparkle', blank: 'paper', foil: 'sparkle', crayon: 'rattle', thread: 'zip', wool: 'leaf', gum: 'splash', gloom: 'wind', ember: 'fire' };
+export const BIT_SFX: Readonly<Record<BitId, Sfx>> = { ink: 'splash', drop: 'splash', scrap: 'paper', blade: 'spin', coin: 'coins', dash: 'whoosh', shard: 'glass', crumb: 'crumble', wing: 'flutter', letter: 'paper', chalk: 'scratch', rubber: 'rub', spark: 'sparkle', gust: 'wind', leaf: 'leaf', moth: 'flutter', pulp: 'bite', flame: 'fire', fur: 'leaf', steam: 'steam', bean: 'crumble', heart: 'sparkle', blank: 'paper', foil: 'sparkle', crayon: 'rattle', thread: 'zip', wool: 'leaf', gum: 'splash', gloom: 'wind', ember: 'fire' };
 
 export const CRAFT_SCORE: Readonly<Record<TechniqueId, Score>> = {
   invert: [[0.06, 'hop'], [0.3, 'sweep', 0.5], [0.44, 'whoosh', 0.7], [0.48, 'clang', 0.7], [0.64, 'clang', 1, 0.8]],
@@ -58,7 +58,7 @@ export const POWER_SCORE: Readonly<Record<EnemyId, Score>> = {
 /** Derrota do chefe: o número e o que sobra dele. */
 export const FALL_SCORE: Readonly<Record<EnemyId, readonly [fall: Score, end: Score]>> = {
   aprendiz: [[[0.16, 'hop'], [0.31, 'wood'], ...every(0.36, 0.88, 8, 'grind', 0.8, 0.9, 0.05)], [[0, 'spring'], [0.34, 'tap'], [0.52, 'flutter', 0.6], [0.56, 'cheer']]],
-  moinho: [[[0.12, 'wind'], [0.29, 'whoosh'], ...every(0.42, 0.7, 5, 'spin', 0.7, 1, -0.08), [0.78, 'groan', 0.8], [0.92, 'spring'], [0.93, 'boom', 0.8]], [[0.02, 'poof'], [0.44, 'snip', 0.6], [0.5, 'snip', 0.6], [0.56, 'cheer']]],
+  moinho: [[[0.12, 'wind'], [0.3, 'whoosh', 0.7], [0.36, 'slap'], [0.37, 'spin', 0.8], [0.52, 'whoosh', 0.7, 1.1], [0.58, 'slap', 1, 1.1], [0.59, 'boom', 0.5], [0.76, 'whoosh', 0.8, 1.2], [0.82, 'slap', 1, 1.2], [0.83, 'boom', 0.8], [0.94, 'thud', 0.7]], [[0.14, 'whoosh', 0.6], [0.26, 'thud'], [0.46, 'whoosh', 0.6, 1.2], [0.56, 'thud', 1, 1.2], [0.6, 'cheer'], [0.82, 'tap', 0.8]]],
   agiota: [[[0.3, 'paper'], [0.36, 'roll', 0.7], [0.46, 'groan', 0.7], [0.72, 'whistle', 0.8, 0.8], [0.88, 'boom'], [0.89, 'clang']], [...every(0.04, 0.5, 5, 'coins', 0.8), [0.32, 'spring', 0.7], [0.7, 'tap'], [0.74, 'cheer']]],
   apressado: [[[0.12, 'whoosh', 0.7], ...every(0.34, 0.83, 11, 'chain', 0.7, 0.8, 0.07), [0.5, 'alarm', 0.3, 1.2], [0.7, 'alarm', 0.5, 1.5], [0.88, 'whistle', 0.7]], [[0, 'spring'], [0.01, 'boom', 0.8], [0.1, 'alarm', 0.5, 0.7], [0.18, 'spring', 0.6, 0.8], [0.44, 'coin', 0.6], [0.5, 'cheer', 0.8], [0.74, 'groan', 0.3, 0.7]]],
   espelho: [[[0.31, 'sparkle', 0.5], [0.39, 'hop', 0.6], [0.52, 'crack'], [0.66, 'crack', 1, 1.15], [0.8, 'crack', 1, 1.3], [0.92, 'whoosh', 0.8], [0.95, 'glass']], [[0, 'glass', 0.7], [0.3, 'wood', 0.6], [0.42, 'sparkle', 0.7], [0.8, 'cheer']]],
@@ -84,8 +84,9 @@ export const WIN_SCORE: Readonly<Record<EnemyId, Score>> = {
   ...WIN_SCORE_3,
   autor: [...every(0.4, 0.76, 8, 'rub', 0.8, 0.8, 0.03), [0.86, 'boom', 0.8], [0.9, 'sad', 1, 0.8]],
 };
-export const BLOT_FALL: readonly [Score, Score] = [[[0.1, 'splash', 0.5], [0.36, 'whistle', 0.5], [0.58, 'slap'], [0.6, 'splash']], [[0, 'poof', 0.7], [0.3, 'cheer', 0.8]]];
-export const ELITE_FALL: readonly [Score, Score] = [[[0.1, 'splash', 0.6], [0.4, 'rip', 0.7], [0.72, 'wood'], [0.73, 'splash'], [0.86, 'wood', 1, 1.2], [0.87, 'splash']], [[0, 'poof'], [0.3, 'cheer']]];
+/** Pano molhado no papel, três passadas; depois, a torcida. */
+export const BLOT_FALL: readonly [Score, Score] = [[[0.1, 'splash', 0.5], [0.3, 'groan', 0.4, 1.6], ...every(0.4, 0.5, 3, 'rub', 0.8, 1, 0.08), ...every(0.58, 0.68, 3, 'rub', 0.8, 0.9, 0.08), ...every(0.74, 0.84, 2, 'tick', 0.6, 1.2), [0.93, 'slap']], [[0.02, 'sparkle', 0.8], ...every(0.2, 0.5, 3, 'splash', 0.4, 1.2), [0.62, 'cheer', 0.8]]];
+export const ELITE_FALL: readonly [Score, Score] = [[[0.1, 'splash', 0.6], [0.26, 'groan', 0.7], [0.42, 'whoosh'], [0.5, 'splash'], [0.52, 'splash', 0.8, 0.8], ...every(0.7, 0.9, 5, 'rub', 0.9, 0.9, 0.04)], [[0.08, 'splash'], [0.3, 'gulp', 0.8], [0.52, 'slap', 0.7], [0.54, 'splash', 0.7], [0.66, 'sparkle', 0.7], [0.7, 'cheer']]];
 export const BLOT_WIN: Score = [[0.24, 'hop'], [0.52, 'splash'], [0.72, 'splash', 0.8], [0.9, 'splash', 0.6], [0.92, 'sad', 0.8]];
 
 /** O ataque de quem fecha um quadrante, com a voz do que ele joga. */

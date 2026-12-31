@@ -32,6 +32,7 @@ Cada chefe tem um `Place`: contorno da costa, chão, estampa, mar, cor da trilha
 - Apressado: ela dá corda demais, a mola estoura e ele dorme.
 - Espelho: ele copia cada gesto dela, até o golpe; o vidro cai e ela se ajeita na moldura vazia.
 - Gato: ela tira um novelo da bolsa, balança e joga. Ele corre atrás, volta com o novelo e deixa no pé dela.
+- Moinho, Borrão e Grande Borrão: refeitas na SPEC-041.
 
 ### 2.4 Borrões sem poder de chefe
 

@@ -1,10 +1,10 @@
 /** Bancas (SPEC-023 §2.5): quais abrem numa loja e o que cada uma pode vender. */
 
-import { FINISH_IDS, STAGE_COUNT, SUPPLY_IDS, TECHNIQUE_IDS, STALL_IDS, type RunState, type SheetId, type ShopCard, type StallId, type SupplyId, type TechniqueId } from '../contracts';
+import { FINISH_IDS, STAGE_COUNT, SUPPLY_IDS, TECHNIQUE_IDS, STALL_IDS, type RunState, type SheetId, type ShopCard, type StallId, type TechniqueId } from '../contracts';
 import { createRng } from '../ai/rng';
 import { slotsUsed } from '../battle';
 import { ENEMIES, RELIC_STAGE, RUN_CONFIG as C, SHEET_PRICE } from './config';
-import { fightsAhead, placeKey, stepOf } from './map';
+import { fightAhead, placeKey } from './map';
 import { rulesOf } from './notebooks';
 
 const STALL_STRIDE = 15_487_469;
@@ -16,21 +16,15 @@ const sheetCards = (run: RunState, ids: readonly SheetId[]): ShopCard[] =>
   });
 
 /** O Mata-borrão só serve contra quem tem golpe por turnos, e borrão não tem. */
-const facesStrike = (run: RunState): boolean => fightsAhead(run).some((f) => f.rank === 'boss' && ENEMIES[f.enemy].phases[0]!.strike !== 'none');
+const facesStrike = (run: RunState): boolean => {
+  const next = fightAhead(run);
+  return next?.rank === 'boss' && ENEMIES[next.enemy].phases[0]!.strike !== 'none';
+};
 const supplyCards = (run: RunState): ShopCard[] =>
   SUPPLY_IDS.filter((id) => !run.supplies.includes(id) && (id !== 'mataborrao' || facesStrike(run))).map((id) => ({ kind: 'supply', id }));
 
-const LOOT_STRIDE = 67_867_967;
-
-/** O material que o lacaio de um desvio deixa cair: compensa a loja que se perdeu. */
-export function lootOf(run: RunState): SupplyId | null {
-  if (stepOf(run).length < 2) return null;
-  const cards = SUPPLY_IDS.filter((id) => id !== 'mataborrao' || facesStrike(run));
-  return cards[createRng(run.seed + placeKey(run.place, 0) * LOOT_STRIDE).nextInt(cards.length)]!;
-}
-
 /** Perdeu vida, ainda não curou e a ilha tem luta pela frente. */
-export const canHeal = (run: RunState): boolean => !run.healed && run.life < rulesOf(run).playerLife && fightsAhead(run).length > 0;
+export const canHeal = (run: RunState): boolean => !run.healed && run.life < rulesOf(run).playerLife && fightAhead(run) !== null;
 
 /** Já tem esta técnica ou ainda cabe uma diferente. */
 export const hasRoom = ({ loadout: { techniques } }: RunState, id: TechniqueId): boolean =>
@@ -40,7 +34,7 @@ export const hasRoom = ({ loadout: { techniques } }: RunState, id: TechniqueId):
 export function stallCards(run: RunState, stall: StallId): ShopCard[] {
   const { loadout, relicPool } = run;
   // Na última loja da história, o que só rende ouro não serve para nada.
-  const last = run.place.stage === STAGE_COUNT - 1 && fightsAhead(run)[0]?.rank === 'boss';
+  const last = run.place.stage === STAGE_COUNT - 1 && fightAhead(run)?.rank === 'boss';
   const { canSell, relicSlots, sellsTechniques, chainMult } = rulesOf(run);
   switch (stall) {
     case 'novelty': {
@@ -75,7 +69,7 @@ const HURT = 2;
 /** Espaço vazio pede Novidades; quem chega ferido à última loja encontra a cura (SPEC-030 §2.8). */
 function needed(run: RunState): readonly StallId[] {
   const roomy = slotsUsed(run.loadout.relics) < rulesOf(run).relicSlots;
-  const hurt = run.life <= HURT && canHeal(run) && fightsAhead(run)[0]?.rank === 'boss';
+  const hurt = run.life <= HURT && canHeal(run) && fightAhead(run)?.rank === 'boss';
   // Trocar as cartas não tira a cura de quem precisa nem as relíquias de quem tem espaço; mas uma banca sempre muda.
   if (hurt && run.rerolls > 0) return ['care'];
   return [...(hurt ? (['care'] as const) : []), ...(roomy ? (['novelty'] as const) : [])];

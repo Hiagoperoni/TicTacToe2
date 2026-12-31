@@ -1,8 +1,9 @@
-/** As derrotas do Apressado, do Espelho e do Gato, refeitas na SPEC-040: ela mexe nele e ele se desfaz aos poucos. */
+/** As derrotas do Apressado, do Espelho, do Gato e do Moinho, refeitas na SPEC-040: ela mexe nele e ele se desfaz aos poucos. */
 
 import { HERO_BODY, type BodyPose } from '../../characters/hero-body';
 import { boom, type Death } from './death-kit';
-import { FLOOR, GONE, ana, arrive, beat, foe, party, play, thing, type FoeCue, type Role } from './finale-kit';
+import { FLOOR, GONE, ana, arrive, beat, foe, party, play, thing, type FoeCue, type HeroCue, type Role } from './finale-kit';
+import { PROP } from './props';
 import { PIECES_4, glassAfter, hollow } from './set-pieces-4';
 import { band, part, slice, spotAt, type Mid } from './skit';
 import { TOOLS } from './tools';
@@ -21,7 +22,12 @@ function during(from: number, to: number, mid: (k: number) => Mid): Mid[] {
 const reflected = (pose: BodyPose, spans: readonly (readonly [number, number])[]): Role[] =>
   spans.map(([from, to]) => thing(part({ palette: HERO_BODY.palette, poses: HERO_BODY.poses }, slice(HERO_BODY.poses[pose], 6, 34).slice(1, 29).map((r) => r.slice(6, 34))), during(from, to, (k) => [k, X, -0.05, 0, -0.52, 0.52])));
 
-export const REMADE_DEATHS: Readonly<Record<'apressado' | 'espelho' | 'gato', Death>> = {
+/** Um andar do moinho tremendo com a torre; quem sai dela continua dali. */
+const shaken = (from: number, to: number): Mid[] => Array.from({ length: 9 }, (_, i): Mid => [from + ((to - from) * i) / 8, 0.3 + (i % 2 === 0 ? 0.012 : -0.012), 0, i % 2 === 0 ? 1.5 : -1.5]);
+/** O chinelo bate, volta para a mão dela e fica armado para o próximo. */
+const hop = (hit: number, x: number, y: number, turn: number): Mid[] => [[hit, x, y, turn, 0.62, 0.5], [hit + 0.05, -0.12, y - 0.5, turn + 180, 0.5], [hit + 0.1, -0.46, -0.1, turn + 340, 0.46], ...(hit < 0.8 ? [[hit + 0.14, -0.52, -0.24, turn + 310, 0.46] as const] : [[1, -0.46, -0.1, turn + 360, 0.46] as const])];
+
+export const REMADE_DEATHS: Readonly<Record<'apressado' | 'espelho' | 'gato' | 'moinho', Death>> = {
   // Quem vive correndo quer mais corda. Ela dá: a cada volta da chave ele estica, até a mola não aguentar.
   apressado: {
     fall: play([
@@ -129,6 +135,50 @@ export const REMADE_DEATHS: Readonly<Record<'apressado' | 'espelho' | 'gato', De
       beat(crew, s, [0.1, 0.2, 0.3], (i, p) => crew.debris.dust(p(1.8 - i * 0.55, 0.46), s.w * 0.5, 7));
       beat(crew, s, [0.44], (_, p) => crew.debris.burst('wool', p(-0.1, 0.3), 12, 3));
       beat(crew, s, [0.58, 0.72, 0.86], (_, p) => crew.debris.burst('heart', p(0.2, -0.36), 6, 2.6));
+    }),
+  },
+  // Pedido do dono: três chineladas, e cada uma tira um andar. Pás, telhado, e a casa vem abaixo.
+  moinho: {
+    fall: play([
+      // A torre, em três andares que tremem juntos até o deles sair.
+      thing((s) => part(s, band(s.poses.cast, 18)), () => [...shaken(0.12, 0.84), [0.86, 0.3, 0.04, 0, 1.16, 0.84], [0.92, 0.3, 0, -4, 0.97, 1.04], [1, 0.3, 0, 0]], true),
+      thing((s) => part(s, band(s.poses.cast, 13, 18)), () => [...shaken(0.12, 0.8), [0.82, 0.34, 0, 6, 1.06, 0.9], [0.88, 0.72, -0.44, 80], [0.94, 0.98, 0.1, 160, 1.04, 0.9], [1, 1.02, 0.18, 180]], true),
+      thing((s) => part(s, band(s.poses.cast, 0, 13)), () => [...shaken(0.12, 0.56), [0.58, 0.33, -0.02, 8, 1.08, 0.86], [0.65, 0.5, -0.8, 70], [0.73, 0.82, -1, 170], [0.81, 1.2, 0.02, 290, 1.06, 0.88], [0.86, 1.28, -0.12, 320], [0.92, 1.36, 0.2, 360], [1, 1.36, 0.2, 360]], true),
+      thing(PROP.moinho, [[0, 0.3, -0.12, 0, 0.3, 0.3, GONE], [0.12, 0.3, -0.12, 0, 0.92], [0.34, 0.3, -0.12, 700, 0.96], [0.36, 0.33, -0.12, 740, 1.14, 0.94], [0.46, 0.2, -1, 1_300, 0.96], [0.6, 0.44, -1.9, 2_200, 0.9], [0.7, 0.44, -2.6, 2_900, 0.9], [1, 0.4, -2.8, 3_600, 0.9]]),
+      thing(TOOLS.slipper, [
+        [0, -0.4, -0.04, 0, 0.4, 0.4, GONE], [0.23, -0.4, -0.04, -20, 0.4], [0.28, -0.5, -0.22, -50, 0.46],
+        ...hop(0.36, 0.2, -0.12, 330), ...hop(0.58, 0.18, -0.26, 1_050), ...hop(0.82, 0.16, 0.1, 1_770),
+      ]),
+      ana([
+        ...arrive('ready'),
+        ...[0.28, 0.5, 0.74].flatMap((at, i): HeroCue[] => [['up', at - 0.01, -0.68, FLOOR, -10 - i * 2, 0.85], ['strike', at + 0.04, -0.52, FLOOR - 0.03, 12, 0.9], ['smug', at + 0.12, -0.62, FLOOR, 0, 0.85]]),
+        ['smug', 1, -0.62, FLOOR, 0, 0.85],
+      ]),
+    ], (crew, s) => {
+      crew.debris.gust('gust', 1, 20, s.ms * 0.2, s.ms * 0.12);
+      beat(crew, s, [0.36, 0.58, 0.82], (i, p) => {
+        const hit = p(0.3, [-0.12, -0.26, 0.1][i]!);
+        crew.debris.burst('blade', hit, 12 + i * 5, 5 + i);
+        crew.debris.burst('crumb', hit, 10 + i * 8, 5);
+        crew.debris.ring(hit, s.w * (0.5 + i * 0.15), 'r');
+        crew.shake(2.4 + i * 1.4);
+      });
+      beat(crew, s, [0.81, 0.94], (i, p) => crew.debris.dust(p(i === 0 ? 1.2 : 1, 0.46), s.w * 0.7, 12));
+    }),
+    // Os andares caem um em cima do outro, fora de ordem, e a pá desce devagar para fazer de chapéu.
+    end: play([
+      thing((s) => part(s, band(s.poses.cast, 18)), [[0, 0.3, 0], [0.2, 0.3, 0], [0.26, 0.3, 0.05, 0, 1.12, 0.84], [0.32, 0.3, 0], [0.56, 0.3, 0.02, 0, 1.05, 0.94], [0.62, 0.3, 0], [1, 0.3, 0]]),
+      thing((s) => part(s, band(s.poses.cast, 0, 13)), [[0, 1.36, 0.2, 0], [0.08, 1.2, -0.3, -40], [0.16, 0.7, -0.8, -130], [0.26, 0.3, -0.03, -180, 1.1, 0.86], [0.32, 0.3, -0.05, -180], [1, 0.3, -0.05, -180]]),
+      thing((s) => part(s, band(s.poses.hit, 13, 18)), [[0, 1.02, 0.18, 180], [0.3, 1.02, 0.18, 180], [0.38, 0.9, -0.5, 260], [0.46, 0.5, -1, 330], [0.56, 0.3, -0.5, 366, 1.1, 0.86], [0.62, 0.3, -0.53, 356], [0.7, 0.3, -0.53, 362], [1, 0.3, -0.53, 360]]),
+      thing(PROP.moinho, [[0, 0.5, -2.8, 0, 0.8], [0.3, 0.1, -2, 400, 0.8, 0.5], [0.55, 0.5, -1.4, 800, 0.8, 0.5], [0.76, 0.3, -0.92, 1_100, 0.8, 0.4], [0.82, 0.3, -0.84, 1_170, 0.86, 0.3], [1, 0.3, -0.86, 1_290, 0.8, 0.36]]),
+      ana(party(0.1), false),
+    ], (crew, s) => {
+      beat(crew, s, [0.26, 0.56], (i, p) => {
+        crew.debris.dust(p(0.3, 0.46), s.w, 18);
+        crew.debris.burst('crumb', p(0.3, i === 0 ? 0.1 : -0.3), 12, 4);
+        crew.shake(3 - i);
+      });
+      beat(crew, s, [0.82], (_, p) => crew.debris.burst('spark', p(0.3, -0.8), 9, 3));
     }),
   },
 };

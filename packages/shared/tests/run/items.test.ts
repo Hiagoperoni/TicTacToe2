@@ -65,7 +65,7 @@ describe('SPEC-020 I4: materiais', () => {
 describe('SPEC-020 I5 · SPEC-023 I5: nenhuma carta inútil', () => {
   it('em 600 lojas, duas bancas diferentes e nenhuma vazia; tudo o que aparece serve; todo item aparece', () => {
     const seen = new Set<string>();
-    const spots = [{ stage: 0, step: 1 }, { stage: 0, step: 3 }, { stage: 1, step: 1 }, { stage: 1, step: 3 }, { stage: 2, step: 1 }, { stage: 3, step: 0 }];
+    const spots = [{ stage: 0, step: 1 }, { stage: 0, step: 3 }, { stage: 1, step: 1 }, { stage: 1, step: 3 }, { stage: 2, step: 1 }, { stage: 3, step: 0 }, { stage: 3, step: 2 }];
     for (let seed = 1; seed <= 600; seed++) {
       const first = seed % spots.length === 0;
       const relics: readonly OwnedRelic[] = first ? [] : [{ id: RELIC_IDS[seed % RELIC_IDS.length]!, level: 1 }];
