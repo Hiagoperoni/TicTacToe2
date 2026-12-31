@@ -3,6 +3,7 @@
 import type { EnemyId } from '@ttt/shared/contracts';
 import type { Crew } from './crew';
 import { SHOWS_2 } from './shows-2';
+import { SHOWS_3 } from './shows-3';
 import type { Point } from './debris';
 import { mix, off } from './place';
 import { LAPS, lapAt, type Stage } from './stage';
@@ -102,4 +103,5 @@ export const SHOWS: Readonly<Record<EnemyId, (crew: Crew, s: Cast) => void>> = {
     });
   },
   ...SHOWS_2,
+  ...SHOWS_3,
 };

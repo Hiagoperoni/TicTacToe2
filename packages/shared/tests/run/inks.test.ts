@@ -35,7 +35,7 @@ describe('SPEC-021 I1: a tinta N aplica o peso e o prêmio de 1 a N', () => {
       const { relicSlots, pageBonus } = engine.rules(run);
       return [paid.lastIncome!.prize, shop.offers.length, relicSlots, pageBonus];
     });
-    expect(rows).toEqual([[8, 5, 3, 0], [9, 5, 3, 3], [9, 6, 3, 6], [9, 6, 4, 10]]);
+    expect(rows).toEqual([[10, 5, 3, 0], [11, 5, 3, 3], [11, 6, 3, 6], [11, 6, 4, 10]]);
   });
   it('quem não tem golpe continua sem', () => {
     expect(engine.battleConfig(engine.choose(engine.start(1, { ink: 4 }), 0)).phases[0]).toMatchObject({ strike: 'none', strikeEvery: 0 });

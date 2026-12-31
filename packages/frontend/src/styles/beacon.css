@@ -1,0 +1,112 @@
+/**
+ * O brilho da próxima jogada (SPEC-038 §2.3). Dois sinais, com forma e cor diferentes:
+ * - onde se joga agora: moldura acesa com uma faísca que dá a volta no quadrante;
+ * - para onde o lance manda o outro lado: tracejado andando, na cor da peça dele.
+ */
+
+@property --beacon-turn {
+  syntax: '<angle>';
+  inherits: false;
+  initial-value: 0deg;
+}
+
+.ttt-board {
+  --beacon: var(--accent-active);
+  --beacon-hot: color-mix(in srgb, var(--beacon), #fff 55%);
+  --beacon-deep: color-mix(in srgb, var(--beacon), #000 25%);
+  --beacon-dim: color-mix(in srgb, var(--beacon), #000 45%);
+  --beacon-halo: color-mix(in srgb, var(--beacon), transparent 60%);
+  --beacon-w: 4px;
+  /* A cor de quem recebe a vez depois deste lance. */
+  --dest: var(--piece-o);
+}
+
+.ttt-board[data-turn='o'] {
+  --dest: var(--piece-x);
+}
+
+:is([data-skin='wood'], [data-skin='pixel'], [data-skin='paper']) .ttt-board,
+.board-stage[data-notebook] .ttt-board {
+  --beacon: var(--px-gold);
+  --beacon-w: calc(var(--u) * 2);
+}
+
+/* Esperando o outro lado: a mesma faísca, na cor da peça dele. */
+.ttt-board[data-waiting='true'][data-turn='x'] { --beacon: var(--piece-x); }
+.ttt-board[data-waiting='true'][data-turn='o'] { --beacon: var(--piece-o); }
+
+.ttt-beacon {
+  position: absolute;
+  inset: calc(var(--quadrant-pad) * 0.4 - var(--beacon-w));
+  z-index: 2;
+  padding: var(--beacon-w);
+  pointer-events: none;
+  /* Só a moldura: o miolo é recortado. */
+  mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0);
+  background: conic-gradient(
+    from var(--beacon-turn),
+    var(--beacon-dim) 0 40%, var(--beacon-deep) 0 52%, var(--beacon) 0 76%, var(--beacon-hot) 0 88%, #fff 0 97%, var(--px-ink) 0
+  );
+  box-shadow: 0 0 0 calc(var(--beacon-w) / 2) var(--beacon-halo);
+  /* Em quadros, como o resto do jogo: também são só 12 pinturas por segundo. */
+  animation: beacon-run 2s steps(24) infinite;
+}
+
+/* Traço de tinta por dentro: sem ele, a ponta branca da faísca sumiria no papel branco. */
+.ttt-quadrant--active .ttt-quadrant__grid::before {
+  box-shadow: inset 0 0 0 calc(var(--beacon-w) / 2) var(--px-ink);
+}
+
+.ttt-quadrant--focused > .ttt-beacon {
+  inset: 0;
+}
+
+/* Jogada livre: a faísca corre em volta do tabuleiro inteiro. */
+.ttt-beacon--board {
+  inset: calc(var(--beacon-w) * -1);
+  animation-duration: 4s;
+  animation-timing-function: steps(48);
+}
+
+@keyframes beacon-run {
+  to {
+    --beacon-turn: 360deg;
+  }
+}
+
+/* Destino: tracejado que anda (substitui o tracejado parado da SPEC-007 R7.7). */
+.ttt-quadrant--destination .ttt-quadrant__grid::before {
+  --dash: calc(var(--beacon-w) * 3);
+  --h: repeating-linear-gradient(90deg, var(--dest) 0 var(--dash), transparent 0 calc(var(--dash) * 2));
+  --v: repeating-linear-gradient(var(--dest) 0 var(--dash), transparent 0 calc(var(--dash) * 2));
+  background:
+    var(--h) 0 0 / calc(100% + var(--dash) * 2) var(--beacon-w) no-repeat,
+    var(--v) 100% 0 / var(--beacon-w) calc(100% + var(--dash) * 2) no-repeat,
+    var(--h) 0 100% / calc(100% + var(--dash) * 2) var(--beacon-w) no-repeat,
+    var(--v) 0 0 / var(--beacon-w) calc(100% + var(--dash) * 2) no-repeat,
+    var(--q-tint);
+  animation: dest-march 480ms steps(6) infinite;
+}
+
+.ttt-minimap__tile--dest {
+  background: var(--accent-preview-soft);
+  box-shadow: inset 0 0 0 2px var(--dest);
+}
+
+.ttt-board .next-board {
+  background: var(--dest);
+}
+
+@keyframes dest-march {
+  from {
+    background-position: calc(var(--dash) * -2) 0, 100% calc(var(--dash) * -2), 0 100%, 0 0, 0 0;
+  }
+  to {
+    background-position: 0 0, 100% 0, calc(var(--dash) * -2) 100%, 0 calc(var(--dash) * -2), 0 0;
+  }
+}
+
+/* Sem movimento, a moldura fica toda acesa. */
+:root[data-motion='reduce'] .ttt-beacon {
+  background: var(--beacon);
+}

@@ -40,7 +40,7 @@
   box-shadow:
     inset 0 var(--u) 0 var(--px-night4),
     0 var(--u) 0 var(--px-night0),
-    calc(var(--u) * 0.7 * var(--cast, 2)) calc(var(--u) * 2) 0 rgb(23 17 31 / 0.45);
+    calc(var(--u) * 0.7 * var(--cast, 2)) calc(var(--u) * 2) 0 rgb(var(--sh) / 0.45);
 }
 
 .battle .pixel-sprite.boss__face,
@@ -50,7 +50,7 @@
   border: calc(var(--u) * 2) solid var(--px-paper);
   border-radius: 0;
   background: linear-gradient(var(--mood) 0 55%, color-mix(in srgb, var(--mood) 45%, var(--px-night2)) 0);
-  box-shadow: calc(var(--u) * var(--cast, 1)) calc(var(--u) * 2) 0 var(--px-night0);
+  box-shadow: calc(var(--u) * var(--cast, 1)) calc(var(--u) * 2) 0 color-mix(in srgb, rgb(var(--sh)) 45%, var(--px-night0));
 }
 
 .battle .pixel-sprite.me__face {
@@ -244,7 +244,7 @@
   --surface-edge:
     0 0 0 calc(var(--u) * 3) var(--px-red2),
     0 calc(var(--u) * -1) 0 calc(var(--u) * 3) var(--px-red),
-    calc(var(--u) * 3) calc(var(--u) * 4) 0 calc(var(--u) * 3) rgb(23 17 31 / 0.55);
+    calc(var(--u) * 3) calc(var(--u) * 4) 0 calc(var(--u) * 3) rgb(var(--sh) / 0.55);
   --surface-shadow: none;
   --grid-macro: var(--px-ink);
   --grid-macro-width: calc(var(--u) * 2);
@@ -695,7 +695,7 @@
 /* ——— Janelas: uma folha do caderno ——— */
 
 .modal-backdrop {
-  background: rgb(23 17 31 / 0.72);
+  background: rgb(34 16 52 / 0.72);
   backdrop-filter: none;
 }
 
@@ -704,7 +704,7 @@
   border: calc(var(--u) * 3) solid var(--px-red2);
   border-radius: 0;
   background: repeating-linear-gradient(transparent 0 calc(var(--u) * 11), var(--px-rule) 0 calc(var(--u) * 12)) local, var(--px-paper);
-  box-shadow: calc(var(--u) * var(--cast, 2)) calc(var(--u) * 3) 0 var(--px-night0);
+  box-shadow: calc(var(--u) * var(--cast, 2)) calc(var(--u) * 3) 0 color-mix(in srgb, rgb(var(--sh)) 55%, var(--px-night0));
 }
 
 .modal-card__title {
@@ -855,7 +855,7 @@
     box-shadow:
       inset 0 var(--u) 0 var(--px-night4),
       0 var(--u) 0 var(--px-night0),
-      calc(var(--u) * 0.7 * var(--cast, 2)) calc(var(--u) * 2) 0 rgb(23 17 31 / 0.45);
+      calc(var(--u) * 0.7 * var(--cast, 2)) calc(var(--u) * 2) 0 rgb(var(--sh) / 0.45);
   }
 
   .boss {

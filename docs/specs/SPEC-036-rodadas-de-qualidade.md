@@ -151,7 +151,9 @@ Pedido do dono: a sombra era "só uma silhueta preta que segue". Agora (`battle/
 - **Rastro** na cor do chefe, que esfria até o violeta e se desfaz em pontinhos.
 - **Mapa**: quem espera no fim do caminho mostra a própria cor na penumbra, com luz na beirada e sombra no papel.
 
-Pronto quando nenhuma sombra dos 15 chefes é cinza ou preta (`tests/battle/shade.test.ts`).
+A SPEC-039 §6 muda a cor (de violeta para ameixa) e faz a sombra seguir as ações.
+
+Pronto quando nenhuma sombra dos chefes é cinza ou preta (`tests/battle/shade.test.ts`).
 
 ## 9. Quarta rodada
 

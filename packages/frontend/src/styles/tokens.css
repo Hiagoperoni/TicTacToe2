@@ -74,6 +74,9 @@
   --bleed: 0px;
   --frame-out: 0px;
 
+  /* SPEC-039 §6 — cor da sombra: o que a luz da hora deixa faltar. `use-applied-prefs` troca. */
+  --sh: 84 20 104;
+
   /* SPEC-012 §3 — linguagem de movimento (motion design skill) */
   --ease-signature: cubic-bezier(0.2, 0, 0, 1);
   --ease-enter: cubic-bezier(0.05, 0.7, 0.1, 1);
@@ -117,9 +120,9 @@
   --accent-preview-text: #fbbf24;
   --mark-o-text: #fb7185;
 
-  --shadow-sm: 0 1px 3px rgb(0 0 0 / 0.35);
-  --shadow-board: 0 14px 38px -14px rgb(0 0 0 / 0.65), 0 0 0 1px rgb(255 255 255 / 0.04);
-  --shadow-modal: 0 26px 56px -16px rgb(0 0 0 / 0.75);
+  --shadow-sm: 0 1px 3px rgb(18 6 32 / 0.35);
+  --shadow-board: 0 14px 38px -14px rgb(18 6 32 / 0.65), 0 0 0 1px rgb(255 255 255 / 0.04);
+  --shadow-modal: 0 26px 56px -16px rgb(18 6 32 / 0.75);
 
-  --piece-shadow: rgb(0 0 0 / 0.5);
+  --piece-shadow: rgb(18 6 32 / 0.5);
 }

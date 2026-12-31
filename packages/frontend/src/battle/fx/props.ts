@@ -10,6 +10,7 @@ import { ENVELOPE } from '../../items/envelope';
 import { ITEM_ART } from '../../items/ItemIcon';
 import { item } from '../../items/item';
 import { ACTS_2, PROP_2 } from './acts-2';
+import { ACTS_3, PROP_3 } from './acts-3';
 import { mix, off, pose, type Act, type Path } from './place';
 
 const ball = item('asSkn', [
@@ -122,6 +123,7 @@ export const PROP: Readonly<Record<EnemyId, Any>> = {
   professora: pen,
   autor: ITEM_ART.borracha,
   ...PROP_2,
+  ...PROP_3,
 };
 
 export const ACTS: Readonly<Record<EnemyId, (p: Path) => Act>> = {
@@ -253,4 +255,5 @@ export const ACTS: Readonly<Record<EnemyId, (p: Path) => Act>> = {
     ],
   }),
   ...ACTS_2,
+  ...ACTS_3,
 };

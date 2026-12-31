@@ -36,6 +36,11 @@ const PROPS: Readonly<Record<EnemyId, (g: Grid, t: number, r: number) => void>> 
   branco: (g, t) => g.rect(CX - 5, t - 5, 11, 7, 'w').rect(CX - 5, t - 3, 11, 1, 's').rect(CX - 5, t - 1, 11, 1, 's').rect(CX + 4, t - 5, 2, 2, 'S'),
   trofeu: (g, t) => g.rect(CX - 4, t - 5, 9, 4, 'g').rect(CX - 2, t - 1, 5, 2, 'g').rect(CX + 3, t - 5, 2, 4, 'G').rect(CX - 6, t - 4, 2, 1, 'g').rect(CX + 5, t - 4, 2, 1, 'g').rect(CX - 3, t - 4, 1, 2, 'w'),
   bicho: (g, t) => g.disc(CX - 4, t - 1, 2.4, 2.4, 'w').disc(CX + 4, t - 1, 2.4, 2.4, 'w').dot(CX - 4, t - 1, 'k').dot(CX + 4, t - 1, 'k').rect(CX - 8, t - 4, 2, 4, 'o').rect(CX + 7, t - 4, 2, 4, 'o').rect(CX - 1, t - 2, 3, 3, 'e'),
+  ioio: (g, t) => g.rect(CX, t - 1, 1, 3, 'w').disc(CX, t - 3, 3.4, 3.4, 'r').disc(CX, t - 3, 2, 2, 'a').dot(CX, t - 3, 'r'),
+  meia: (g, t) => g.rect(CX - 2, t - 5, 6, 7, 'w').rect(CX - 2, t - 4, 6, 1, 'S').rect(CX - 2, t - 2, 6, 1, 'p').rect(CX - 6, t - 2, 5, 3, 'e').rect(CX - 3, t - 6, 8, 2, 'e'),
+  chiclete: (g, t) => g.disc(CX, t - 1, 6, 3, 'p').rect(CX - 3, t - 3, 3, 1, 'w').line(CX - 6, t, CX - 8, t + 5, 'p', 2).line(CX + 6, t, CX + 8, t + 6, 'p', 2),
+  sombra: (g, t) => g.disc(CX, t - 3, 2.6, 2.6, 'N').disc(CX, t, 5.6, 2.4, 'N').rect(CX - 4, t - 1, 9, 1, 'l').frame(CX - 5, t + 3, 5, 5, 'l').frame(CX + 1, t + 3, 5, 5, 'l'),
+  ferro: (g, t) => g.rect(CX - 4, t - 6, 9, 2, 'o').rect(CX - 3, t - 4, 1, 2, 'S').rect(CX + 3, t - 4, 1, 2, 'S').rect(CX - 6, t - 2, 12, 3, 'r').rect(CX - 8, t + 1, 15, 1, 'w').rect(CX - 8, t, 2, 1, 'r'),
 };
 
 function body(g: Grid, rank: Rank, letter: string, [dx, dy]: readonly [number, number]): void {

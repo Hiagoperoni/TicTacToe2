@@ -20,7 +20,7 @@
   text-align: center;
   pointer-events: none;
   animation: callout-in 200ms steps(3) both;
-  box-shadow: calc(var(--u) * 2) calc(var(--u) * 3) 0 rgb(23 17 31 / 0.55);
+  box-shadow: calc(var(--u) * 2) calc(var(--u) * 3) 0 rgb(var(--sh) / 0.55);
 }
 
 .callout p,
@@ -283,7 +283,7 @@
   border: var(--u) solid var(--px-ink);
   background: var(--px-paper);
   color: var(--px-ink);
-  box-shadow: var(--u) calc(var(--u) * 2) 0 rgb(23 17 31 / 0.55);
+  box-shadow: var(--u) calc(var(--u) * 2) 0 rgb(var(--sh) / 0.55);
   font-size: calc(13px * var(--type, 1));
   font-weight: 400;
   line-height: 1.4;

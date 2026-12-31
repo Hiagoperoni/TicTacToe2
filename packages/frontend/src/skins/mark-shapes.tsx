@@ -10,7 +10,8 @@ import { GRID, SEGMENTS, pencilStroke, woodRows, type Dot } from './mark-pixels'
 export type ShapeId = 'X' | 'O' | 'D';
 
 const LIGHT = 'rgb(255 255 255 / 0.4)';
-const DARK = 'rgb(23 17 31 / 0.42)';
+/** Lado de baixo da peça: a cor dela mais funda, puxada para o frio (nunca preto por cima). */
+const DARK = 'color-mix(in srgb, currentColor 52%, rgb(var(--sh, 84 20 104)))';
 
 /* ——— Traço vetorial limpo, para prévias fora de um tabuleiro ——— */
 
@@ -88,7 +89,7 @@ function pixel(id: ShapeId): ReactNode {
   return (
     <g shapeRendering="crispEdges">
       <path d={spritePath(SPRITES[id])} fill="currentColor" />
-      <path d={at(SHADES[id])} fill="rgb(23 17 31 / 0.3)" className="ttt-mark__px-shadow" />
+      <path d={at(SHADES[id])} fill={DARK} className="ttt-mark__px-shadow" />
       <path d={at(HIGHLIGHTS[id])} fill="rgb(255 255 255 / 0.5)" />
     </g>
   );

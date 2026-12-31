@@ -187,11 +187,6 @@
   opacity: var(--dim-inactive);
 }
 
-/* Preview de destino: contorno tracejado, sem preenchimento (R7.7) */
-.ttt-quadrant--destination .ttt-quadrant__grid::before {
-  outline: 2px dashed var(--accent-preview);
-}
-
 .ttt-quadrant--wave .ttt-quadrant__grid::after {
   content: '';
   position: absolute;
@@ -283,11 +278,6 @@
 
 .ttt-minimap__tile--focus {
   box-shadow: inset 0 0 0 2px var(--accent-active);
-}
-
-.ttt-minimap__tile--dest {
-  background: var(--accent-preview-soft);
-  box-shadow: inset 0 0 0 2px var(--accent-preview);
 }
 
 .ttt-minimap__tile--wonx {

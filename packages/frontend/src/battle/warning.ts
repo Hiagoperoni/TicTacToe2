@@ -30,6 +30,7 @@ export function strikeWarning(t: Translate, battle: BattleState, plan: StrikePla
   if (strike === 'rush') return { what, where: '' };
   if (choosing(battle)) return { what, where: t('battle.choosing') };
   if (strike === 'shine') return { what, where: battle.shine ? t('battle.shineNow') : '' };
+  if (strike === 'press') return { what, where: plan?.id === 'press' ? t('battle.pressNow', { n: plan.amount }) : t('battle.noTarget') };
   if (strike === 'redo') return { what, where: plan?.id === 'redo' ? t('battle.redoNow', { n: plan.amount }) : t('battle.noTarget') };
   const [a, b] = targetsOf(plan).map((board) => quadrantName(t, board));
   const target = plan?.id === 'carousel' ? t('battle.targetAll') : a === undefined ? t('battle.noTarget') : b === undefined ? t('battle.target', { quadrant: a }) : t('battle.targets', { a, b });

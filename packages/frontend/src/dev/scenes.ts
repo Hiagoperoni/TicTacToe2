@@ -54,7 +54,7 @@ export function setupOf(enemy: EnemyId, rank: FoeRank, scene: LabScene): Setup {
     closed: [7],
     lastTechnique: 'shuffle',
     envelope: enemy === 'carteiro' ? 6 : null,
-    velha: scene === 'passivas' ? 2 : 0,
+    velha: scene === 'passivas' ? 2 : power && enemy === 'ferro' ? 3 : 0,
     chain: scene === 'passivas' ? 2 : 0,
     bossLife: scene === 'chefe perde' ? 1 : power ? 1_200 : 90_000,
     lastDamage: 600,

@@ -5,7 +5,7 @@
 
 import type { EnemyId } from '@ttt/shared/contracts';
 
-export type BitId = 'ink' | 'scrap' | 'blade' | 'coin' | 'dash' | 'shard' | 'crumb' | 'wing' | 'letter' | 'chalk' | 'rubber' | 'spark' | 'gust' | 'leaf' | 'moth' | 'pulp' | 'flame' | 'fur' | 'steam' | 'bean' | 'heart' | 'blank' | 'foil' | 'crayon';
+export type BitId = 'ink' | 'scrap' | 'blade' | 'coin' | 'dash' | 'shard' | 'crumb' | 'wing' | 'letter' | 'chalk' | 'rubber' | 'spark' | 'gust' | 'leaf' | 'moth' | 'pulp' | 'flame' | 'fur' | 'steam' | 'bean' | 'heart' | 'blank' | 'foil' | 'crayon' | 'thread' | 'wool' | 'gum' | 'gloom' | 'ember';
 
 export interface Bit {
   readonly frames: readonly (readonly string[])[];
@@ -37,6 +37,11 @@ export const BITS: Readonly<Record<BitId, Bit>> = {
   blank: { gravity: 0.03, frames: [['wwww', 'wwws', 'wwss'], ['www', 'wss'], ['.ww', 'ww.']] },
   foil: { gravity: 0.06, frames: [['yg', 'gG'], ['ygg', '.G.'], ['g', 'y', 'G']] },
   crayon: { gravity: 0.17, frames: [['eee', 'EEE'], ['pp', 'pp', 'RR'], ['cc', 'CC'], ['g.', 'gg', '.G']] },
+  thread: { gravity: 0.05, frames: [['www.', '..ww'], ['w.', 'ww', '.w'], ['rr', 'rR']] },
+  wool: { gravity: 0.04, frames: [['pp.', '.pR'], ['cc', '.c'], ['ee', 'eE'], ['.w', 'ws']] },
+  gum: { gravity: 0.19, frames: [['ppp', 'pwp', '.pR'], ['pp', 'pR', 'p.', 'p.'], ['pppp', '.RR.']] },
+  gloom: { gravity: -0.035, frames: [['.ln', 'lnn', 'nN.'], ['ln', 'nL'], ['.l.', 'LnN', '.N.']] },
+  ember: { gravity: 0.09, frames: [['yg'], ['g', 'r'], ['y']] },
   spark: { gravity: 0.02, frames: [['.y.', 'yyy', '.y.'], ['y']] },
 };
 
@@ -57,7 +62,12 @@ export const ELEMENT: Readonly<Record<EnemyId, BitId>> = {
   branco: 'blank',
   trofeu: 'foil',
   bicho: 'crayon',
+  ioio: 'thread',
+  meia: 'wool',
+  chiclete: 'gum',
+  sombra: 'gloom',
+  ferro: 'ember',
 };
 
 /** O que cai dele enquanto usa o golpe. */
-export const CRUMBS: Readonly<Partial<Record<EnemyId, BitId>>> = { traca: 'crumb', panela: 'bean' };
+export const CRUMBS: Readonly<Partial<Record<EnemyId, BitId>>> = { traca: 'crumb', panela: 'bean', ferro: 'steam' };

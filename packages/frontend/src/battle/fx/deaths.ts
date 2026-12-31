@@ -8,6 +8,7 @@ import { at, boom, clip, type Death } from './death-kit';
 import { RIVAL_DEATHS } from './deaths-2';
 import { HOUSE_DEATHS } from './deaths-3';
 import { LAST_DEATHS } from './deaths-4';
+import { ROOKIE_DEATHS } from './deaths-5';
 import { FLASH, FLOOR, GONE, PLAIN, ana, arrive, beat, foe, party, play, thing, work } from './finale-kit';
 import { PROP } from './props';
 import { PIECES } from './set-pieces';
@@ -169,6 +170,7 @@ export const DEATHS: Readonly<Record<EnemyId, Death>> = {
   ...RIVAL_DEATHS,
   ...HOUSE_DEATHS,
   ...LAST_DEATHS,
+  ...ROOKIE_DEATHS,
 };
 
 /** Lacaio: uma chinelada e vira poça. */

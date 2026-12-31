@@ -119,7 +119,7 @@
   padding: calc(var(--u) * 3);
   box-shadow:
     inset 0 var(--u) 0 var(--px-red),
-    calc(var(--u) * 1.5 * var(--cast, 2)) calc(var(--u) * 4) 0 rgb(23 17 31 / 0.55);
+    calc(var(--u) * 1.5 * var(--cast, 2)) calc(var(--u) * 4) 0 rgb(var(--sh) / 0.55);
 }
 
 .notebook__page {

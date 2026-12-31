@@ -76,7 +76,7 @@
     0 0 0 var(--u) var(--px-brown3),
     0 calc(var(--u) * 3) 0 var(--u) var(--px-brown),
     0 calc(var(--u) * 4) 0 var(--u) var(--px-brown3),
-    calc(var(--u) * 3) calc(var(--u) * 7) 0 var(--u) rgb(23 17 31 / 0.5);
+    calc(var(--u) * 3) calc(var(--u) * 7) 0 var(--u) rgb(var(--sh) / 0.5);
   --grid-macro: var(--px-brown3);
   --grid-micro: var(--px-brown2);
   --grid-micro-active: var(--px-brown3);
@@ -111,12 +111,12 @@
     0 0 0 calc(var(--u) * 2) var(--px-lilac2),
     0 calc(var(--u) * -1) 0 calc(var(--u) * 2) var(--px-lilac),
     0 0 0 calc(var(--u) * 3) var(--px-night0),
-    calc(var(--u) * 3) calc(var(--u) * 5) 0 calc(var(--u) * 3) rgb(23 17 31 / 0.55);
+    calc(var(--u) * 3) calc(var(--u) * 5) 0 calc(var(--u) * 3) rgb(var(--sh) / 0.55);
   --grid-macro: #a99cf2;
   --grid-micro: #4d5799;
   --grid-micro-active: var(--px-sky);
   --q-playable: rgb(95 168 216 / 0.3);
-  --q-shade: rgb(23 17 31 / 0.42);
+  --q-shade: rgb(30 14 54 / 0.42);
   --last-move-bg: rgb(240 184 60 / 0.34);
   --lift-shadow: 0 0 0 var(--u) var(--px-sky), 0 0 0 calc(var(--u) * 2) var(--px-navy);
   --mini-bg: var(--px-night1);
@@ -138,7 +138,7 @@
   content: '';
   position: absolute;
   inset: 0;
-  background: repeating-linear-gradient(transparent 0 calc(var(--u) * 2), rgb(23 17 31 / 0.09) 0 calc(var(--u) * 3));
+  background: repeating-linear-gradient(transparent 0 calc(var(--u) * 2), rgb(52 28 120 / 0.1) 0 calc(var(--u) * 3));
 }
 
 .skin-frame--pixel::after {
@@ -162,7 +162,7 @@
     0 calc(var(--u) * 2) 0 var(--u) var(--px-paper3),
     0 calc(var(--u) * 4) 0 0 var(--px-paper1),
     0 calc(var(--u) * 4) 0 var(--u) var(--px-paper3),
-    calc(var(--u) * 3) calc(var(--u) * 7) 0 0 rgb(23 17 31 / 0.5);
+    calc(var(--u) * 3) calc(var(--u) * 7) 0 0 rgb(var(--sh) / 0.5);
   --grid-macro: #4a4854;
   --grid-macro-width: calc(var(--u) * 1.5);
   --grid-micro: #9a98a6;
@@ -286,7 +286,7 @@
 .skin-frame__pencil {
   left: calc(var(--u) * 12);
   bottom: calc(var(--u) * -1);
-  filter: drop-shadow(var(--u) var(--u) 0 rgb(23 17 31 / 0.35));
+  filter: drop-shadow(var(--u) var(--u) 0 rgb(var(--sh) / 0.35));
 }
 
 .skin-frame__px {

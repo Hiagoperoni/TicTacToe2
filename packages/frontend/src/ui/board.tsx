@@ -147,12 +147,14 @@ export function Board({
   const sendsToFreeMove = destinationBoard !== null && isShut(after, destinationBoard);
   const isFreeMove = state.activeBoard === null && state.status === 'in_progress';
 
+  /** De quem é a vez: o brilho é dourado para quem joga aqui e da cor da peça quando se espera o outro lado. */
+  const turn = { 'data-turn': state.player === 1 ? 'x' : 'o', 'data-waiting': disabled ? 'true' : 'false' };
   const hint = hintText(t, state, previewMove, sendsToFreeMove, isFreeMove, hintMode);
 
   if (inputMode === 'zoom-two-step' && zoomedBoard !== null) {
     const status: MicroStatus = microStatus(state, zoomedBoard);
     return (
-      <div ref={focusedView} dir="ltr" className="ttt-board ttt-board--focused" data-board={zoomedBoard} onKeyDown={handleGridKeys} onFocus={rememberFocus}>
+      <div ref={focusedView} dir="ltr" className="ttt-board ttt-board--focused" data-board={zoomedBoard} {...turn} onKeyDown={handleGridKeys} onFocus={rememberFocus}>
         <div className="ttt-focus-top">
           <button type="button" className="icon-btn" data-testid="board-back" onClick={handleBack}>
             <span className="back-arrow" aria-hidden="true">◀</span> {t('board.overview')}
@@ -191,7 +193,7 @@ export function Board({
   }
 
   return (
-    <div ref={tiltRef} dir="ltr" className="ttt-board" data-mode="overview" data-free-move={isFreeMove ? 'true' : 'false'} onKeyDown={handleGridKeys} onFocus={rememberFocus}>
+    <div ref={tiltRef} dir="ltr" className="ttt-board" data-mode="overview" {...turn} data-free-move={isFreeMove ? 'true' : 'false'} onKeyDown={handleGridKeys} onFocus={rememberFocus}>
       <SkinFrame />
       <div className="ttt-board__grid">
         {Array.from({ length: 9 }, (_, board) => {
@@ -221,6 +223,7 @@ export function Board({
           );
         })}
         <GridLines variant="macro" />
+        {isFreeMove ? <span className="ttt-beacon ttt-beacon--board" data-testid="beacon-free" aria-hidden="true" /> : null}
         {state.status === 'wonX' ? <WinLine mask={state.macroX} winner={1} strokeWidth={3.2} /> : null}
         {state.status === 'wonO' ? <WinLine mask={state.macroO} winner={2} strokeWidth={3.2} /> : null}
       </div>
