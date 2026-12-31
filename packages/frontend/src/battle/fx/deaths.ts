@@ -4,17 +4,16 @@
  */
 
 import type { EnemyId, FoeRank } from '@ttt/shared/contracts';
-import { at, boom, clip, type Death } from './death-kit';
+import { boom, clip, type Death } from './death-kit';
 import { RIVAL_DEATHS } from './deaths-2';
 import { HOUSE_DEATHS } from './deaths-3';
 import { LAST_DEATHS } from './deaths-4';
 import { ROOKIE_DEATHS } from './deaths-5';
 import { REMADE_DEATHS } from './deaths-6';
+import { BIG_BLOT_DEATH, BLOT_DEATH } from './deaths-blots';
 import { FLOOR, GONE, ana, arrive, beat, foe, party, play, thing, work } from './finale-kit';
-import { PROP } from './props';
 import { PIECES } from './set-pieces';
-import { band, part, slice, spotAt, type Mid } from './skit';
-import { TOOLS } from './tools';
+import { band, part, spotAt, type Mid } from './skit';
 
 /** O toco: a borracha e a ponta, sem o meio. */
 const stub = (rows: readonly string[]): readonly string[] => rows.map((_, y) => (y < 6 ? '.'.repeat(24) : y < 18 ? rows[y - 6]! : rows[y]!));
@@ -47,37 +46,6 @@ export const DEATHS: Readonly<Record<EnemyId, Death>> = {
     ], (crew, s) => {
       boom(crew, { ...s, at: spotAt(s, 0.24, 0) }, 'scrap', 34, 'g');
       beat(crew, s, [0.34], (_, p) => crew.debris.dust(p(0.62, 0.42), s.w, 14));
-    }),
-  },
-  // Joga um novelo nas pás: a lã enrola, a engrenagem trava, e o moinho vira tricô.
-  moinho: {
-    fall: play([
-      foe([['cast', 0.12, 0.28, 0, 0, 1], ['cast', 0.44, 0.28, 0, 0, 1], ...Array.from({ length: 10 }, (_, i) => ['cast', 0.5 + i * 0.04, 0.28 + (i % 2 === 0 ? 0.02 : -0.02), 0, i % 2 === 0 ? 3 + i * 0.5 : -3 - i * 0.5, 1] as const), ['hit', 0.92, 0.28, 0.03, 0, 1.16, 0.84], ['hit', 1, 0.28, 0, -6, 1.02]], true),
-      thing(PROP.moinho, [[0, 0.28, -0.12, 0, 0.3, 0.3, GONE], [0.12, 0.28, -0.12, 0, 0.92], [0.4, 0.28, -0.12, 1_100, 1.02], [0.6, 0.28, -0.12, 1_600, 0.98], [0.76, 0.28, -0.12, 1_690, 0.94], [0.8, 0.28, -0.12, 1_660, 0.94], [0.84, 0.28, -0.12, 1_690, 0.94], [0.88, 0.28, -0.12, 1_660, 0.94], [0.92, 0.28, -0.12, 1_690, 1.1], [1, 0.5, -1.7, 2_600, 1]]),
-      thing(TOOLS.yarn, [[0, -0.4, 0, 0, 0.3, 0.3, GONE], [0.24, -0.42, -0.1, 0, 0.45], [0.32, -0.1, -0.5, 300, 0.5], [0.4, 0.28, -0.12, 620, 0.5], [0.48, 0.28, -0.12, 1_100, 0.4], [0.9, 0.28, -0.12, 2_600, 0.85], [1, 0.28, -0.1, 2_700, 1.02]]),
-      ana([...arrive('ready'), ['ready', 0.24, -0.62, FLOOR, -10, 0.85], ['strike', 0.29, -0.56, FLOOR, 12, 0.9], ['smug', 0.42, -0.62, FLOOR, 0, 0.85], ['smug', 0.86, -0.62, FLOOR, 0, 0.85], ['up', 0.92, -0.62, FLOOR - 0.05, 0, 0.85], ['up', 1, -0.62, FLOOR, 0, 0.85]]),
-    ], (crew, s) => {
-      const hub = spotAt(s, 0.28, -0.12);
-      crew.debris.gust('gust', 1, 26, s.ms * 0.3, s.ms * 0.12);
-      crew.debris.draw(Array.from({ length: 60 }, (_, i) => ({ x: hub.x + Math.cos(i * 0.7) * s.w * (0.1 + i * 0.006), y: hub.y + Math.sin(i * 0.7) * s.w * (0.1 + i * 0.006) })), 'p', s.ms * 0.46, 1.6, s.ms * 0.42, 14);
-      beat(crew, s, [0.76, 0.8, 0.84, 0.88], (i) => {
-        crew.debris.burst('spark', hub, 8 + i * 4, 4);
-        crew.shake(1 + i * 0.5);
-      });
-      beat(crew, s, [0.92], () => {
-        crew.debris.burst('blade', hub, 26, 7);
-        crew.debris.ring(hub, s.w * 0.8, 'p');
-        crew.shake(5);
-      });
-    }),
-    end: play([
-      thing(TOOLS.yarn, [[0, 0.28, -0.1, 0, 1.02], [0.1, 0.28, 0, 0, 1.2, 0.9], [0.22, 0.28, -0.1, 0, 1.1, 1.24], [0.36, 0.28, 0.06, 0, 1.24, 1.08], [0.46, 0.28, 0.02, 0, 1.15], [1, 0.28, 0.02, 0, 1.15]]),
-      ...[-1, 1].map((side) => thing(TOOLS.needle, [[0, 0.28 + side * 0.4, -2, side * 50, 0.8], [0.4 + side * 0.05, 0.28 + side * 0.12, -0.62, side * 24 + (side > 0 ? 40 : 0), 0.8], [0.52 + side * 0.05, 0.28 + side * 0.1, -0.42, side * 24 + (side > 0 ? 40 : 0), 0.8], [1, 0.28 + side * 0.1, -0.42, side * 24 + (side > 0 ? 40 : 0), 0.8]])),
-      ana(party(), false),
-    ], (crew, s, sprite) => {
-      crew.debris.breakup(band(sprite.poses.hit, 12), spotAt(s, 0.28, 0), s.w, 'melt');
-      boom(crew, { ...s, at: spotAt(s, 0.28, 0) }, 'leaf', 30, 'p');
-      beat(crew, s, [0.4, 0.5], (_, p) => crew.debris.burst('spark', p(0.28, -0.3), 10, 4));
     }),
   },
   // Ela cobra: a notinha do fiado desenrola até o chão e o cofre dele cai na cabeça.
@@ -116,41 +84,4 @@ export const DEATHS: Readonly<Record<EnemyId, Death>> = {
   ...ROOKIE_DEATHS,
 };
 
-/** Lacaio: uma chinelada e vira poça. */
-const BLOT_DEATH: Death = {
-  fall: play([
-    foe([['idle', 0.2, 0.1, 0, 0, 1], ['idle', 0.5, 0.1, 0, 0, 0.92, 1.12], ['hit', 0.58, 0.1, 0.3, 0, 1.5, 0.4], ['hit', 0.7, 0.1, 0.22, 0, 1.3, 0.6], ['hit', 1, 0.1, 0.36, 0, 1.7, 0.24]], true),
-    thing(TOOLS.slipper, [[0, 0.1, -2.6, 30, 1], [0.34, 0.1, -1.4, 30, 1], [0.58, 0.1, 0.02, 0, 1.1, 0.9], [0.8, 0.1, -0.04, -4, 1], [1, 0.5, -1.4, -80, 0.8]]),
-  ], (crew, s) => at(crew, s, [0.58], () => {
-    crew.debris.burst('ink', spotAt(s, 0.1, 0.3), 24, 5);
-    crew.shake(3);
-  })),
-  end: play([], (crew, s, sprite) => {
-    crew.debris.breakup(sprite.poses.hit, spotAt(s, 0.1, 0.36), s.w, 'melt');
-    crew.debris.burst('ink', spotAt(s, 0.1, 0.36), 26, 5);
-  }),
-};
-/** O Grande Borrão se parte em dois, e ela resolve cada metade com o rolo de macarrão. */
-const ELITE_DEATH: Death = {
-  fall: play([
-    ...[-1, 1].map((side) => thing((s) => part(s, side < 0 ? slice(s.poses.hit, 0, 12) : slice(s.poses.hit, 12, 24)), [[0.12, 0.2, 0, 0, 1], [0.26, 0.2, 0, 0, 1.24], [0.32, 0.2, 0, 0, 1.06], [0.4, 0.2, 0, 0, 1.4], [0.5, 0.2 + side * 0.4, -0.3, side * 26], [0.58, 0.2 + side * 0.42, 0.06, 0, 1.1, 0.9], [side < 0 ? 0.68 : 0.82, 0.2 + side * 0.42, 0, 0, 0.94, 1.06], [side < 0 ? 0.72 : 0.86, 0.2 + side * 0.42, 0.34, 0, 1.4, 0.24], [1, 0.2 + side * 0.42, 0.36, 0, 1.4, 0.2]], true)),
-    thing(TOOLS.pin, [[0, -0.4, 0, 0, 0.3, 0.3, GONE], [0.56, -0.4, -0.7, -30, 0.7], [0.66, -0.22, -0.8, -20, 1], [0.72, -0.22, 0.16, 0, 1.1, 0.9], [0.79, 0.2, -0.9, 20, 1], [0.86, 0.62, 0.16, 0, 1.1, 0.9], [1, 0.5, -0.3, 60, 0.9]]),
-    ana([...arrive('stand', -0.72), ['hurt', 0.42, -0.74, FLOOR, -6, 0.85], ['ready', 0.56, -0.72, FLOOR, 0, 0.85], ['strike', 0.72, -0.66, FLOOR, 6, 0.85], ['ready', 0.78, -0.7, FLOOR, 0, 0.85], ['strike', 0.86, -0.64, FLOOR, 8, 0.85], ['cheer', 1, -0.7, FLOOR, 0, 0.85]]),
-  ], (crew, s) => {
-    beat(crew, s, [0.26, 0.4, 0.5], (i, p) => {
-      crew.debris.burst('ink', p(0.2, 0), 10 + i * 12, 3 + i);
-      crew.shake(1 + i * 1.2);
-    });
-    beat(crew, s, [0.72, 0.86], (i, p) => {
-      crew.debris.burst('ink', p(i === 0 ? -0.22 : 0.62, 0.3), 26, 6);
-      crew.debris.ring(p(i === 0 ? -0.22 : 0.62, 0.3), s.w * 0.6, 'p');
-      crew.shake(4);
-    });
-  }),
-  end: play([ana(party(0.1, -0.72), false)], (crew, s, sprite) => {
-    for (const [i, side] of [-1, 1].entries()) crew.debris.breakup(slice(sprite.poses.hit, i * 12, i * 12 + 12), spotAt(s, 0.2 + side * 0.42, 0.34), s.w, 'melt');
-    crew.debris.burst('ink', spotAt(s, 0.2, 0.3), 30, 6);
-    crew.shake(3);
-  }),
-};
-export const deathOf = (enemy: EnemyId, rank: FoeRank): Death => (rank === 'minion' ? BLOT_DEATH : rank === 'elite' ? ELITE_DEATH : DEATHS[enemy]);
+export const deathOf = (enemy: EnemyId, rank: FoeRank): Death => (rank === 'minion' ? BLOT_DEATH : rank === 'elite' ? BIG_BLOT_DEATH : DEATHS[enemy]);

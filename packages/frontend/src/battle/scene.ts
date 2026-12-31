@@ -71,7 +71,7 @@ export const SCENE_MS: Readonly<Record<SceneId, { readonly cast: number; readonl
   defeat: { cast: 2_600, act: 1_500 },
   lost: { cast: 3_000, act: 0 },
 };
-export const BRIEF_DEFEAT = { cast: 850, act: 900 } as const;
+export const BRIEF_DEFEAT = { cast: 2_100, act: 1_300 } as const;
 /** Perder para um lacaio também é rápido. */
 export const BRIEF_LOST = { cast: 1_700, act: 0 } as const;
 /** Com movimento reduzido fica só a faixa com o nome, parada. */

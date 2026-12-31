@@ -613,7 +613,6 @@
   "say.sold": "已卖出：{relic}。金币：{gold}。",
   "say.rerolled": "有新卡出售。金币：{gold}。",
   "say.reordered": "遗物顺序：{relics}。",
-  "reward.loot": "掉落：{item}",
   "shop.kind.sheet": "练习页",
   "shop.kind.heal": "治疗",
   "shop.about.sheet": "持续到故事结束。不占栏位，也不能出售。",
@@ -655,7 +654,6 @@
   "foe.elite.text": "一大块墨渍，生命比别的多。特殊招式只有首领才有。",
   "map.title": "地图",
   "map.pickIsland": "选择一座岛",
-  "map.pickPath": "选择路线",
   "map.next": "下一站",
   "map.toBoss": {
     "other": "距离首领还有 {n} 站"
@@ -668,7 +666,6 @@
   "map.dangerousBoss": "首领生命多 {life}%，并多给 {gold} 金币。",
   "map.dangerousText": "首领生命多 {life}%。大墨渍多给 {gold} 金币。",
   "map.prize": "奖励：{n} 金币",
-  "map.loot": "会掉落：{item}",
   "map.goIsland": "前往岛屿",
   "map.goShop": "进入商店",
   "map.backFight": "回到战斗",
@@ -1155,7 +1152,6 @@
   "battle.missedOpen": "{enemy}失手了：动目标也没有好处",
   "battle.held": "它撑住了：只受到 {n} 点伤害",
   "shop.combo": "连招锋利！你的攻击已经很强，所以商店带来了别的点子。",
-  "map.heals": "获胜后生命 +{n}",
   "home.rules": "规则",
   "home.rulesNormal": "普通",
   "home.rulesPowers": "技能",

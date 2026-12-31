@@ -613,7 +613,6 @@
   "say.sold": "판매: {relic}. 골드: {gold}.",
   "say.rerolled": "새 카드가 나왔습니다. 골드: {gold}.",
   "say.reordered": "유물 순서: {relics}.",
-  "reward.loot": "떨어뜨린 것: {item}",
   "shop.kind.sheet": "연습지",
   "shop.kind.heal": "치료",
   "shop.about.sheet": "이야기가 끝날 때까지 유지됩니다. 칸을 차지하지 않고 팔 수 없습니다.",
@@ -655,7 +654,6 @@
   "foe.elite.text": "다른 얼룩보다 체력이 많은 큰 얼룩. 특별한 기술은 보스만 씁니다.",
   "map.title": "지도",
   "map.pickIsland": "섬을 고르세요",
-  "map.pickPath": "길을 고르세요",
   "map.next": "다음 지점",
   "map.toBoss": {
     "other": "보스까지 {n}곳 남음"
@@ -668,7 +666,6 @@
   "map.dangerousBoss": "보스의 생명이 {life}% 더 많고, 골드를 {gold} 더 줍니다.",
   "map.dangerousText": "보스의 생명이 {life}% 더 많습니다. 큰 얼룩이 골드를 {gold} 더 줍니다.",
   "map.prize": "상금: 골드 {n}",
-  "map.loot": "떨어뜨릴 것: {item}",
   "map.goIsland": "섬으로 가기",
   "map.goShop": "상점에 들어가기",
   "map.backFight": "전투로 돌아가기",
@@ -1155,7 +1152,6 @@
   "battle.missedOpen": "{enemy}: 대상을 건드려도 이득이 없어 빗나갔습니다",
   "battle.held": "버텨 냈다: 피해는 {n}만 들어갔다",
   "shop.combo": "콤보가 날카로워요! 이미 강하게 때리니 상점이 다른 아이디어를 가져왔어요.",
-  "map.heals": "이기면 생명 +{n}",
   "home.rules": "규칙",
   "home.rulesNormal": "일반",
   "home.rulesPowers": "능력 사용",

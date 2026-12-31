@@ -613,7 +613,6 @@
   "say.sold": "Dijual: {relic}. Emas: {gold}.",
   "say.rerolled": "Kartu baru tersedia. Emas: {gold}.",
   "say.reordered": "Urutan relik: {relics}.",
-  "reward.loot": "Menjatuhkan: {item}",
   "shop.kind.sheet": "Lembar",
   "shop.kind.heal": "Penyembuhan",
   "shop.about.sheet": "Berlaku sampai akhir cerita. Tidak memakai slot dan tidak bisa dijual.",
@@ -655,7 +654,6 @@
   "foe.elite.text": "Noda besar dengan nyawa lebih banyak dari yang lain. Serangan khusus hanya milik bos.",
   "map.title": "Peta",
   "map.pickIsland": "Pilih pulau",
-  "map.pickPath": "Pilih jalan",
   "map.next": "Titik berikutnya",
   "map.toBoss": {
     "other": "{n} titik lagi menuju bos"
@@ -668,7 +666,6 @@
   "map.dangerousBoss": "Nyawa bos {life}% lebih banyak dan ia memberi {gold} emas tambahan.",
   "map.dangerousText": "Nyawa bos {life}% lebih banyak. Si Noda Besar memberi {gold} emas tambahan.",
   "map.prize": "Hadiah: {n} emas",
-  "map.loot": "Menjatuhkan: {item}",
   "map.goIsland": "Pergi ke pulau",
   "map.goShop": "Masuk ke toko",
   "map.backFight": "Kembali ke pertarungan",
@@ -1155,7 +1152,6 @@
   "battle.missedOpen": "{enemy} meleset: mengacak sasaran tidak akan membantu",
   "battle.held": "Ia bertahan: hanya {n} kerusakan yang masuk",
   "shop.combo": "Kombo tajam! Pukulanmu sudah kuat, jadi toko membawa ide lain.",
-  "map.heals": "+{n} nyawa jika menang",
   "home.rules": "Aturan",
   "home.rulesNormal": "Normal",
   "home.rulesPowers": "Dengan kekuatan",

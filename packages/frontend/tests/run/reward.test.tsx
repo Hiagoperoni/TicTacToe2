@@ -36,10 +36,9 @@ describe('SPEC-015 I10: renda', () => {
     view({ gold: 8, lastIncome: { interest: 0, prize: 8, flawless: 0, items: 0 } }, 'aprendiz', { pages: 1, opened: [{ kind: 'relic', id: 'miolo' }], ink: null, memory: null });
     expect(text()).toContain('Páginas lidas+1Total: 3Abriu: MioloFechou o quadrante central: Mult ×4Vale a partir da próxima história.Próximo: Compasso · páginas que faltam: 2');
   });
-  it('SPEC-023: lacaio não paga juros e mostra o material que deixou cair', () => {
-    view({ gold: 6, supplies: ['cola'], lastIncome: { interest: 0, prize: 4, flawless: 2, items: 0 } }, 'moinho', undefined, placed(versus('moinho'), 3, 1));
+  it('SPEC-023: lacaio não paga juros', () => {
+    view({ gold: 6, lastIncome: { interest: 0, prize: 4, flawless: 2, items: 0 } }, 'moinho', undefined, placed(versus('moinho'), 3, 1));
     expect(text()).not.toContain('Juros');
-    expect(screen.getByTestId('loot').textContent).toBe(' Deixou cair: Cola');
     expect(screen.getByTestId('story-line').textContent).not.toBe('');
   });
 });

@@ -10,20 +10,21 @@ const PAGE_STRIDE = 49_979_687;
 /** Abertos desde o começo; os outros vêm do progresso. */
 export const FIRST_ENEMIES: readonly EnemyId[] = ENEMY_IDS.filter((id) => !RIVALS.some(([, rival]) => rival === id));
 
-/** Luta, loja, chefe e loja, sempre nesta ordem (SPEC-038 §2.1). `/` = desvio, lacaio ou loja: só nas páginas em branco. */
-type Shape = FoeRank | 'shop' | '/';
+/** Luta, loja, chefe e loja, sempre nesta ordem (SPEC-038 §2.1). */
+type Shape = FoeRank | 'shop';
 const SHAPES: readonly (readonly Shape[])[] = [
   ['minion', 'shop', 'boss', 'shop'],
   ['minion', 'shop', 'boss', 'shop'],
   ['elite', 'shop', 'boss'],
 ];
-const PAGE_SHAPE: readonly Shape[] = ['shop', '/', 'boss'];
+/** Vem sempre depois de um chefe: abre com a loja dele e segue o mesmo ritmo, sem duas lojas seguidas (SPEC-041). */
+const PAGE_SHAPE: readonly Shape[] = ['shop', 'minion', 'shop', 'boss'];
 
 const SHOP: MapNode = { kind: 'shop' };
 
 function island(boss: EnemyId, shape: readonly Shape[], risk: IslandRisk = 'calm'): Island {
   const fight = (rank: FoeRank): FightNode => ({ kind: 'fight', rank, enemy: boss });
-  const steps = shape.map((s): MapStep => (s === '/' ? [fight('minion'), SHOP] : [s === 'shop' ? SHOP : fight(s)]));
+  const steps = shape.map((s): MapStep => [s === 'shop' ? SHOP : fight(s)]);
   return { boss, risk, steps };
 }
 
@@ -94,17 +95,9 @@ export function nextPlace(run: Located): MapPlace {
 /** Um número por ponto do mapa, para separar as sementes de lutas e lojas. */
 export const placeKey = ({ stage, island: at, trail }: MapPlace, branch: Branch): number => 1 + stage * 32 + (at ?? 0) * 16 + trail.length * 2 + branch;
 
-/** Falta algum lacaio, miniboss ou chefe nesta ilha, depois do passo da vez. */
-export const fightsAhead = (run: Located): readonly FightNode[] => {
-  const next: FightNode[] = [];
-  for (const step of (islandOf(run)?.steps ?? []).slice(run.place.trail.length + 1)) {
-    const fights = step.filter((n): n is FightNode => n.kind === 'fight');
-    next.push(...fights);
-    // No desvio dá para guardar o material até a luta seguinte.
-    if (fights.length === step.length) break;
-  }
-  return next;
-};
+/** A próxima luta desta ilha, depois do passo da vez; `null` se não há mais nenhuma. */
+export const fightAhead = (run: Located): FightNode | null =>
+  (islandOf(run)?.steps ?? []).slice(run.place.trail.length + 1).flat().find((n): n is FightNode => n.kind === 'fight') ?? null;
 
 /** Minibosses e chefes já vencidos na run: cada um é uma página lida. */
 export function pagesWon(run: Located & Pick<RunState, 'stage'>): number {
@@ -125,4 +118,36 @@ export function isConsistent(run: RunState): boolean {
   const node = nodeOf(run);
   if (stage === 'map') return place.branch === null;
   return node !== null && (stage === 'shop') === (node.kind === 'shop');
+}
+
+/** Páginas em branco salvas quando eram loja, desvio e chefe: segue no ponto equivalente. */
+function mendPage(run: RunState): RunState {
+  const { place, stage } = run;
+  const detour = place.trail[1] ?? (place.trail.length === 1 ? place.branch : null);
+  const atBoss = place.trail.length === 2 && (detour === 1 || stage === 'fight');
+  if ((detour !== 1 && !atBoss) || place.trail.length > 2 || place.trail[0] === 1) return run;
+  return { ...run, place: { ...place, trail: atBoss ? [0, 0, 0] : [0, 0], branch: place.branch === null ? null : 0 } };
+}
+
+/** Mapa salvo com desvios (antes da SPEC-038): fica o ponto escolhido; no que falta, a loja, que vinha sempre depois de luta. */
+function mendMap(run: RunState): RunState {
+  const { map, place } = run;
+  if (!map.some(({ islands }) => islands.some(({ steps }) => steps.some((s) => s.length === 2)))) return run;
+  const taken = [...place.trail, ...(place.branch === null ? [] : [place.branch])];
+  const here = map[place.stage]?.islands[place.island ?? 0]?.steps;
+  if (pageOf(run) === 0 && taken.some((b, k) => here?.[k]?.[b] === undefined)) return run; // lugar que não existia: quem abre confere e recusa
+  const stages = map.map((stage, n): MapStage => {
+    const islands = stage.islands.map((isle, i): Island => ({
+      ...isle,
+      steps: isle.steps.map((s, k): MapStep => [s[(n === place.stage && i === place.island ? taken[k] : undefined) ?? s.length - 1] ?? s[0]]),
+    }));
+    return { ...stage, islands: islands as [Island] | [Island, Island] };
+  });
+  return { ...run, map: stages, place: pageOf(run) > 0 ? place : { ...place, trail: place.trail.map(() => 0 as const), branch: place.branch === null ? null : 0 } };
+}
+
+/** Jogo salvo antes da SPEC-041, com desvios no caminho: segue de onde estava. */
+export function mendRun(run: RunState): RunState {
+  const mended = mendMap(run);
+  return pageOf(mended) > 0 ? mendPage(mended) : mended;
 }

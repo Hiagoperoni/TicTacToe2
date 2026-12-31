@@ -54,7 +54,7 @@ export const DANGER_ORDER: readonly EnemyId[] = ['sombra', 'espelho', 'ferro', '
 
 /** Lacaios e minibosses (SPEC-023 §2.3), por etapa. */
 export const FOES = {
-  minion: { life: [110, 200, 340], difficulty: ['iniciante', 'casual', 'casual'], headStart: [4, 2, 1], prize: 5, detour: 4, heal: 1 },
+  minion: { life: [110, 200, 340], difficulty: ['iniciante', 'casual', 'casual'], headStart: [4, 2, 1], prize: 5 },
   elite: { life: [170, 260, 380], difficulty: ['casual', 'casual', 'casual'], headStart: [0, 0, 0], prize: 8 },
   boss: { prize: 8 },
   /** Vida do lacaio nas páginas em branco, em relação ao chefe. */

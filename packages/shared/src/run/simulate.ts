@@ -9,7 +9,7 @@ import { RUN_CONFIG } from './config';
 import { comboPower } from './combo';
 import { runEngine as engine } from './engine';
 import { createRng } from '../ai/rng';
-import { fightsAhead, nodeOf, pageOf, placeKey } from './map';
+import { fightAhead, nodeOf, pageOf, placeKey } from './map';
 import { takeCard } from './take-card';
 
 /**
@@ -18,8 +18,6 @@ import { takeCard } from './take-card';
  * `medium` cura quando precisa e, no resto, compra o que chamar a atenção.
  */
 export type Buyer = 'spender' | 'saver' | 'technician' | 'expert' | 'medium';
-/** No desvio: sempre lacaio, sempre loja, ou loja só para quem tem ouro ou está ferido. */
-export type Route = 'minion' | 'shop' | 'mixed';
 export type Risk = 'calm' | 'dangerous' | 'any';
 
 export interface SimFight {
@@ -99,7 +97,7 @@ export function shopFor(start: RunState, buyer: Buyer): RunState {
   if (buyer === 'medium') return mediumShop(start);
   let run = start;
   // Na última loja da campanha não há mais o que render.
-  const last = run.place.stage === 2 && fightsAhead(run)[0]?.rank === 'boss';
+  const last = run.place.stage === 2 && fightAhead(run)?.rank === 'boss';
   const reserve = buyer === 'saver' && !last ? RESERVE : 0;
   const order = buyer === 'technician' ? TECHNIQUES_FIRST : RELICS_FIRST;
   for (;;) {
@@ -117,7 +115,6 @@ export function shopFor(start: RunState, buyer: Buyer): RunState {
 export interface RunOptions extends SimOptions {
   readonly setup?: StartOptions;
   readonly policy?: SimPolicy;
-  readonly route?: Route;
   readonly risk?: Risk;
   /** Seguir pelas páginas em branco depois de vencer. */
   readonly endless?: boolean;
@@ -125,15 +122,11 @@ export interface RunOptions extends SimOptions {
   readonly gift?: (run: RunState) => RunState;
 }
 
-function pick(run: RunState, seed: number, { route = 'mixed', risk = 'any' }: RunOptions): Branch {
+function pick(run: RunState, seed: number, { risk = 'any' }: RunOptions): Branch {
   const { choices } = engine.view(run);
   if (choices.length < 2) return 0;
-  if (run.place.island === null) {
-    if (risk === 'any') return ((seed >> run.place.stage) & 1) as Branch;
-    return choices[0]!.kind === 'island' && choices[0]!.risk === risk ? 0 : 1;
-  }
-  const shop = route === 'shop' || (route === 'mixed' && (run.gold >= 8 || run.life < engine.rules(run).playerLife));
-  return shop ? 1 : 0; // no desvio, o lacaio vem primeiro
+  if (risk === 'any') return ((seed >> run.place.stage) & 1) as Branch;
+  return choices[0]!.kind === 'island' && choices[0]!.risk === risk ? 0 : 1;
 }
 
 export function simulateRun(buyer: Buyer, seed: number, options: RunOptions = SIM_DEFAULTS): RunReport {

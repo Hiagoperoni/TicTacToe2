@@ -2,18 +2,18 @@
  * Equilíbrio do mapa (SPEC-023 §5.2), dividido em processos. Uso:
  *   npx tsx packages/shared/scripts/simulate-map.ts [runs por variante=200] [variantes…]
  * Uma variante é uma lista de `chave=valor` separada por vírgulas; sem nenhuma, a run padrão:
- *   route=minion|shop|mixed  risk=calm|dangerous|any  gift=<folha>:<nível>  buyer=…  foes=first|all
+ *   risk=calm|dangerous|any  gift=<folha>:<nível>  buyer=…  foes=first|all
  *   player=careful|medium  ink=1…  notebook=<caderno>; `player=medium` compra como `medium`: é a pessoa comum
- * Ex.: `… 200 route=minion route=shop gift=straight:3`
+ * Ex.: `… 200 risk=calm risk=dangerous gift=straight:3`
  */
 import { ENEMY_IDS, RELIC_IDS, type Ink, type NotebookId, type RunState, type SheetId, type SheetLevel } from '../src/contracts';
 import { SIM_DEFAULTS, type SimPolicy } from '../src/battle/simulate';
 import { FIRST_ENEMIES, FIRST_RELICS } from '../src/run';
-import { simulateRun, type Buyer, type Risk, type Route, type RunReport } from '../src/run/simulate';
+import { simulateRun, type Buyer, type Risk, type RunReport } from '../src/run/simulate';
 import { inShards } from './shards';
 
 const [runs = '200', ...asked] = process.argv.slice(2);
-const variants = asked.length === 0 ? ['route=mixed'] : asked;
+const variants = asked.length === 0 ? ['risk=any'] : asked;
 const BUYERS: readonly Buyer[] = ['spender', 'saver', 'technician'];
 
 interface Job { readonly variant: string; readonly seed: number }
@@ -29,7 +29,6 @@ function play({ variant, seed }: Job): Job & { readonly report: RunReport } {
     report: simulateRun((o.buyer as Buyer) ?? (o.player === 'medium' ? 'medium' : BUYERS[seed % 3]!), seed, {
       ...SIM_DEFAULTS,
       policy: (o.player as SimPolicy) ?? 'careful',
-      route: (o.route as Route) ?? 'mixed',
       risk: (o.risk as Risk) ?? 'any',
       setup: { ...(o.ink === undefined ? {} : { ink: Number(o.ink) as Ink }), ...(o.notebook === undefined ? {} : { notebook: o.notebook as NotebookId }), relicPool: all ? RELIC_IDS : FIRST_RELICS, enemyPool: all ? ENEMY_IDS : FIRST_ENEMIES },
       ...(gift === undefined ? {} : { gift }),

@@ -2,14 +2,13 @@
 
 import type { KeyboardEvent } from 'react';
 import type { MapChoice } from '@ttt/shared/contracts';
-import { FOES, RISK } from '@ttt/shared/run';
+import { RISK } from '@ttt/shared/run';
 import { FOE_SPRITES } from '../characters/blots';
 import { ENEMY_SPRITES } from '../characters/enemies';
 import { PixelSprite } from '../characters/PixelSprite';
 import { foeName } from '../i18n/names';
 import type { Translate } from '../i18n/types';
 import { useT } from '../i18n/use-i18n';
-import { ItemIcon } from '../items/ItemIcon';
 import { StallArt } from './Stall';
 
 export interface MapChoiceProps {
@@ -26,7 +25,7 @@ export interface MapChoiceProps {
 function lines(t: Translate, choice: MapChoice): readonly string[] {
   if (choice.kind === 'shop') return choice.stalls.map((id) => `${t(`stall.${id}.name`)}: ${t(`stall.${id}.text`)}`);
   if (choice.kind === 'island') return [t(`map.${choice.risk}`), t('run.life', { n: choice.life }), ...(RISK[choice.risk].prize > 0 ? [t(choice.payer === 'boss' ? 'map.extraGoldBoss' : 'map.extraGold', { n: RISK[choice.risk].prize })] : [])];
-  return [t('run.life', { n: choice.life }), t('map.prize', { n: choice.prize }), ...(choice.loot === null ? [] : [t('map.loot', { item: t(`supply.${choice.loot}.name`) }), t('map.heals', { n: FOES.minion.heal })]), ...(choice.quirk === null ? [] : [t(`quirk.${choice.quirk}.name`)])];
+  return [t('run.life', { n: choice.life }), t('map.prize', { n: choice.prize }), ...(choice.quirk === null ? [] : [t(`quirk.${choice.quirk}.name`)])];
 }
 
 export const choiceName = (t: Translate, choice: MapChoice): string =>
@@ -34,7 +33,6 @@ export const choiceName = (t: Translate, choice: MapChoice): string =>
 
 export function MapChoiceCard({ choice, index, total, chosen, tabbable, onChoose, onKeyDown }: MapChoiceProps) {
   const t = useT();
-  const loot = choice.kind === 'fight' ? choice.loot : null;
   const kind = choice.kind === 'fight' ? choice.rank : choice.kind;
   return (
     <button
@@ -54,7 +52,7 @@ export function MapChoiceCard({ choice, index, total, chosen, tabbable, onChoose
       </span>
       <strong>{choiceName(t, choice)}</strong>
       <span className="map-choice__lines">
-        {lines(t, choice).map((line, i) => <span key={line}>{i === 2 && loot !== null ? <ItemIcon id={loot} /> : null}{line}</span>)}
+        {lines(t, choice).map((line) => <span key={line}>{line}</span>)}
       </span>
     </button>
   );

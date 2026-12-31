@@ -162,6 +162,7 @@ tsconfig.json         paths @ttt/shared/* · include de packages/*
 - [x] **Passo 31 — SPEC-038 mapa direto (luta, loja, chefe, loja) e brilho da próxima jogada** — falta o dono jogar (§6)
 - [x] **Passo 32 — SPEC-039 vinte chefes e sombras com cor** — falta o dono jogar (§8)
 - [x] **Passo 33 — SPEC-040 lugar de cada chefe** (ilhas, mesas, derrotas, prévias; Borrão sem poder de chefe) — falta o dono jogar (§4)
+- [x] **Passo 34 — SPEC-041 derrotas do Moinho e dos Borrões, e páginas em branco sem duas lojas seguidas** — falta o dono jogar (§4)
 - [ ] SPEC-033 online com poderes e correções da sala · SPEC-035 ranqueada no servidor — plano em `docs/specs/base/10-plano-online-e-poderes.md`
 - [ ] Depois do jogo pronto: 3 DLCs (a 1ª, Elementos) e modo impossível contra IA — só anotado em `docs/specs/base/09-ideias-para-depois.md`
 - [ ] Pie Rule, relógio Fischer e variantes (bases 01/03/05)

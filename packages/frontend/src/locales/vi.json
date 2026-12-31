@@ -613,7 +613,6 @@
   "say.sold": "Đã bán: {relic}. Vàng: {gold}.",
   "say.rerolled": "Có thẻ mới. Vàng: {gold}.",
   "say.reordered": "Thứ tự thánh tích: {relics}.",
-  "reward.loot": "Rơi ra: {item}",
   "shop.kind.sheet": "Tờ Bài",
   "shop.kind.heal": "Hồi Máu",
   "shop.about.sheet": "Có hiệu lực đến hết câu chuyện. Không chiếm chỗ và không bán được.",
@@ -655,7 +654,6 @@
   "foe.elite.text": "Một vết mực lớn, nhiều máu hơn các vết khác. Chỉ trùm mới có đòn đặc biệt.",
   "map.title": "Bản đồ",
   "map.pickIsland": "Chọn một đảo",
-  "map.pickPath": "Chọn đường đi",
   "map.next": "Điểm tiếp theo",
   "map.toBoss": {
     "other": "Còn {n} điểm nữa đến trùm"
@@ -668,7 +666,6 @@
   "map.dangerousBoss": "Trùm có thêm {life}% máu và trả thêm {gold} vàng.",
   "map.dangerousText": "Trùm có thêm {life}% máu. Vết Mực Lớn trả thêm {gold} vàng.",
   "map.prize": "Thưởng: {n} vàng",
-  "map.loot": "Rơi ra: {item}",
   "map.goIsland": "Đến đảo",
   "map.goShop": "Vào cửa hàng",
   "map.backFight": "Trở lại trận đấu",
@@ -1155,7 +1152,6 @@
   "battle.missedOpen": "{enemy} đánh trượt: động vào mục tiêu cũng không có lợi",
   "battle.held": "Nó trụ lại: chỉ {n} sát thương lọt qua",
   "shop.combo": "Combo sắc bén! Bạn đã đánh rất mạnh, nên cửa hàng mang đến những ý tưởng khác.",
-  "map.heals": "+{n} máu khi thắng",
   "home.rules": "Luật chơi",
   "home.rulesNormal": "Thường",
   "home.rulesPowers": "Có sức mạnh",
