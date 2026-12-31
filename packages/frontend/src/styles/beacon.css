@@ -1,6 +1,6 @@
 /**
  * O brilho da próxima jogada (SPEC-038 §2.3). Dois sinais, com forma e cor diferentes:
- * - onde se joga agora: moldura acesa com uma faísca que dá a volta no quadrante;
+ * - onde se joga agora: moldura acesa com uma faísca que dá a volta no quadrante (na jogada livre, em cada quadrante aberto);
  * - para onde o lance manda o outro lado: tracejado andando, na cor da peça dele.
  */
 
@@ -53,19 +53,12 @@
 }
 
 /* Traço de tinta por dentro: sem ele, a ponta branca da faísca sumiria no papel branco. */
-.ttt-quadrant--active .ttt-quadrant__grid::before {
+.ttt-quadrant--playable .ttt-quadrant__grid::before {
   box-shadow: inset 0 0 0 calc(var(--beacon-w) / 2) var(--px-ink);
 }
 
 .ttt-quadrant--focused > .ttt-beacon {
   inset: 0;
-}
-
-/* Jogada livre: a faísca corre em volta do tabuleiro inteiro. */
-.ttt-beacon--board {
-  inset: calc(var(--beacon-w) * -1);
-  animation-duration: 4s;
-  animation-timing-function: steps(48);
 }
 
 @keyframes beacon-run {

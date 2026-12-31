@@ -35,7 +35,7 @@ Agiota 350 → 310, Professora 330 → 290, Espelho 920 → 800, Bicho Ruim 740 
 | Sinal | Forma | Cor |
 |---|---|---|
 | Onde você joga agora | faísca que dá a volta na moldura do quadrante | dourado |
-| Jogada livre | a mesma faísca em volta do tabuleiro inteiro | dourado |
+| Jogada livre | a mesma faísca em cada quadrante aberto, todas no mesmo passo (pedido do dono em 31/12/2026; antes era uma só, em volta do tabuleiro inteiro) | dourado |
 | Vez do outro lado | a mesma faísca no quadrante em que ele vai jogar | a da peça dele |
 | Para onde o seu lance manda o outro | tracejado que anda (substitui o parado da SPEC-007 R7.7) | a da peça dele |
 
